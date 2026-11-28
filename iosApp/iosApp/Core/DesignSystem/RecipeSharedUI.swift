@@ -33,6 +33,54 @@ struct TagRow: View {
     }
 }
 
+/// Port of RatingStars: five stars, filled up to the rating rounded to the nearest whole star,
+/// followed by the number. An unrated recipe still shows five empty stars.
+struct RatingStars: View {
+    let rating: Double?
+
+    var body: some View {
+        let filled = Int((rating ?? 0).rounded())
+        HStack(spacing: 0) {
+            ForEach(1...5, id: \.self) { index in
+                Image(systemName: "star.fill")
+                    .font(.system(size: 14))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(index <= filled ? SimmerlyColor.secondary : SimmerlyColor.outline)
+            }
+            if let rating {
+                Text(rating.formatted(.number.precision(.fractionLength(0...1))))
+                    .font(SimmerlyFont.bodyMedium.weight(.semibold))
+                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .padding(.leading, 6)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(rating.map { "Rated \($0.formatted(.number.precision(.fractionLength(0...1)))) out of 5" } ?? "Not rated")
+    }
+}
+
+/// Port of RecipeLimitedMetaRow: stars plus the total time, as shown on a list card.
+struct RecipeLimitedMetaRow: View {
+    let rating: Double?
+    let totalTime: String?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            RatingStars(rating: rating)
+            if let totalTime {
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 14))
+                        .foregroundStyle(SimmerlyColor.primary)
+                    Text(totalTime)
+                        .font(SimmerlyFont.bodySmall)
+                        .foregroundStyle(SimmerlyColor.onSurface)
+                }
+            }
+        }
+    }
+}
+
 struct RecipeMetaRow: View {
     let rating: Double?
     let totalTime: String?

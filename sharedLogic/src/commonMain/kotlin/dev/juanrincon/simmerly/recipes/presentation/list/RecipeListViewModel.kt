@@ -51,14 +51,16 @@ class RecipeListViewModel(
      * The one function exposed besides [onEvent], and only for SwiftUI: `.refreshable` keeps its
      * spinner up until the awaited call returns, and an event is fire-and-forget so it can't
      * report when the refresh finished. Everything else, including Compose's refresh, goes
-     * through [onEvent].
+     * through [onEvent]. Returns false when the refresh failed, so the screen can say so.
      */
-    suspend fun refreshAndAwait() {
-        if (_isLoadingMore.value) return
+    suspend fun refreshAndAwait(): Boolean {
+        if (_isLoadingMore.value) return true
         _isLoadingMore.value = true
         _endReached.value = false
-        repository.refreshRecipeList().onRight { hasMore -> _endReached.value = !hasMore }
+        val result = repository.refreshRecipeList()
+        result.onRight { hasMore -> _endReached.value = !hasMore }
         _isLoadingMore.value = false
+        return result.isRight()
     }
 
     private suspend fun loadNextPage() {

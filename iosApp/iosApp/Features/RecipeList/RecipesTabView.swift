@@ -85,6 +85,7 @@ private struct RecipesSplitView: View {
     var body: some View {
         NavigationSplitView {
             RecipeListRoot(
+                selectedRecipeId: selectedRecipeId,
                 onRecipeTapped: { recipe in
                     detailPath = []
                     selectedRecipeId = recipe.id
