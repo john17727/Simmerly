@@ -7,18 +7,20 @@ import Shared
 struct RecipesTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let onOpenShoppingList: (String) -> Void
+    let onOpenMealPlan: (Int) -> Void
 
     var body: some View {
         if horizontalSizeClass == .regular {
-            RecipesSplitView(onOpenShoppingList: onOpenShoppingList)
+            RecipesSplitView(onOpenShoppingList: onOpenShoppingList, onOpenMealPlan: onOpenMealPlan)
         } else {
-            RecipesStackView(onOpenShoppingList: onOpenShoppingList)
+            RecipesStackView(onOpenShoppingList: onOpenShoppingList, onOpenMealPlan: onOpenMealPlan)
         }
     }
 }
 
 private struct RecipesStackView: View {
     let onOpenShoppingList: (String) -> Void
+    let onOpenMealPlan: (Int) -> Void
     @Environment(TabAccessoryModel.self) private var accessory
     @State private var path: [AppRoute] = []
     @State private var cookingSession: CookingSession?
@@ -37,6 +39,7 @@ private struct RecipesStackView: View {
                         onNavigateToComments: { path.append(.comments(recipeId: $0)) },
                         onNavigateToTimeline: { path.append(.timeline(recipeId: $0)) },
                         onNavigateToShoppingList: onOpenShoppingList,
+                        onOpenMealPlan: onOpenMealPlan,
                         onDeleted: { if !path.isEmpty { path.removeLast() } }
                     )
                 case .comments(let recipeId):
@@ -73,6 +76,7 @@ private struct RecipesStackView: View {
 
 private struct RecipesSplitView: View {
     let onOpenShoppingList: (String) -> Void
+    let onOpenMealPlan: (Int) -> Void
     @Environment(TabAccessoryModel.self) private var accessory
     @State private var selectedRecipeId: String?
     @State private var detailPath: [AppRoute] = []
@@ -98,6 +102,7 @@ private struct RecipesSplitView: View {
                         onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
                         onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
                         onNavigateToShoppingList: onOpenShoppingList,
+                        onOpenMealPlan: onOpenMealPlan,
                         onDeleted: {
                             detailPath = []
                             selectedRecipeId = nil
@@ -121,6 +126,7 @@ private struct RecipesSplitView: View {
                                 onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
                                 onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
                                 onNavigateToShoppingList: onOpenShoppingList,
+                                onOpenMealPlan: onOpenMealPlan,
                                 onDeleted: { if !detailPath.isEmpty { detailPath.removeLast() } }
                             )
                         case .search:

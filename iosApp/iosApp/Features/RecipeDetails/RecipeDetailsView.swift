@@ -7,6 +7,7 @@ struct RecipeDetailsView: View {
     let onRemoveServing: () -> Void
     let onShowSettings: () -> Void
     let onAddToList: () -> Void
+    let onAddToMealPlan: () -> Void
     let onDelete: () -> Void
     let onNavigateToComments: () -> Void
     let onNavigateToTimeline: () -> Void
@@ -53,6 +54,12 @@ struct RecipeDetailsView: View {
                         "Add to shopping list",
                         systemImage: "cart.badge.plus",
                         action: onAddToList
+                    )
+                    .disabled(state.loading || state.recipe.id.isEmpty)
+                    Button(
+                        "Add to meal plan",
+                        systemImage: "calendar.badge.plus",
+                        action: onAddToMealPlan
                     )
                     .disabled(state.loading || state.recipe.id.isEmpty)
                     Button(
@@ -383,6 +390,7 @@ private let previewState = RecipeDetailsState(
             onRemoveServing: {},
             onShowSettings: {},
             onAddToList: {},
+            onAddToMealPlan: {},
             onDelete: {},
             onNavigateToComments: {},
             onNavigateToTimeline: {},
@@ -412,6 +420,7 @@ private let previewState = RecipeDetailsState(
             onRemoveServing: {},
             onShowSettings: {},
             onAddToList: {},
+            onAddToMealPlan: {},
             onDelete: {},
             onNavigateToComments: {},
             onNavigateToTimeline: {},

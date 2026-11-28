@@ -5,6 +5,11 @@ import androidx.lifecycle.ViewModelStore
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadViewModel
+import dev.juanrincon.simmerly.mealplan.presentation.MealPlanAddViewModel
+import dev.juanrincon.simmerly.mealplan.presentation.MealPlanCartViewModel
+import dev.juanrincon.simmerly.mealplan.presentation.MealPlanViewModel
+import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
+import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel
 import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsViewModel
@@ -66,4 +71,12 @@ object SimmerlyViewModels {
 
     fun timelineEdit(recipeId: String, eventId: String): TimelineEditViewModel =
         track(simmerlyKoin.koin.get { parametersOf(recipeId, eventId) })
+
+    fun mealPlan(): MealPlanViewModel = track(simmerlyKoin.koin.get())
+
+    fun mealPlanAdd(args: MealPlanAddArgs): MealPlanAddViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(args) })
+
+    fun mealPlanCart(args: MealPlanCartArgs): MealPlanCartViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(args) })
 }
