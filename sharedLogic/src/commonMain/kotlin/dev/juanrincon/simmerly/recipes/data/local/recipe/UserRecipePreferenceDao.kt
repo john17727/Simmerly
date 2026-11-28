@@ -23,6 +23,12 @@ interface UserRecipePreferenceDao {
     @Query("SELECT * FROM user_recipe_preferences")
     fun observeAll(): Flow<List<UserRecipePreferenceEntity>>
 
+    @Query("DELETE FROM user_recipe_preferences WHERE recipeId NOT IN (:recipeIds)")
+    suspend fun deleteAllExcept(recipeIds: List<String>)
+
+    @Query("DELETE FROM user_recipe_preferences")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM user_recipe_preferences WHERE recipeId = :recipeId")
     suspend fun deleteByRecipeId(recipeId: String)
 

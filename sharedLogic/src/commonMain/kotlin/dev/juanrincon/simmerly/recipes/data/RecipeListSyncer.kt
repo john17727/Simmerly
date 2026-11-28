@@ -8,6 +8,7 @@ import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.recipes.data.local.metadata.RecipeRemoteKey
+import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePreferenceEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeCategoryCrossRef
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
@@ -29,6 +30,7 @@ class RecipeListSyncer(
     private val recipeTagDao = database.recipeTagDao()
     private val categoryDao = database.categoryDao()
     private val remoteKeyDao = database.recipeRemoteKeyDao()
+    private val preferenceDao = database.userRecipePreferenceDao()
 
     /** The cursor for the next page, or `null` when nothing is cached or the end was reached. */
     suspend fun nextCursor(): String? = remoteKeyDao.getKey()?.nextKey
@@ -46,6 +48,16 @@ class RecipeListSyncer(
         val isRefresh = cursor == null
         val response = networkClient.getRecipes(next = cursor, requireTags = true)
             .mapLeft { RecipesError.FetchError }.bind()
+
+        // The user's favorites and ratings live in their own table and have to come from their own
+        // endpoint, or a favorite set anywhere else (the web UI, another device) never shows up
+        // here. It covers every recipe, so it is only fetched on a refresh. A failure leaves the
+        // cached preferences alone rather than failing the refresh.
+        val preferences = if (isRefresh) {
+            networkClient.getSelfRatings().getOrNull()?.ratings
+                ?.filter { it.isFavorite || it.rating != null }
+                ?.map { UserRecipePreferenceEntity(it.recipeId, it.rating, it.isFavorite) }
+        } else null
 
         val recipeIds = response.items.map { it.id }
         database.useWriterConnection { transactor ->
@@ -68,6 +80,14 @@ class RecipeListSyncer(
                 categoryDao.insertCrossRefs(response.items.flatMap { recipe ->
                     recipe.recipeCategory.map { RecipeCategoryCrossRef(recipeId = recipe.id, categoryId = it.id) }
                 })
+
+                if (preferences != null) {
+                    if (preferences.isEmpty()) preferenceDao.deleteAll()
+                    else {
+                        preferenceDao.deleteAllExcept(preferences.map { it.recipeId })
+                        preferenceDao.upsertAll(preferences)
+                    }
+                }
 
                 remoteKeyDao.upsert(
                     RecipeRemoteKey(id = REMOTE_KEY_ID, nextKey = response.next)
