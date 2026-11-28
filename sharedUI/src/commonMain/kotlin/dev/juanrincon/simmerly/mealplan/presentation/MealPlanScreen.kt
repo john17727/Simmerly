@@ -27,6 +27,15 @@ import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -174,7 +183,7 @@ data class MealPlanCartRequest(val date: LocalDate, val scope: CartRequestScope,
 
 enum class CartRequestScope { Day, Week, Entry }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MealPlanPhone(
     state: MealPlanState,
@@ -185,17 +194,28 @@ internal fun MealPlanPhone(
 ) {
     val onEvent = actions.onEvent
     val scheme = MaterialTheme.colorScheme
-    Box(modifier = modifier.fillMaxSize().background(scheme.surface)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
-            ) {
-                Text("Meal plan", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
-                IconButton(onClick = onOpenCalendar) {
-                    Icon(Icons.Rounded.CalendarMonth, contentDescription = "Jump to a date")
-                }
-            }
+    // Same behaviour as Recipes and Shopping lists: the large title collapses and the bar slides away on scroll.
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = scheme.surface,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            LargeFlexibleTopAppBar(
+                title = { Text("Meal plan") },
+                actions = {
+                    IconButton(onClick = onOpenCalendar) {
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = "Jump to a date")
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { paddingValues ->
+        // The week strip stays put under the bar; once the bar has slid away it keeps clear of the status bar.
+        val topInset = (statusBarTop - paddingValues.calculateTopPadding()).coerceAtLeast(0.dp)
+        Column(Modifier.fillMaxSize().padding(paddingValues).padding(top = topInset)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -233,10 +253,6 @@ internal fun MealPlanPhone(
                 }
             }
         }
-        SnackbarHost(
-            snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
-        )
     }
 }
 
