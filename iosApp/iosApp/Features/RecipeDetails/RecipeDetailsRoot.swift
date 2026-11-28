@@ -64,14 +64,19 @@ struct RecipeDetailsRoot: View {
     @State private var model: RecipeDetailsModel
     let onNavigateToComments: (String) -> Void
     let onNavigateToTimeline: (String) -> Void
+    /// "View plan" after adding the recipe to the meal plan; gets the entry's first day (epoch day).
+    let onOpenMealPlan: (Int) -> Void
+    @State private var showMealPlan = false
 
     init(
         recipeId: String,
         onNavigateToComments: @escaping (String) -> Void,
         onNavigateToTimeline: @escaping (String) -> Void,
         onNavigateToShoppingList: @escaping (String) -> Void,
+        onOpenMealPlan: @escaping (Int) -> Void,
         onDeleted: @escaping () -> Void
     ) {
+        self.onOpenMealPlan = onOpenMealPlan
         _model = State(
             initialValue: RecipeDetailsModel(
                 recipeId: recipeId,
@@ -90,6 +95,7 @@ struct RecipeDetailsRoot: View {
             onRemoveServing: { model.send(RecipeDetailsIntentRemoveServing.shared) },
             onShowSettings: { model.send(RecipeDetailsIntentShowSettings.shared) },
             onAddToList: { model.send(RecipeDetailsIntentOpenAddToList.shared) },
+            onAddToMealPlan: { showMealPlan = true },
             onDelete: { model.send(RecipeDetailsIntentRequestDelete.shared) },
             onNavigateToComments: { onNavigateToComments(model.state.recipe.id) },
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
@@ -113,6 +119,25 @@ struct RecipeDetailsRoot: View {
             Text("The recipe will be removed for everyone in your household. This can't be undone.")
         }
         .task { await model.activate() }
+        .sheet(isPresented: $showMealPlan) {
+            MealPlanAddRoot(
+                args: MealPlanIos.shared.addArgs(
+                    epochDay: Int32(PlanDay.localToday()), type: .dinner,
+                    entryId: nil, recipeId: model.state.recipe.id
+                ),
+                onClose: { showMealPlan = false },
+                onSavedEntry: { entry in
+                    showMealPlan = false
+                    let day = PlanDay.epochDay(entry.date)
+                    let when = entry.isWholeWeek ? String(localized: "any day this week") : PlanDay.shortDay(day)
+                    model.snackbar = SnackbarMessage(
+                        text: String(localized: "Added to \(entry.type.label.lowercased()), \(when)"),
+                        actionLabel: String(localized: "View plan"),
+                        action: { onOpenMealPlan(day) }
+                    )
+                }
+            )
+        }
         .sheet(
             isPresented: Binding(
                 get: { model.state.showSettings },

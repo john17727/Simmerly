@@ -21,6 +21,10 @@ extension StringKey {
         case .timelineLoadFailed: return "timeline_load_failed"
         case .timelineSaveFailed: return "timeline_save_failed"
         case .timelineDeleteFailed: return "timeline_delete_failed"
+        case .mealPlanLoadFailed: return "meal_plan_load_failed"
+        case .mealPlanSaveFailed: return "meal_plan_save_failed"
+        case .mealPlanRemoved: return "meal_plan_removed"
+        case .mealPlanMoved: return "meal_plan_moved"
         }
     }
 }

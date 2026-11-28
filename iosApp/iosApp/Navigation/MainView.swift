@@ -30,6 +30,8 @@ struct MainView: View {
     /// A list the Shopping List tab should open, set by a cross-tab request such as the "View
     /// list" snackbar action on recipe details. Mirrors `pendingRequest` in AppContent.kt.
     @State private var pendingShoppingListId: String?
+    /// A day (epoch day) the Meal Plan tab should show, set by the "View plan" snackbar action.
+    @State private var pendingMealPlanDay: Int?
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -37,17 +39,22 @@ struct MainView: View {
                 Tab(tab.title, systemImage: tab.systemImage, value: tab) {
                     switch tab {
                     case .recipes:
-                        RecipesTabView(onOpenShoppingList: { listId in
-                            pendingShoppingListId = listId
-                            selectedTab = .shoppingList
-                        })
+                        RecipesTabView(
+                            onOpenShoppingList: openShoppingList,
+                            onOpenMealPlan: openMealPlan
+                        )
                     case .shoppingList:
                         ShoppingListsTabView(
                             request: pendingShoppingListId,
                             onRequestHandled: { pendingShoppingListId = nil }
                         )
                     case .mealPlan:
-                        Text(tab.title)
+                        MealPlanTabView(
+                            request: pendingMealPlanDay,
+                            onRequestHandled: { pendingMealPlanDay = nil },
+                            onOpenShoppingList: openShoppingList,
+                            onOpenMealPlan: openMealPlan
+                        )
                     case .profile:
                         Text(model.user?.name ?? tab.title)
                     }
@@ -74,6 +81,16 @@ struct MainView: View {
             }
         }
         .task { await model.activate() }
+    }
+
+    private func openShoppingList(_ listId: String) {
+        pendingShoppingListId = listId
+        selectedTab = .shoppingList
+    }
+
+    private func openMealPlan(_ day: Int) {
+        pendingMealPlanDay = day
+        selectedTab = .mealPlan
     }
 
     /// Tabs keep their state alive while backgrounded, so gate on the selection here rather than
