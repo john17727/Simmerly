@@ -5,6 +5,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
+import dev.juanrincon.simmerly.settings.FakeSettingsRepository
 import dev.juanrincon.simmerly.profile.presentation.model.UiUser
 import dev.juanrincon.simmerly.recipes.domain.model.User
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +29,7 @@ class ProfileViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         repo = FakeProfileRepository()
-        viewModel = ProfileViewModel(repo)
+        viewModel = ProfileViewModel(repo, FakeSettingsRepository())
     }
 
     @AfterTest

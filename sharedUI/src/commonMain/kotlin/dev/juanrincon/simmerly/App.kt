@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,16 +18,31 @@ import dev.juanrincon.simmerly.navigation.auth.AuthDestinations
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.navigation.auth.AuthRoute
 import dev.juanrincon.simmerly.navigation.auth.toDestination
+import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.SettingsRepository
+import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import dev.juanrincon.simmerly.splash.presentation.SplashScreen
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.welcome.presentation.WelcomeContent
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun App() {
-    SimmerlyTheme {
+fun App(settingsRepository: SettingsRepository = koinInject()) {
+    val settings by settingsRepository.observe().collectAsState(initial = DeviceSettings())
+    SimmerlyTheme(
+        darkTheme = when (settings.themeMode) {
+            ThemeMode.System -> isSystemInDarkTheme()
+            ThemeMode.Light -> false
+            ThemeMode.Dark -> true
+        },
+        dynamicColor = settings.dynamicColor,
+        accent = settings.accent,
+        pureBlack = settings.pureBlack,
+        recipeTextScale = settings.recipeTextSize.scale,
+    ) {
         SimmerlyApp(modifier = Modifier.fillMaxSize())
     }
 }

@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -28,6 +30,7 @@ import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanTab
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.profile.presentation.ProfileContent
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import dev.juanrincon.simmerly.recipes.presentation.RecipesContent
 import dev.juanrincon.simmerly.shoppinglists.presentation.ShoppingListsContent
@@ -41,6 +44,7 @@ fun AppContent(
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.RECIPES) }
     var isAtRecipesRoot by rememberSaveable { mutableStateOf(true) }
     var isAtShoppingListsRoot by rememberSaveable { mutableStateOf(true) }
+    var isAtProfileRoot by rememberSaveable { mutableStateOf(true) }
     // A request from one tab for another to handle; that tab consumes it once it is showing.
     var pendingRequest by remember { mutableStateOf<AppNavRequest?>(null) }
     val user by profileViewModel.user.collectAsState()
@@ -52,6 +56,7 @@ fun AppContent(
     val isAtTabRoot = when (currentDestination) {
         AppDestinations.RECIPES -> isAtRecipesRoot
         AppDestinations.SHOPPING_LIST -> isAtShoppingListsRoot
+        AppDestinations.PROFILE -> isAtProfileRoot
         else -> true
     }
     val effectiveNavSuiteType =
@@ -65,6 +70,7 @@ fun AppContent(
                 NavigationSuiteItem(
                     icon = {
                         if (destination == AppDestinations.PROFILE) {
+                            BadgedBox(badge = { if (user?.hasUpdate == true) Badge() }) {
                             SubcomposeAsyncImage(
                                 model = user?.image,
                                 contentDescription = destination.contentDescription.asString(),
@@ -77,6 +83,7 @@ fun AppContent(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(32.dp).clip(CircleShape),
                             )
+                            }
                         } else {
                             Icon(
                                 painter = destination.icon.painter(),
@@ -104,7 +111,7 @@ fun AppContent(
         // and lost when switching away. SaveableStateProvider snapshots and restores that state
         // per destination, so each tab picks up exactly where it left off.
         saveableStateHolder.SaveableStateProvider(currentDestination) {
-            when (val destination = currentDestination) {
+            when (currentDestination) {
                 AppDestinations.RECIPES -> RecipesContent(
                     onAtRootChanged = { isAtRecipesRoot = it },
                     onNavigate = { request ->
@@ -141,9 +148,10 @@ fun AppContent(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                AppDestinations.PROFILE -> {
-                    Text(destination.label.asString())
-                }
+                AppDestinations.PROFILE -> ProfileContent(
+                    onAtRootChanged = { isAtProfileRoot = it },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
+import dev.juanrincon.simmerly.theme.LocalRecipeTextScale
+import androidx.compose.ui.unit.times
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -274,8 +276,8 @@ private fun StepBody(
         item {
             RichText(
                 state = richTextState,
-                fontSize = 18.sp,
-                lineHeight = 28.sp,
+                fontSize = 18.sp * LocalRecipeTextScale.current,
+                lineHeight = 28.sp * LocalRecipeTextScale.current,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxWidth()
             )
