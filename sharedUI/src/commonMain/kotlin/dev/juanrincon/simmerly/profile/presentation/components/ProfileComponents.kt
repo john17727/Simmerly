@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -634,6 +635,38 @@ fun SubScreenHeader(
             Text(title, style = MaterialTheme.typography.headlineMedium)
         }
     }
+}
+
+/**
+ * A phone sub-screen: a top app bar with a back arrow and serif title that hides on scroll like the
+ * other tabs' bars, and the system bar insets handled by the Scaffold.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun SubScreenScaffold(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val scrollBehavior = androidx.compose.material3.TopAppBarDefaults
+        .enterAlwaysScrollBehavior(androidx.compose.material3.rememberTopAppBarState())
+    androidx.compose.material3.Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            androidx.compose.material3.TopAppBar(
+                title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.profile_back))
+                    }
+                },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+        content = content,
+    )
 }
 
 /** A section's header in the detail pane: icon tile, serif title and one-line description. */

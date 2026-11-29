@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.navigation.isProfileTwoPane
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileIntent
-import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
+import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileRow
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSection
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSideEffect
@@ -128,14 +128,8 @@ internal fun ProfileSubScreen(row: ProfileRow, onBack: () -> Unit, modifier: Mod
     if (row == ProfileRow.Appearance) {
         AppearanceScreen(onBack = onBack, modifier = modifier)
     } else {
-        androidx.compose.foundation.layout.Column(modifier.fillMaxSize()) {
-            SubScreenHeader(
-                breadcrumb = stringResource(Res.string.profile),
-                title = row.title(ProfileState()),
-                onBack = onBack,
-                modifier = Modifier.padding(horizontal = 4.dp),
-            )
-            ComingSoon(row, Modifier.weight(1f).fillMaxWidth().padding(16.dp))
+        SubScreenScaffold(title = row.title(ProfileState()), onBack = onBack, modifier = modifier.fillMaxSize()) { padding ->
+            ComingSoon(row, Modifier.padding(padding).fillMaxSize().padding(16.dp))
         }
     }
 }

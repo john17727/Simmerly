@@ -11,7 +11,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,6 +45,7 @@ import simmerly.shared.generated.resources.profile_section_about_sub
 import simmerly.shared.generated.resources.profile
 
 /** The phone layout: the account, then every section in one scrolling column. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileCompact(
     state: ProfileState,
@@ -48,16 +54,25 @@ fun ProfileCompact(
     modifier: Modifier = Modifier,
 ) {
     val appVersion = rememberAppVersion()
-    Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { padding ->
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+    Scaffold(
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(Res.string.profile), style = MaterialTheme.typography.headlineMedium) },
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(28.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         ) {
-            Text(stringResource(Res.string.profile), style = MaterialTheme.typography.headlineLarge)
             ProfileTop(state, onIntent)
             state.sections.forEach { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

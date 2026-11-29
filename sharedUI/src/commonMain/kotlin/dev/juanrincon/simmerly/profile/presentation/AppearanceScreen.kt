@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
@@ -73,17 +74,15 @@ fun AppearanceScreen(
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.profile_back))
-            }
-            Text(stringResource(Res.string.profile_appearance_title), style = MaterialTheme.typography.titleLarge)
-        }
-        AppearanceContent(viewModel, Modifier.weight(1f).verticalScroll(rememberScrollState()))
+    SubScreenScaffold(
+        title = stringResource(Res.string.profile_appearance_title),
+        onBack = onBack,
+        modifier = modifier.fillMaxSize(),
+    ) { padding ->
+        AppearanceContent(
+            viewModel,
+            Modifier.padding(padding).verticalScroll(rememberScrollState()),
+        )
     }
 }
 
