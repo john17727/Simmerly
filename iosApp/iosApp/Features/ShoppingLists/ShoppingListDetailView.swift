@@ -99,18 +99,19 @@ struct ShoppingListDetailView: View {
                             onEvent: onEvent
                         )
                     }
-                    ForEach(Array(state.sections.enumerated()), id: \.element.key) { index, section in
+                    ForEach(state.sections, id: \.key) { section in
                         ItemSection(
                             section: section,
-                            isFirst: index == 0,
                             collapsed: state.collapsedSections.contains(section.key),
                             onEvent: onEvent
                         )
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
                     }
                     if !state.checkedItems.isEmpty {
                         CheckedCard(items: state.checkedItems, expanded: state.checkedExpanded, onEvent: onEvent)
                             .padding(.horizontal, 16)
-                            .padding(.top, 16)
+                            .padding(.top, 8)
                     }
                 }
             }
@@ -326,6 +327,7 @@ private struct SectionsControl: View {
         .padding(.leading, 16)
         .padding(.trailing, 8)
         .padding(.top, 8)
+        .padding(.bottom, 8)
     }
 
     private var countLabel: String {
@@ -348,18 +350,14 @@ private struct CompactLabelStyle: LabelStyle {
     }
 }
 
+/// One aisle or recipe as a bordered card: a tinted header row that toggles it, then its items.
 private struct ItemSection: View {
     let section: ItemSectionUi
-    let isFirst: Bool
     let collapsed: Bool
     let onEvent: (ShoppingListDetailIntent) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isFirst {
-                Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
-                    .padding(.leading, 16)
-            }
             // The whole header row toggles the section, so the target is far larger than the icon.
             Button {
                 onEvent(ShoppingListDetailIntentOnSectionToggled(sectionKey: section.key))
@@ -375,19 +373,17 @@ private struct ItemSection: View {
                     Image(systemName: collapsed ? "chevron.down" : "chevron.up")
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+                .padding(.leading, 16)
+                .padding(.trailing, 12)
                 .frame(minHeight: 48)
+                .background(SimmerlyColor.surfaceContainerLow)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(collapsed ? "Collapsed" : "Expanded")
             if !collapsed {
-                ForEach(Array(section.items.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 {
-                        Rectangle().fill(SimmerlyColor.surfaceContainer).frame(height: 1)
-                            .padding(.leading, 16)
-                    }
+                ForEach(section.items, id: \.id) { item in
+                    Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
                     ItemRow(
                         item: item,
                         onToggle: { onEvent(ShoppingListDetailIntentOnItemCheckedChanged(itemId: item.id, checked: true)) },
@@ -396,6 +392,9 @@ private struct ItemSection: View {
                 }
             }
         }
+        .background(SimmerlyColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
     }
 
     private var title: String {

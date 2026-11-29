@@ -1,5 +1,15 @@
 package dev.juanrincon.simmerly.shoppinglists.presentation.detail
 
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.runtime.key
+import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import dev.juanrincon.simmerly.core.presentation.EmptyMessage
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
@@ -25,14 +35,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
-import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,7 +55,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -171,7 +172,7 @@ private fun Content(
 ) {
     var addFieldFocused by remember { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
-    val listState = rememberLazyGridState()
+    val listState = rememberLazyStaggeredGridState()
     val coroutineScope = rememberCoroutineScope()
     // Long lists only: the button appears once the summary has scrolled out of view.
     val showScrollToTop by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
@@ -351,13 +352,13 @@ private fun TopBar(
 private val ITEM_COLUMN_MIN_WIDTH = 360.dp
 
 /** Spans a grid item across every column. */
-private val FullSpan: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
+private val FullSpan = StaggeredGridItemSpan.FullLine
 
 @Composable
 private fun ListBody(
     state: ShoppingListDetailState,
     onEvent: (ShoppingListDetailIntent) -> Unit,
-    listState: LazyGridState,
+    listState: LazyStaggeredGridState,
     contentPadding: PaddingValues,
 ) {
     // Items flow into columns as the window widens (an unfolded foldable) while everything else
@@ -365,19 +366,23 @@ private fun ListBody(
     // because the item dividers need to know it.
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val columns = (maxWidth / ITEM_COLUMN_MIN_WIDTH).toInt().coerceAtLeast(1)
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(columns),
             state = listState,
             contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
                 top = contentPadding.calculateTopPadding(),
                 bottom = contentPadding.calculateBottomPadding() + 24.dp,
             ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalItemSpacing = 8.dp,
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "summary", span = FullSpan) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    modifier = Modifier.padding(bottom = 16.dp),
                 ) {
                     Text(
                         text = progressSummary(state.remainingCount, state.checkedCount),
@@ -395,7 +400,6 @@ private fun ListBody(
                         onQuantityChanged = { recipeId, delta ->
                             onEvent(ShoppingListDetailIntent.OnRecipeQuantityChanged(recipeId, delta))
                         },
-                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
             }
@@ -404,14 +408,14 @@ private fun ListBody(
                 item(key = "empty", span = FullSpan) {
                     EmptyMessage(text = "Nothing on this list yet. Add your first item below.")
                 }
-                return@LazyVerticalGrid
+                return@LazyVerticalStaggeredGrid
             }
 
             item(key = "grouping", span = FullSpan) {
                 GroupingToggle(
                     selected = state.grouping,
                     onSelected = { onEvent(ShoppingListDetailIntent.OnGroupingSelected(it)) },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+                    modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
                 )
             }
 
@@ -423,15 +427,14 @@ private fun ListBody(
                         anyExpanded = state.anySectionExpanded,
                         onCheckAll = { onEvent(ShoppingListDetailIntent.OnCheckAllClicked) },
                         onToggleAll = { onEvent(ShoppingListDetailIntent.OnToggleAllSectionsClicked) },
+                        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
                     )
                 }
             }
 
-            state.sections.forEachIndexed { index, section ->
+            state.sections.forEach { section ->
                 section(
                     section = section,
-                    isFirst = index == 0,
-                    columns = columns,
                     collapsed = section.key in state.collapsedSections,
                     onEvent = onEvent,
                 )
@@ -443,7 +446,7 @@ private fun ListBody(
                         items = state.checkedItems,
                         expanded = state.checkedExpanded,
                         onEvent = onEvent,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
@@ -451,75 +454,73 @@ private fun ListBody(
     }
 }
 
-private fun LazyGridScope.section(
+/** One aisle or recipe as a bordered card: a tinted header row that toggles it, then its items. */
+private fun LazyStaggeredGridScope.section(
     section: ItemSectionUi,
-    columns: Int,
-    isFirst: Boolean,
     collapsed: Boolean,
     onEvent: (ShoppingListDetailIntent) -> Unit,
 ) {
-    item(key = "header-${section.key}", span = FullSpan) {
+    item(key = "section-${section.key}") {
         val title = when (section.kind) {
             SectionKind.Aisle, SectionKind.Recipe -> section.title.asString()
             SectionKind.NoAisle -> "No aisle"
             SectionKind.AddedByHand -> "Added by hand"
         }
-        Column(modifier = Modifier.animateItem()) {
-            if (!isFirst) {
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 4.dp),
-                )
-            }
-            // The whole header row toggles the section, so the target is far larger than the icon.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) {
-                        onEvent(ShoppingListDetailIntent.OnSectionToggled(section.key))
+        OutlinedSurface(
+            modifier = Modifier.fillMaxWidth().animateItem(),
+        ) {
+            Column(modifier = Modifier.animateContentSize()) {
+                // The whole header row toggles the section, so the target is far larger than the icon.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button) {
+                            onEvent(ShoppingListDetailIntent.OnSectionToggled(section.key))
+                        }
+                        .semantics {
+                            stateDescription = if (collapsed) "Collapsed" else "Expanded"
+                        }
+                        .padding(start = 16.dp, end = 12.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+                    )
+                    Text(
+                        text = section.items.size.toString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                        // The row already reads as "<title>, <count>, Expanded/Collapsed".
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                if (!collapsed) {
+                    section.items.forEach { item ->
+                        key(item.id) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            Box(modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
+                                ItemRow(
+                                    item = item,
+                                    onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
+                                    onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
+                                )
+                            }
+                        }
                     }
-                    .semantics {
-                        stateDescription = if (collapsed) "Collapsed" else "Expanded"
-                    }
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
-                )
-                Text(
-                    text = section.items.size.toString(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    if (collapsed) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
-                    // The row already reads as "<title>, <count>, Expanded/Collapsed".
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp),
-                )
+                }
             }
-        }
-    }
-    if (collapsed) return
-    itemsIndexed(section.items, key = { _, it -> "${section.key}-${it.id}" }) { index, item ->
-        Column(modifier = Modifier.padding(start = 16.dp, end = 4.dp).animateItem()) {
-            // Only the first row clears the section header, as the first item always did.
-            if (index >= columns) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-            }
-            ItemRow(
-                item = item,
-                onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
-                onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
-            )
         }
     }
 }

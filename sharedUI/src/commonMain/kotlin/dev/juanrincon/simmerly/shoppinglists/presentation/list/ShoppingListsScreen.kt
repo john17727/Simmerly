@@ -52,7 +52,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -252,8 +251,8 @@ internal fun ListDialogs(state: ShoppingListsState, onEvent: (ShoppingListsInten
 }
 
 /**
- * "Shopping lists" as a large title that collapses into the bar on scroll, like Recipes. Searching
- * swaps it for a regular bar holding the search field.
+ * "Shopping lists" as the design's single-row serif title with search on the right; the bar hides on
+ * scroll. Searching swaps the title for the search field.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -291,8 +290,8 @@ private fun TopBar(
             scrollBehavior = scrollBehavior,
         )
     } else {
-        LargeFlexibleTopAppBar(
-            title = { Text("Shopping lists") },
+        TopAppBar(
+            title = { Text("Shopping lists", style = MaterialTheme.typography.headlineMedium) },
             actions = {
                 IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
                     Icon(
