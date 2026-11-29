@@ -61,7 +61,7 @@ fun ProfileCompact(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.profile)) },
+                title = { Text(state.account?.name ?: stringResource(Res.string.profile)) },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -74,7 +74,7 @@ fun ProfileCompact(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         ) {
-            ProfileTop(state, onIntent)
+            ProfileTop(state, onIntent, nameInTitle = true)
             state.sections.forEach { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -107,7 +107,12 @@ fun ProfileCompact(
 
 /** Offline banner and the account block, or their loading and error stand-ins. */
 @Composable
-internal fun ProfileTop(state: ProfileState, onIntent: (ProfileIntent) -> Unit) {
+internal fun ProfileTop(
+    state: ProfileState,
+    onIntent: (ProfileIntent) -> Unit,
+    /** The phone shows the name as the app bar title, so the header leads with the username. */
+    nameInTitle: Boolean = false,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (state.status == ProfileStatus.Offline) {
             OfflineBanner(
@@ -125,7 +130,7 @@ internal fun ProfileTop(state: ProfileState, onIntent: (ProfileIntent) -> Unit) 
         }
         val account = state.account
         if (account != null && state.status != ProfileStatus.Error) {
-            AccountHeader(account)
+            AccountHeader(account, showName = !nameInTitle)
             AccountActions(
                 showInvite = state.permissions.canInvite,
                 enabled = state.isOnline,

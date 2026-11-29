@@ -111,7 +111,12 @@ fun ProfileAvatar(account: ProfileAccount, size: androidx.compose.ui.unit.Dp, mo
 }
 
 @Composable
-fun AccountHeader(account: ProfileAccount, modifier: Modifier = Modifier) {
+fun AccountHeader(
+    account: ProfileAccount,
+    modifier: Modifier = Modifier,
+    /** False when the name is already the screen's title; the username then takes its place. */
+    showName: Boolean = true,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -120,22 +125,27 @@ fun AccountHeader(account: ProfileAccount, modifier: Modifier = Modifier) {
         ProfileAvatar(account, size = 80.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = account.name,
+                text = if (showName) account.name else account.handle,
                 style = MaterialTheme.typography.headlineMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = if (account.isAdmin) {
+            val subtitle = when {
+                showName && account.isAdmin ->
                     "${account.handle} · ${stringResource(Res.string.profile_admin)}"
-                } else {
-                    account.handle
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                showName -> account.handle
+                account.isAdmin -> stringResource(Res.string.profile_admin)
+                else -> null
+            }
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (account.householdName.isNotBlank()) {
                 Surface(
                     shape = MaterialTheme.shapes.small,
