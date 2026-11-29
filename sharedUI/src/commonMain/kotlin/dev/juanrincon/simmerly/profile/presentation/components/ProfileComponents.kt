@@ -648,10 +648,12 @@ fun SubScreenHeader(
 }
 
 /**
- * A phone sub-screen: a top app bar with a back arrow and serif title that hides on scroll like the
- * other tabs' bars, and the system bar insets handled by the Scaffold.
+ * A phone sub-screen: the same large collapsing top app bar as the Profile home, with a back arrow, and the system bar insets handled by the Scaffold.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 fun SubScreenScaffold(
     title: String,
@@ -665,8 +667,8 @@ fun SubScreenScaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            androidx.compose.material3.TopAppBar(
-                title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
+            androidx.compose.material3.LargeFlexibleTopAppBar(
+                title = { Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.profile_back))
