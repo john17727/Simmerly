@@ -13,7 +13,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -45,7 +46,7 @@ import simmerly.shared.generated.resources.profile_section_about_sub
 import simmerly.shared.generated.resources.profile
 
 /** The phone layout: the account, then every section in one scrolling column. */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ProfileCompact(
     state: ProfileState,
@@ -59,8 +60,8 @@ fun ProfileCompact(
         modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.profile), style = MaterialTheme.typography.headlineMedium) },
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(Res.string.profile)) },
                 scrollBehavior = scrollBehavior,
             )
         },
