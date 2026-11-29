@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.core.presentation.supportsHaptics
@@ -70,8 +71,13 @@ fun ProfileTwoPane(
                         .verticalScroll(rememberScrollState())
                         .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
                 ) {
-                    Text(stringResource(Res.string.profile), style = MaterialTheme.typography.displaySmall)
-                    ProfileTop(state, onIntent)
+                    Text(
+                        text = state.account?.name ?: stringResource(Res.string.profile),
+                        style = MaterialTheme.typography.displaySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    ProfileTop(state, onIntent, nameInTitle = true)
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         sections.forEach { entry ->
                             SectionListItem(
