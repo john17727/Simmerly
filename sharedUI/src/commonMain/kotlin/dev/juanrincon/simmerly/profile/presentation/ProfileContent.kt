@@ -10,6 +10,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +49,7 @@ import simmerly.shared.generated.resources.*
  * detail pane. [sub] (a [ProfileRow] name) is the only navigation state, so folding or resizing
  * keeps the open screen.
  */
+@OptIn(ExperimentalSerializationApi::class)
 @Composable
 fun ProfileContent(
     modifier: Modifier = Modifier,
@@ -47,7 +58,20 @@ fun ProfileContent(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     val twoPane = isProfileTwoPane()
-    var sub by rememberSaveable { mutableStateOf<String?>(null) }
+    val backStack = rememberNavBackStack(
+        configuration = SavedStateConfiguration {
+            serializersModule = SerializersModule {
+                polymorphic(NavKey::class) { subclassesOfSealed<ProfileDestinations>() }
+            }
+        },
+        ProfileDestinations.Home,
+    )
+    val sub = (backStack.lastOrNull() as? ProfileDestinations.Sub)?.row
+    val openSub: (String) -> Unit = { row ->
+        backStack.removeAll { it is ProfileDestinations.Sub }
+        backStack.add(ProfileDestinations.Sub(row))
+    }
+    val closeSub: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
     var sectionName by rememberSaveable { mutableStateOf(ProfileSection.Device.name) }
     val uriHandler = LocalUriHandler.current
     val serverAddress = state.server?.address.orEmpty()
@@ -57,7 +81,7 @@ fun ProfileContent(
         viewModel.sideEffectFlow.collect { effect ->
             when (effect) {
                 is ProfileSideEffect.OpenRow -> {
-                    sub = effect.row.name
+                    openSub(effect.row.name)
                     if (effect.row != ProfileRow.EditProfile && effect.row != ProfileRow.Invite) {
                         sectionName = effect.row.section.name
                     }
@@ -89,16 +113,36 @@ fun ProfileContent(
                 state = state,
                 selectedSection = ProfileSection.entries.firstOrNull { it.name == sectionName }
                     ?: ProfileSection.Device,
-                onSectionSelected = { sectionName = it.name; sub = null },
+                onSectionSelected = {
+                    sectionName = it.name
+                    backStack.removeAll { key -> key is ProfileDestinations.Sub }
+                },
                 subRow = subRow,
-                onCloseSub = { sub = null },
+                onCloseSub = closeSub,
                 onIntent = onIntent,
                 onWhatsNew = onWhatsNew,
             )
-        } else if (subRow != null) {
-            ProfileSubScreen(subRow, onBack = { sub = null })
         } else {
-            ProfileCompact(state = state, onIntent = onIntent, onWhatsNew = onWhatsNew)
+            // A NavDisplay, rather than swapping composables, so the predictive back gesture
+            // shows the screen underneath.
+            NavDisplay(
+                backStack = backStack,
+                modifier = Modifier.fillMaxSize(),
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    entry<ProfileDestinations.Home> {
+                        ProfileCompact(state = state, onIntent = onIntent, onWhatsNew = onWhatsNew)
+                    }
+                    entry<ProfileDestinations.Sub> { key ->
+                        ProfileRow.entries.firstOrNull { it.name == key.row }?.let {
+                            ProfileSubScreen(it, onBack = closeSub)
+                        }
+                    }
+                },
+            )
         }
     }
 
@@ -124,7 +168,6 @@ fun ProfileContent(
 /** A full-window sub-screen on a phone. */
 @Composable
 internal fun ProfileSubScreen(row: ProfileRow, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    BackHandler(onBack = onBack)
     if (row == ProfileRow.Appearance) {
         AppearanceScreen(onBack = onBack, modifier = modifier)
     } else {
