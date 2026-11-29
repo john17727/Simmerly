@@ -99,6 +99,8 @@ struct RecipeDetailsRoot: View {
             onDelete: { model.send(RecipeDetailsIntentRequestDelete.shared) },
             onNavigateToComments: { onNavigateToComments(model.state.recipe.id) },
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
+            onToggleFavorite: { model.send(RecipeDetailsIntentToggleFavorite.shared) },
+            onSetRating: { model.send(RecipeDetailsIntentSetRating(rating: $0.map { KotlinDouble(value: $0) })) },
             onRefresh: { await model.refresh() }
         )
         .snackbar($model.snackbar)

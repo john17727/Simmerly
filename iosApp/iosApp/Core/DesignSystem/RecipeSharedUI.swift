@@ -33,6 +33,54 @@ struct TagRow: View {
     }
 }
 
+/// Port of RatingStars: five stars, filled up to the rating rounded to the nearest whole star,
+/// followed by the number. An unrated recipe still shows five empty stars.
+struct RatingStars: View {
+    let rating: Double?
+
+    var body: some View {
+        let filled = Int((rating ?? 0).rounded())
+        HStack(spacing: 0) {
+            ForEach(1...5, id: \.self) { index in
+                Image(systemName: "star.fill")
+                    .font(.system(size: 14))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(index <= filled ? SimmerlyColor.secondary : SimmerlyColor.outline)
+            }
+            if let rating {
+                Text(rating.formatted(.number.precision(.fractionLength(0...1))))
+                    .font(SimmerlyFont.bodyMedium.weight(.semibold))
+                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .padding(.leading, 6)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(rating.map { "Rated \($0.formatted(.number.precision(.fractionLength(0...1)))) out of 5" } ?? "Not rated")
+    }
+}
+
+/// Port of RecipeLimitedMetaRow: stars plus the total time, as shown on a list card.
+struct RecipeLimitedMetaRow: View {
+    let rating: Double?
+    let totalTime: String?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            RatingStars(rating: rating)
+            if let totalTime {
+                HStack(spacing: 4) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 14))
+                        .foregroundStyle(SimmerlyColor.primary)
+                    Text(totalTime)
+                        .font(SimmerlyFont.bodySmall)
+                        .foregroundStyle(SimmerlyColor.onSurface)
+                }
+            }
+        }
+    }
+}
+
 struct RecipeMetaRow: View {
     let rating: Double?
     let totalTime: String?
@@ -71,6 +119,275 @@ private struct MetaItem: View {
                 .font(SimmerlyFont.bodySmall)
         }
     }
+}
+
+// MARK: - Details: rating, times, categories and tags
+
+/// Port of RatingChip: a pill with five stars, the value (or "Rate") and a chevron. Tapping opens
+/// the rate sheet.
+struct RatingPill: View {
+    let rating: Double?
+    let action: () -> Void
+
+    var body: some View {
+        let filled = Int((rating ?? 0).rounded()).clamped(to: 0...5)
+        Button(action: action) {
+            HStack(spacing: 8) {
+                HStack(spacing: 2) {
+                    ForEach(1...5, id: \.self) { index in
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 17))
+                            .foregroundStyle(index <= filled ? SimmerlyColor.secondary : SimmerlyColor.outline)
+                    }
+                }
+                if let rating {
+                    Text(rating.formatted(.number.precision(.fractionLength(1))))
+                        .font(SimmerlyFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                } else {
+                    Text("Rate")
+                        .font(SimmerlyFont.labelLarge)
+                        .foregroundStyle(SimmerlyColor.secondary)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(rating == nil ? SimmerlyColor.secondary : SimmerlyColor.onSurfaceVariant)
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .frame(height: 36)
+            .background(SimmerlyColor.surfaceContainer, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            rating.map { "Your rating: \(Int($0.rounded())) out of 5. Change rating" } ?? "Not rated yet. Rate this recipe"
+        )
+    }
+}
+
+/// Port of RatingInput, used where there is room for it (iPad): five tappable stars; tapping the
+/// star that matches the current rating clears it.
+struct RatingInput: View {
+    let rating: Double?
+    let onChange: (Double?) -> Void
+
+    var body: some View {
+        let current = Int((rating ?? 0).rounded())
+        HStack(spacing: 0) {
+            ForEach(1...5, id: \.self) { index in
+                Button {
+                    onChange(index == current ? nil : Double(index))
+                } label: {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(index <= current ? SimmerlyColor.secondary : SimmerlyColor.outline)
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(index == 1 ? "1 star" : "\(index) stars")
+            }
+            if let rating {
+                Text(rating.formatted(.number.precision(.fractionLength(0...1))))
+                    .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                    .padding(.leading, 8)
+            }
+            Text(rating == nil ? "Not rated yet" : "Your rating")
+                .font(SimmerlyFont.bodyMedium)
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .padding(.leading, 8)
+        }
+    }
+}
+
+/// Port of RecipeTimes' compact form: icon + value for Total, Prep and Cook.
+struct RecipeTimesInline: View {
+    let totalTime: String?
+    let prepTime: String?
+    let cookTime: String?
+
+    var body: some View {
+        HStack(spacing: 14) {
+            item("timer", "Total time", totalTime)
+            item("fork.knife", "Prep time", prepTime)
+            item("flame", "Cook time", cookTime)
+        }
+    }
+
+    @ViewBuilder
+    private func item(_ icon: String, _ label: String, _ value: String?) -> some View {
+        if let value {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 15))
+                    .foregroundStyle(SimmerlyColor.primary)
+                Text(value)
+                    .font(SimmerlyFont.labelLarge)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label) \(value)")
+        }
+    }
+}
+
+/// Port of RecipeTimes' block form for wide layouts: a bordered row of Total / Prep / Cook cells.
+struct RecipeTimesBlock: View {
+    let totalTime: String?
+    let prepTime: String?
+    let cookTime: String?
+
+    var body: some View {
+        let cells: [(String, String, String, Bool)] = [
+            ("timer", "Total", totalTime, true),
+            ("fork.knife", "Prep", prepTime, false),
+            ("flame", "Cook", cookTime, false),
+        ].compactMap { icon, label, value, highlight in
+            value.map { (icon, label, $0, highlight) }
+        }
+        if !cells.isEmpty {
+            HStack(spacing: 0) {
+                ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(cell.1, systemImage: cell.0)
+                            .font(SimmerlyFont.labelMedium)
+                            .foregroundStyle(cell.3 ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+                        Text(cell.2)
+                            .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(cell.3 ? SimmerlyColor.primaryContainer.opacity(0.4) : Color.clear)
+                    .overlay(alignment: .leading) {
+                        if index > 0 { Rectangle().fill(SimmerlyColor.outlineVariant).frame(width: 1) }
+                    }
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        }
+    }
+}
+
+enum CategoryTagChipKind { case category, tag, more }
+
+/// Port of CategoryTagChip: category = primaryContainer, tag = tertiaryContainer with a border,
+/// more = a plain "+N".
+struct CategoryTagChip: View {
+    let text: String
+    let kind: CategoryTagChipKind
+    var height: CGFloat = 28
+    var font: Font = SimmerlyFont.labelMedium
+    var horizontalPadding: CGFloat = 10
+
+    var body: some View {
+        Text(text)
+            .font(font.weight(.medium))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, horizontalPadding)
+            .frame(height: height)
+            .background(background, in: RoundedRectangle(cornerRadius: 8))
+            .overlay {
+                if kind == .tag {
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1)
+                }
+            }
+    }
+
+    private var foreground: Color {
+        switch kind {
+        case .category: SimmerlyColor.onPrimaryContainer
+        case .tag: SimmerlyColor.onTertiaryContainer
+        case .more: SimmerlyColor.onSurfaceVariant
+        }
+    }
+
+    private var background: Color {
+        switch kind {
+        case .category: SimmerlyColor.primaryContainer
+        case .tag: SimmerlyColor.tertiaryContainer
+        case .more: SimmerlyColor.surface
+        }
+    }
+}
+
+/// Port of HeroCategoryTagChips: the first category, the first tag and "+N" for the rest (the
+/// first two tags when there is no category). The whole group is one button.
+struct HeroCategoryTagChips: View {
+    let categories: [Shared.Category]
+    let tags: [Tag]
+    let onTap: () -> Void
+
+    var body: some View {
+        let shownCategories = Array(categories.prefix(1))
+        let shownTags = Array(tags.prefix(shownCategories.isEmpty ? 2 : 1))
+        let hidden = categories.count + tags.count - shownCategories.count - shownTags.count
+        if !shownCategories.isEmpty || !shownTags.isEmpty {
+            Button(action: onTap) {
+                HStack(spacing: 6) {
+                    ForEach(shownCategories, id: \.id) { CategoryTagChip(text: $0.name, kind: .category) }
+                    ForEach(shownTags, id: \.id) { CategoryTagChip(text: $0.name, kind: .tag) }
+                    if hidden > 0 { CategoryTagChip(text: "+\(hidden)", kind: .more) }
+                }
+                .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
+                .padding(4)
+                .frame(minHeight: 44, alignment: .bottom)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                "Categories and tags: "
+                    + (shownCategories.map(\.name) + shownTags.map(\.name)).joined(separator: ", ")
+                    + (hidden > 0 ? ", and \(hidden) more" : "")
+            )
+            .accessibilityHint("Show all categories and tags")
+        }
+    }
+}
+
+/// Port of CategoriesAndTags: labelled rows of chips, for the wide summary.
+struct CategoriesAndTagsRows: View {
+    let categories: [Shared.Category]
+    let tags: [Tag]
+
+    var body: some View {
+        if !categories.isEmpty || !tags.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Divider().overlay(SimmerlyColor.outlineVariant)
+                if !categories.isEmpty {
+                    row(categories.count == 1 ? "Category" : "Categories") {
+                        ForEach(categories, id: \.id) {
+                            CategoryTagChip(text: $0.name, kind: .category, height: 32, font: SimmerlyFont.labelLarge, horizontalPadding: 12)
+                        }
+                    }
+                }
+                if !tags.isEmpty {
+                    row("Tags") {
+                        ForEach(tags, id: \.id) {
+                            CategoryTagChip(text: $0.name, kind: .tag, height: 32, font: SimmerlyFont.labelLarge, horizontalPadding: 12)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func row<Chips: View>(_ title: LocalizedStringKey, @ViewBuilder chips: () -> Chips) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(title)
+                .font(SimmerlyFont.labelMedium)
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .frame(width: 80, alignment: .leading)
+                .padding(.top, 8)
+            FlowLayout(spacing: 8) { chips() }
+        }
+    }
+}
+
+extension Comparable {
+    fileprivate func clamped(to range: ClosedRange<Self>) -> Self { min(max(self, range.lowerBound), range.upperBound) }
 }
 
 /// Minimal flow layout for tag chips — SwiftUI has no built-in wrap-on-overflow HStack.

@@ -37,15 +37,18 @@ class RecipeListSyncerTest {
 
     private var status = HttpStatusCode.OK
     private var body = page()
+    private var ratingsStatus = HttpStatusCode.OK
+    private var ratingsBody = """{"ratings": []}"""
 
     @BeforeTest
     fun setUp() {
         db = buildTestDatabase()
         freshness = Freshness(db.cacheMetadataDao())
-        val engine = MockEngine {
+        val engine = MockEngine { request ->
+            val isRatings = request.url.encodedPath.endsWith("/users/self/ratings")
             respond(
-                content = body,
-                status = status,
+                content = if (isRatings) ratingsBody else body,
+                status = if (isRatings) ratingsStatus else status,
                 headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
             )
         }
@@ -125,6 +128,52 @@ class RecipeListSyncerTest {
         syncer.sync(null)
         assertThat(syncer.hasSynced()).isTrue()
         assertThat(syncer.nextCursor()).isEqualTo("recipes?page=2")
+    }
+
+    // endregion
+
+    // region favorites and ratings
+
+    @Test
+    fun refreshStoresTheUsersFavoritesAndRatingsFromTheServer() = runTest {
+        ratingsBody = """{"ratings": [
+            {"recipeId": "a", "rating": 4.0, "isFavorite": true},
+            {"recipeId": "b", "rating": null, "isFavorite": false}
+        ]}"""
+        body = page(recipe("a"), recipe("b"))
+        syncer.sync(null)
+        val stored = db.userRecipePreferenceDao().getAll()
+        assertThat(stored.map { it.recipeId }).isEqualTo(listOf("a"))
+        assertThat(stored.single().isFavorite).isTrue()
+        assertThat(stored.single().rating).isEqualTo(4.0)
+    }
+
+    @Test
+    fun refreshDropsFavoritesTheServerNoLongerHas() = runTest {
+        ratingsBody = """{"ratings": [{"recipeId": "a", "rating": null, "isFavorite": true}]}"""
+        syncer.sync(null)
+        ratingsBody = """{"ratings": []}"""
+        syncer.sync(null)
+        assertThat(db.userRecipePreferenceDao().getAll()).isEqualTo(emptyList())
+    }
+
+    @Test
+    fun refreshKeepsCachedPreferencesWhenTheRatingsRequestFails() = runTest {
+        ratingsBody = """{"ratings": [{"recipeId": "a", "rating": null, "isFavorite": true}]}"""
+        syncer.sync(null)
+        ratingsStatus = HttpStatusCode.InternalServerError
+        val result = syncer.sync(null)
+        assertThat(result.isRight()).isTrue()
+        assertThat(db.userRecipePreferenceDao().getAll().map { it.recipeId }).isEqualTo(listOf("a"))
+    }
+
+    @Test
+    fun appendDoesNotTouchPreferences() = runTest {
+        ratingsBody = """{"ratings": [{"recipeId": "a", "rating": null, "isFavorite": true}]}"""
+        syncer.sync(null)
+        ratingsBody = """{"ratings": []}"""
+        syncer.sync("recipes?page=2")
+        assertThat(db.userRecipePreferenceDao().getAll().map { it.recipeId }).isEqualTo(listOf("a"))
     }
 
     // endregion

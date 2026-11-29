@@ -9,6 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.CommentDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeTimelineEventOutDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.UserRatingsDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.NewCommentDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipeLastMadeDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipePatchDto
@@ -77,6 +78,10 @@ class RecipeNetworkClient(private val client: HttpClient) {
             setBody(UserRatingUpdateDto(rating))
         }
     }
+
+    /** `GET /api/users/self/ratings`: every recipe the user has rated or favorited. */
+    suspend fun getSelfRatings(): Either<DataError.NetworkError<Unit>, UserRatingsDto> =
+        arrowNetworkHandler { client.get("/api/users/self/ratings") }
 
     /** `POST /api/users/{id}/favorites/{slug}`. The response body is unused, so it goes through the
      * no-content path like [setRating]. */

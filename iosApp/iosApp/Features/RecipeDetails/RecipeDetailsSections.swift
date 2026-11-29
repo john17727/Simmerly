@@ -5,6 +5,7 @@ import Shared
 
 struct IngredientsSection: View {
     let recipe: RecipeDetailUi
+    var columns = 1
     let onAddServing: () -> Void
     let onRemoveServing: () -> Void
     let onAddToList: () -> Void
@@ -12,38 +13,35 @@ struct IngredientsSection: View {
     var body: some View {
         SectionCard {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Ingredients")
-                    .font(SimmerlyFont.headlineSmall)
+                HStack(spacing: 12) {
+                    Text("Ingredients")
+                        .font(SimmerlyFont.headlineSmall)
+                    Spacer(minLength: 0)
+                    StepperPill(
+                        label: recipe.formattedServings,
+                        showButtons: recipe.isParsed,
+                        canDecrease: recipe.servings > 1,
+                        onDecrease: onRemoveServing,
+                        onIncrease: onAddServing
+                    )
+                }
 
-                HStack {
-                    Text(recipe.formattedServings)
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-                    Spacer()
-                    if recipe.isParsed {
-                        HStack(spacing: 4) {
-                            ServingStepperButton(
-                                systemImage: "minus",
-                                label: "Fewer servings",
-                                action: onRemoveServing
-                            )
-                            .disabled(recipe.servings <= 1)
-                            ServingStepperButton(
-                                systemImage: "plus",
-                                label: "More servings",
-                                action: onAddServing
-                            )
+                let rows = stride(from: 0, to: recipe.ingredients.count, by: columns).map {
+                    Array(recipe.ingredients[$0..<min($0 + columns, recipe.ingredients.count)])
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        HStack(alignment: .top, spacing: 24) {
+                            ForEach(row, id: \.referenceId) { ingredient in
+                                IngredientEntry(ingredient: ingredient)
+                            }
+                            ForEach(0..<(columns - row.count), id: \.self) { _ in
+                                Color.clear.frame(maxWidth: .infinity)
+                            }
                         }
                     }
                 }
                 .padding(.top, 12)
-
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(recipe.ingredients, id: \.referenceId) { ingredient in
-                        IngredientEntry(ingredient: ingredient)
-                    }
-                }
-                .padding(.top, 16)
 
                 if !recipe.tools.isEmpty {
                     Text("Tools")
@@ -58,15 +56,15 @@ struct IngredientsSection: View {
 
                 Button(action: onAddToList) {
                     HStack(spacing: 8) {
-                        Image(systemName: "list.bullet.rectangle")
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Image(systemName: "cart.badge.plus")
+                            .font(.system(size: 17))
                         Text("Add to shopping list")
                             .font(SimmerlyFont.titleSmall)
-                            .foregroundStyle(SimmerlyColor.onSurface)
                     }
+                    .foregroundStyle(SimmerlyColor.onSurface)
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .overlay(
-                        Capsule().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1)
+                        Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1)
                     )
                 }
                 .buttonStyle(.plain)
@@ -76,20 +74,42 @@ struct IngredientsSection: View {
     }
 }
 
-private struct ServingStepperButton: View {
-    let systemImage: String
+/// Port of StepperPill: a rounded track holding a minus button, the label and a plus button. With
+/// `showButtons` off (an unparsed recipe can't be scaled) only the label shows.
+struct StepperPill: View {
     let label: String
-    let action: () -> Void
+    var showButtons = true
+    var canDecrease = true
+    let onDecrease: () -> Void
+    let onIncrease: () -> Void
 
     var body: some View {
+        HStack(spacing: 2) {
+            if showButtons {
+                button("minus", "Fewer servings", enabled: canDecrease, action: onDecrease)
+            }
+            Text(label)
+                .font(SimmerlyFont.labelLarge.weight(.semibold))
+                .frame(minWidth: showButtons ? 76 : 0)
+                .padding(.horizontal, showButtons ? 0 : 12)
+            if showButtons {
+                button("plus", "More servings", enabled: true, action: onIncrease)
+            }
+        }
+        .padding(2)
+        .background(SimmerlyColor.surfaceContainer, in: Capsule())
+    }
+
+    private func button(_ icon: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 15, weight: .medium))
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(SimmerlyColor.onSurface.opacity(enabled ? 1 : 0.38))
                 .frame(width: 32, height: 32)
-                .overlay(Circle().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                .background(SimmerlyColor.surface, in: Circle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .disabled(!enabled)
         .accessibilityLabel(label)
     }
 }
@@ -125,12 +145,15 @@ private struct IngredientEntry: View {
             }
             .padding(.vertical, 9)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 struct InstructionsSection: View {
     let instructions: [InstructionUi]
     let ingredients: [IngredientUi]
+    /// Wide layouts put step photos in a column beside the text, as Android does.
+    var imagesOnSide = false
 
     private var ingredientsById: [String: IngredientUi] {
         Dictionary(uniqueKeysWithValues: ingredients.map { ($0.referenceId, $0) })
@@ -146,7 +169,8 @@ struct InstructionsSection: View {
                     InstructionEntry(
                         stepNumber: index + 1,
                         instruction: instruction,
-                        ingredients: instruction.ingredientIds.compactMap { ingredientsById[$0] }
+                        ingredients: instruction.ingredientIds.compactMap { ingredientsById[$0] },
+                        imagesOnSide: imagesOnSide
                     )
                     // Only the first step clears the heading; the rest butt up against the
                     // divider that closes the step above them.
@@ -161,6 +185,7 @@ private struct InstructionEntry: View {
     let stepNumber: Int
     let instruction: InstructionUi
     let ingredients: [IngredientUi]
+    let imagesOnSide: Bool
 
     /// Step photos are cropped to a consistent band rather than each taking whatever height its
     /// aspect ratio implies, matching the design.
@@ -193,30 +218,48 @@ private struct InstructionEntry: View {
                         }
                     }
 
-                    MarkdownText(markdown: instruction.text)
-                        .font(SimmerlyFont.bodyLarge)
-
-                    ForEach(instruction.images, id: \.self) { image in
-                        // The image goes in an overlay over a fixed-size spacer rather than
-                        // being sized directly: `.aspectRatio(.fill)` reports whatever width it
-                        // needs to cover the height, and `.frame(maxWidth: .infinity)` does not
-                        // clamp that, so sizing it directly widens the whole card off-screen.
-                        Color.clear
-                            .frame(maxWidth: .infinity)
-                            .frame(height: Self.imageHeight)
-                            .overlay {
-                                RemoteImage(url: image) {
-                                    Rectangle().fill(SimmerlyColor.surfaceContainer)
-                                }
-                                .aspectRatio(contentMode: .fill)
-                            }
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    if imagesOnSide && !instruction.images.isEmpty {
+                        HStack(alignment: .top, spacing: 20) {
+                            stepText
+                            VStack(spacing: 12) { stepImages }
+                                .frame(width: 240)
+                        }
+                    } else {
+                        stepText
+                        stepImages
                     }
                 }
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 20)
         }
+    }
+
+    private var stepText: some View {
+        MarkdownText(markdown: instruction.text)
+            .font(SimmerlyFont.bodyLarge)
+            .lineSpacing(3)
+            .frame(maxWidth: 640, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var stepImages: some View {
+        ForEach(instruction.images, id: \.self) { image in
+                                // The image goes in an overlay over a fixed-size spacer rather than
+                                // being sized directly: `.aspectRatio(.fill)` reports whatever width it
+                                // needs to cover the height, and `.frame(maxWidth: .infinity)` does not
+                                // clamp that, so sizing it directly widens the whole card off-screen.
+                                Color.clear
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: Self.imageHeight)
+                                    .overlay {
+                                        RemoteImage(url: image) {
+                                            Rectangle().fill(SimmerlyColor.surfaceContainer)
+                                        }
+                                        .aspectRatio(contentMode: .fill)
+                                    }
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
     }
 }
 
@@ -241,6 +284,7 @@ private struct IngredientChip: View {
 
 struct NotesSection: View {
     let notes: [Note]
+    var columns = 1
 
     var body: some View {
         SectionCard {
@@ -248,15 +292,26 @@ struct NotesSection: View {
                 Text("Notes")
                     .font(SimmerlyFont.headlineSmall)
 
-                ForEach(notes, id: \.id) { note in
-                    VStack(alignment: .leading, spacing: 6) {
-                        if !note.title.isEmpty {
-                            Text(note.title)
-                                .font(SimmerlyFont.titleLarge)
-                                .foregroundStyle(SimmerlyColor.secondary)
+                let rows = stride(from: 0, to: notes.count, by: columns).map {
+                    Array(notes[$0..<min($0 + columns, notes.count)])
+                }
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack(alignment: .top, spacing: 24) {
+                        ForEach(row, id: \.id) { note in
+                            VStack(alignment: .leading, spacing: 6) {
+                                if !note.title.isEmpty {
+                                    Text(note.title)
+                                        .font(SimmerlyFont.titleLarge)
+                                        .foregroundStyle(SimmerlyColor.secondary)
+                                }
+                                Text(note.text)
+                                    .font(SimmerlyFont.bodyMedium)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        Text(note.text)
-                            .font(SimmerlyFont.bodyMedium)
+                        ForEach(0..<(columns - row.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity)
+                        }
                     }
                 }
             }
@@ -266,32 +321,87 @@ struct NotesSection: View {
 
 struct NutritionSection: View {
     let nutrition: NutritionUi
+    /// Headline-fact tiles per row: 2 on a phone, 4 on wider layouts.
+    var tileColumns = 2
+
+    /// Headline facts shown as tiles: full label to the short form shown.
+    private static let tileLabels = [
+        ("Calories", "Cal"), ("Protein", "Protein"), ("Carbohydrates", "Carbs"), ("Fat", "Fat"),
+    ]
 
     var body: some View {
+        let entries = nutrition.entries
+        let tiles: [(String, String)] = Self.tileLabels.compactMap { label, short in
+            entries.first { $0.label == label }.map { (short, Self.abbreviateUnit($0.value)) }
+        }
+        let rest = entries.filter { entry in !Self.tileLabels.contains { $0.0 == entry.label } }
         SectionCard {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 Text("Nutrition")
                     .font(SimmerlyFont.titleLarge)
-                    .padding(.bottom, 12)
 
-                // The label list and its order live in NutritionUi.kt so both platforms render the
-                // same facts; this used to be a second copy that had to be kept in step by hand.
-                ForEach(nutrition.entries, id: \.label) { entry in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Divider().overlay(SimmerlyColor.surfaceContainer)
-                        HStack {
-                            Text(entry.label)
-                                .font(SimmerlyFont.bodySmall)
-                            Spacer()
-                            Text(entry.value)
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                ForEach(Array(chunks(tiles, size: tileColumns).enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 12) {
+                        ForEach(row, id: \.0) { short, value in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(short)
+                                    .font(SimmerlyFont.bodySmall)
+                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                Text(value)
+                                    .font(SimmerlyFont.headlineMedium)
+                                    .minimumScaleFactor(0.7)
+                                    .lineLimit(1)
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
                         }
-                        .padding(.vertical, 7)
+                        ForEach(0..<(tileColumns - row.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity)
+                        }
                     }
                 }
+
+                // The remaining facts as a two-column list. The label list and its order live in
+                // NutritionUi.kt so both platforms render the same facts.
+                ForEach(Array(chunks(rest, size: 2).enumerated()), id: \.offset) { _, row in
+                    HStack(alignment: .top, spacing: 24) {
+                        ForEach(row, id: \.label) { entry in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Divider().overlay(SimmerlyColor.surfaceContainer)
+                                HStack {
+                                    Text(entry.label)
+                                        .font(SimmerlyFont.bodySmall)
+                                    Spacer()
+                                    Text(entry.value)
+                                        .font(SimmerlyFont.bodySmall)
+                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                }
+                                .padding(.vertical, 7)
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                        ForEach(0..<(2 - row.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+                .padding(.top, -4)
             }
         }
+    }
+
+    private func chunks<T>(_ items: [T], size: Int) -> [[T]] {
+        stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
+    }
+
+    /// "30 grams" -> "30g", "400 milligrams" -> "400mg", "620 calories" -> "620 kcal".
+    private static func abbreviateUnit(_ value: String) -> String {
+        value
+            .replacingOccurrences(of: #"\s*milligrams?\b"#, with: "mg", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"\s*grams?\b"#, with: "g", options: [.regularExpression, .caseInsensitive])
+            .replacingOccurrences(of: #"\s*(kilocalories|calories)\b"#, with: " kcal", options: [.regularExpression, .caseInsensitive])
     }
 }
 

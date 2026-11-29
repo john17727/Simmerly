@@ -3,6 +3,9 @@ import SwiftUI
 
 struct RecipeCard: View {
     let recipe: RecipeSummary
+    var selected = false
+    /// Nil leaves the heart out, for lists that don't support favoriting.
+    var onFavoriteToggled: ((Bool) -> Void)? = nil
     let onTap: () -> Void
 
     var body: some View {
@@ -25,10 +28,11 @@ struct RecipeCard: View {
                         .foregroundStyle(SimmerlyColor.onSurface)
                         .multilineTextAlignment(.leading)
 
-                    RecipeMetaRow(rating: recipe.rating?.doubleValue, totalTime: recipe.totalTime, prepTime: nil, cookTime: nil)
+                    RecipeLimitedMetaRow(rating: recipe.rating?.doubleValue, totalTime: recipe.totalTime)
 
                     TagRow(tags: recipe.tags)
                 }
+                .padding(.trailing, onFavoriteToggled == nil ? 0 : 32)
 
                 Spacer(minLength: 0)
             }
@@ -37,35 +41,51 @@ struct RecipeCard: View {
         }
         .buttonStyle(.plain)
         .background(
-            SimmerlyColor.surface,
+            selected ? SimmerlyColor.secondaryContainer.opacity(0.4) : SimmerlyColor.surfaceContainerLow,
             in: RoundedRectangle(cornerRadius: 12)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12).strokeBorder(
-                SimmerlyColor.outlineVariant,
+                selected ? SimmerlyColor.primary : SimmerlyColor.outlineVariant,
                 lineWidth: 1
             )
         )
+        .overlay(alignment: .topTrailing) {
+            if let onFavoriteToggled {
+                Button { onFavoriteToggled(!recipe.isFavorite) } label: {
+                    Image(systemName: recipe.isFavorite ? "heart.fill" : "heart")
+                        .font(.system(size: 20))
+                        .foregroundStyle(recipe.isFavorite ? SimmerlyColor.secondary : SimmerlyColor.onSurfaceVariant)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 2)
+                .padding(.trailing, 2)
+                .accessibilityLabel(recipe.isFavorite ? "Remove from favorites" : "Add to favorites")
+            }
+        }
     }
 }
 
 struct RecipeCardSkeleton: View {
     var body: some View {
         HStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(SimmerlyColor.surfaceContainer)
+            ShimmerFill()
                 .frame(width: 100, height: 100)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 8) {
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(SimmerlyColor.surfaceContainer)
+                ShimmerFill()
                     .frame(height: 18)
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(SimmerlyColor.surfaceContainer)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                ShimmerFill()
                     .frame(width: 80, height: 14)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
             }
         }
         .padding(10)
-        .redacted(reason: .placeholder)
+        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityHidden(true)
     }
 }
 
