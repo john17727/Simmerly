@@ -134,7 +134,7 @@ private struct IngredientEntry: View {
                     .frame(width: Self.quantityWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(ingredient.formattedDisplay)
-                        .font(SimmerlyFont.bodyMedium)
+                        .font(SimmerlyFont.recipeBodyMedium)
                     if let note = ingredient.note, !note.isEmpty {
                         Text(note)
                             .font(SimmerlyFont.bodySmall)
@@ -237,7 +237,7 @@ private struct InstructionEntry: View {
 
     private var stepText: some View {
         MarkdownText(markdown: instruction.text)
-            .font(SimmerlyFont.bodyLarge)
+            .font(SimmerlyFont.recipeBodyLarge)
             .lineSpacing(3)
             .frame(maxWidth: 640, alignment: .leading)
     }

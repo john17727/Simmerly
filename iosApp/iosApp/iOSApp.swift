@@ -9,8 +9,7 @@ struct iOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .tint(SimmerlyColor.primary)
+            ThemedRoot { RootView() }
         }
     }
 }

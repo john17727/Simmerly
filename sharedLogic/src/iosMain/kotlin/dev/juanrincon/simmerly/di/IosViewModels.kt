@@ -3,6 +3,8 @@ package dev.juanrincon.simmerly.di
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
+import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
+import dev.juanrincon.simmerly.profile.presentation.ProfileScreenViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanAddViewModel
@@ -58,6 +60,10 @@ object SimmerlyViewModels {
     fun authNavigation(): AuthNavigationViewModel = track(simmerlyKoin.koin.get())
 
     fun profile(): ProfileViewModel = track(simmerlyKoin.koin.get())
+
+    fun profileScreen(): ProfileScreenViewModel = track(simmerlyKoin.koin.get())
+
+    fun appearance(): AppearanceViewModel = track(simmerlyKoin.koin.get())
 
     fun initialLoad(): InitialLoadViewModel = track(simmerlyKoin.koin.get())
 

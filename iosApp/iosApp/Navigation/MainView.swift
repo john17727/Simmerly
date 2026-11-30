@@ -21,8 +21,7 @@ final class ProfileTabModel {
     }
 }
 
-/// Tab shell, mirroring navigation/app/AppContent.kt. Recipes and Shopping List have real content;
-/// Meal Plan and Profile are stubs on the Compose side too.
+/// Tab shell, mirroring navigation/app/AppContent.kt.
 struct MainView: View {
     @State private var model = ProfileTabModel()
     @State private var accessory = TabAccessoryModel()
@@ -56,7 +55,7 @@ struct MainView: View {
                             onOpenMealPlan: openMealPlan
                         )
                     case .profile:
-                        Text(model.user?.name ?? tab.title)
+                        ProfileTabView()
                     }
                 }
             }
