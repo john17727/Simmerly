@@ -27,15 +27,15 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.UnfoldLess
 import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -145,31 +145,36 @@ internal fun SectionsControl(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun GroupingToggle(
     selected: ItemGrouping,
     onSelected: (ItemGrouping) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
-        ItemGrouping.entries.forEachIndexed { index, grouping ->
-            SegmentedButton(
-                selected = grouping == selected,
-                onClick = { onSelected(grouping) },
-                shape = SegmentedButtonDefaults.itemShape(index, ItemGrouping.entries.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-                label = {
-                    Text(
-                        when (grouping) {
-                            ItemGrouping.ByAisle -> "By aisle"
-                            ItemGrouping.ByRecipe -> "By recipe"
-                        }
-                    )
+    val options = ItemGrouping.entries
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        options.forEachIndexed { index, grouping ->
+            ToggleButton(
+                checked = grouping == selected,
+                onCheckedChange = { onSelected(grouping) },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-            )
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    when (grouping) {
+                        ItemGrouping.ByAisle -> "By aisle"
+                        ItemGrouping.ByRecipe -> "By recipe"
+                    }
+                )
+            }
         }
     }
 }
