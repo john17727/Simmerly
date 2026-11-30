@@ -231,9 +231,17 @@ fun CommentDto.toEntity() = CommentEntity(
 
 fun UserDto.toEntity() = UserEntity(
     id = id,
-    username = username,
+    username = username?.takeIf { it.isNotBlank() } ?: email,
     admin = admin,
-    fullName = fullName
+    fullName = fullName.orEmpty(),
+    email = email,
+    authMethod = authMethod,
+    groupName = group,
+    householdName = household,
+    canInvite = canInvite,
+    canManage = canManage,
+    canManageHousehold = canManageHousehold,
+    canOrganize = canOrganize,
 )
 /**
  * Mealie's list and detail responses often leave the human-readable time strings null and only

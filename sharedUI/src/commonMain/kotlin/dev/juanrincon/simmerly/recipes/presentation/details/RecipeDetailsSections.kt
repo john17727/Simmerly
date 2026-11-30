@@ -53,6 +53,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailU
 import dev.juanrincon.simmerly.recipes.presentation.details.models.entries
 import dev.juanrincon.simmerly.recipes.presentation.shared.IngredientChipRow
 import dev.juanrincon.simmerly.theme.Simmerly
+import dev.juanrincon.simmerly.theme.scaledForRecipe
 
 /** Inner padding shared by the sections that sit inside a card on every layout. */
 private val SECTION_PADDING = 20.dp
@@ -164,7 +165,7 @@ private fun IngredientEntry(
                 modifier = Modifier.width(INGREDIENT_QUANTITY_WIDTH)
             )
             Column {
-                Text(ingredient.formattedDisplay, style = MaterialTheme.typography.bodyMedium)
+                Text(ingredient.formattedDisplay, style = MaterialTheme.typography.bodyMedium.scaledForRecipe())
                 ingredient.note?.let { note ->
                     Text(
                         note,
@@ -260,7 +261,7 @@ private fun InstructionEntry(
                     // us off the experimental `style` parameter while still applying DM Sans and the
                     // design's 16/27 step metrics.
                     ProvideTextStyle(
-                        MaterialTheme.typography.bodyLarge.copy(lineHeight = 27.sp)
+                        MaterialTheme.typography.bodyLarge.copy(lineHeight = 27.sp).scaledForRecipe()
                     ) {
                         RichText(
                             state = richTextState,

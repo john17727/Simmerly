@@ -26,6 +26,17 @@ fun isTwoPaneWidth(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
 fun isMediumWidthOrWider(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
     .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
+/** Window width from which Profile shows its section list beside the selected section. */
+const val PROFILE_TWO_PANE_MIN_WIDTH_DP = 600
+
+/**
+ * Whether Profile uses its master-detail layout. Unlike the list-detail screens this starts at
+ * Medium width, so an unfolded foldable gets the foldable design; the rail stays beside it.
+ */
+@Composable
+fun isProfileTwoPane(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
+    .isWidthAtLeastBreakpoint(PROFILE_TWO_PANE_MIN_WIDTH_DP)
+
 /**
  * The default [PaneScaffoldDirective] without a gutter between panes, held to a single pane until
  * [TWO_PANE_MIN_WIDTH_DP] so a list-detail scene and the screens inside it always switch layout at

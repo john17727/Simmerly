@@ -1,5 +1,9 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.juanrincon.simmerly.settings.domain.SettingsRepository
+import kotlinx.coroutines.flow.map
+import org.koin.compose.koinInject
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -46,6 +50,12 @@ fun CookModeScreen(
         }
     }
 
+    // The "Keep screen on while cooking" setting from Profile.
+    val keepScreenOn by koinInject<SettingsRepository>().observe()
+        .map { it.keepScreenOn }
+        .collectAsStateWithLifecycle(initialValue = true)
+    if (keepScreenOn) KeepScreenOn()
+
     Content(state = state, onEvent = viewModel::onEvent, onExit = onExit, modifier = modifier)
 }
 
@@ -56,8 +66,6 @@ private fun Content(
     onExit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    KeepScreenOn()
-
     val isExpanded = isTwoPaneWidth()
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {

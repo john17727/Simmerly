@@ -35,6 +35,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.recipes.domain.model.Tool
 import dev.juanrincon.simmerly.recipes.domain.model.Unit
 import dev.juanrincon.simmerly.recipes.domain.model.User
+import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
 
 fun RecipeEntity.toDomain(host: String?): RecipeSummary = RecipeSummary(
     id = id,
@@ -215,7 +216,17 @@ fun UserEntity.toDomain(host: String?): User = User(
     username = username,
     admin = admin,
     fullName = fullName,
-    image = createUserImageUrl(host, id)
+    image = createUserImageUrl(host, id),
+    email = email,
+    authMethod = authMethod,
+    groupName = groupName,
+    householdName = householdName,
+    permissions = UserPermissions(
+        canInvite = canInvite,
+        canManage = canManage,
+        canManageHousehold = canManageHousehold,
+        canOrganize = canOrganize,
+    ),
 )
 
 fun RecipeDetail.toEntityWithRelations(): RecipeDetailWithRelations = RecipeDetailWithRelations(

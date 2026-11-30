@@ -16,6 +16,7 @@ object CacheKeys {
     const val REFERENCE_TOOLS = "reference_data:tools"
     const val REFERENCE_UNITS = "reference_data:units"
     const val SHOPPING_LISTS = "shopping_lists"
+    const val PROFILE = "profile"
     fun recipeDetail(id: String) = "recipe_detail:$id"
     fun recipeTimeline(id: String) = "recipe_timeline:$id"
     fun mealPlan(start: String, end: String) = "meal_plan:$start:$end"

@@ -1,0 +1,64 @@
+package dev.juanrincon.simmerly.settings.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
+import dev.juanrincon.simmerly.settings.domain.SettingsRepository
+import dev.juanrincon.simmerly.settings.domain.ThemeMode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+
+/** Device-only settings in the shared preferences DataStore. Survives sign-out on purpose. */
+class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : SettingsRepository {
+
+    private val themeMode = stringPreferencesKey("settings_theme_mode")
+    private val pureBlack = booleanPreferencesKey("settings_pure_black")
+    private val dynamicColor = booleanPreferencesKey("settings_dynamic_color")
+    private val accent = stringPreferencesKey("settings_accent")
+    private val recipeTextSize = stringPreferencesKey("settings_recipe_text_size")
+    private val keepScreenOn = booleanPreferencesKey("settings_keep_screen_on")
+    private val checkedToBottom = booleanPreferencesKey("settings_checked_to_bottom")
+    private val wifiOnlyPhotos = booleanPreferencesKey("settings_wifi_only_photos")
+    private val haptics = booleanPreferencesKey("settings_haptics")
+    private val dismissedUpdate = stringPreferencesKey("settings_dismissed_update_version")
+
+    override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
+        val defaults = DeviceSettings()
+        DeviceSettings(
+            themeMode = p[themeMode].toEnum(defaults.themeMode),
+            pureBlack = p[pureBlack] ?: defaults.pureBlack,
+            dynamicColor = p[dynamicColor] ?: defaults.dynamicColor,
+            accent = p[accent].toEnum(defaults.accent),
+            recipeTextSize = p[recipeTextSize].toEnum(defaults.recipeTextSize),
+            keepScreenOn = p[keepScreenOn] ?: defaults.keepScreenOn,
+            checkedToBottom = p[checkedToBottom] ?: defaults.checkedToBottom,
+            wifiOnlyPhotos = p[wifiOnlyPhotos] ?: defaults.wifiOnlyPhotos,
+            haptics = p[haptics] ?: defaults.haptics,
+            dismissedUpdateVersion = p[dismissedUpdate],
+        )
+    }.distinctUntilChanged()
+
+    override suspend fun setThemeMode(value: ThemeMode) = set(themeMode, value.name)
+    override suspend fun setPureBlack(value: Boolean) = set(pureBlack, value)
+    override suspend fun setDynamicColor(value: Boolean) = set(dynamicColor, value)
+    override suspend fun setAccent(value: AccentColor) = set(accent, value.name)
+    override suspend fun setRecipeTextSize(value: RecipeTextSize) = set(recipeTextSize, value.name)
+    override suspend fun setKeepScreenOn(value: Boolean) = set(keepScreenOn, value)
+    override suspend fun setCheckedToBottom(value: Boolean) = set(checkedToBottom, value)
+    override suspend fun setWifiOnlyPhotos(value: Boolean) = set(wifiOnlyPhotos, value)
+    override suspend fun setHaptics(value: Boolean) = set(haptics, value)
+    override suspend fun setDismissedUpdateVersion(value: String) = set(dismissedUpdate, value)
+
+    private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
+        store.edit { it[key] = value }
+    }
+}
+
+private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
+    enumValues<E>().firstOrNull { it.name == this } ?: default
