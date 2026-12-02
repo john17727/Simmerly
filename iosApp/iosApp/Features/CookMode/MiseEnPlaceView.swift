@@ -162,7 +162,7 @@ private struct CheckableIngredientRow: View {
                             .strikethrough(checked)
                             .foregroundStyle(checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
                     }
-                    .font(SimmerlyFont.bodyLarge)
+                    .font(SimmerlyFont.recipeBodyLarge)
 
                     if let note = ingredient.note, !note.isEmpty {
                         Text(note)

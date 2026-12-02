@@ -173,7 +173,7 @@ private struct StepBody: View {
             }
 
             MarkdownText(markdown: step.instruction.text)
-                .font(SimmerlyFont.bodyLarge)
+                .font(SimmerlyFont.recipeBodyLarge)
                 .foregroundStyle(SimmerlyColor.onSurface)
 
             if let firstDetected, !alreadyStarted {

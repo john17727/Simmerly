@@ -23,6 +23,11 @@ enum SimmerlyFont {
     static let bodyMedium = Font.custom(sansFamily, size: 14)
     static let bodySmall = Font.custom(sansFamily, size: 12)
 
+    /// Ingredient and step text, scaled by the Appearance "Recipe text" setting. Read inside a view body
+    /// so a change re-renders it. Mirrors `scaledForRecipe()` in theme/Accent.kt.
+    static var recipeBodyMedium: Font { Font.custom(sansFamily, size: 14 * AppSettings.shared.recipeTextScale) }
+    static var recipeBodyLarge: Font { Font.custom(sansFamily, size: 16 * AppSettings.shared.recipeTextScale) }
+
     static let labelLarge = Font.custom(sansFamily, size: 14).weight(.medium)
     static let labelMedium = Font.custom(sansFamily, size: 12).weight(.medium)
     static let labelSmall = Font.custom(sansFamily, size: 11).weight(.medium)
