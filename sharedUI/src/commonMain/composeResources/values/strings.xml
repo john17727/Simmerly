@@ -20,6 +20,8 @@
     <string name="items_added_to_list">%1$s items added to %2$s</string>
     <string name="list_created_with_item">Created %1$s with 1 item</string>
     <string name="list_created_with_items">Created %1$s with %2$s items</string>
+    <string name="profile_change_photo">Change photo</string>
+    <string name="profile_settings_label">Settings</string>
     <string name="profile_edit_profile">Edit profile</string>
     <string name="profile_invite_someone">Invite someone</string>
     <string name="profile_stat_recipes">Recipes</string>

@@ -75,33 +75,26 @@ private struct ProfileSplitView: View {
     var body: some View {
         let state = model.state
         let sections = state.sections
+        GeometryReader { proxy in
+            // The same break as the Compose layouts: desktop-sized windows tint the list pane.
+            splitView(state: state, sections: sections, wide: proxy.size.width >= 1000)
+        }
+    }
+
+    private func splitView(state: ProfileState, sections: [ProfileSectionUi], wide: Bool) -> some View {
         NavigationSplitView {
-            ScrollView {
-                VStack(spacing: 20) {
-                    ProfileTop(state: state, onIntent: model.send)
-                    VStack(spacing: 4) {
-                        ForEach(sections, id: \.section) { entry in
-                            SectionListItem(
-                                section: entry.section,
-                                state: state,
-                                selected: entry.section == (selectedSection ?? sections.first?.section),
-                                action: {
-                                    selectedSection = entry.section
-                                    path = []
-                                }
-                            )
-                        }
-                    }
-                    Text(AppInfo.aboutLine)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.outline)
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
-            }
-            .background(SimmerlyColor.background)
-            .navigationTitle(state.account?.name ?? String(localized: "Profile"))
-            .navigationSplitViewColumnWidth(min: 340, ideal: 400, max: 440)
+            ProfileListPane(
+                state: state,
+                sections: sections,
+                selected: selectedSection ?? sections.first?.section,
+                tinted: wide,
+                onSelect: {
+                    selectedSection = $0
+                    path = []
+                },
+                onIntent: model.send
+            )
+            .navigationSplitViewColumnWidth(min: 340, ideal: wide ? 440 : 400, max: 440)
         } detail: {
             NavigationStack(path: $path) {
                 let current = sections.first { $0.section == selectedSection } ?? sections.first
@@ -125,6 +118,87 @@ private struct ProfileSplitView: View {
                     ProfileSubScreen(row: row, state: model.state)
                 }
             }
+        }
+    }
+}
+
+/// The iPad and unfolded list column: the hero card, account actions and section list, with the
+/// compact account bar once the hero scrolls away.
+private struct ProfileListPane: View {
+    let state: ProfileState
+    let sections: [ProfileSectionUi]
+    let selected: ProfileSection?
+    let tinted: Bool
+    let onSelect: (ProfileSection) -> Void
+    let onIntent: (ProfileIntent) -> Void
+
+    @State private var scrollOffset: CGFloat = 0
+    @State private var heroHeight: CGFloat = 0
+
+    var body: some View {
+        let fill = tinted ? SimmerlyColor.surfaceContainerLow : SimmerlyColor.background
+        let account = state.heroAccount
+        let collapsed = account != nil && heroHeight > 0 && scrollOffset >= heroHeight - 64
+        GeometryReader { proxy in
+            list(account: account, fill: fill)
+                // Runs up under the navigation bar so nothing shows above it as the list scrolls.
+                .overlay(alignment: .top) {
+                    if let account, collapsed {
+                        CollapsedProfileBar(account: account, topInset: proxy.safeAreaInsets.top, cornerRadius: 16)
+                            .padding(.horizontal, tinted ? 0 : 16)
+                            .ignoresSafeArea(edges: .top)
+                            .transition(.opacity)
+                    }
+                }
+        }
+        .animation(.easeInOut(duration: 0.2), value: collapsed)
+        .background(fill)
+        // The hero names the screen; the bar stays for the sidebar button.
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func list(account: ProfileAccount?, fill: Color) -> some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                if let account {
+                    ProfileHero(
+                        account: account,
+                        canEdit: state.isOnline,
+                        onChangePhoto: { onIntent(ProfileIntentOnEditProfileClicked.shared) },
+                        fadeTo: fill
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
+                } else {
+                    ProfileTitle(loading: state.status == .loading)
+                }
+                ProfileSummary(state: state, onIntent: onIntent)
+                Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Settings")
+                        .font(SimmerlyFont.labelMedium)
+                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .padding(.leading, 4)
+                        .padding(.bottom, 4)
+                    ForEach(sections, id: \.section) { entry in
+                        SectionListItem(
+                            section: entry.section,
+                            state: state,
+                            selected: entry.section == selected,
+                            action: { onSelect(entry.section) }
+                        )
+                    }
+                }
+                Text(AppInfo.aboutLine)
+                    .font(SimmerlyFont.bodySmall)
+                    .foregroundStyle(SimmerlyColor.outline)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
+            scrollOffset = offset
         }
     }
 }

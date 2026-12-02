@@ -229,38 +229,8 @@ struct ProfileAvatar: View {
         ZStack {
             SimmerlyColor.tertiaryContainer
             Text(account.initials)
-                .font(size >= 64 ? SimmerlyFont.headlineSmall : SimmerlyFont.titleMedium)
+                .font(size >= 96 ? SimmerlyFont.displayMedium : size >= 64 ? SimmerlyFont.headlineSmall : SimmerlyFont.titleMedium)
                 .foregroundStyle(SimmerlyColor.onTertiaryContainer)
-        }
-    }
-}
-
-/// The avatar, then the username (with Admin) and the household chip. The name is the screen title.
-struct AccountHeader: View {
-    let account: ProfileAccount
-
-    var body: some View {
-        HStack(spacing: 16) {
-            ProfileAvatar(account: account, size: 80)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(account.isAdmin ? "\(account.handle) · \(String(localized: "Admin"))" : account.handle)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-                    .lineLimit(1)
-                if !account.householdName.isEmpty {
-                    HStack(spacing: 4) {
-                        Image(systemName: ProfileSection.household.icon).font(.system(size: 12))
-                        Text(account.householdName).font(SimmerlyFont.labelMedium)
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .foregroundStyle(SimmerlyColor.onTertiaryContainer)
-                    .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1))
-                    .padding(.top, 4)
-                }
-            }
-            Spacer(minLength: 0)
         }
     }
 }
@@ -436,19 +406,19 @@ private struct SkeletonBlock<S: Shape>: View {
     }
 }
 
-/// Placeholder for the account header and stat tiles while the first load runs.
+/// Placeholder for the hero, the account buttons and the stat tiles while the first load runs.
 struct ProfileHeaderSkeleton: View {
     var body: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 16) {
-                SkeletonBlock(shape: Circle(), width: 80, height: 80)
-                VStack(alignment: .leading, spacing: 10) {
-                    SkeletonBlock(shape: RoundedRectangle(cornerRadius: 6), width: 160, height: 22)
-                    SkeletonBlock(shape: RoundedRectangle(cornerRadius: 4), width: 100, height: 14)
-                    SkeletonBlock(shape: RoundedRectangle(cornerRadius: 8), width: 130, height: 24)
-                }
-                Spacer(minLength: 0)
+            VStack(spacing: 12) {
+                SkeletonBlock(shape: Circle(), width: 120, height: 120)
+                SkeletonBlock(shape: RoundedRectangle(cornerRadius: 6), width: 190, height: 28)
+                SkeletonBlock(shape: RoundedRectangle(cornerRadius: 4), width: 115, height: 14)
+                SkeletonBlock(shape: RoundedRectangle(cornerRadius: 8), width: 135, height: 24)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 24)
+            .padding(.bottom, 8)
             HStack(spacing: 8) {
                 SkeletonBlock(shape: Capsule(), height: 40)
                 SkeletonBlock(shape: Capsule(), height: 40)
@@ -513,7 +483,7 @@ struct SectionHeader: View {
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Image(systemName: section.icon).font(.system(size: 14))
+                    Image(systemName: section.icon).font(.system(size: 14)).foregroundStyle(SimmerlyColor.primary)
                     Text(section.title).font(SimmerlyFont.titleSmall)
                 }
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -574,8 +544,9 @@ struct SectionListItem: View {
     }
 }
 
-/// The offline banner and account block, or their loading and error stand-ins.
-struct ProfileTop: View {
+/// What follows the hero: the offline banner, the account actions and stats, or loading and error
+/// stand-ins.
+struct ProfileSummary: View {
     let state: ProfileState
     let onIntent: (ProfileIntent) -> Void
 
@@ -597,8 +568,7 @@ struct ProfileTop: View {
                     onRetry: { onIntent(ProfileIntentOnRefresh.shared) }
                 )
             }
-            if let account = state.account, state.status != .error {
-                AccountHeader(account: account)
+            if state.heroAccount != nil {
                 AccountActions(
                     showInvite: state.permissions.canInvite,
                     enabled: state.isOnline,
