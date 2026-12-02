@@ -6,164 +6,124 @@ struct WelcomeView: View {
     @Binding var serverAddress: String
     @Binding var username: String
     @Binding var password: String
-    let onCredentialTypeChanged: (CredentialType) -> Void
-    let onLogin: () -> Void
+    let send: (WelcomeIntent) -> Void
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @FocusState private var focusedField: Field?
-    @State private var passwordVisible = false
-
-    private enum Field: Hashable {
-        case serverAddress, username, password
-    }
 
     var body: some View {
-        Group {
+        GeometryReader { geometry in
             if horizontalSizeClass == .regular {
-                expandedLayout
+                expandedLayout(size: geometry.size)
             } else {
-                compactLayout
+                compactLayout(size: geometry.size)
             }
         }
-        .background(SimmerlyColor.background)
+        .background(SimmerlyColor.surface)
     }
 
-    private var compactLayout: some View {
-        VStack(spacing: 0) {
-            WelcomeCollage()
-                .frame(height: 220)
-                .padding(.vertical, 16)
-            header
-            Spacer()
-            loginForm
-                .padding(16)
-            Spacer()
-        }
-    }
-
-    private var expandedLayout: some View {
-        HStack(spacing: 0) {
-            VStack {
-                Spacer()
-                logo
-                Spacer()
+    private func compactLayout(size: CGSize) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                WelcomeCollage(style: .compact, width: size.width)
+                    .padding(.vertical, 16)
+                header
+                Spacer(minLength: 16)
+                form.padding(16)
+                Spacer(minLength: 8)
             }
-            .frame(maxWidth: .infinity)
-
-            VStack {
-                Spacer()
-                loginForm
-                    .frame(maxWidth: 500)
-                Spacer()
-            }
-            .frame(maxWidth: .infinity)
-            .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 16))
-            .padding(16)
+            .frame(maxWidth: .infinity, minHeight: size.height)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .background { wash(from: .top, to: .bottom, tintEnd: 0.4, surfaceStart: 0.72) }
     }
 
-    private var logo: some View {
-        VStack(spacing: 16) {
-            Image("LaunchLogo")
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 120, height: 120)
-                .foregroundStyle(.white)
-            Text("Welcome to Simmerly")
-                .font(SimmerlyFont.headlineLarge)
-                .foregroundStyle(.white)
-            Text("Your self-hosted recipe nook.")
-                .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.tertiary)
+    private func expandedLayout(size: CGSize) -> some View {
+        let paneWidth = size.width / 2
+        let gutter: CGFloat = paneWidth >= 500 ? 76 : 24
+        return HStack(spacing: 0) {
+            centered(height: size.height) {
+                VStack(spacing: 32) {
+                    WelcomeCollage(style: .expanded, width: paneWidth)
+                    header
+                }
+                .padding(.vertical, 24)
+            }
+            .frame(width: paneWidth)
+
+            centered(height: size.height) {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Sign in")
+                            .font(SimmerlyFont.headlineLarge)
+                            .foregroundStyle(SimmerlyColor.onSurface)
+                        Group {
+                            if state.serverInfo == nil {
+                                Text("Start with the address of your Mealie server.")
+                            } else {
+                                Text("Connected to \(state.serverAddress.trimmingCharacters(in: .whitespaces)).")
+                            }
+                        }
+                        .font(SimmerlyFont.bodyMedium)
+                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    }
+                    form
+                }
+                .frame(maxWidth: 436)
+                .padding(.horizontal, gutter)
+                .padding(.vertical, 32)
+            }
+            .frame(width: paneWidth)
         }
-        .multilineTextAlignment(.center)
+        .background { wash(from: .leading, to: .trailing, tintEnd: 0.3, surfaceStart: 0.54) }
+    }
+
+    /// Centers its content vertically, and scrolls once it no longer fits.
+    private func centered(height: CGFloat, @ViewBuilder content: () -> some View) -> some View {
+        ScrollView {
+            content()
+                .frame(maxWidth: .infinity, minHeight: height)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// The faint accent wash the screen fades out of.
+    private func wash(from start: UnitPoint, to end: UnitPoint, tintEnd: CGFloat, surfaceStart: CGFloat) -> some View {
+        let tint = SimmerlyColor.surface.mix(with: SimmerlyColor.primaryContainer, by: 0.4)
+        return LinearGradient(
+            stops: [
+                .init(color: tint, location: 0),
+                .init(color: tint, location: tintEnd),
+                .init(color: SimmerlyColor.surface, location: surfaceStart),
+                .init(color: SimmerlyColor.surface, location: 1),
+            ],
+            startPoint: start,
+            endPoint: end
+        )
+        .ignoresSafeArea()
     }
 
     private var header: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 10) {
             Text("Welcome to Simmerly")
-                .font(SimmerlyFont.headlineLarge)
+                .font(SimmerlyFont.displayMedium)
                 .foregroundStyle(SimmerlyColor.onSurface)
             Text("Your self-hosted recipe nook.")
                 .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.tertiary)
+                .foregroundStyle(SignInColor.sage)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 16)
     }
 
-    private var loginForm: some View {
-        VStack(spacing: 24) {
-            TextField("Server Address", text: $serverAddress)
-                .textFieldStyle(.roundedBorder)
-                .textContentType(.URL)
-                .keyboardType(.URL)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .focused($focusedField, equals: .serverAddress)
-                .submitLabel(.next)
-                .disabled(state.isLoading)
-
-            Picker(
-                "Credential Type",
-                selection: Binding(get: { state.credentialType }, set: onCredentialTypeChanged)
-            ) {
-                Text("Credentials").tag(CredentialType.credentials)
-                Text("API Token").tag(CredentialType.apiToken)
-            }
-            .pickerStyle(.segmented)
-            .disabled(state.isLoading)
-
-            if state.credentialType == .credentials {
-                TextField("Username/Email", text: $username)
-                    .textFieldStyle(.roundedBorder)
-                    .textContentType(.username)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .focused($focusedField, equals: .username)
-                    .submitLabel(.next)
-                    .disabled(state.isLoading)
-            }
-
-            passwordField
-
-            Button(action: onLogin) {
-                if state.isLoading {
-                    ProgressView()
-                        .tint(.white)
-                        .frame(maxWidth: .infinity)
-                } else {
-                    Text("Login")
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(!state.isLoginButtonEnabled)
-        }
-    }
-
-    private var passwordField: some View {
-        Group {
-            if passwordVisible {
-                TextField(state.credentialType == .credentials ? "Password" : "Token", text: $password)
-            } else {
-                SecureField(state.credentialType == .credentials ? "Password" : "Token", text: $password)
-            }
-        }
-        .textFieldStyle(.roundedBorder)
-        .focused($focusedField, equals: .password)
-        .submitLabel(.go)
-        .onSubmit(onLogin)
-        .disabled(state.isLoading)
-        .overlay(alignment: .trailing) {
-            Button {
-                passwordVisible.toggle()
-            } label: {
-                Image(systemName: passwordVisible ? "eye.slash" : "eye")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-            }
-            .padding(.trailing, 8)
-        }
+    private var form: some View {
+        SignInForm(
+            state: state,
+            serverAddress: $serverAddress,
+            username: $username,
+            password: $password,
+            send: send
+        )
     }
 }

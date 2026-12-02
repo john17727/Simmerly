@@ -12,7 +12,10 @@ interface SessionDataStore {
 
     suspend fun getToken(): String?
 
-    suspend fun setToken(token: String)
+    /** [refreshAt] is when, in epoch seconds, the token should be refreshed; null for never. */
+    suspend fun setToken(token: String, refreshAt: Long? = null)
+
+    suspend fun getTokenRefreshAt(): Long?
 
     /** The logged-in user's Mealie UUID, if it has been resolved yet — see
      * [dev.juanrincon.simmerly.initialload.domain.UserRepository.currentUserId] for a fallback

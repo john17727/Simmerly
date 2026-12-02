@@ -24,8 +24,13 @@ class FakeSessionDataStore : SessionDataStore {
 
     override suspend fun getToken(): String? = token
 
-    override suspend fun setToken(token: String) {
+    var refreshAt: Long? = null
+
+    override suspend fun getTokenRefreshAt(): Long? = refreshAt
+
+    override suspend fun setToken(token: String, refreshAt: Long?) {
         this.token = token
+        this.refreshAt = refreshAt
         authStateFlow.value = AuthState.Authenticated
     }
 
@@ -40,6 +45,7 @@ class FakeSessionDataStore : SessionDataStore {
     override suspend fun clear() {
         serverAddress = null
         token = null
+        refreshAt = null
         userId = null
         serverAddressFlow.value = null
         authStateFlow.value = AuthState.Unauthenticated

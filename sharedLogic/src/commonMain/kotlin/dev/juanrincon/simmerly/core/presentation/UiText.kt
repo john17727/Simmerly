@@ -4,6 +4,8 @@ enum class StringKey {
     LoginFailed,
     SomethingWentWrong,
     UnreachableServerAddress,
+    /** Args: provider name. */
+    SsoFailed,
     Recipes,
     MealPlan,
     ShoppingList,

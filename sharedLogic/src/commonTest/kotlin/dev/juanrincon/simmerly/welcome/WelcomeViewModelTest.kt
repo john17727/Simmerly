@@ -7,6 +7,12 @@ import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.auth.FakeAuthRepository
+import dev.juanrincon.simmerly.auth.aServerInfo
+import dev.juanrincon.simmerly.auth.data.AppSchemeRedirectReceiver
+import dev.juanrincon.simmerly.auth.domain.SsoError
+import dev.juanrincon.simmerly.welcome.presentation.orbit.ServerStatus
+import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
+import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.LoginError
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
@@ -32,13 +38,15 @@ class WelcomeViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repo: FakeAuthRepository
+    private lateinit var receiver: AppSchemeRedirectReceiver
     private lateinit var viewModel: WelcomeViewModel
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         repo = FakeAuthRepository()
-        viewModel = WelcomeViewModel(repo)
+        receiver = AppSchemeRedirectReceiver()
+        viewModel = WelcomeViewModel(repo, receiver)
     }
 
     @AfterTest
@@ -57,6 +65,7 @@ class WelcomeViewModelTest {
         assertThat(state.credentialType).isEqualTo(CredentialType.CREDENTIALS)
         assertThat(state.isLoading).isFalse()
         assertThat(state.isLoginButtonEnabled).isFalse()
+        assertThat(state.server).isEqualTo(ServerStatus.Unchecked)
     }
 
     // endregion
@@ -111,80 +120,145 @@ class WelcomeViewModelTest {
 
     // endregion
 
-    // region isLoginButtonEnabled — CREDENTIALS mode
-    // WelcomeState's computed property is tested directly since it only depends on plain fields.
+    // region isLoginButtonEnabled
+
+    private fun found(sso: Boolean = false, passwordLoginAllowed: Boolean = true) =
+        ServerStatus.Found(aServerInfo(sso = sso, passwordLoginAllowed = passwordLoginAllowed))
 
     @Test
-    fun loginButtonDisabledWhenOnlyServerAddressFilledInCredentialsMode() {
-        val state = WelcomeState(serverAddress = "server.com")
-        assertThat(state.isLoginButtonEnabled).isFalse()
-    }
-
-    @Test
-    fun loginButtonDisabledWhenServerAddressAndUsernameFilledButPasswordEmpty() {
-        val state = WelcomeState(serverAddress = "server.com", username = "user")
-        assertThat(state.isLoginButtonEnabled).isFalse()
-    }
-
-    @Test
-    fun loginButtonDisabledWhenServerAddressAndPasswordFilledButUsernameEmpty() {
-        val state = WelcomeState(serverAddress = "server.com", password = "pass")
-        assertThat(state.isLoginButtonEnabled).isFalse()
-    }
-
-    @Test
-    fun loginButtonEnabledWhenAllCredentialsFieldsNonBlank() {
+    fun loginButtonDisabledUntilTheServerHasAnswered() {
         val state = WelcomeState(serverAddress = "server.com", username = "user", password = "pass")
+        assertThat(state.isLoginButtonEnabled).isFalse()
+        assertThat(state.copy(server = found()).isLoginButtonEnabled).isTrue()
+    }
+
+    @Test
+    fun credentialsNeedBothUsernameAndPassword() {
+        val state = WelcomeState(server = found())
+        assertThat(state.copy(username = "user").isLoginButtonEnabled).isFalse()
+        assertThat(state.copy(password = "pass").isLoginButtonEnabled).isFalse()
+    }
+
+    @Test
+    fun apiTokenModeNeedsOnlyTheToken() {
+        val state = WelcomeState(server = found(), credentialType = CredentialType.API_TOKEN, password = "token")
         assertThat(state.isLoginButtonEnabled).isTrue()
     }
 
     @Test
-    fun loginButtonDisabledAgainAfterClearingUsername() {
-        val filled = WelcomeState(serverAddress = "server.com", username = "user", password = "pass")
-        assertThat(filled.isLoginButtonEnabled).isTrue()
-        val cleared = filled.copy(username = "")
-        assertThat(cleared.isLoginButtonEnabled).isFalse()
+    fun serverWithPasswordsOffOnlyTakesATokenWhateverWasChosen() {
+        val state = WelcomeState(server = found(passwordLoginAllowed = false), password = "token")
+        assertThat(state.effectiveCredentialType).isEqualTo(CredentialType.API_TOKEN)
+        assertThat(state.isLoginButtonEnabled).isTrue()
+    }
+
+    @Test
+    fun singleSignOnKeepsTheFormClosedUntilAsked() {
+        val state = WelcomeState(server = found(sso = true))
+        assertThat(state.showCredentialForm).isFalse()
+        assertThat(state.copy(otherWaysExpanded = true).showCredentialForm).isTrue()
+        assertThat(WelcomeState(server = found()).showCredentialForm).isTrue()
     }
 
     // endregion
 
-    // region isLoginButtonEnabled — API_TOKEN mode
+    // region Server check
 
     @Test
-    fun loginButtonDisabledWhenOnlyServerAddressFilledInApiTokenMode() {
-        val state = WelcomeState(credentialType = CredentialType.API_TOKEN, serverAddress = "server.com")
-        assertThat(state.isLoginButtonEnabled).isFalse()
+    fun continueChecksTheNormalisedAddress() = runTest {
+        viewModel.testWithInternalState(this) {
+            viewModel.onEvent(WelcomeIntent.OnServerAddressChanged(" server.com/ "))
+            awaitInternalState()
+            viewModel.onEvent(WelcomeIntent.OnContinueClicked)
+            assertThat(awaitInternalState().server).isEqualTo(ServerStatus.Checking)
+            assertThat(awaitInternalState().serverInfo?.address).isEqualTo("https://server.com")
+        }
     }
 
     @Test
-    fun loginButtonEnabledWhenServerAddressAndTokenNonBlankInApiTokenMode() {
-        val state = WelcomeState(
-            credentialType = CredentialType.API_TOKEN,
-            serverAddress = "server.com",
-            password = "my-token"
-        )
-        assertThat(state.isLoginButtonEnabled).isTrue()
+    fun unansweredCheckMarksTheServerUnreachable() = runTest {
+        repo.serverCheckResult = LoginError.UnresolvedAddress.left()
+        viewModel.testWithInternalState(this) {
+            viewModel.onEvent(WelcomeIntent.OnServerAddressChanged("server.com"))
+            awaitInternalState()
+            viewModel.onEvent(WelcomeIntent.OnContinueClicked)
+            awaitInternalState() // checking
+            assertThat(awaitInternalState().server).isEqualTo(ServerStatus.Unreachable)
+        }
     }
 
     @Test
-    fun switchingToApiTokenEnablesButtonWhenServerAddressAndPasswordFilledWithoutUsername() {
-        val state = WelcomeState(
-            credentialType = CredentialType.API_TOKEN,
-            serverAddress = "server.com",
-            password = "my-token"
-        )
-        assertThat(state.isLoginButtonEnabled).isTrue()
+    fun editingTheAddressStartsOverAndDropsTheLateAnswer() = runTest {
+        repo.shouldDelayCheck = true
+        viewModel.testWithInternalState(this) {
+            viewModel.onEvent(WelcomeIntent.OnServerAddressChanged("server.com"))
+            awaitInternalState()
+            viewModel.onEvent(WelcomeIntent.OnContinueClicked)
+            awaitInternalState() // checking
+            viewModel.onEvent(WelcomeIntent.OnServerAddressChanged("other.com"))
+            assertThat(awaitInternalState().server).isEqualTo(ServerStatus.Unchecked)
+            repo.releaseCheck()
+        }
+        assertThat(viewModel.container.stateFlow.value.server).isEqualTo(ServerStatus.Unchecked)
+    }
+
+    // endregion
+
+    // region Single sign-on
+
+    @Test
+    fun singleSignOnOpensTheAuthorizationPage() = runTest {
+        repo.serverCheckResult = aServerInfo(sso = true).right()
+        viewModel.testWithInternalState(this) {
+            reachServer()
+            viewModel.onEvent(WelcomeIntent.OnSsoClicked)
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.AwaitingBrowser)
+            assertThat(awaitSideEffect()).isEqualTo(
+                WelcomeSideEffect.OpenAuthorization("https://id.example.com/authorize")
+            )
+        }
+        assertThat(repo.begunSso?.second).isEqualTo(AppSchemeRedirectReceiver.REDIRECT_URI)
     }
 
     @Test
-    fun switchingBackToCredentialsDisablesButtonWhenUsernameBlank() {
-        val state = WelcomeState(
-            credentialType = CredentialType.CREDENTIALS,
-            serverAddress = "server.com",
-            password = "my-token"
-            // username deliberately blank
-        )
-        assertThat(state.isLoginButtonEnabled).isFalse()
+    fun failedSingleSignOnOffersARetry() = runTest {
+        repo.serverCheckResult = aServerInfo(sso = true).right()
+        repo.completeSsoResult = SsoError.Failed.left()
+        viewModel.testWithInternalState(this) {
+            reachServer()
+            viewModel.onEvent(WelcomeIntent.OnSsoRedirect("simmerly://oauth/callback?error=nope"))
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Exchanging)
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Idle)
+            assertThat(awaitSideEffect()).isEqualTo(
+                WelcomeSideEffect.SsoFailed(UiText.Resource(StringKey.SsoFailed, listOf("Pocket ID")))
+            )
+        }
+    }
+
+    @Test
+    fun callbackAfterARestartBringsBackTheServer() = runTest {
+        repo.pendingSso = aServerInfo(sso = true)
+        viewModel.testWithInternalState(this) {
+            viewModel.onEvent(WelcomeIntent.OnSsoRedirect("simmerly://oauth/callback?code=abc"))
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Exchanging)
+            val restored = awaitInternalState()
+            assertThat(restored.serverAddress).isEqualTo("server.com")
+            assertThat(restored.ssoProviderName).isEqualTo("Pocket ID")
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Idle)
+        }
+    }
+
+    @Test
+    fun closingTheBrowserReturnsToTheButton() = runTest {
+        repo.serverCheckResult = aServerInfo(sso = true).right()
+        viewModel.testWithInternalState(this) {
+            reachServer()
+            viewModel.onEvent(WelcomeIntent.OnSsoClicked)
+            awaitInternalState() // awaiting the browser
+            awaitSideEffect()
+            viewModel.onEvent(WelcomeIntent.OnSsoCancelled)
+            assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Idle)
+        }
     }
 
     // endregion
@@ -284,8 +358,7 @@ class WelcomeViewModelTest {
     @Test
     fun apiTokenLoginPassesServerAddressAndTokenToRepository() = runTest {
         viewModel.testWithInternalState(this) {
-            viewModel.onEvent(WelcomeIntent.OnServerAddressChanged("server.com"))
-            awaitInternalState() // serverAddress change
+            reachServer()
             viewModel.onEvent(WelcomeIntent.OnPasswordChanged("my-api-token"))
             awaitInternalState() // password change
             viewModel.onEvent(WelcomeIntent.OnCredentialTypeChanged(CredentialType.API_TOKEN))
@@ -378,13 +451,20 @@ class WelcomeViewModelTest {
 
     // region Helpers
 
+    private suspend fun OrbitScopedTestContextInternal<WelcomeState, WelcomeState, WelcomeSideEffect, WelcomeViewModel>.reachServer(address: String = "server.com") {
+        containerHost.onEvent(WelcomeIntent.OnServerAddressChanged(address))
+        awaitInternalState()
+        containerHost.onEvent(WelcomeIntent.OnContinueClicked)
+        awaitInternalState() // checking
+        awaitInternalState() // found
+    }
+
     private suspend fun OrbitScopedTestContextInternal<WelcomeState, WelcomeState, WelcomeSideEffect, WelcomeViewModel>.fillCredentials(
         serverAddress: String = "server.com",
         username: String = "user",
         password: String = "pass"
     ) {
-        containerHost.onEvent(WelcomeIntent.OnServerAddressChanged(serverAddress))
-        awaitInternalState()
+        reachServer(serverAddress)
         containerHost.onEvent(WelcomeIntent.OnUsernameChanged(username))
         awaitInternalState()
         containerHost.onEvent(WelcomeIntent.OnPasswordChanged(password))

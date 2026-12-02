@@ -34,6 +34,7 @@ kotlin {
             implementation(libs.runtime)
             implementation(libs.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.browser)
         }
         commonMain.dependencies {
             api(projects.sharedLogic)

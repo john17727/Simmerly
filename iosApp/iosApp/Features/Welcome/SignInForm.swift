@@ -1,0 +1,403 @@
+import SwiftUI
+import Shared
+
+enum SignInColor {
+    static let sage = Color(light: SimmerlyPalette.herbSageDark, dark: SimmerlyPalette.herbSageLight)
+}
+
+/// Everything under the header: the server's address first, then whichever ways of signing in that
+/// server turns out to offer. The counterpart of welcome/presentation/SignInForm.kt.
+struct SignInForm: View {
+    let state: WelcomeState
+    @Binding var serverAddress: String
+    @Binding var username: String
+    @Binding var password: String
+    let send: (WelcomeIntent) -> Void
+
+    @FocusState private var focusedField: Field?
+    @State private var secretVisible = false
+
+    private enum Field: Hashable {
+        case serverAddress, username, secret
+    }
+
+    private var usesCredentials: Bool { state.effectiveCredentialType == .credentials }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            addressField
+            if state.serverInfo == nil {
+                continueButton
+            }
+            if let provider = state.ssoProviderName {
+                ssoSection(provider: provider)
+            }
+            if state.showCredentialForm {
+                credentialForm
+            }
+        }
+        .animation(.snappy, value: state.showCredentialForm)
+        .onChange(of: state.isSigningIn) { _, signingIn in
+            if signingIn { focusedField = nil }
+        }
+    }
+
+    // MARK: Server
+
+    private var isUnreachable: Bool {
+        if case .unreachable = onEnum(of: state.server) { return true }
+        return false
+    }
+
+    private var isChecking: Bool {
+        if case .checking = onEnum(of: state.server) { return true }
+        return false
+    }
+
+    private var addressField: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            OutlinedField(
+                label: "Server Address",
+                systemImage: "server.rack",
+                isEmpty: serverAddress.isEmpty,
+                isError: isUnreachable
+            ) {
+                TextField("Server Address", text: $serverAddress)
+                    .textContentType(.URL)
+                    .keyboardType(.URL)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .focused($focusedField, equals: .serverAddress)
+                    .submitLabel(state.serverInfo == nil ? .go : .next)
+                    .onSubmit {
+                        if state.serverInfo == nil {
+                            send(WelcomeIntentOnContinueClicked.shared)
+                        } else if state.showCredentialForm {
+                            focusedField = usesCredentials ? .username : .secret
+                        }
+                    }
+            } trailing: {
+                if isChecking {
+                    ProgressView().controlSize(.small)
+                }
+            }
+            .disabled(state.isLoading || state.isSigningIn)
+
+            serverStatus
+                .font(SimmerlyFont.bodySmall)
+                .padding(.horizontal, 16)
+        }
+    }
+
+    @ViewBuilder
+    private var serverStatus: some View {
+        switch onEnum(of: state.server) {
+        case .unchecked:
+            Text("Your Mealie address, like recipes.example.com")
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        case .checking:
+            Text("Looking for Mealie…")
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        case .unreachable:
+            Label("Can't reach Mealie at this address", systemImage: "exclamationmark.circle.fill")
+                .foregroundStyle(SimmerlyColor.error)
+        case .found(let found):
+            Label("Mealie \(found.info.version) found", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(SignInColor.sage)
+        }
+    }
+
+    private var continueButton: some View {
+        Button {
+            send(WelcomeIntentOnContinueClicked.shared)
+        } label: {
+            Text(isChecking ? "Checking…" : "Continue")
+        }
+        .buttonStyle(SignInButtonStyle(kind: .filled))
+        .disabled(!state.isContinueEnabled)
+    }
+
+    // MARK: Single sign-on
+
+    private func ssoSection(provider: String) -> some View {
+        VStack(spacing: 12) {
+            Button {
+                send(WelcomeIntentOnSsoClicked.shared)
+            } label: {
+                HStack(spacing: 8) {
+                    if state.isSigningIn {
+                        ProgressView().tint(SimmerlyColor.onPrimary)
+                        Text("Signing in…")
+                    } else {
+                        Image(systemName: "person.badge.key.fill")
+                        Text("Continue with \(provider)")
+                    }
+                }
+            }
+            .buttonStyle(SignInButtonStyle(kind: .filled))
+            .disabled(state.isLoading || state.isSigningIn)
+            // Disabled while signing in, but not greyed out.
+            .environment(\.signInButtonStaysLit, state.isSigningIn)
+
+            if state.isSigningIn {
+                note("Finishing sign-in with Mealie")
+            } else {
+                if !state.passwordLoginAllowed {
+                    note("This server signs people in with \(provider). Password sign-in is turned off.")
+                }
+                VStack(spacing: 4) {
+                    HStack(spacing: 12) {
+                        divider
+                        Text("or")
+                            .font(SimmerlyFont.bodySmall)
+                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        divider
+                    }
+                    .padding(.horizontal, 8)
+                    .accessibilityHidden(true)
+
+                    Button {
+                        send(WelcomeIntentOnToggleOtherWays.shared)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(state.passwordLoginAllowed ? "Use a password or API token" : "Use an API token instead")
+                            Image(systemName: state.otherWaysExpanded ? "chevron.up" : "chevron.down")
+                        }
+                        .font(SimmerlyFont.titleSmall)
+                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var divider: some View {
+        Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+    }
+
+    private func note(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(SimmerlyFont.bodyMedium)
+            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Password and token
+
+    private var credentialForm: some View {
+        VStack(spacing: 20) {
+            if state.passwordLoginAllowed {
+                HStack(spacing: 2) {
+                    segment(.credentials, title: "Credentials", systemImage: "person.fill")
+                    segment(.apiToken, title: "API Token", systemImage: "key.fill")
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Sign in with")
+            } else if state.ssoProviderName == nil {
+                tokenOnlyNote
+            }
+
+            VStack(spacing: 16) {
+                if usesCredentials {
+                    OutlinedField(label: "Username/Email", systemImage: "person.fill", isEmpty: username.isEmpty) {
+                        TextField("Username/Email", text: $username)
+                            .textContentType(.username)
+                            .keyboardType(.emailAddress)
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
+                            .focused($focusedField, equals: .username)
+                            .submitLabel(.next)
+                            .onSubmit { focusedField = .secret }
+                    }
+                }
+                secretField
+            }
+            .disabled(state.isLoading)
+
+            Button {
+                send(WelcomeIntentOnLoginClicked.shared)
+            } label: {
+                if state.isLoading {
+                    ProgressView().tint(SimmerlyColor.onPrimary)
+                } else {
+                    Text("Login")
+                }
+            }
+            // Beside single sign-on this is the second choice, so it steps back.
+            .buttonStyle(SignInButtonStyle(kind: state.ssoProviderName == nil ? .filled : .tonal))
+            .disabled(!state.isLoginButtonEnabled || state.isLoading)
+            .environment(\.signInButtonStaysLit, state.isLoading)
+        }
+    }
+
+    private func segment(_ type: CredentialType, title: LocalizedStringKey, systemImage: String) -> some View {
+        let selected = state.effectiveCredentialType == type
+        let leading = type == .credentials
+        let outer: CGFloat = 20
+        let inner: CGFloat = selected ? 20 : 8
+        return Button {
+            send(WelcomeIntentOnCredentialTypeChanged(credentialType: type))
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(SimmerlyFont.titleSmall)
+                .foregroundStyle(selected ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(
+                    selected ? SimmerlyColor.primary : SimmerlyColor.surfaceContainer,
+                    in: UnevenRoundedRectangle(
+                        topLeadingRadius: leading ? outer : inner,
+                        bottomLeadingRadius: leading ? outer : inner,
+                        bottomTrailingRadius: leading ? inner : outer,
+                        topTrailingRadius: leading ? inner : outer
+                    )
+                )
+        }
+        .buttonStyle(.plain)
+        .disabled(state.isLoading)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var tokenOnlyNote: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "info.circle")
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("Password sign-in is turned off on this server. Sign in with an API token from your Mealie profile.")
+                .font(SimmerlyFont.bodyMedium)
+                .foregroundStyle(SimmerlyColor.onSurface)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(SimmerlyColor.outlineVariant))
+    }
+
+    private var secretField: some View {
+        let label: LocalizedStringKey = usesCredentials ? "Password" : "API Token"
+        return OutlinedField(label: label, systemImage: usesCredentials ? "lock.fill" : "key.fill", isEmpty: password.isEmpty) {
+            Group {
+                if secretVisible {
+                    TextField(label, text: $password)
+                } else {
+                    SecureField(label, text: $password)
+                }
+            }
+            .textContentType(usesCredentials ? .password : nil)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .focused($focusedField, equals: .secret)
+            .submitLabel(.go)
+            .onSubmit { send(WelcomeIntentOnLoginClicked.shared) }
+        } trailing: {
+            Button {
+                secretVisible.toggle()
+            } label: {
+                Image(systemName: secretVisible ? "eye" : "eye.slash")
+                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(secretVisible ? "Hide" : "Show")
+        }
+    }
+}
+
+/// A bordered field with a leading icon whose label moves onto the border once there is text.
+private struct OutlinedField<Content: View, Trailing: View>: View {
+    let label: LocalizedStringKey
+    let systemImage: String
+    let isEmpty: Bool
+    var isError = false
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            content()
+                .font(SimmerlyFont.bodyLarge)
+                .foregroundStyle(SimmerlyColor.onSurface)
+            trailing()
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .frame(height: 56)
+        .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 4))
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(isError ? SimmerlyColor.error : SimmerlyColor.outline, lineWidth: isError ? 2 : 1)
+        )
+        .overlay(alignment: .topLeading) {
+            if !isEmpty {
+                Text(label)
+                    .font(SimmerlyFont.bodySmall)
+                    .foregroundStyle(isError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .padding(.horizontal, 4)
+                    .background(SimmerlyColor.surface)
+                    .padding(.leading, 12)
+                    .offset(y: -8)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+extension OutlinedField where Trailing == EmptyView {
+    init(
+        label: LocalizedStringKey,
+        systemImage: String,
+        isEmpty: Bool,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(label: label, systemImage: systemImage, isEmpty: isEmpty, content: content, trailing: { EmptyView() })
+    }
+}
+
+extension EnvironmentValues {
+    /// A button that is busy rather than unavailable keeps its colours while disabled.
+    @Entry var signInButtonStaysLit = false
+}
+
+private struct SignInButtonStyle: ButtonStyle {
+    enum Kind { case filled, tonal }
+    let kind: Kind
+
+    func makeBody(configuration: Configuration) -> some View {
+        Content(kind: kind, configuration: configuration)
+    }
+
+    private struct Content: View {
+        let kind: Kind
+        let configuration: Configuration
+
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.signInButtonStaysLit) private var staysLit
+
+        private var lit: Bool { isEnabled || staysLit }
+
+        var body: some View {
+            configuration.label
+                .font(SimmerlyFont.titleMedium)
+                .foregroundStyle(foreground)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(background, in: Capsule())
+                .opacity(configuration.isPressed ? 0.85 : 1)
+        }
+
+        private var foreground: Color {
+            guard lit else { return SimmerlyColor.onSurface.opacity(0.38) }
+            return kind == .filled ? SimmerlyColor.onPrimary : SimmerlyColor.onPrimaryContainer
+        }
+
+        private var background: Color {
+            guard lit else { return SimmerlyColor.onSurface.opacity(0.1) }
+            return kind == .filled ? SimmerlyColor.primary : SimmerlyColor.primaryContainer
+        }
+    }
+}

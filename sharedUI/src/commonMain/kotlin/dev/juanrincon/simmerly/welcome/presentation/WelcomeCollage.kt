@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,21 +19,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import dev.juanrincon.simmerly.theme.Simmerly
 import org.jetbrains.compose.resources.painterResource
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.simmerly_logo
 
-private const val COMPACT_COLUMNS = 5
+private const val COLUMNS = 5
 private val COMPACT_GAP = 8.dp
-
-private const val EXPANDED_COLUMNS = 4
-private val EXPANDED_GAP = 10.dp
 
 /**
  * Phone layout: five columns over three rows, bled past both edges so the grid
@@ -44,7 +42,7 @@ internal fun WelcomeCollageCompact(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
         val overflow = maxWidth / 8
         val rowWidth = maxWidth + overflow * 2
-        val cellSize = (rowWidth - COMPACT_GAP * (COMPACT_COLUMNS - 1)) / COMPACT_COLUMNS
+        val cellSize = (rowWidth - COMPACT_GAP * (COLUMNS - 1)) / COLUMNS
 
         Row(
             modifier = Modifier.layout { measurable, constraints ->
@@ -91,39 +89,56 @@ internal fun WelcomeCollageCompact(modifier: Modifier = Modifier) {
 }
 
 /**
- * Desktop layout: the design's 4x4 grid, contained rather than bled, sized to
- * fill its panel beside the form.
+ * Two-pane layouts: the same five columns over four rows, bled past the left edge of the panel.
+ * The desktop design rounds and spaces it a little more than the foldable one.
  */
 @Composable
-internal fun WelcomeCollageExpanded(modifier: Modifier = Modifier) {
+internal fun WelcomeCollageExpanded(desktop: Boolean, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
-        val cellSize =
-            (maxWidth - EXPANDED_GAP * (EXPANDED_COLUMNS - 1)) / EXPANDED_COLUMNS
+        val gap = if (desktop) 12.dp else 10.dp
+        val corner = RoundedCornerShape(if (desktop) 16.dp else 12.dp)
+        val bleed = if (desktop) maxWidth / 10 else 56.dp
+        val endInset = if (desktop) 40.dp else 32.dp
+        val gridWidth = maxWidth + bleed - endInset
+        val cellSize = (gridWidth - gap * (COLUMNS - 1)) / COLUMNS
 
-        Column(verticalArrangement = Arrangement.spacedBy(EXPANDED_GAP)) {
-            ExpandedRow {
-                RecipeSquareImage("drawable/recipe_1.jpg", cellSize)
-                ColorBlock(Simmerly.Coral100, cellSize)
-                RecipeSquareImage("drawable/recipe_5.jpg", cellSize)
-                RecipeSquareImage("drawable/recipe_7.jpg", cellSize)
+        Column(
+            modifier = Modifier.layout { measurable, constraints ->
+                val width = gridWidth.roundToPx()
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(constraints.maxWidth, placeable.height) {
+                    placeable.place(-bleed.roundToPx(), 0)
+                }
+            },
+            verticalArrangement = Arrangement.spacedBy(gap)
+        ) {
+            CollageRow(gap) {
+                RecipeSquareImage("drawable/recipe_1.jpg", cellSize, corner)
+                ColorBlock(MaterialTheme.colorScheme.secondaryContainer, cellSize, corner)
+                RecipeSquareImage("drawable/recipe_5.jpg", cellSize, corner)
+                RecipeSquareImage("drawable/recipe_7.jpg", cellSize, corner)
+                RecipeSquareImage("drawable/recipe_10.jpg", cellSize, corner)
             }
-            ExpandedRow {
-                RecipeSquareImage("drawable/recipe_2.jpg", cellSize)
+            CollageRow(gap) {
+                RecipeSquareImage("drawable/recipe_2.jpg", cellSize, corner)
                 LogoCell(cellSize)
-                ColorBlock(MaterialTheme.colorScheme.primary, cellSize)
+                ColorBlock(MaterialTheme.colorScheme.primary, cellSize, corner)
                 RecipeCircleImage("drawable/recipe_8.jpg", cellSize)
+                RecipeSquareImage("drawable/recipe_11.jpg", cellSize, corner)
             }
-            ExpandedRow {
-                ColorBlock(MaterialTheme.colorScheme.tertiary, cellSize)
-                RecipeCircleImage("drawable/recipe_9.jpg", cellSize)
-                RecipeSquareImage("drawable/recipe_6.jpg", cellSize)
-                RecipeSquareImage("drawable/recipe_10.jpg", cellSize)
+            CollageRow(gap) {
+                ColorBlock(MaterialTheme.colorScheme.tertiary, cellSize, corner)
+                RecipeCircleImage("drawable/recipe_3.jpg", cellSize)
+                RecipeSquareImage("drawable/recipe_6.jpg", cellSize, corner)
+                RecipeSquareImage("drawable/recipe_9.jpg", cellSize, corner)
+                ColorBlock(MaterialTheme.colorScheme.tertiaryContainer, cellSize, corner)
             }
-            ExpandedRow {
-                RecipeSquareImage("drawable/recipe_11.jpg", cellSize)
-                RecipeSquareImage("drawable/recipe_12.jpg", cellSize)
-                RecipeCircleImage("drawable/recipe_4.jpg", cellSize)
-                ColorBlock(Simmerly.HerbSageSubtle, cellSize)
+            CollageRow(gap) {
+                RecipeSquareImage("drawable/recipe_12.jpg", cellSize, corner)
+                ColorBlock(MaterialTheme.colorScheme.secondaryContainer, cellSize, CircleShape)
+                RecipeCircleImage("drawable/recipe_13.jpg", cellSize)
+                ColorBlock(MaterialTheme.colorScheme.tertiary, cellSize, corner)
+                RecipeSquareImage("drawable/recipe_14.jpg", cellSize, corner)
             }
         }
     }
@@ -135,17 +150,17 @@ private fun CompactColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ExpandedRow(content: @Composable RowScope.() -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(EXPANDED_GAP), content = content)
+private fun CollageRow(gap: Dp, content: @Composable RowScope.() -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
 @Composable
-private fun RecipeSquareImage(path: String, size: Dp) {
+private fun RecipeSquareImage(path: String, size: Dp, shape: Shape = MaterialTheme.shapes.medium) {
     AsyncImage(
         model = Res.getUri(path), // Need to use Res.getUri(path) see: https://github.com/coil-kt/coil/issues/2812
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier.size(size).clip(MaterialTheme.shapes.medium)
+        modifier = Modifier.size(size).clip(shape)
     )
 }
 
@@ -160,8 +175,8 @@ private fun RecipeCircleImage(path: String, size: Dp) {
 }
 
 @Composable
-private fun ColorBlock(color: Color, size: Dp) {
-    Box(modifier = Modifier.size(size).background(color, MaterialTheme.shapes.medium))
+private fun ColorBlock(color: Color, size: Dp, shape: Shape = MaterialTheme.shapes.medium) {
+    Box(modifier = Modifier.size(size).background(color, shape))
 }
 
 @Composable
