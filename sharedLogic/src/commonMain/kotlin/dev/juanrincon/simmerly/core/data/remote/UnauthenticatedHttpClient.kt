@@ -23,7 +23,8 @@ fun createUnauthenticatedHttpClient(
     }
     install(Logging) {
         logger = Logger.SIMPLE
-        level = LogLevel.ALL
+        // Not bodies or headers: this client carries passwords, authorization codes and tokens.
+        level = LogLevel.INFO
     }
     install(ContentNegotiation) {
         json(

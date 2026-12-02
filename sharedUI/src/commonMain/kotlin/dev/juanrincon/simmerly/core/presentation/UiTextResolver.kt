@@ -22,6 +22,7 @@ import simmerly.shared.generated.resources.shopping_list_load_failed
 import simmerly.shared.generated.resources.recipe_delete_failed
 import simmerly.shared.generated.resources.shopping_list_update_failed
 import simmerly.shared.generated.resources.something_went_wrong
+import simmerly.shared.generated.resources.sso_failed
 import simmerly.shared.generated.resources.timeline_delete_failed
 import simmerly.shared.generated.resources.timeline_load_failed
 import simmerly.shared.generated.resources.timeline_save_failed
@@ -42,6 +43,7 @@ private fun StringKey.toStringResource(): StringResource = when (this) {
     StringKey.LoginFailed -> Res.string.login_failed
     StringKey.SomethingWentWrong -> Res.string.something_went_wrong
     StringKey.UnreachableServerAddress -> Res.string.unreachable_server_address
+    StringKey.SsoFailed -> Res.string.sso_failed
     StringKey.Recipes -> Res.string.recipes
     StringKey.MealPlan -> Res.string.meal_plan
     StringKey.ShoppingList -> Res.string.shopping_list

@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.auth.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juanrincon.simmerly.auth.domain.AuthState
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
@@ -22,9 +23,16 @@ class DefaultSessionDataStore(private val preferences: DataStore<Preferences>) :
     override suspend fun getToken(): String? =
         preferences.data.first()[stringPreferencesKey(TOKEN_KEY)]
 
-    override suspend fun setToken(token: String) {
-        preferences.edit { store -> store[stringPreferencesKey(TOKEN_KEY)] = token }
+    override suspend fun setToken(token: String, refreshAt: Long?) {
+        preferences.edit { store ->
+            store[stringPreferencesKey(TOKEN_KEY)] = token
+            val key = longPreferencesKey(TOKEN_REFRESH_AT_KEY)
+            if (refreshAt == null) store.remove(key) else store[key] = refreshAt
+        }
     }
+
+    override suspend fun getTokenRefreshAt(): Long? =
+        preferences.data.first()[longPreferencesKey(TOKEN_REFRESH_AT_KEY)]
 
     override suspend fun getUserId(): String? =
         preferences.data.first()[stringPreferencesKey(USER_ID_KEY)]
@@ -45,6 +53,7 @@ class DefaultSessionDataStore(private val preferences: DataStore<Preferences>) :
         preferences.edit { store ->
             store[stringPreferencesKey(TOKEN_KEY)] = ""
             store.remove(stringPreferencesKey(USER_ID_KEY))
+            store.remove(longPreferencesKey(TOKEN_REFRESH_AT_KEY))
         }
     }
 
@@ -54,6 +63,7 @@ class DefaultSessionDataStore(private val preferences: DataStore<Preferences>) :
 
     companion object Companion {
         const val TOKEN_KEY = "token"
+        const val TOKEN_REFRESH_AT_KEY = "token_refresh_at"
         const val SERVER_ADDRESS_KEY = "server_address"
         const val USER_ID_KEY = "user_id"
     }

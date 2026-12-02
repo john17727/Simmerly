@@ -66,7 +66,7 @@ class DefaultAuthRepositoryTest {
                 json(Json { ignoreUnknownKeys = true })
             }
         }
-        return DefaultAuthRepository(sessionDataStore, AuthNetworkClient(httpClient), localDataCleaner)
+        return DefaultAuthRepository(sessionDataStore, AuthNetworkClient(httpClient), localDataCleaner, FakePendingSsoStore())
     }
 
     // region login clears the previous session's data
