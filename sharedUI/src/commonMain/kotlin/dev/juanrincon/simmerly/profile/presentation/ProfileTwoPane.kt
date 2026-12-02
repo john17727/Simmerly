@@ -17,10 +17,33 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.juanrincon.simmerly.profile.presentation.components.CollapsedProfileBar
+import dev.juanrincon.simmerly.profile.presentation.components.ProfileHero
+import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileStatus
+import simmerly.shared.generated.resources.profile_settings_label
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.core.presentation.supportsHaptics
@@ -59,44 +82,30 @@ fun ProfileTwoPane(
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             // The designs draw the list at 424dp (foldable) and 440dp (desktop) in 1100-1440dp windows;
             // in a narrower window it shrinks so the detail pane keeps enough room.
-            val maxListWidth = if (maxWidth >= 1000.dp) 440.dp else 424.dp
-            val listWidth = (maxWidth * 0.42f).coerceIn(340.dp, maxListWidth)
-            val detailPadding = if (maxWidth >= 1000.dp) 48.dp else 24.dp
+            val desktop = maxWidth >= 1000.dp
+            val listWidth = (maxWidth * 0.42f).coerceIn(340.dp, if (desktop) 440.dp else 424.dp)
+            val detailPadding = if (desktop) 48.dp else 24.dp
+            // Desktop tints the list pane and rules it off; the foldable leaves both panes on the page.
+            val listColor = if (desktop) MaterialTheme.colorScheme.surfaceContainerLow
+            else MaterialTheme.colorScheme.background
+            val listPadding = if (desktop) {
+                PaddingValues(start = 32.dp, end = 24.dp, top = 24.dp, bottom = 16.dp)
+            } else {
+                PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)
+            }
             Row(Modifier.fillMaxSize()) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    modifier = Modifier
-                        .width(listWidth)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
-                ) {
-                    Text(
-                        text = state.account?.name ?: stringResource(Res.string.profile),
-                        style = MaterialTheme.typography.displaySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    ProfileTop(state, onIntent, nameInTitle = true)
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        sections.forEach { entry ->
-                            SectionListItem(
-                                section = entry.section,
-                                state = state,
-                                selected = entry.section == selected?.section,
-                                onClick = { onSectionSelected(entry.section) },
-                            )
-                        }
-                    }
-                    Text(
-                        stringResource(Res.string.profile_section_about_sub, appVersion),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.outline,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                ListPane(
+                    state = state,
+                    selected = selected?.section,
+                    onSectionSelected = onSectionSelected,
+                    onIntent = onIntent,
+                    color = listColor,
+                    contentPadding = listPadding,
+                    desktop = desktop,
+                    appVersion = appVersion,
+                    modifier = Modifier.width(listWidth).fillMaxHeight(),
+                )
+                if (desktop) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -118,6 +127,97 @@ fun ProfileTwoPane(
                     }
                 }
             }
+        }
+    }
+}
+
+/** The hero, account actions and section list, with the compact account bar once the hero scrolls away. */
+@Composable
+private fun ListPane(
+    state: ProfileState,
+    selected: ProfileSection?,
+    onSectionSelected: (ProfileSection) -> Unit,
+    onIntent: (ProfileIntent) -> Unit,
+    color: Color,
+    contentPadding: PaddingValues,
+    desktop: Boolean,
+    appVersion: String,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+    val account = state.heroAccount
+    val direction = LocalLayoutDirection.current
+    val top = contentPadding.calculateTopPadding()
+    val start = contentPadding.calculateStartPadding(direction)
+    val end = contentPadding.calculateEndPadding(direction)
+    val barHeight = if (desktop) 88.dp else 64.dp
+    var heroHeight by remember { mutableIntStateOf(0) }
+    val collapseAt = with(LocalDensity.current) { (top - barHeight).roundToPx() }
+    val collapsed by remember(collapseAt) {
+        derivedStateOf { heroHeight > 0 && scrollState.value >= heroHeight + collapseAt }
+    }
+    Box(modifier.background(color)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(contentPadding),
+        ) {
+            if (account != null) {
+                ProfileHero(
+                    account = account,
+                    canEdit = state.isOnline,
+                    onChangePhoto = { onIntent(ProfileIntent.OnEditProfileClicked) },
+                    fadeTo = color,
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.onSizeChanged { heroHeight = it.height },
+                )
+            } else {
+                ProfileTitle()
+            }
+            ProfileSummary(state, onIntent)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(Res.string.profile_settings_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp),
+                )
+                state.sections.forEach { entry ->
+                    SectionListItem(
+                        section = entry.section,
+                        state = state,
+                        selected = entry.section == selected,
+                        onClick = { onSectionSelected(entry.section) },
+                    )
+                }
+            }
+            Text(
+                stringResource(Res.string.profile_section_about_sub, appVersion),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (account != null) {
+            // The foldable bar sits within the list's margins; the desktop one spans the whole pane.
+            AnimatedVisibility(
+                visible = collapsed,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = if (desktop) Modifier else Modifier.padding(start = start, end = end),
+            ) {
+                CollapsedProfileBar(
+                    account = account,
+                    shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
+                    minHeight = barHeight,
+                    contentPadding = if (desktop) PaddingValues(start = start, end = 16.dp, top = 32.dp, bottom = 8.dp)
+                    else PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
+        if (state.status == ProfileStatus.Loading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(start = if (desktop) 0.dp else start, end = if (desktop) 0.dp else end))
         }
     }
 }

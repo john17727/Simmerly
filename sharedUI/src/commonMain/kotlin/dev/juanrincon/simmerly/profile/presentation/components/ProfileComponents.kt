@@ -94,8 +94,11 @@ fun ProfileAvatar(account: ProfileAccount, size: androidx.compose.ui.unit.Dp, mo
         ) {
             Text(
                 text = account.initials,
-                style = if (size >= 64.dp) MaterialTheme.typography.headlineSmall
-                else MaterialTheme.typography.titleMedium,
+                style = when {
+                    size >= 96.dp -> MaterialTheme.typography.displayMedium
+                    size >= 64.dp -> MaterialTheme.typography.headlineSmall
+                    else -> MaterialTheme.typography.titleMedium
+                },
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
@@ -108,61 +111,6 @@ fun ProfileAvatar(account: ProfileAccount, size: androidx.compose.ui.unit.Dp, mo
         error = { initials() },
         modifier = modifier.size(size).clip(CircleShape),
     )
-}
-
-@Composable
-fun AccountHeader(
-    account: ProfileAccount,
-    modifier: Modifier = Modifier,
-    /** False when the name is already the screen's title; the header then shows only the username line. */
-    showName: Boolean = true,
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        ProfileAvatar(account, size = 80.dp)
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (showName) {
-                Text(
-                    text = account.name,
-                    style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Text(
-                text = if (account.isAdmin) {
-                    "${account.handle} · ${stringResource(Res.string.profile_admin)}"
-                } else {
-                    account.handle
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (account.householdName.isNotBlank()) {
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    ) {
-                        Icon(ProfileSection.Household.icon(), null, Modifier.size(14.dp))
-                        Text(account.householdName, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-    }
 }
 
 /** Edit profile, and Invite someone for users who may invite. Dimmed and inert while offline. */
@@ -574,17 +522,19 @@ private fun SkeletonBlock(modifier: Modifier, shape: androidx.compose.ui.graphic
     Box(modifier.shimmer(listOf(base, MaterialTheme.colorScheme.surfaceContainerLow, base), shape))
 }
 
-/** Placeholder for the account header and stat tiles while the first load runs. */
+/** Placeholder for the hero, the account buttons and the stat tiles while the first load runs. */
 @Composable
 fun ProfileHeaderSkeleton(modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            SkeletonBlock(Modifier.size(80.dp), CircleShape)
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
-                SkeletonBlock(Modifier.fillMaxWidth(0.6f).height(22.dp))
-                SkeletonBlock(Modifier.fillMaxWidth(0.4f).height(14.dp), RoundedCornerShape(4.dp))
-                SkeletonBlock(Modifier.width(130.dp).height(24.dp), RoundedCornerShape(8.dp))
-            }
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 8.dp),
+        ) {
+            SkeletonBlock(Modifier.size(120.dp), CircleShape)
+            SkeletonBlock(Modifier.width(190.dp).height(28.dp))
+            SkeletonBlock(Modifier.width(115.dp).height(14.dp), RoundedCornerShape(4.dp))
+            SkeletonBlock(Modifier.width(135.dp).height(24.dp), RoundedCornerShape(8.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SkeletonBlock(Modifier.weight(1f).height(40.dp), CircleShape)
