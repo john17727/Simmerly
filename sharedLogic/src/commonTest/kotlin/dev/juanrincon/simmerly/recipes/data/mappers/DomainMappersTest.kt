@@ -272,6 +272,16 @@ class DomainMappersTest {
         assertThat(domain.image).isEqualTo("")
     }
 
+    @Test
+    fun userEntityToDomainAppendsTheCacheKeySoANewPhotoIsFetched() {
+        val entity = UserEntity(id = "user-1", username = "john", admin = false, fullName = "John Doe")
+
+        val domain = entity.toDomain(host = "https://myserver.com", cacheKey = "abc123")
+
+        assertThat(domain.image)
+            .isEqualTo("https://myserver.com/api/media/users/user-1/profile.webp?cacheKey=abc123")
+    }
+
     // endregion
 
     // region CommentWithRelations.toDomain

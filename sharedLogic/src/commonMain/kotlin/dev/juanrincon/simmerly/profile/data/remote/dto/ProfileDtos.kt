@@ -11,7 +11,21 @@ data class HouseholdStatisticsDto(
 )
 
 @Serializable
-data class AppInfoDto(val version: String)
+data class AppInfoDto(
+    val version: String,
+    // Blank when the server has no single sign-on, or leaves the name unset.
+    val oidcProviderName: String = "",
+)
+
+@Serializable
+data class ChangePasswordDto(val currentPassword: String, val newPassword: String)
+
+@Serializable
+data class CreateTokenDto(val name: String)
+
+/** The only response that carries the token itself. */
+@Serializable
+data class CreatedTokenDto(val id: Int, val name: String, val token: String)
 
 /** `GET /api/admin/about`; admin only. */
 @Serializable

@@ -7,6 +7,7 @@ import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.initialload.data.remote.UserNetworkClient
 import dev.juanrincon.simmerly.initialload.data.remote.dto.UserRatingSummaryDto
 import dev.juanrincon.simmerly.initialload.domain.UserRepository
+import dev.juanrincon.simmerly.profile.data.local.AccountDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UserDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UserRecipePreferenceDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePreferenceEntity
@@ -16,12 +17,15 @@ class DefaultUserRepository(
     private val networkClient: UserNetworkClient,
     private val userDao: UserDao,
     private val preferenceDao: UserRecipePreferenceDao,
+    private val accountDao: AccountDao,
     private val sessionDataStore: SessionDataStore,
 ) : UserRepository {
 
     override suspend fun loadSelf(): Either<DataError.NetworkError<Unit>, Unit> =
         networkClient.getSelf().map { dto ->
             userDao.upsert(dto.toEntity())
+            // Marks this row as the signed-in user's; `users` also holds other people.
+            accountDao.upsertKeepingProvider(dto.id, dto.advanced, dto.cacheKey)
             sessionDataStore.setUserId(dto.id)
         }
 

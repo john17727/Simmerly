@@ -59,6 +59,48 @@ class UserDaoTest {
         }
     }
 
+    @Test
+    fun observeSelfFollowsTheAccountRowNotTheFirstUserStored() = runTest {
+        dao.upsertAll(listOf(aUserEntity(id = "author", fullName = "Comment Author"), aUserEntity(id = "me", fullName = "Me")))
+        db.accountDao().upsertKeepingProvider(userId = "me", advanced = false, cacheKey = "")
+
+        dao.observeSelf().test {
+            assertThat(awaitItem()?.id).isEqualTo("me")
+        }
+    }
+
+    @Test
+    fun observeSelfFallsBackToTheFirstUserStoredWithoutAnAccountRow() = runTest {
+        dao.upsertAll(listOf(aUserEntity(id = "me"), aUserEntity(id = "author")))
+
+        dao.observeSelf().test {
+            assertThat(awaitItem()?.id).isEqualTo("me")
+        }
+    }
+
+    @Test
+    fun observeSelfIsNullWhileTheAccountsUserIsNotStored() = runTest {
+        dao.upsert(aUserEntity(id = "author"))
+        db.accountDao().upsertKeepingProvider(userId = "me", advanced = false, cacheKey = "")
+
+        dao.observeSelf().test {
+            assertThat(awaitItem()).isNull()
+        }
+    }
+
+    @Test
+    fun upsertKeepingProviderKeepsTheStoredSsoProvider() = runTest {
+        val accountDao = db.accountDao()
+        accountDao.upsert(
+            dev.juanrincon.simmerly.profile.data.local.AccountEntity(
+                userId = "me", advanced = false, cacheKey = "", ssoProvider = "Pocket ID",
+            )
+        )
+        accountDao.upsertKeepingProvider(userId = "me", advanced = true, cacheKey = "k2")
+
+        assertThat(accountDao.getSsoProvider()).isEqualTo("Pocket ID")
+    }
+
     // endregion
 
     // region upsert / upsertAll
@@ -92,6 +134,38 @@ class UserDaoTest {
             dao.upsert(aUserEntity(id = "user-1", fullName = "New Name"))
             assertThat(awaitItem()?.fullName).isEqualTo("New Name")
         }
+    }
+
+    // endregion
+
+    // region upsertSummaries
+
+    @Test
+    fun upsertSummariesKeepsTheSignedInUsersAccountFields() = runTest {
+        dao.upsert(
+            aUserEntity(id = "user-1", fullName = "Old Name").copy(
+                email = "me@example.com",
+                authMethod = "OIDC",
+                admin = true,
+                canInvite = true,
+            )
+        )
+        // A comment author summary: name only, everything else at its defaults.
+        dao.upsertSummaries(listOf(aUserEntity(id = "user-1", fullName = "New Name").copy(email = "", admin = false)))
+
+        val stored = dao.getById("user-1")!!
+        assertThat(stored.fullName).isEqualTo("New Name")
+        assertThat(stored.email).isEqualTo("me@example.com")
+        assertThat(stored.authMethod).isEqualTo("OIDC")
+        assertThat(stored.admin).isEqualTo(true)
+        assertThat(stored.canInvite).isEqualTo(true)
+    }
+
+    @Test
+    fun upsertSummariesInsertsUnknownUsers() = runTest {
+        dao.upsertSummaries(listOf(aUserEntity(id = "user-2", fullName = "Someone")))
+
+        assertThat(dao.getById("user-2")?.fullName).isEqualTo("Someone")
     }
 
     // endregion

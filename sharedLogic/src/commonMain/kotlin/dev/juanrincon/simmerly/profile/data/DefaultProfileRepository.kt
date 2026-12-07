@@ -3,39 +3,61 @@ package dev.juanrincon.simmerly.profile.data
 import app.tracktion.core.domain.util.DataError
 import arrow.core.Either
 import arrow.core.raise.either
+import arrow.core.raise.withError
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.CacheMetadataDao
+import dev.juanrincon.simmerly.initialload.data.remote.UserNetworkClient
+import dev.juanrincon.simmerly.profile.data.local.AccountDao
+import dev.juanrincon.simmerly.profile.data.local.AccountEntity
+import dev.juanrincon.simmerly.profile.data.local.ApiTokenEntity
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotDao
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotEntity
+import dev.juanrincon.simmerly.profile.data.remote.AccountNetworkClient
 import dev.juanrincon.simmerly.profile.data.remote.ProfileNetworkClient
+import dev.juanrincon.simmerly.profile.domain.AccountError
+import dev.juanrincon.simmerly.profile.domain.AccountExtras
+import dev.juanrincon.simmerly.profile.domain.ApiToken
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.profile.domain.ProfileSnapshot
 import dev.juanrincon.simmerly.profile.domain.ProfileStats
-import dev.juanrincon.simmerly.initialload.data.remote.UserNetworkClient
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UserDao
 import dev.juanrincon.simmerly.recipes.data.mappers.toDomain
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
+import dev.juanrincon.simmerly.recipes.data.remote.dto.ApiTokenDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.UserDto
 import dev.juanrincon.simmerly.recipes.domain.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.time.Instant
 
 class DefaultProfileRepository(
     private val userDao: UserDao,
     private val snapshotDao: ProfileSnapshotDao,
+    private val accountDao: AccountDao,
     private val cacheMetadataDao: CacheMetadataDao,
     private val sessionDataStore: SessionDataStore,
     private val userClient: UserNetworkClient,
     private val profileClient: ProfileNetworkClient,
+    private val accountClient: AccountNetworkClient,
     private val freshness: Freshness,
 ) : ProfileRepository {
 
     override fun observeUser(): Flow<User?> =
-        sessionDataStore.observeServerAddress()
-            .combine(userDao.observeSelf()) { host, entity ->
-                entity?.toDomain(host)
-            }
+        combine(
+            sessionDataStore.observeServerAddress(),
+            userDao.observeSelf(),
+            accountDao.observe(),
+        ) { host, entity, account ->
+            entity?.toDomain(host, cacheKey = account?.cacheKey?.takeIf { account.userId == entity.id })
+        }
 
     override fun observeSnapshot(): Flow<ProfileSnapshot?> =
         combine(
@@ -55,6 +77,17 @@ class DefaultProfileRepository(
             }
         }
 
+    override fun observeAccount(): Flow<AccountExtras?> =
+        combine(accountDao.observe(), accountDao.observeTokens()) { account, tokens ->
+            account?.let {
+                AccountExtras(
+                    advanced = it.advanced,
+                    tokens = tokens.map { token -> ApiToken(token.id, token.name, token.createdAt) },
+                    ssoProvider = it.ssoProvider,
+                )
+            }
+        }
+
     override suspend fun refresh(): Either<DataError.NetworkError<Unit>, Unit> = either {
         val user = userClient.getSelf().bind()
         val stats = profileClient.getStatistics().bind()
@@ -65,7 +98,7 @@ class DefaultProfileRepository(
         } else {
             null
         }
-        userDao.upsert(user.toEntity())
+        saveSelf(user, ssoProvider = about.oidcProviderName)
         snapshotDao.upsert(
             ProfileSnapshotEntity(
                 recipes = stats.totalRecipes,
@@ -78,7 +111,103 @@ class DefaultProfileRepository(
         )
         freshness.markSynced(CacheKeys.PROFILE)
     }
+
+    override suspend fun refreshAccount(): Either<DataError.NetworkError<Unit>, Unit> = either {
+        val user = userClient.getSelf().bind()
+        // The provider name rarely changes; keep the cached one if the about call fails.
+        val provider = profileClient.getAppInfo().getOrNull()?.oidcProviderName
+            ?: accountDao.observe().first()?.ssoProvider.orEmpty()
+        saveSelf(user, ssoProvider = provider)
+    }
+
+    override suspend fun saveDetails(fullName: String?, username: String?, email: String?): Either<AccountError, Unit> =
+        updateSelf(
+            *listOfNotNull(
+                fullName?.let { "fullName" to JsonPrimitive(it.trim()) },
+                username?.let { "username" to JsonPrimitive(it.trim()) },
+                email?.let { "email" to JsonPrimitive(it.trim()) },
+            ).toTypedArray()
+        )
+
+    override suspend fun setAdvanced(enabled: Boolean): Either<AccountError, Unit> {
+        // Shown at once; put back by the re-sync below if the server says no.
+        accountDao.setAdvanced(enabled)
+        return updateSelf("advanced" to JsonPrimitive(enabled)).onLeft { syncSelf() }
+    }
+
+    override suspend fun changePassword(current: String, new: String): Either<AccountError, Unit> =
+        accountClient.changePassword(current, new).mapLeft { it.toAccountError() }
+
+    override suspend fun uploadPhoto(bytes: ByteArray, extension: String): Either<AccountError, Unit> = either {
+        val id = selfId()
+        withError({ it.toAccountError() }) {
+            accountClient.uploadPhoto(id, bytes, extension).bind()
+        }
+        // Picks up the new cache key, which changes the photo URL everywhere it's shown.
+        syncSelf()
+    }
+
+    override suspend fun createToken(name: String): Either<AccountError, String> = either {
+        val created = withError({ it.toAccountError() }) {
+            accountClient.createToken(name.trim()).bind()
+        }
+        syncSelf()
+        created.token
+    }
+
+    override suspend fun deleteToken(id: Int): Either<AccountError, Unit> = either {
+        withError({ it.toAccountError() }) { accountClient.deleteToken(id).bind() }
+        accountDao.deleteToken(id)
+    }
+
+    /**
+     * Mealie's user update replaces every field, permissions included, so the current user is
+     * fetched as-is and sent back with only [changes] applied.
+     */
+    private suspend fun updateSelf(vararg changes: Pair<String, JsonPrimitive>): Either<AccountError, Unit> = either {
+        withError({ it.toAccountError() }) {
+            val current = accountClient.getSelfRaw().bind()
+            val id = (current["id"] as? JsonPrimitive)?.content.orEmpty()
+            accountClient.updateUser(id, JsonObject(current + changes)).bind()
+        }
+        syncSelf()
+    }
+
+    /** Refreshes the cached user after a change; the change itself already succeeded. */
+    private suspend fun syncSelf() {
+        userClient.getSelf().onRight { user ->
+            saveSelf(user, ssoProvider = accountDao.observe().first()?.ssoProvider.orEmpty())
+        }
+    }
+
+    private suspend fun selfId(): String =
+        accountDao.observe().first()?.userId ?: userDao.observeSelf().first()?.id.orEmpty()
+
+    private suspend fun saveSelf(user: UserDto, ssoProvider: String) {
+        userDao.upsert(user.toEntity())
+        accountDao.upsert(
+            AccountEntity(
+                userId = user.id,
+                advanced = user.advanced,
+                cacheKey = user.cacheKey,
+                ssoProvider = ssoProvider,
+            )
+        )
+        user.tokens?.let { tokens -> accountDao.replaceTokens(tokens.map { it.toEntity() }) }
+    }
 }
+
+private fun DataError.NetworkError<Unit>.toAccountError(): AccountError = when (this) {
+    is DataError.NetworkError.BadRequest -> AccountError.Rejected
+    else -> AccountError.Network(this)
+}
+
+private fun ApiTokenDto.toEntity() = ApiTokenEntity(id = id, name = name, createdAt = createdAt?.toInstantOrNull())
+
+/** Mealie writes token dates without a zone ("2026-10-03T12:00:00.123456"); those are UTC. */
+internal fun String.toInstantOrNull(): Instant? =
+    runCatching { Instant.parse(this) }.getOrNull()
+        ?: runCatching { LocalDateTime.parse(this).toInstant(TimeZone.UTC) }.getOrNull()
 
 private fun String?.toHost(): String =
     this.orEmpty().substringAfter("://").substringBefore('/').trimEnd('/')

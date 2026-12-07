@@ -253,7 +253,7 @@ class SimmerlyRecipeRepository(
 
         toolsDao.upsertAll(data.tools)
 
-        userDao.upsertAll(data.comments.map { it.user })
+        userDao.upsertSummaries(data.comments.map { it.user })
         commentDao.deleteByRecipeId(recipeId)
         commentDao.upsertAll(data.comments.map { it.comment })
 
