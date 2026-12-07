@@ -41,7 +41,11 @@ struct RootView: View {
                 if initialLoadComplete {
                     MainView()
                 } else {
-                    InitialLoadRoot(onLoadComplete: { initialLoadComplete = true })
+                    // A load can finish after its own failed requests ended the session; marking
+                    // it complete then would skip the load on the next sign-in.
+                    InitialLoadRoot(onLoadComplete: {
+                        if model.route == .initialLoad { initialLoadComplete = true }
+                    })
                 }
             case .app:
                 MainView()

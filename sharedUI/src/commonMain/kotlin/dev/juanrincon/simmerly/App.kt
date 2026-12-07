@@ -113,8 +113,16 @@ fun SimmerlyApp(
                     NavEntry(key) {
                         InitialLoadScreen(
                             onLoadComplete = {
-                                backStack.clear()
-                                backStack.add(AuthDestinations.App)
+                                // The load reports done even when its requests fail, and those
+                                // failures can be what ended the session. By then the stack has
+                                // moved to Login (the screen is still composed while it animates
+                                // out), and going to App anyway would strand a signed-out user
+                                // there: the auth state wouldn't change again to correct it.
+                                val stillSignedIn = viewModel.isAuthenticated.value == AuthRoute.InitialLoad
+                                if (stillSignedIn && backStack.lastOrNull() == AuthDestinations.InitialLoad) {
+                                    backStack.clear()
+                                    backStack.add(AuthDestinations.App)
+                                }
                             }
                         )
                     }
