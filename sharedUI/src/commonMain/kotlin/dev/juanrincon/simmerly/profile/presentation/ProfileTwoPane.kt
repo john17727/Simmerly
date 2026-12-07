@@ -224,8 +224,13 @@ private fun ListPane(
 
 @Composable
 private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileState, onBack: () -> Unit) {
+    // Edit profile brings its own header (under "Account") and back handling.
+    if (row == ProfileRow.EditProfile) {
+        EditProfilePane(onBack = onBack)
+        return
+    }
     BackHandler(onBack = onBack)
-    val breadcrumb = if (row == ProfileRow.EditProfile || row == ProfileRow.Invite || section == null) {
+    val breadcrumb = if (row == ProfileRow.Invite || section == null) {
         stringResource(Res.string.profile)
     } else {
         section.title()

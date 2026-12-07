@@ -42,6 +42,9 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.TagEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.ToolEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UnitEntity
+import dev.juanrincon.simmerly.profile.data.local.AccountDao
+import dev.juanrincon.simmerly.profile.data.local.AccountEntity
+import dev.juanrincon.simmerly.profile.data.local.ApiTokenEntity
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotDao
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
@@ -88,8 +91,10 @@ import kotlin.time.ExperimentalTime
         TimelineEventEntity::class,
         MealPlanEntryEntity::class,
         ProfileSnapshotEntity::class,
+        AccountEntity::class,
+        ApiTokenEntity::class,
     ],
-    version = 13,
+    version = 14,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -100,6 +105,7 @@ import kotlin.time.ExperimentalTime
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -145,6 +151,8 @@ abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun cacheMetadataDao(): CacheMetadataDao
 
     abstract fun profileSnapshotDao(): ProfileSnapshotDao
+
+    abstract fun accountDao(): AccountDao
 
     abstract fun shoppingListDao(): ShoppingListDao
 

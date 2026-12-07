@@ -35,3 +35,11 @@ fun formatSyncMoment(instant: Instant): String {
         stringResource(Res.string.profile_date_at, "$month ${date.day}", clock)
     }
 }
+
+/** "Oct 3, 2026". */
+@OptIn(ExperimentalTime::class)
+fun formatShortDate(instant: Instant): String {
+    val date = instant.toLocalDateTime(TimeZone.currentSystemDefault())
+    val month = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+    return "$month ${date.day}, ${date.year}"
+}

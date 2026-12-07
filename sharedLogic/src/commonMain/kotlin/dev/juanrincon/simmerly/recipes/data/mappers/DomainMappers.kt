@@ -211,12 +211,13 @@ fun CommentWithRelations.toDomain(host: String?): Comment = Comment(
     user = user.toDomain(host)
 )
 
-fun UserEntity.toDomain(host: String?): User = User(
+/** [cacheKey] is only known for the signed-in user; it makes a new photo replace a cached old one. */
+fun UserEntity.toDomain(host: String?, cacheKey: String? = null): User = User(
     id = id,
     username = username,
     admin = admin,
     fullName = fullName,
-    image = createUserImageUrl(host, id),
+    image = createUserImageUrl(host, id, cacheKey),
     email = email,
     authMethod = authMethod,
     groupName = groupName,
@@ -443,9 +444,10 @@ private fun qualifyImageUrl(src: String, host: String?): String? = when {
     else -> "${host.trimEnd('/')}/$src"
 }
 
-private fun createUserImageUrl(host: String?, id: String): String {
+internal fun createUserImageUrl(host: String?, id: String, cacheKey: String? = null): String {
     if (host == null) return ""
-    return "$host/api/media/users/$id/profile.webp"
+    val url = "$host/api/media/users/$id/profile.webp"
+    return if (cacheKey.isNullOrBlank()) url else "$url?cacheKey=$cacheKey"
 }
 
 private fun abbreviateNullableTime(time: String?): String? = if (time != null) {
