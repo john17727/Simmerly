@@ -35,7 +35,7 @@ internal class SessionRefresher(
         if (!isDue()) return
         mutex.withLock {
             if (!isDue()) return
-            val token = session.getToken()?.takeIf { it.isNotBlank() } ?: return
+            val token = session.usableToken() ?: return
             val outcome = request(token)
             if (outcome is Outcome.Refreshed) store(outcome.response)
         }
@@ -43,7 +43,9 @@ internal class SessionRefresher(
 
     /** The server refused [rejected]. Returns the token to retry with, or null after signing out. */
     suspend fun refreshRejected(rejected: String): String? = mutex.withLock {
-        val current = session.getToken()?.takeIf { it.isNotBlank() } ?: return null
+        // Compared in the form the request sent: a stored token with a stray control character
+        // would otherwise never match, so it would be retried forever instead of signing out.
+        val current = session.usableToken() ?: return null
         if (current != rejected) return current
         when (val outcome = request(current)) {
             is Outcome.Refreshed -> {
@@ -95,3 +97,10 @@ internal class SessionRefresher(
         data class Failed(val status: HttpStatusCode?) : Outcome
     }
 }
+
+/**
+ * The stored token as it can go in an Authorization header: control characters (a newline pasted
+ * with an API token, say) are dropped, and an empty result means there is no session.
+ */
+internal suspend fun SessionDataStore.usableToken(): String? =
+    getToken().orEmpty().filter { it.code >= 32 && it.code != 127 }.ifBlank { null }
