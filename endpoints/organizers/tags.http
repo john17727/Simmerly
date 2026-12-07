@@ -1,3 +1,0 @@
-### Get All
-GET {{baseUrl}}/organizers/tags
-Authorization: {{token}}

@@ -1,0 +1,1158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AndroidLayouts">
+    <shared>
+      <config />
+    </shared>
+    <layouts>
+      <layout url="file://$PROJECT_DIR$/androidApp/src/main/res/drawable-v24/ic_launcher_foreground.xml">
+        <config>
+          <theme>@android:style/Theme.Material.Light.NoActionBar</theme>
+        </config>
+      </layout>
+    </layouts>
+  </component>
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="1e436770-5f2d-4c01-ba04-d04fa8ff038f" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="ComposeHotReloadNotificationServiceState">
+    <option name="notifiedAboutReloadOnExternalChanges" value="true" />
+  </component>
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[LocalEmulator::path=/Users/juanrincon/.android/avd/Pixel_10_Pro_XL.avd]" />
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$/composeApp">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$">
+          <activation />
+        </task>
+        <task path="$PROJECT_DIR$/shared">
+          <activation />
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="Simmerly" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="resourceFile" />
+        <option value="Kotlin Enum" />
+        <option value="Kotlin Class" />
+        <option value="Kotlin Data Class" />
+        <option value="Kotlin Interface" />
+        <option value="Kotlin File" />
+        <option value="HTTP Private Environment File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="INCOMING_COMMITS_CHECK_STRATEGY" value="FETCH" />
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="swift-ui-migration" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;history&quot;: [
+    {
+      &quot;state&quot;: &quot;OPEN&quot;
+    }
+  ],
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;
+  }
+}</component>
+  <component name="GitHubPullRequestState">{
+  &quot;prStates&quot;: [
+    {
+      &quot;id&quot;: {
+        &quot;id&quot;: &quot;PR_kwDOPboi8c6j1ysP&quot;,
+        &quot;number&quot;: 1
+      },
+      &quot;lastSeen&quot;: 1755264370537
+    }
+  ]
+}</component>
+  <component name="GitRewordedCommitMessages">
+    <option name="commitMessagesMapping">
+      <RewordedCommitMessageMapping>
+        <option name="originalMessage" value="feat(compose): add recent searches and viewed recipes to search screen&#10;&#10;Stores recent queries and viewed recipes in Room with automatic deduplication&#10;via @Upsert. Shows recent queries in expanded bar suggestions when input is&#10;empty, and recently viewed recipes in the scaffold. Includes UX improvements:&#10;context-aware leading icon (back dismiss when expanded, search icon when&#10;collapsed), dedicated back navigation in AppBarWithSearch, and a clear button&#10;to reset both query and results. &quot;Recently Viewed&quot; section title added above&#10;recipe list for clarity." />
+        <option name="rewordedMessage" value="feat(compose): add recent searches and viewed recipes to search screen&#10;&#10;Stores recent queries and viewed recipes in Room with automatic deduplication&#10;via @Upsert. Shows recent queries in expanded bar suggestions when input is&#10;empty, and recently viewed recipes in the scaffold. Includes UX improvements:&#10;context-aware leading icon (back dismiss when expanded, search icon when&#10;collapsed), dedicated back navigation in AppBarWithSearch, and a clear button&#10;to reset both query and results. &quot;Recently Viewed&quot; section title added above&#10;recipe list for clarity." />
+      </RewordedCommitMessageMapping>
+    </option>
+    <option name="currentCommit" value="1" />
+    <option name="onto" value="59cbf875a2c1f6ecf77eee5e4b29537925d74ebc" />
+  </component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/john17727/Simmerly.git&quot;,
+    &quot;accountId&quot;: &quot;48f96b40-bfe2-4bd8-8bc8-0760f7d73d87&quot;
+  },
+  &quot;recentNewPullRequestHead&quot;: {
+    &quot;server&quot;: {
+      &quot;useHttp&quot;: false,
+      &quot;host&quot;: &quot;github.com&quot;,
+      &quot;port&quot;: null,
+      &quot;suffix&quot;: null
+    },
+    &quot;owner&quot;: &quot;john17727&quot;,
+    &quot;repository&quot;: &quot;Simmerly&quot;
+  }
+}</component>
+  <component name="GradleScriptDefinitionsStorage" workingDir="$PROJECT_DIR$" gradleHome="$USER_HOME$/.gradle/wrapper/dists/gradle-9.4.1-bin/arn2x92ynaizyzdaamcbpbhtj/gradle-9.4.1" javaHome="$APPLICATION_HOME_DIR$/jbr/Contents/Home" gradleVersion="9.4.1">
+    <option name="jvmArguments">
+      <list>
+        <option value="-Didea.compose.hot-reload=true" />
+        <option value="-Didea.compose.hot-reload.version=2" />
+      </list>
+    </option>
+  </component>
+  <component name="KmpCIFakeDoorExperiment">
+    <option name="notifiedAboutCITutorial" value="true" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
+  <component name="ProjectId" id="316cOMI1O4iD7w4JAhN3UU2Hmtk" />
+  <component name="ProjectViewState">
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Android App.androidApp.executor&quot;: &quot;Run&quot;,
+    &quot;Android App.composeApp.executor&quot;: &quot;Run&quot;,
+    &quot;Android App.unitTest.executor&quot;: &quot;Run&quot;,
+    &quot;DEBUGGABLE_DEVICE&quot;: &quot;Pixel_9 [emulator-5554]&quot;,
+    &quot;DEBUGGABLE_PROCESS&quot;: &quot;dev.juanrincon.simmerly&quot;,
+    &quot;DEBUGGER_ID&quot;: &quot;Auto&quot;,
+    &quot;Git.Working.Tree.Tab.closed.by.user&quot;: &quot;closed&quot;,
+    &quot;Gradle.Building Kotlin artifacts for Build :composeApp:embedAndSignAppleFrameworkForXcode.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Building Kotlin artifacts for Build :shared:embedAndSignAppleFrameworkForXcode.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.ComposeAppCommonTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Configure Daemon JVM Criteria.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.RecipeCommentsViewModelTest.observeCommentsEmitsCommentsMappedToCommentUi (1).executor&quot;: &quot;Debug&quot;,
+    &quot;Gradle.RecipeCommentsViewModelTest.observeCommentsEmitsCommentsMappedToCommentUi.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Tests in 'Simmerly.shared.commonTest' (1).executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Tests in 'Simmerly.shared.commonTest' (2).executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Tests in 'Simmerly.shared.commonTest' (3).executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Tests in 'Simmerly.shared.commonTest'.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Upgrade Gradle wrapper.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.WelcomeViewModelTest.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.composeApp [jvm].executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.🔥desktopApp.executor&quot;: &quot;Run&quot;,
+    &quot;GradleDaemonJvmCriteriaMigrationNotification.isNotificationDisabled&quot;: &quot;true&quot;,
+    &quot;HTTP Request.All in recipes.executor&quot;: &quot;Run&quot;,
+    &quot;HTTP Request.recipes | #1.executor&quot;: &quot;Run&quot;,
+    &quot;HTTP Request.recipes | #2.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;PROJECT_TRUSTED_KEY&quot;: &quot;true&quot;,
+    &quot;ResourceManagerPrefKey.ResourceType&quot;: &quot;DRAWABLE&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;SHOW_ALL_PROCESSES&quot;: &quot;false&quot;,
+    &quot;Xcode Application.iosApp.executor&quot;: &quot;Run&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultAutoModeForALLUsers.v1&quot;: &quot;true&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;2&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/juanrincon/AndroidStudioProjects/Simmerly&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.17&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
+    &quot;rest.client.default.execution.environment&quot;: &quot;server&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File&quot;: [
+      &quot;JSON&quot;,
+      &quot;yaml&quot;,
+      &quot;TEXT&quot;
+    ]
+  }
+}</component>
+  <component name="Push.Settings">
+    <force-push-targets>
+      <force-push-target remote-path="origin" branch="recipes" />
+    </force-push-targets>
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/composeApp/src" />
+      <recent name="$PROJECT_DIR$/composeApp/src/commonMain/kotlin/dev/juanrincon/simmerly/core/data/network" />
+      <recent name="$PROJECT_DIR$/docs/media/logo" />
+      <recent name="$PROJECT_DIR$/composeApp/src/commonMain/kotlin/dev/juanrincon/simmerly/core/domain" />
+      <recent name="$PROJECT_DIR$/composeApp/src/iosMain/kotlin/dev/juanrincon/simmerly" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/shared/src/androidHostTest/kotlin" />
+      <recent name="$PROJECT_DIR$/androidApp/src" />
+      <recent name="$PROJECT_DIR$/composeApp/src/commonMain/composeResources/drawable" />
+      <recent name="$PROJECT_DIR$/composeApp/src/androidMain/res/values" />
+      <recent name="$PROJECT_DIR$/composeApp/src/androidMain/res/drawable" />
+    </key>
+    <key name="CopyKotlinDeclarationDialog.RECENTS_KEY">
+      <recent name="" />
+      <recent name="dev.juanrincon.simmerly.auth.data.network.dto" />
+      <recent name="dev.juanrincon.simmerly.auth.data.network" />
+      <recent name="dev.juanrincon.simmerly.core.data.network" />
+      <recent name="dev.juanrincon.simmerly.auth.domain" />
+    </key>
+    <key name="K2MoveDeclarationsDialog.RECENT_PACKAGE_KEY">
+      <recent name="dev.juanrincon.simmerly" />
+      <recent name="dev.juanrincon.simmerly.recipes.presentation" />
+      <recent name="dev.juanrincon.simmerly.welcome.presentation" />
+      <recent name="dev.juanrincon.simmerly.navigation.auth" />
+      <recent name="dev.juanrincon.simmerly.recipes.data.store.model" />
+    </key>
+  </component>
+  <component name="RunDashboard">
+    <option name="configurationStatuses">
+      <map>
+        <entry key="HttpClient.HttpRequestRunConfigurationType">
+          <value>
+            <map>
+              <entry key="All in recipes" value="STOPPED" />
+              <entry key="recipes | #1" value="STOPPED" />
+              <entry key="recipes | #2" value="STOPPED" />
+            </map>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="RunManager" selected="Gradle.Tests in 'Simmerly.shared.commonTest'">
+    <configuration name="androidApp" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
+      <module name="Simmerly.androidApp" />
+      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
+      <option name="DEPLOY" value="true" />
+      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+      <option name="DEPLOY_AS_INSTANT" value="false" />
+      <option name="ARTIFACT_NAME" value="" />
+      <option name="PM_INSTALL_OPTIONS" value="" />
+      <option name="ALL_USERS" value="false" />
+      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
+      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
+      <option name="CLEAR_APP_STORAGE" value="false" />
+      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
+      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
+      <option name="MODE" value="default_activity" />
+      <option name="RESTORE_ENABLED" value="false" />
+      <option name="RESTORE_FILE" value="" />
+      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
+      <option name="CLEAR_LOGCAT" value="false" />
+      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
+      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
+      <option name="DEBUGGER_TYPE" value="Auto" />
+      <Auto>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Auto>
+      <Hybrid>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Hybrid>
+      <Java>
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Java>
+      <Native>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Native>
+      <Profilers>
+        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
+        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
+        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
+      </Profilers>
+      <option name="DEEP_LINK" value="" />
+      <option name="ACTIVITY" value="" />
+      <option name="ACTIVITY_CLASS" value="" />
+      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
+      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
+      <method v="2">
+        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="androidTest" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
+      <module name="Simmerly.androidApp.androidTest" />
+      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
+      <option name="DEPLOY" value="true" />
+      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+      <option name="DEPLOY_AS_INSTANT" value="false" />
+      <option name="ARTIFACT_NAME" value="" />
+      <option name="PM_INSTALL_OPTIONS" value="" />
+      <option name="ALL_USERS" value="false" />
+      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
+      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
+      <option name="CLEAR_APP_STORAGE" value="false" />
+      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
+      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
+      <option name="MODE" value="default_activity" />
+      <option name="RESTORE_ENABLED" value="false" />
+      <option name="RESTORE_FILE" value="" />
+      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
+      <option name="CLEAR_LOGCAT" value="false" />
+      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
+      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
+      <option name="DEBUGGER_TYPE" value="Auto" />
+      <Auto>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Auto>
+      <Hybrid>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Hybrid>
+      <Java>
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Java>
+      <Native>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Native>
+      <Profilers>
+        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
+        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
+        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
+      </Profilers>
+      <option name="DEEP_LINK" value="" />
+      <option name="ACTIVITY" value="" />
+      <option name="ACTIVITY_CLASS" value="" />
+      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
+      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
+      <method v="2">
+        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="main" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
+      <module name="Simmerly.androidApp.main" />
+      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
+      <option name="DEPLOY" value="true" />
+      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+      <option name="DEPLOY_AS_INSTANT" value="false" />
+      <option name="ARTIFACT_NAME" value="" />
+      <option name="PM_INSTALL_OPTIONS" value="" />
+      <option name="ALL_USERS" value="false" />
+      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
+      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
+      <option name="CLEAR_APP_STORAGE" value="false" />
+      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
+      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
+      <option name="MODE" value="default_activity" />
+      <option name="RESTORE_ENABLED" value="false" />
+      <option name="RESTORE_FILE" value="" />
+      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
+      <option name="CLEAR_LOGCAT" value="false" />
+      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
+      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
+      <option name="DEBUGGER_TYPE" value="Auto" />
+      <Auto>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Auto>
+      <Hybrid>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Hybrid>
+      <Java>
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Java>
+      <Native>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Native>
+      <Profilers>
+        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
+        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
+        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
+      </Profilers>
+      <option name="DEEP_LINK" value="" />
+      <option name="ACTIVITY" value="" />
+      <option name="ACTIVITY_CLASS" value="" />
+      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
+      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
+      <method v="2">
+        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="unitTest" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
+      <module name="Simmerly.androidApp.unitTest" />
+      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
+      <option name="DEPLOY" value="true" />
+      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
+      <option name="DEPLOY_AS_INSTANT" value="false" />
+      <option name="ARTIFACT_NAME" value="" />
+      <option name="PM_INSTALL_OPTIONS" value="" />
+      <option name="ALL_USERS" value="false" />
+      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
+      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
+      <option name="CLEAR_APP_STORAGE" value="false" />
+      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
+      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
+      <option name="MODE" value="default_activity" />
+      <option name="RESTORE_ENABLED" value="false" />
+      <option name="RESTORE_FILE" value="" />
+      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
+      <option name="CLEAR_LOGCAT" value="false" />
+      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
+      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
+      <option name="DEBUGGER_TYPE" value="Auto" />
+      <Auto>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Auto>
+      <Hybrid>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Hybrid>
+      <Java>
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Java>
+      <Native>
+        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
+        <option name="SHOW_STATIC_VARS" value="true" />
+        <option name="WORKING_DIR" value="" />
+        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
+        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
+        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
+      </Native>
+      <Profilers>
+        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
+        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Sample (legacy)" />
+        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
+        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
+      </Profilers>
+      <option name="DEEP_LINK" value="" />
+      <option name="ACTIVITY" value="" />
+      <option name="ACTIVITY_CLASS" value="" />
+      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
+      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
+      <method v="2">
+        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="AppleRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="iosApp" TARGET_NAME="iosApp" CONFIG_NAME="Debug" IS_LOCATION_SIMULATION_SUPPORTED="true" IS_LOCATION_SIMULATION_ALLOWED="true" APPLICATION_LANGUAGE="IDELaunchSchemeLanguageUseSystemLanguage" APPLICATION_REGION="" DEVELOPMENT_TEAM="" MAKE_ACTIVE="TRUE" SHOULD_DEBUG_EXTENSIONS="false">
+      <embedded_app_extension_list />
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration default="true" type="Application" factoryName="Application">
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Tests in 'Simmerly.shared.commonTest'" type="GradleRunConfiguration" factoryName="Gradle" temporary="true">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value=":shared:cleanTestAndroidHostTest" />
+            <option value=":shared:testAndroidHostTest" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>true</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="desktopApp [hot] 🔥" type="GradleRunConfiguration" factoryName="Gradle">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/desktopApp" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="--mainClass &quot;dev.juanrincon.simmerly.MainKt&quot;" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="hotRun" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <EXTENSION ID="org.jetbrains.compose.desktop.ide.hotreload.ComposeHotReloadRunConfigurationExtension">
+        <ComposeHotReload>
+          <isHotReloadWarmupEnabled>true</isHotReloadWarmupEnabled>
+          <useIntelliJJBR>true</useIntelliJJBR>
+        </ComposeHotReload>
+      </EXTENSION>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="desktopApp [jvm]" type="GradleRunConfiguration" factoryName="Gradle">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/desktopApp" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="--quiet" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="run" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>false</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <ExternalSystemDebugDisabled>false</ExternalSystemDebugDisabled>
+      <EXTENSION ID="org.jetbrains.kotlin.idea.gradleJava.run.ComposeJvmRunConfigurationExtension">
+        <composeJvm>
+          <mainFunctionClassFqn>dev.juanrincon.simmerly.MainKt</mainFunctionClassFqn>
+        </composeJvm>
+      </EXTENSION>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <GradleProfilingDisabled>false</GradleProfilingDisabled>
+      <GradleCoverageDisabled>false</GradleCoverageDisabled>
+      <method v="2" />
+    </configuration>
+    <configuration name="All in recipes" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" path="$PROJECT_DIR$/endpoints/recipes.http">
+      <method v="2" />
+    </configuration>
+    <configuration name="recipes | #1" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/endpoints/recipes.http" executionIdentifier="#1" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <configuration name="recipes | #2" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/endpoints/recipes.http" executionIdentifier="#2" index="2" runType="Run single request">
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Android App.androidApp" />
+      <item itemvalue="Android App.androidTest" />
+      <item itemvalue="Android App.main" />
+      <item itemvalue="Android App.unitTest" />
+      <item itemvalue="Gradle.desktopApp [hot] 🔥" />
+      <item itemvalue="Gradle.desktopApp [jvm]" />
+      <item itemvalue="Gradle.Tests in 'Simmerly.shared.commonTest'" />
+      <item itemvalue="HTTP Request.All in recipes" />
+      <item itemvalue="HTTP Request.recipes | #1" />
+      <item itemvalue="HTTP Request.recipes | #2" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="HTTP Request.recipes | #1" />
+        <item itemvalue="HTTP Request.recipes | #2" />
+        <item itemvalue="HTTP Request.All in recipes" />
+        <item itemvalue="Gradle.Tests in 'Simmerly.shared.commonTest'" />
+        <item itemvalue="Gradle.Tests in 'Simmerly.shared.commonTest'" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="1e436770-5f2d-4c01-ba04-d04fa8ff038f" name="Changes" comment="" />
+      <created>1754847930362</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1754847930362</updated>
+    </task>
+    <task id="LOCAL-00197" summary="perf(compose): replace painterResource with Coil AsyncImage in collage&#10;&#10;Full-res JPEGs (1.5–6.6 MB each) were decoded synchronously on the&#10;main thread via painterResource, uploading full-resolution textures&#10;for ~80 dp cells. Coil downsamples to the target size, decodes&#10;off-thread, and caches the result in memory.&#10;&#10;Also adds graphicsLayer() to the collage so it gets its own&#10;RenderNode and is not redrawn during AnimatedContent transitions&#10;in the Login section below it.&#10;&#10;Previews are moved to androidMain with PreviewContextConfigurationEffect&#10;since AsyncImage requires a platform context that the common-source&#10;preview environment doesn't provide.">
+      <option name="closed" value="true" />
+      <created>1777658934399</created>
+      <option name="number" value="00197" />
+      <option name="presentableId" value="LOCAL-00197" />
+      <option name="project" value="LOCAL" />
+      <updated>1777658934399</updated>
+    </task>
+    <task id="LOCAL-00198" summary="feat(compose): replace SegmentedButton with ToggleButton group in Login&#10;&#10;Switches from SingleChoiceSegmentedButtonRow / SegmentedButton to a&#10;ToggleButton row using ButtonGroupDefaults connected shapes, giving&#10;the credential-type selector the M3 Expressive connected-button style.&#10;&#10;Also applies MaterialTheme.colorScheme.surface background and primary&#10;color tint to the logo on SplashScreen so both screens respect the&#10;active theme.">
+      <option name="closed" value="true" />
+      <created>1777662232413</created>
+      <option name="number" value="00198" />
+      <option name="presentableId" value="LOCAL-00198" />
+      <option name="project" value="LOCAL" />
+      <updated>1777662232413</updated>
+    </task>
+    <task id="LOCAL-00199" summary="feat(viewmodel): wire up API token login flow in WelcomeStore&#10;&#10;The login(apiKey) stub is now a real implementation that persists the&#10;server address and token. The executor dispatches to the correct&#10;authRepository.login overload based on credentialType, and the&#10;loading state is always cleared after the call (not just on error).&#10;&#10;isLoginButtonEnabled is moved into the reducer and made&#10;credential-type-aware — API token mode only requires server address and&#10;token, skipping the username field. The now-redundant&#10;LoginButtonStateChanged message and updateLoginButtonState() helper&#10;are removed.">
+      <option name="closed" value="true" />
+      <created>1777664622216</created>
+      <option name="number" value="00199" />
+      <option name="presentableId" value="LOCAL-00199" />
+      <option name="project" value="LOCAL" />
+      <updated>1777664622216</updated>
+    </task>
+    <task id="LOCAL-00200" summary="chore(gradle): upgrade AGP from 9.2.0 to 9.2.1">
+      <option name="closed" value="true" />
+      <created>1778165584230</created>
+      <option name="number" value="00200" />
+      <option name="presentableId" value="LOCAL-00200" />
+      <option name="project" value="LOCAL" />
+      <updated>1778165584231</updated>
+    </task>
+    <task id="LOCAL-00201" summary="feat(room): add DAOs and relation model for recipe tags&#10;&#10;Introduces TagDao, RecipeTagDao, and ListRecipeWithTags to&#10;support local persistence of tags and their many-to-many association&#10;with recipes via RecipeTagCrossRef.">
+      <option name="closed" value="true" />
+      <created>1778166090724</created>
+      <option name="number" value="00201" />
+      <option name="presentableId" value="LOCAL-00201" />
+      <option name="project" value="LOCAL" />
+      <updated>1778166090724</updated>
+    </task>
+    <task id="LOCAL-00202" summary="chore(gradle): upgrade Compose Hot Reload and Navigation3UI&#10;&#10;Compose Hot Reload 1.0.0 → 1.1.0&#10;Navigation3UI 1.1.0 → 1.1.1">
+      <option name="closed" value="true" />
+      <created>1778167014560</created>
+      <option name="number" value="00202" />
+      <option name="presentableId" value="LOCAL-00202" />
+      <option name="project" value="LOCAL" />
+      <updated>1778167014561</updated>
+    </task>
+    <task id="LOCAL-00203" summary="feat(compose): make tag chips reusable and display on detail screen&#10;&#10;Extract TagChip and TagRow composables to shared UI&#10;TagRow uses FlowRow so chips wrap to new lines when needed&#10;Display tags in bottom-left corner of hero image on detail screen&#10;Replace inline tag rendering in recipe list with reusable TagRow&#10;Add tags field to RecipeDetailUi and wire through mapper">
+      <option name="closed" value="true" />
+      <created>1778167050671</created>
+      <option name="number" value="00203" />
+      <option name="presentableId" value="LOCAL-00203" />
+      <option name="project" value="LOCAL" />
+      <updated>1778167050671</updated>
+    </task>
+    <task id="LOCAL-00204" summary="feat(compose): add recipe search screen and inline search to recipe list">
+      <option name="closed" value="true" />
+      <created>1778177711904</created>
+      <option name="number" value="00204" />
+      <option name="presentableId" value="LOCAL-00204" />
+      <option name="project" value="LOCAL" />
+      <updated>1778177711904</updated>
+    </task>
+    <task id="LOCAL-00205" summary="feat(compose): add dedicated recipe search screen with full-screen experience&#10;&#10;Create RecipeSearchStore/Factory with MVI pattern (loads all recipes on init, filters client-side)&#10;Create RecipeSearchViewModel and RecipeSearchScreen composable&#10;Wire Search destination into navigation with dismissOnBackPress = false&#10;Replace inline search bar in recipe list with search icon button on LargeFlexibleTopAppBar&#10;Update DI module to provide search store and viewmodel&#10;Recipes are loaded once and filtered by name in memory; back navigation handled by stack">
+      <option name="closed" value="true" />
+      <created>1778180873251</created>
+      <option name="number" value="00205" />
+      <option name="presentableId" value="LOCAL-00205" />
+      <option name="project" value="LOCAL" />
+      <updated>1778180873251</updated>
+    </task>
+    <task id="LOCAL-00206" summary="feat(compose): refactor search to show suggestions then committed results&#10;&#10;Add OnQuerySubmitted intent and submittedQuery state to store&#10;Expand overlay shows suggestions filtered by live query; tap to fill input&#10;Keyboard search button commits query and collapses bar&#10;Scaffold content shows results filtered by committed query (not live typing)&#10;Separated suggestions from results into two distinct lists">
+      <option name="closed" value="true" />
+      <created>1778182472044</created>
+      <option name="number" value="00206" />
+      <option name="presentableId" value="LOCAL-00206" />
+      <option name="project" value="LOCAL" />
+      <updated>1778182472044</updated>
+    </task>
+    <task id="LOCAL-00207" summary="feat(compose): add recent searches and viewed recipes to search screen&#10;&#10;Stores recent queries and viewed recipes in Room with automatic deduplication&#10;via @Upsert. Shows recent queries in expanded bar suggestions when input is&#10;empty, and recently viewed recipes in the scaffold. Includes UX improvements:&#10;context-aware leading icon (back dismiss when expanded, search icon when&#10;collapsed), dedicated back navigation in AppBarWithSearch, and a clear button&#10;to reset both query and results. &quot;Recently Viewed&quot; section title added above&#10;recipe list for clarity.">
+      <option name="closed" value="true" />
+      <created>1778185365333</created>
+      <option name="number" value="00207" />
+      <option name="presentableId" value="LOCAL-00207" />
+      <option name="project" value="LOCAL" />
+      <updated>1778185365333</updated>
+    </task>
+    <task id="LOCAL-00208" summary="feat(compose): add recent searches and viewed recipes to search screen&#10;&#10;Stores recent queries and viewed recipes in Room with automatic deduplication&#10;via @Upsert. Shows recent queries in expanded bar suggestions when input is&#10;empty, and recently viewed recipes in the scaffold. Includes UX improvements:&#10;context-aware leading icon (back dismiss when expanded, search icon when&#10;collapsed), dedicated back navigation in AppBarWithSearch, and a clear button&#10;to reset both query and results. &quot;Recently Viewed&quot; section title added above&#10;recipe list for clarity.">
+      <option name="closed" value="true" />
+      <created>1778185509131</created>
+      <option name="number" value="00208" />
+      <option name="presentableId" value="LOCAL-00208" />
+      <option name="project" value="LOCAL" />
+      <updated>1778185509131</updated>
+    </task>
+    <task id="LOCAL-00209" summary="feat(compose): add link icon button to recipe details image&#10;&#10;Exposes the originalUrl from the domain model to the UI layer via a new&#10;link field in RecipeDetailUi. Displays a clickable &quot;open in new&quot; icon&#10;button at the bottom-right of the hero image on the compact recipe&#10;details screen, allowing users to visit the source recipe URL.">
+      <option name="closed" value="true" />
+      <created>1778193100595</created>
+      <option name="number" value="00209" />
+      <option name="presentableId" value="LOCAL-00209" />
+      <option name="project" value="LOCAL" />
+      <updated>1778193100595</updated>
+    </task>
+    <task id="LOCAL-00210" summary="feat(compose): add shared element transition for recipe images&#10;&#10;Navigate smoothly between recipe list/search and detail screens with&#10;animated image transitions. Recipe card images morph from compact size&#10;to full-width hero image using SharedTransitionLayout and sharedElement&#10;modifier. Transitions work across all navigation entry points: main list,&#10;search results, recently viewed, and search detail screens.">
+      <option name="closed" value="true" />
+      <created>1778683446844</created>
+      <option name="number" value="00210" />
+      <option name="presentableId" value="LOCAL-00210" />
+      <option name="project" value="LOCAL" />
+      <updated>1778683446844</updated>
+    </task>
+    <task id="LOCAL-00211" summary="chore(gradle): add Arrow dependencies to commonMain">
+      <option name="closed" value="true" />
+      <created>1778687054263</created>
+      <option name="number" value="00211" />
+      <option name="presentableId" value="LOCAL-00211" />
+      <option name="project" value="LOCAL" />
+      <updated>1778687054263</updated>
+    </task>
+    <task id="LOCAL-00212" summary="refactor(data): migrate recipes layer from Result to Arrow Either&#10;&#10;Replaces custom Result&lt;D, E&gt; with Arrow Either&lt;E, A&gt; across the network&#10;handler, network client, repository interface, and implementation using&#10;either { }, bind(), and raise() for structured error handling.">
+      <option name="closed" value="true" />
+      <created>1778695107264</created>
+      <option name="number" value="00212" />
+      <option name="presentableId" value="LOCAL-00212" />
+      <option name="project" value="LOCAL" />
+      <updated>1778695107264</updated>
+    </task>
+    <task id="LOCAL-00213" summary="efactor(viewmodel): migrate recipe Store executors from Result to Either&#10;&#10;Extracts handleXxxResponse functions in each Store executor to consume&#10;Either&lt;RecipesError, LoadingResult&lt;T&gt;&gt; via fold(ifLeft, ifRight),&#10;replacing the nested Result when-expressions. Also fixes Msg.Loading&#10;in RecipeDetailsStoreFactory from data object to data class so loading&#10;state can be turned off on error.">
+      <option name="closed" value="true" />
+      <created>1778698489404</created>
+      <option name="number" value="00213" />
+      <option name="presentableId" value="LOCAL-00213" />
+      <option name="project" value="LOCAL" />
+      <updated>1778698489404</updated>
+    </task>
+    <task id="LOCAL-00214" summary="refactor: complete Arrow Either migration and retire custom Result type&#10;&#10;Migrates auth network client, session client, auth repository interface&#10;and implementation, and welcome Store to Arrow Either. Deletes the&#10;custom Result&lt;D, E&gt; type and legacy networkHandler now that all callers&#10;use arrowNetworkHandler. Moves expect mapPlatformException declaration&#10;to ArrowNetworkHandler.kt.">
+      <option name="closed" value="true" />
+      <created>1778699193853</created>
+      <option name="number" value="00214" />
+      <option name="presentableId" value="LOCAL-00214" />
+      <option name="project" value="LOCAL" />
+      <updated>1778699193853</updated>
+    </task>
+    <task id="LOCAL-00215" summary="update the read me.">
+      <option name="closed" value="true" />
+      <created>1778699745839</created>
+      <option name="number" value="00215" />
+      <option name="presentableId" value="LOCAL-00215" />
+      <option name="project" value="LOCAL" />
+      <updated>1778699745840</updated>
+    </task>
+    <task id="LOCAL-00216" summary="fix(compose): fix LocalNavAnimatedContentScope access and animation flicker in recipe details&#10;&#10;Moved LocalNavAnimatedContentScope.current access inside the conditional block&#10;where sharedTransitionScope is not null, preventing IllegalStateException in&#10;preview mode. Added AnimatedVisibility for tag row and link button to eliminate&#10;flickering when loading completes without animation.">
+      <option name="closed" value="true" />
+      <created>1778941532759</created>
+      <option name="number" value="00216" />
+      <option name="presentableId" value="LOCAL-00216" />
+      <option name="project" value="LOCAL" />
+      <updated>1778941532759</updated>
+    </task>
+    <task id="LOCAL-00217" summary="fix(compose): suppress recipe detail icons during nav transitions to prevent flicker&#10;&#10;The link icon and tag row were briefly visible during nav transitions between&#10;recipe detail screens, creating a visual gap. When navigating from Detail A to&#10;Detail B, both screens were composed simultaneously during the crossfade, and&#10;Detail A's icon would fade out while Detail B's was loading (and thus hidden).&#10;The user perceived this as the icon disappearing and reappearing.&#10;&#10;Suppress both icons' visibility during nav transitions using&#10;LocalNavAnimatedContentScope.current.transition.isRunning. Once the transition&#10;settles, they fade in normally from their hidden state. Also refactored the&#10;nav scope handling into destructuring assignment for cleaner code.">
+      <option name="closed" value="true" />
+      <created>1778943406500</created>
+      <option name="number" value="00217" />
+      <option name="presentableId" value="LOCAL-00217" />
+      <option name="project" value="LOCAL" />
+      <updated>1778943406500</updated>
+    </task>
+    <task id="LOCAL-00218" summary="chore(gradle): bump Compose Multiplatform, coroutines, and datetime versions&#10;&#10;Updates:&#10;&#10;composeMultiplatform 1.10.3 → 1.11.0&#10;composeHotReload 1.1.0 → 1.1.1&#10;kotlinx-coroutines 1.10.2 → 1.11.0&#10;kotlinx-datetime 0.7.1 → 0.8.0">
+      <option name="closed" value="true" />
+      <created>1778947435909</created>
+      <option name="number" value="00218" />
+      <option name="presentableId" value="LOCAL-00218" />
+      <option name="project" value="LOCAL" />
+      <updated>1778947435909</updated>
+    </task>
+    <task id="LOCAL-00219" summary="feat(initialload): load user and auxiliary data before entering main app&#10;&#10;Adds an InitialLoad screen that runs between auth confirmation and the&#10;main app. Fetches 8 parallel data sources (user profile, ratings,&#10;favorites, tags, categories, tools, foods, units) using Arrow's parZip,&#10;persists all to Room, and soft-fails — always proceeding to the app&#10;even if individual fetches fail (recipes are self-contained with&#10;embedded data anyway).&#10;&#10;New data layer:&#10;&#10;UserNetworkClient, AuxiliaryNetworkClient for API calls&#10;UserRepository + DefaultUserRepository (self + ratings + favorites)&#10;AuxiliaryRepository + DefaultAuxiliaryRepository (tags, categories,&#10;tools, foods, units)&#10;UserRecipePreferenceEntity + DAO for per-user ratings/favorites state&#10;New presentation layer:&#10;&#10;InitialLoadViewModel: parZip orchestration, emits completion event&#10;InitialLoadScreen: logo + progress bar, navigates to App on complete&#10;Navigation:&#10;&#10;AuthDestinations.InitialLoad (new state)&#10;AuthNavigationViewModel routes Authenticated → InitialLoad&#10;App.kt integrates InitialLoad NavEntry with callback to App&#10;Room schema v3:&#10;&#10;Added UserRecipePreferenceEntity (ratings + isFavorite per recipe)&#10;Added CategoryDao, UserRecipePreferenceDao accessors&#10;LocalModule exposes all DAOs (UserDao, TagDao, CategoryDao, etc.)&#10;All async operations return Arrow Either for explicit error handling.&#10;Arrow's parZip from arrow-fx-coroutines executes all 8 fetches in&#10;parallel without additional dependencies.&#10;&#10;This matches the existing pattern: offline-first repositories with&#10;network-to-DB sync, soft-fail on auxiliary data, all DAOs in Koin.">
+      <option name="closed" value="true" />
+      <created>1778949727175</created>
+      <option name="number" value="00219" />
+      <option name="presentableId" value="LOCAL-00219" />
+      <option name="project" value="LOCAL" />
+      <updated>1778949727175</updated>
+    </task>
+    <task id="LOCAL-00220" summary="feat(compose): show user avatar and first name on profile tab&#10;&#10;Displays the user's profile image as a circular avatar in the bottom&#10;navigation profile tab icon, and the first name as the tab label. Falls&#10;back to AccountCircle icon and &quot;Profile&quot; text if image fails or name&#10;is unavailable.&#10;&#10;Adds UiUser presentation model, ProfileRepository + DefaultProfileRepository&#10;to read user data from Room, and ProfileViewModel to expose the mapped&#10;user state. AppContent now injects ProfileViewModel and overrides the&#10;PROFILE tab icon/label while all other tabs remain unchanged.">
+      <option name="closed" value="true" />
+      <created>1778950957636</created>
+      <option name="number" value="00220" />
+      <option name="presentableId" value="LOCAL-00220" />
+      <option name="project" value="LOCAL" />
+      <updated>1778950957636</updated>
+    </task>
+    <task id="LOCAL-00221" summary="feat(data): implement favorites display in recipe details&#10;&#10;This threads the user's favorite status from UserRecipePreferenceDao into the recipe detail domain model and presentation layer. Changes the repository's recipeDetails() DB flow to use a 3-way combine that observes preference data and passes isFavorite through the mapper chain, replacing the hardcoded false value.">
+      <option name="closed" value="true" />
+      <created>1778952276222</created>
+      <option name="number" value="00221" />
+      <option name="presentableId" value="LOCAL-00221" />
+      <option name="project" value="LOCAL" />
+      <updated>1778952276222</updated>
+    </task>
+    <task id="LOCAL-00222" summary="feat(data): add favorite icon to recipe list&#10;&#10;Threads the user's favorite status from UserRecipePreferenceDao into recipe list items via a 3-way combine. Updates RecipeSummary domain model to include isFavorite, adds observeAll() to the DAO, and displays a filled heart icon in RecipeLimitedMetaRow when a recipe is favorited.">
+      <option name="closed" value="true" />
+      <created>1778953982860</created>
+      <option name="number" value="00222" />
+      <option name="presentableId" value="LOCAL-00222" />
+      <option name="project" value="LOCAL" />
+      <updated>1778953982860</updated>
+    </task>
+    <task id="LOCAL-00223" summary="chore(room): update Room 3.0.0-alpha05 and migrate @Relation parameters&#10;&#10;Room alpha05 renamed @Relation and Junction parameters to plurals:&#10;&#10;parentColumn → parentColumns (array)&#10;entityColumn → entityColumns (array)&#10;Also bumps Ktor 3.5.0, Navigation Material beta01, and stability-analyzer.">
+      <option name="closed" value="true" />
+      <created>1779293954135</created>
+      <option name="number" value="00223" />
+      <option name="presentableId" value="LOCAL-00223" />
+      <option name="project" value="LOCAL" />
+      <updated>1779293954135</updated>
+    </task>
+    <task id="LOCAL-00224" summary="chore(room): commit database schema migration files&#10;&#10;Room requires schema snapshots for migration validation. These capture the&#10;database structure at versions 1, 2, and 3 to ensure migrations are correct&#10;and compatible across schema changes.">
+      <option name="closed" value="true" />
+      <created>1779293992262</created>
+      <option name="number" value="00224" />
+      <option name="presentableId" value="LOCAL-00224" />
+      <option name="project" value="LOCAL" />
+      <updated>1779293992262</updated>
+    </task>
+    <task id="LOCAL-00225" summary="refactor(gradle): migrate to new KMP default project structure&#10;&#10;Reorganizes the project to match JetBrains' recommended KMP structure:&#10;&#10;Rename composeApp module → shared (KMP library)&#10;Extract desktopApp module (JVM app entry point)&#10;Move desktop entry point (main.kt) to desktopApp&#10;Update shared/build.gradle.kts: namespace, remove desktop config&#10;Add kotlinJvm plugin alias for desktop app module&#10;Update module references in settings.gradle.kts and androidApp&#10;The shared module retains jvm() target for Room KSP, following the official&#10;guide's pattern with Room KMP projects. iOS and Android entry points remain&#10;unchanged. This improves clarity on module responsibilities and aligns with&#10;the new JetBrains project structure convention.">
+      <option name="closed" value="true" />
+      <created>1779296268642</created>
+      <option name="number" value="00225" />
+      <option name="presentableId" value="LOCAL-00225" />
+      <option name="project" value="LOCAL" />
+      <updated>1779296268642</updated>
+    </task>
+    <task id="LOCAL-00226" summary="fix(ios): update Xcode project to reference shared module after KMP refactor&#10;Updates Xcode build phase to call :shared:embedAndSignAppleFrameworkForXcode&#10;instead of the removed :composeApp module, and removes stale composeApp&#10;framework search paths from both Debug and Release configurations.">
+      <option name="closed" value="true" />
+      <created>1779303102239</created>
+      <option name="number" value="00226" />
+      <option name="presentableId" value="LOCAL-00226" />
+      <option name="project" value="LOCAL" />
+      <updated>1779303102240</updated>
+    </task>
+    <task id="LOCAL-00227" summary="refactor(data): consolidate HTTP exception handling with Either.catch&#10;&#10;Replace multiple try-catch blocks with Arrow's functional error handling&#10;pattern (Either.catch + mapLeft + bind) for more idiomatic and&#10;type-safe exception mapping.">
+      <option name="closed" value="true" />
+      <created>1779455581208</created>
+      <option name="number" value="00227" />
+      <option name="presentableId" value="LOCAL-00227" />
+      <option name="project" value="LOCAL" />
+      <updated>1779455581208</updated>
+    </task>
+    <task id="LOCAL-00228" summary="feat(recipe-details): cache-first loading with background refresh bar&#10;&#10;Implements stale-while-revalidate strategy for recipe details:&#10;&#10;Return visits show cached recipe instantly, with silent background&#10;refresh indicated by a progress bar beneath the title bar&#10;First visits still show shimmer skeleton during initial network fetch&#10;Network failures on first load show an error screen; failures during&#10;background refresh silently fail and keep showing cached data&#10;Adds Refreshing and RefreshComplete LoadingResult states&#10;Fixes latent crash when observeRecipeDetail queries empty database">
+      <option name="closed" value="true" />
+      <created>1779457824735</created>
+      <option name="number" value="00228" />
+      <option name="presentableId" value="LOCAL-00228" />
+      <option name="project" value="LOCAL" />
+      <updated>1779457824735</updated>
+    </task>
+    <task id="LOCAL-00229" summary="chore(gradle): update material3 and stability-analyzer versions">
+      <option name="closed" value="true" />
+      <created>1780080751094</created>
+      <option name="number" value="00229" />
+      <option name="presentableId" value="LOCAL-00229" />
+      <option name="project" value="LOCAL" />
+      <updated>1780080751094</updated>
+    </task>
+    <task id="LOCAL-00230" summary="chore(gradle): remove stability-analyzer plugin">
+      <option name="closed" value="true" />
+      <created>1780081541881</created>
+      <option name="number" value="00230" />
+      <option name="presentableId" value="LOCAL-00230" />
+      <option name="project" value="LOCAL" />
+      <updated>1780081541881</updated>
+    </task>
+    <task id="LOCAL-00231" summary="chore(gradle): update composeMultiplatform and kotlin versions&#10;&#10;Simple dependency version updates with no behavioral changes.">
+      <option name="closed" value="true" />
+      <created>1780494405378</created>
+      <option name="number" value="00231" />
+      <option name="presentableId" value="LOCAL-00231" />
+      <option name="project" value="LOCAL" />
+      <updated>1780494405378</updated>
+    </task>
+    <task id="LOCAL-00232" summary="test: fix Orbit 11 ViewModel test infrast— runOnCreate() + flow pre-creation&#10;&#10;Orbit 11's test() replaces the container with a fresh RealContainer, bypassing&#10;LazyCreateContainerDecorator and its onCreate lambda. The onCreate intents&#10;(fetchRecipes, observeRecipe, observeComments) never ran unless explicitly&#10;triggered via runOnCreate(). Tests hung trying to awaitState() on results that&#10;never arrived.&#10;&#10;Changes:&#10;&#10;Pre-create recipeList/recipeDetails flows at index 0 with replay=1 so tests&#10;can emit on them before the ViewModel's collect() starts&#10;Add runOnCreate() + cancelAndIgnoreRemainingItems() to all tests that&#10;depend on onCreate intents, fixing the infinite hang on joinIntents()&#10;Fix logical issues: emit Loading before Error to trigger state change,&#10;provide initialState when default contradicts test intent, vary recipe ids&#10;to observe state updates&#10;All 61 recipes module tests now pass.">
+      <option name="closed" value="true" />
+      <created>1780591839284</created>
+      <option name="number" value="00232" />
+      <option name="presentableId" value="LOCAL-00232" />
+      <option name="project" value="LOCAL" />
+      <updated>1780591839285</updated>
+    </task>
+    <task id="LOCAL-00233" summary="chore(gradle): upgrade gradle wrapper to 9.5.1 and update dependencies">
+      <option name="closed" value="true" />
+      <created>1780599626908</created>
+      <option name="number" value="00233" />
+      <option name="presentableId" value="LOCAL-00233" />
+      <option name="project" value="LOCAL" />
+      <updated>1780599626908</updated>
+    </task>
+    <task id="LOCAL-00234" summary="chore(gradle): update arrow to 2.2.3">
+      <option name="closed" value="true" />
+      <created>1781182464284</created>
+      <option name="number" value="00234" />
+      <option name="presentableId" value="LOCAL-00234" />
+      <option name="project" value="LOCAL" />
+      <updated>1781182464285</updated>
+    </task>
+    <task id="LOCAL-00235" summary="chore(gradle): update dependencies">
+      <option name="closed" value="true" />
+      <created>1781794252940</created>
+      <option name="number" value="00235" />
+      <option name="presentableId" value="LOCAL-00235" />
+      <option name="project" value="LOCAL" />
+      <updated>1781794252940</updated>
+    </task>
+    <task id="LOCAL-00236" summary="chore(gradle): update dependencies">
+      <option name="closed" value="true" />
+      <created>1781873924929</created>
+      <option name="number" value="00236" />
+      <option name="presentableId" value="LOCAL-00236" />
+      <option name="project" value="LOCAL" />
+      <updated>1781873924929</updated>
+    </task>
+    <task id="LOCAL-00237" summary="chore: upgrade dependencies and migrate to orbit-mvi 12.0.0">
+      <option name="closed" value="true" />
+      <created>1784121181302</created>
+      <option name="number" value="00237" />
+      <option name="presentableId" value="LOCAL-00237" />
+      <option name="project" value="LOCAL" />
+      <updated>1784121181302</updated>
+    </task>
+    <task id="LOCAL-00238" summary="refactor(compose): use subclassesOfSealed for sealed class serialization">
+      <option name="closed" value="true" />
+      <created>1784142067491</created>
+      <option name="number" value="00238" />
+      <option name="presentableId" value="LOCAL-00238" />
+      <option name="project" value="LOCAL" />
+      <updated>1784142067491</updated>
+    </task>
+    <task id="LOCAL-00239" summary="refactor(compose): extract instruction images from markdown and render as AsyncImage&#10;&#10;Strip `&lt;img&gt;` tags from instruction text at the data layer, qualify relative&#10;image sources against the server host, and render images separately below the&#10;rich text composable. This lets the UI render images with proper styling&#10;(ContentScale, clipping, material shapes) instead of relying on the markdown&#10;renderer, which was too restrictive about whitespace for reliable display.&#10;&#10;Remove unused richeditor-compose-coil3 dependency as images no longer route&#10;through the rich text editor's image loading pipeline.">
+      <option name="closed" value="true" />
+      <created>1785353424036</created>
+      <option name="number" value="00239" />
+      <option name="presentableId" value="LOCAL-00239" />
+      <option name="project" value="LOCAL" />
+      <updated>1785353424036</updated>
+    </task>
+    <task id="LOCAL-00240" summary="feat(recipes): add ingredient chips to recipe instruction steps&#10;&#10;Extract and persist instruction-to-ingredient cross-references, then render&#10;as chips below each step's summary. Quantities resolve against the scaled&#10;ingredient list at render time, staying in sync through serving changes.">
+      <option name="closed" value="true" />
+      <created>1785415934392</created>
+      <option name="number" value="00240" />
+      <option name="presentableId" value="LOCAL-00240" />
+      <option name="project" value="LOCAL" />
+      <updated>1785415934392</updated>
+    </task>
+    <task id="LOCAL-00241" summary="refactor(test): migrate ViewModel tests to orbit-mvi 12.0.0 testWithInternalState&#10;&#10;Replace deprecated test() API with testWithInternalState() across all ViewModel&#10;test suites. Fix RecipeSearchViewModelTest to skip incidental isLoading state&#10;from concurrent intent initialization.">
+      <option name="closed" value="true" />
+      <created>1785415952047</created>
+      <option name="number" value="00241" />
+      <option name="presentableId" value="LOCAL-00241" />
+      <option name="project" value="LOCAL" />
+      <updated>1785415952047</updated>
+    </task>
+    <task id="LOCAL-00242" summary="fix(coil): replace ktor network engine with okhttp to fix image loading crash&#10;&#10;The bundled OkHttp fork on Android throws AsyncTimeout &quot;Unbalanced enter/exit&quot;&#10;when image requests are cancelled during navigation. Switching to Square's&#10;OkHttp avoids this bug and aligns with Coil's standard Android setup.">
+      <option name="closed" value="true" />
+      <created>1785513980958</created>
+      <option name="number" value="00242" />
+      <option name="presentableId" value="LOCAL-00242" />
+      <option name="project" value="LOCAL" />
+      <updated>1785513980959</updated>
+    </task>
+    <task id="LOCAL-00243" summary="feat(recipes): use tertiary green for instruction ingredient tags&#10;&#10;Change ingredient chip colors from secondary (coral) to tertiary (sage green)&#10;in instruction steps, making the visual hierarchy consistent across both&#10;Android and iOS. Also refactor iOS RecipeCard to use the shared RecipeMetaRow&#10;component.">
+      <option name="closed" value="true" />
+      <created>1785513990877</created>
+      <option name="number" value="00243" />
+      <option name="presentableId" value="LOCAL-00243" />
+      <option name="project" value="LOCAL" />
+      <updated>1785513990877</updated>
+    </task>
+    <task id="LOCAL-00244" summary="fix(recipe-details): align nutrition value color with iOS design&#10;&#10;Use onSurfaceVariant instead of secondary for nutrition values to match&#10;the iOS implementation.">
+      <option name="closed" value="true" />
+      <created>1785515225439</created>
+      <option name="number" value="00244" />
+      <option name="presentableId" value="LOCAL-00244" />
+      <option name="project" value="LOCAL" />
+      <updated>1785515225439</updated>
+    </task>
+    <task id="LOCAL-00245" summary="feat(recipe-details): add Start Cooking bottom accessory to recipe details screen&#10;&#10;Implement a full-width button in the tab view's accessory area that collapses&#10;with the tab bar on scroll (iOS 26+). Scoped to the Recipes tab via&#10;TabAccessoryModel. Deployment target raised to 26.1 for tabViewBottomAccessory(isEnabled:).">
+      <option name="closed" value="true" />
+      <created>1785603478533</created>
+      <option name="number" value="00245" />
+      <option name="presentableId" value="LOCAL-00245" />
+      <option name="project" value="LOCAL" />
+      <updated>1785603478533</updated>
+    </task>
+    <option name="localTasksCounter" value="246" />
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="swift-ui-migration" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
+    <MESSAGE value="feat(compose): show user avatar and first name on profile tab&#10;&#10;Displays the user's profile image as a circular avatar in the bottom&#10;navigation profile tab icon, and the first name as the tab label. Falls&#10;back to AccountCircle icon and &quot;Profile&quot; text if image fails or name&#10;is unavailable.&#10;&#10;Adds UiUser presentation model, ProfileRepository + DefaultProfileRepository&#10;to read user data from Room, and ProfileViewModel to expose the mapped&#10;user state. AppContent now injects ProfileViewModel and overrides the&#10;PROFILE tab icon/label while all other tabs remain unchanged." />
+    <MESSAGE value="feat(data): implement favorites display in recipe details&#10;&#10;This threads the user's favorite status from UserRecipePreferenceDao into the recipe detail domain model and presentation layer. Changes the repository's recipeDetails() DB flow to use a 3-way combine that observes preference data and passes isFavorite through the mapper chain, replacing the hardcoded false value." />
+    <MESSAGE value="feat(data): add favorite icon to recipe list&#10;&#10;Threads the user's favorite status from UserRecipePreferenceDao into recipe list items via a 3-way combine. Updates RecipeSummary domain model to include isFavorite, adds observeAll() to the DAO, and displays a filled heart icon in RecipeLimitedMetaRow when a recipe is favorited." />
+    <MESSAGE value="chore(room): update Room 3.0.0-alpha05 and migrate @Relation parameters&#10;&#10;Room alpha05 renamed @Relation and Junction parameters to plurals:&#10;&#10;parentColumn → parentColumns (array)&#10;entityColumn → entityColumns (array)&#10;Also bumps Ktor 3.5.0, Navigation Material beta01, and stability-analyzer." />
+    <MESSAGE value="chore(room): commit database schema migration files&#10;&#10;Room requires schema snapshots for migration validation. These capture the&#10;database structure at versions 1, 2, and 3 to ensure migrations are correct&#10;and compatible across schema changes." />
+    <MESSAGE value="refactor(gradle): migrate to new KMP default project structure&#10;&#10;Reorganizes the project to match JetBrains' recommended KMP structure:&#10;&#10;Rename composeApp module → shared (KMP library)&#10;Extract desktopApp module (JVM app entry point)&#10;Move desktop entry point (main.kt) to desktopApp&#10;Update shared/build.gradle.kts: namespace, remove desktop config&#10;Add kotlinJvm plugin alias for desktop app module&#10;Update module references in settings.gradle.kts and androidApp&#10;The shared module retains jvm() target for Room KSP, following the official&#10;guide's pattern with Room KMP projects. iOS and Android entry points remain&#10;unchanged. This improves clarity on module responsibilities and aligns with&#10;the new JetBrains project structure convention." />
+    <MESSAGE value="fix(ios): update Xcode project to reference shared module after KMP refactor&#10;Updates Xcode build phase to call :shared:embedAndSignAppleFrameworkForXcode&#10;instead of the removed :composeApp module, and removes stale composeApp&#10;framework search paths from both Debug and Release configurations." />
+    <MESSAGE value="refactor(data): consolidate HTTP exception handling with Either.catch&#10;&#10;Replace multiple try-catch blocks with Arrow's functional error handling&#10;pattern (Either.catch + mapLeft + bind) for more idiomatic and&#10;type-safe exception mapping." />
+    <MESSAGE value="feat(recipe-details): cache-first loading with background refresh bar&#10;&#10;Implements stale-while-revalidate strategy for recipe details:&#10;&#10;Return visits show cached recipe instantly, with silent background&#10;refresh indicated by a progress bar beneath the title bar&#10;First visits still show shimmer skeleton during initial network fetch&#10;Network failures on first load show an error screen; failures during&#10;background refresh silently fail and keep showing cached data&#10;Adds Refreshing and RefreshComplete LoadingResult states&#10;Fixes latent crash when observeRecipeDetail queries empty database" />
+    <MESSAGE value="chore(gradle): update material3 and stability-analyzer versions" />
+    <MESSAGE value="chore(gradle): remove stability-analyzer plugin" />
+    <MESSAGE value="chore(gradle): update composeMultiplatform and kotlin versions&#10;&#10;Simple dependency version updates with no behavioral changes." />
+    <MESSAGE value="test: fix Orbit 11 ViewModel test infrast— runOnCreate() + flow pre-creation&#10;&#10;Orbit 11's test() replaces the container with a fresh RealContainer, bypassing&#10;LazyCreateContainerDecorator and its onCreate lambda. The onCreate intents&#10;(fetchRecipes, observeRecipe, observeComments) never ran unless explicitly&#10;triggered via runOnCreate(). Tests hung trying to awaitState() on results that&#10;never arrived.&#10;&#10;Changes:&#10;&#10;Pre-create recipeList/recipeDetails flows at index 0 with replay=1 so tests&#10;can emit on them before the ViewModel's collect() starts&#10;Add runOnCreate() + cancelAndIgnoreRemainingItems() to all tests that&#10;depend on onCreate intents, fixing the infinite hang on joinIntents()&#10;Fix logical issues: emit Loading before Error to trigger state change,&#10;provide initialState when default contradicts test intent, vary recipe ids&#10;to observe state updates&#10;All 61 recipes module tests now pass." />
+    <MESSAGE value="chore(gradle): upgrade gradle wrapper to 9.5.1 and update dependencies" />
+    <MESSAGE value="chore(gradle): update arrow to 2.2.3" />
+    <MESSAGE value="chore(gradle): update dependencies" />
+    <MESSAGE value="chore: upgrade dependencies and migrate to orbit-mvi 12.0.0" />
+    <MESSAGE value="refactor(compose): use subclassesOfSealed for sealed class serialization" />
+    <MESSAGE value="refactor(compose): extract instruction images from markdown and render as AsyncImage&#10;&#10;Strip `&lt;img&gt;` tags from instruction text at the data layer, qualify relative&#10;image sources against the server host, and render images separately below the&#10;rich text composable. This lets the UI render images with proper styling&#10;(ContentScale, clipping, material shapes) instead of relying on the markdown&#10;renderer, which was too restrictive about whitespace for reliable display.&#10;&#10;Remove unused richeditor-compose-coil3 dependency as images no longer route&#10;through the rich text editor's image loading pipeline." />
+    <MESSAGE value="feat(recipes): add ingredient chips to recipe instruction steps&#10;&#10;Extract and persist instruction-to-ingredient cross-references, then render&#10;as chips below each step's summary. Quantities resolve against the scaled&#10;ingredient list at render time, staying in sync through serving changes." />
+    <MESSAGE value="refactor(test): migrate ViewModel tests to orbit-mvi 12.0.0 testWithInternalState&#10;&#10;Replace deprecated test() API with testWithInternalState() across all ViewModel&#10;test suites. Fix RecipeSearchViewModelTest to skip incidental isLoading state&#10;from concurrent intent initialization." />
+    <MESSAGE value="fix(coil): replace ktor network engine with okhttp to fix image loading crash&#10;&#10;The bundled OkHttp fork on Android throws AsyncTimeout &quot;Unbalanced enter/exit&quot;&#10;when image requests are cancelled during navigation. Switching to Square's&#10;OkHttp avoids this bug and aligns with Coil's standard Android setup." />
+    <MESSAGE value="feat(recipes): use tertiary green for instruction ingredient tags&#10;&#10;Change ingredient chip colors from secondary (coral) to tertiary (sage green)&#10;in instruction steps, making the visual hierarchy consistent across both&#10;Android and iOS. Also refactor iOS RecipeCard to use the shared RecipeMetaRow&#10;component." />
+    <MESSAGE value="fix(recipe-details): align nutrition value color with iOS design&#10;&#10;Use onSurfaceVariant instead of secondary for nutrition values to match&#10;the iOS implementation." />
+    <MESSAGE value="feat(recipe-details): add Start Cooking bottom accessory to recipe details screen&#10;&#10;Implement a full-width button in the tab view's accessory area that collapses&#10;with the tab bar on scroll (iOS 26+). Scoped to the Recipes tab via&#10;TabAccessoryModel. Deployment target raised to 26.1 for tabViewBottomAccessory(isEnabled:)." />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(recipe-details): add Start Cooking bottom accessory to recipe details screen&#10;&#10;Implement a full-width button in the tab view's accessory area that collapses&#10;with the tab bar on scroll (iOS 26+). Scoped to the Recipes tab via&#10;TabAccessoryModel. Deployment target raised to 26.1 for tabViewBottomAccessory(isEnabled:)." />
+    <option name="OPTIMIZE_IMPORTS_BEFORE_PROJECT_COMMIT" value="true" />
+    <option name="REFORMAT_BEFORE_PROJECT_COMMIT" value="true" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="kotlin-line">
+          <url>file://$PROJECT_DIR$/shared/src/commonTest/kotlin/dev/juanrincon/simmerly/recipes/presentation/comments/RecipeCommentsViewModelTest.kt</url>
+          <line>61</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="kotlin-line">
+          <url>file://$PROJECT_DIR$/shared/src/commonMain/kotlin/dev/juanrincon/simmerly/recipes/presentation/details/RecipeDetailsSections.kt</url>
+          <line>147</line>
+          <properties>
+            <option name="lambda-ordinal" value="-1" />
+          </properties>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="kotlin-line">
+          <url>file://$PROJECT_DIR$/shared/src/commonMain/kotlin/dev/juanrincon/simmerly/recipes/presentation/details/RecipeDetailsViewModel.kt</url>
+          <line>64</line>
+          <properties>
+            <option name="lambda-ordinal" value="-1" />
+          </properties>
+          <option name="timeStamp" value="4" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="play_dynamic_filters_status">
+    <option name="appIdToCheckInfo">
+      <map>
+        <entry key="dev.juanrincon.simmerly">
+          <value>
+            <CheckInfo lastCheckTimestamp="1769894235557" />
+          </value>
+        </entry>
+        <entry key="dev.juanrincon.simmerly.test">
+          <value>
+            <CheckInfo lastCheckTimestamp="1769893301721" />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
