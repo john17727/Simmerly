@@ -57,6 +57,7 @@ fun StepperPill(
     increaseDescription: String,
     modifier: Modifier = Modifier,
     canDecrease: Boolean = true,
+    canIncrease: Boolean = true,
     showButtons: Boolean = true,
     size: StepperPillSize = StepperPillSize.Regular,
     labelMinWidth: Dp = 96.dp,
@@ -88,7 +89,7 @@ fun StepperPill(
                 )
         )
         if (showButtons) {
-            StepperPillButton(Icons.Default.Add, increaseDescription, onIncrease, true, size)
+            StepperPillButton(Icons.Default.Add, increaseDescription, onIncrease, canIncrease, size)
         }
     }
 }

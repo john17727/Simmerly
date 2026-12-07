@@ -263,4 +263,44 @@
     <string name="welcome_login">Login</string>
     <string name="welcome_try_again">Try again</string>
     <string name="sso_failed">Couldn't sign in with %1$s</string>
+    <!-- Invite someone -->
+    <string name="invite_body">They'll make their own Mealie account and share your recipes, meal plan and lists.</string>
+    <string name="invite_close">Close</string>
+    <string name="invite_joins">Joins</string>
+    <string name="invite_household">%1$s household</string>
+    <string name="invite_choose_household">Choose a household</string>
+    <string name="invite_uses_title">Can be used</string>
+    <string name="invite_uses_help">Up to 20. The link stops working after this.</string>
+    <plurals name="invite_uses">
+        <item quantity="one">%1$d use</item>
+        <item quantity="other">%1$d uses</item>
+    </plurals>
+    <plurals name="invite_uses_left">
+        <item quantity="one">%1$d use left</item>
+        <item quantity="other">%1$d uses left</item>
+    </plurals>
+    <string name="invite_fewer_uses">Fewer uses</string>
+    <string name="invite_more_uses">More uses</string>
+    <plurals name="invite_open_count">
+        <item quantity="one">%1$d invite still open</item>
+        <item quantity="other">%1$d invites still open</item>
+    </plurals>
+    <string name="invite_open_share_again">%1$s · tap to share it again</string>
+    <string name="invite_open_newest_share_again">Newest: %1$s · tap to share it again</string>
+    <string name="invite_open_note">Open invites can't be cancelled. Each one stops working once all its uses are taken.</string>
+    <string name="invite_create">Create invite link</string>
+    <string name="invite_create_failed">Couldn't create the invite. Check your connection and try again.</string>
+    <string name="invite_qr_hint">Scan with a phone camera to join in person</string>
+    <string name="invite_qr_description">QR code for the invite link</string>
+    <string name="invite_meta">Joins %1$s · %2$s</string>
+    <string name="invite_copy">Copy</string>
+    <string name="invite_share">Share link</string>
+    <string name="invite_share_title">Share invite link</string>
+    <string name="invite_email_title">Or send it by email</string>
+    <string name="invite_email_label">Email</string>
+    <string name="invite_email_placeholder">name@example.com</string>
+    <string name="invite_send">Send</string>
+    <string name="invite_email_sent">Invite sent to %1$s</string>
+    <string name="invite_email_failed_reason">Couldn't send the email. Mealie said: %1$s. You can still share the link.</string>
+    <string name="invite_email_failed">Couldn't send the email. You can still share the link.</string>
 </resources>

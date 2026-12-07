@@ -55,6 +55,9 @@ kotlin {
             implementation(libs.coil.network.okhttp)
             implementation(libs.coil.svg)
 
+            // QR codes for invite links (encoding only; drawn with Compose)
+            implementation(libs.qrcode.kotlin)
+
             // Koin Compose integrations
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.compose)
