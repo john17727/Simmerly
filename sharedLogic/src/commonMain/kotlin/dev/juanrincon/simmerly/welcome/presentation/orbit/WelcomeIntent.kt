@@ -7,5 +7,11 @@ sealed interface WelcomeIntent {
     data class OnServerAddressChanged(val value: String) : WelcomeIntent
     data class OnUsernameChanged(val value: String) : WelcomeIntent
     data class OnPasswordChanged(val value: String) : WelcomeIntent
+    data object OnContinueClicked : WelcomeIntent
+    data object OnToggleOtherWays : WelcomeIntent
+    data object OnSsoClicked : WelcomeIntent
+    data class OnSsoRedirect(val url: String) : WelcomeIntent
+    /** The browser was closed without coming back. */
+    data object OnSsoCancelled : WelcomeIntent
     data object OnLoginClicked : WelcomeIntent
 }

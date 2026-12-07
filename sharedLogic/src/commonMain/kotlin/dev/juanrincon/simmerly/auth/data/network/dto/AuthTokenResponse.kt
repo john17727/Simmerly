@@ -9,4 +9,7 @@ data class AuthTokenResponse(
     val token: String,
     @SerialName("token_type")
     val tokenType: String,
+    /** Seconds until the token stops working. */
+    @SerialName("expires_in")
+    val expiresIn: Long? = null,
 )

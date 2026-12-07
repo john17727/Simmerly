@@ -7,6 +7,7 @@ extension StringKey {
         case .loginFailed: return "login_failed"
         case .somethingWentWrong: return "something_went_wrong"
         case .unreachableServerAddress: return "unreachable_server_address"
+        case .ssoFailed: return "sso_failed"
         case .recipes: return "recipes"
         case .mealPlan: return "meal_plan"
         case .shoppingList: return "shopping_list"

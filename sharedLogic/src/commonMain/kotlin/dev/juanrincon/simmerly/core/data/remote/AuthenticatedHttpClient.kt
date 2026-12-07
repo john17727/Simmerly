@@ -1,13 +1,12 @@
 package dev.juanrincon.simmerly.core.data.remote
 
-import dev.juanrincon.simmerly.auth.data.network.dto.AuthTokenResponse
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.core.data.remote.utils.dynamic_base_url_ktor_plugin.DynamicBaseUrl
 import dev.juanrincon.simmerly.core.data.remote.utils.dynamic_base_url_ktor_plugin.supplier
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
@@ -17,12 +16,8 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
-import io.ktor.client.request.get
-import io.ktor.client.request.headers
 import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -31,94 +26,65 @@ fun createAuthenticatedHttpClient(
     sessionDatastore: SessionDataStore,
     /** Runs after the session is cleared because the server rejected the token refresh. */
     onSessionExpired: suspend () -> Unit = {},
-) = HttpClient(engine) {
-    install(HttpTimeout) {
-        requestTimeoutMillis = 10000
-        connectTimeoutMillis = 5000
+): HttpClient {
+    // Separate from the client below, whose plugins would otherwise run on the refresh itself.
+    val refreshClient = HttpClient(engine) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = 10000
+            connectTimeoutMillis = 5000
+        }
+        install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
     }
-    install(Logging) {
-        logger = Logger.SIMPLE
-        level = LogLevel.ALL
-    }
-    install(ContentNegotiation) {
-        json(
-            json = Json {
-                ignoreUnknownKeys = true
-            }
-        )
-    }
-    defaultRequest {
-        contentType(ContentType.Application.Json)
-        url("https://fallback.com") // Will be replaced
-    }
-    install(Auth) {
-        bearer {
-            loadTokens {
-                val token = sessionDatastore.getToken().orEmpty()
-                    .filter { it.code >= 32 && it.code != 127 }
-                if (token.isBlank()) {
-                    null
-                } else {
+    val refresher = SessionRefresher(refreshClient, sessionDatastore, onSessionExpired)
+    return HttpClient(engine) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = 10000
+            connectTimeoutMillis = 5000
+        }
+        install(Logging) {
+            logger = Logger.SIMPLE
+            level = LogLevel.ALL
+        }
+        install(ContentNegotiation) {
+            json(
+                json = Json {
+                    ignoreUnknownKeys = true
+                }
+            )
+        }
+        defaultRequest {
+            contentType(ContentType.Application.Json)
+            url("https://fallback.com") // Will be replaced
+        }
+        install(createClientPlugin("ProactiveSessionRefresh") {
+            onRequest { _, _ -> refresher.refreshIfDue() }
+        })
+        install(Auth) {
+            bearer {
+                // Read from the store on every request: the token changes underneath the client when
+                // it is refreshed, and when someone signs out and in again.
+                cacheTokens = false
+                loadTokens {
+                    val token = sessionDatastore.storedToken()
                     // Single-token model → use the same token for access & refresh
-                    BearerTokens(token, token)
+                    token?.let { BearerTokens(it, it) }
                 }
-            }
-            refreshTokens {
-                val serverAddress = sessionDatastore.getServerAddress() ?: return@refreshTokens null
-                val oldRefresh = oldTokens?.refreshToken ?: return@refreshTokens null
-
-                // Option A: explicit status check
-                val response = try {
-                    client.get("$serverAddress/api/auth/refresh") {
-                        markAsRefreshTokenRequest()
-                        headers {
-                            append("Authorization", "Bearer $oldRefresh")
-                        }
-                    }
-                } catch (e: Exception) {
-                    // Network/serialization error -> treat as refresh failure
-                    sessionDatastore.clear()
-                    return@refreshTokens null
+                refreshTokens {
+                    val rejected = oldTokens?.refreshToken ?: return@refreshTokens null
+                    refresher.refreshRejected(rejected)?.let { BearerTokens(it, it) }
                 }
-
-                if (!response.status.isSuccess()) {
-                    // Refresh denied -> logout
-                    sessionDatastore.clear()
-                    // Only an explicit rejection ends the account's cache; a server error or a
-                    // dropped connection must not wipe what makes the app usable offline.
-                    if (response.status == HttpStatusCode.Unauthorized ||
-                        response.status == HttpStatusCode.Forbidden
-                    ) {
-                        onSessionExpired()
-                    }
-                    return@refreshTokens null
-                }
-
-                val tokenResult: AuthTokenResponse = try {
-                    response.body()
-                } catch (e: Exception) {
-                    sessionDatastore.clear()
-                    return@refreshTokens null
-                }
-
-                val accessToken = tokenResult.token // or tokenResult.accessToken
-
-                if (accessToken.isBlank()) {
-                    sessionDatastore.clear()
-                    return@refreshTokens null
-                }
-
-                sessionDatastore.setToken(accessToken)
-                BearerTokens(accessToken, accessToken)
             }
         }
-    }
-    install(DynamicBaseUrl) {
-        supplier {
-            rewriteAbsolute = true
-            loadBaseUrl {
-                sessionDatastore.getServerAddress()
+        install(DynamicBaseUrl) {
+            supplier {
+                rewriteAbsolute = true
+                loadBaseUrl {
+                    sessionDatastore.getServerAddress()
+                }
             }
         }
     }
 }
+
+private suspend fun SessionDataStore.storedToken(): String? =
+    getToken().orEmpty().filter { it.code >= 32 && it.code != 127 }.ifBlank { null }
