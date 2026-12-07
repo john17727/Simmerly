@@ -101,6 +101,16 @@ class SessionRefreshTest {
     }
 
     @Test
+    fun rejectedTokenStoredWithAControlCharacterStillSignsOut() = runTest {
+        session.token = "old\n"
+
+        client(refreshStatus = HttpStatusCode.Unauthorized, acceptedToken = "never").get("/api/recipes")
+
+        assertThat(session.token).isNull()
+        assertThat(expired).isEqualTo(1)
+    }
+
+    @Test
     fun tokenStoredAfterTheFirstRequestIsTheOneSentNext() = runTest {
         val client = client()
         client.get("/api/recipes")

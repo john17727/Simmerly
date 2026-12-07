@@ -65,7 +65,7 @@ fun createAuthenticatedHttpClient(
                 // it is refreshed, and when someone signs out and in again.
                 cacheTokens = false
                 loadTokens {
-                    val token = sessionDatastore.storedToken()
+                    val token = sessionDatastore.usableToken()
                     // Single-token model → use the same token for access & refresh
                     token?.let { BearerTokens(it, it) }
                 }
@@ -85,6 +85,3 @@ fun createAuthenticatedHttpClient(
         }
     }
 }
-
-private suspend fun SessionDataStore.storedToken(): String? =
-    getToken().orEmpty().filter { it.code >= 32 && it.code != 127 }.ifBlank { null }
