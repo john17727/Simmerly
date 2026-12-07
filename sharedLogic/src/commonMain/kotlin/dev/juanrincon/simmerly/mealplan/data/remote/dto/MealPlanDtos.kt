@@ -17,6 +17,8 @@ data class PlanEntryOutDto(
     val recipeId: String? = null,
     val recipeScale: Double = 1.0,
     val recipe: RecipeSummaryDto? = null,
+    /** Order within its day (Mealie 3.32+); older servers don't send it. */
+    val position: Int = 0,
 )
 
 /** Body of POST (create) and, with [id]/[groupId]/[userId], of PUT (Mealie needs the full body). */

@@ -18,6 +18,7 @@ internal fun PlanEntryOutDto.toEntity() = MealPlanEntryEntity(
     id = id, groupId = groupId, userId = userId, date = date, endDate = endDate,
     entryType = entryType, title = title, text = text, recipeId = recipeId ?: recipe?.id,
     recipeScale = recipeScale, recipeName = recipe?.name, recipeServings = recipe?.recipeServings,
+    position = position,
 )
 
 internal fun MealPlanEntryEntity.toDomain(host: String?) = MealPlanEntry(

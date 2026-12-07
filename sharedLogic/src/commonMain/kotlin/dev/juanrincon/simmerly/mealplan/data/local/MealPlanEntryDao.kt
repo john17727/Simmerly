@@ -17,7 +17,7 @@ interface MealPlanEntryDao {
     /** Entries touching [start]..[end]: single-day ones inside it, week ones overlapping it. */
     @Query(
         "SELECT * FROM meal_plan_entries WHERE date <= :end AND COALESCE(end_date, date) >= :start " +
-            "ORDER BY date, id"
+            "ORDER BY date, position, id"
     )
     fun observeRange(start: String, end: String): Flow<List<MealPlanEntryEntity>>
 
