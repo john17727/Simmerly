@@ -15,4 +15,7 @@ interface SettingsRepository {
     suspend fun setWifiOnlyPhotos(value: Boolean)
     suspend fun setHaptics(value: Boolean)
     suspend fun setDismissedUpdateVersion(value: String)
+    suspend fun setStartScreen(value: StartScreen)
+    suspend fun setMealPlanStart(value: MealPlanStart)
+    suspend fun setShoppingStart(value: ShoppingStart)
 }

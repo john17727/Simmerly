@@ -48,6 +48,8 @@ import kotlinx.serialization.modules.polymorphic
 @Composable
 fun RecipesContent(
     onAtRootChanged: (Boolean) -> Unit = {},
+    /** The recipe open in the detail pane, or null; remembered for "Where I left off". */
+    onOpenRecipeChanged: (String?) -> Unit = {},
     onNavigate: (AppNavRequest) -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card. */
     request: AppNavRequest.OpenRecipe? = null,
@@ -73,6 +75,7 @@ fun RecipesContent(
     val selectedRecipeId = backStack.filterIsInstance<RecipeDestinations.Detail>()
         .lastOrNull()?.recipeId.orEmpty()
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
+    LaunchedEffect(selectedRecipeId) { onOpenRecipeChanged(selectedRecipeId.ifEmpty { null }) }
     LaunchedEffect(request) {
         if (request != null) {
             backStack.removeAll { it !is RecipeDestinations.List }

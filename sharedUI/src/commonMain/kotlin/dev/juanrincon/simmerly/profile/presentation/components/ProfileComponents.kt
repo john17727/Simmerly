@@ -220,7 +220,7 @@ fun SettingsRows(
                     icon = row.icon(),
                     title = row.title(state),
                     subtitle = row.subtitle(state),
-                    value = row.value(),
+                    value = row.value(state),
                     badge = if (row == ProfileRow.ServerStatus && state.showUpdate) {
                         state.server?.latestVersion?.trimStart('v')
                             ?.let { stringResource(Res.string.profile_update_badge, it) }

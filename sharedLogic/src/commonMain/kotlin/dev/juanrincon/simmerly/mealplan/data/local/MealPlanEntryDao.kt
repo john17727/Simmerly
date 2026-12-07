@@ -36,6 +36,10 @@ interface MealPlanEntryDao {
     @Query("DELETE FROM meal_plan_entries WHERE date <= :end AND COALESCE(end_date, date) >= :start")
     suspend fun deleteRange(start: String, end: String)
 
+    /** The first day from [start] through [end] with a meal on it. Week-long entries aren't meals. */
+    @Query("SELECT MIN(date) FROM meal_plan_entries WHERE end_date IS NULL AND date >= :start AND date <= :end")
+    suspend fun firstPlannedDay(start: String, end: String): String?
+
     @Query("DELETE FROM meal_plan_entries WHERE id = :id")
     suspend fun deleteById(id: Int)
 

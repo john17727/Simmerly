@@ -238,6 +238,8 @@ private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileSta
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     if (row == ProfileRow.Appearance) {
         AppearanceContent()
+    } else if (row == ProfileRow.StartScreen) {
+        StartScreenContent()
     } else {
         ComingSoon(row, Modifier.fillMaxWidth().heightIn(min = 360.dp))
     }

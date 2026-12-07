@@ -2,8 +2,11 @@ package dev.juanrincon.simmerly.settings
 
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
+import dev.juanrincon.simmerly.settings.domain.ShoppingStart
+import dev.juanrincon.simmerly.settings.domain.StartScreen
 import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,4 +29,7 @@ class FakeSettingsRepository(initial: DeviceSettings = DeviceSettings()) : Setti
     override suspend fun setHaptics(value: Boolean) = current.update { it.copy(haptics = value) }
     override suspend fun setDismissedUpdateVersion(value: String) =
         current.update { it.copy(dismissedUpdateVersion = value) }
+    override suspend fun setStartScreen(value: StartScreen) = current.update { it.copy(startScreen = value) }
+    override suspend fun setMealPlanStart(value: MealPlanStart) = current.update { it.copy(mealPlanStart = value) }
+    override suspend fun setShoppingStart(value: ShoppingStart) = current.update { it.copy(shoppingStart = value) }
 }

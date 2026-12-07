@@ -66,6 +66,21 @@ class MealPlanEntryDaoTest {
     }
 
     @Test
+    fun firstPlannedDaySkipsWeekEntriesAndDaysOutsideTheRange() = runTest {
+        dao.upsertAll(
+            listOf(
+                entity(1, "2026-12-06"),
+                entity(2, "2026-12-07", end = "2026-12-13"),
+                entity(3, "2026-12-10"),
+                entity(4, "2026-12-09"),
+            )
+        )
+
+        assertThat(dao.firstPlannedDay("2026-12-07", "2026-12-21")).isEqualTo("2026-12-09")
+        assertThat(dao.firstPlannedDay("2026-12-11", "2026-12-21")).isEqualTo(null)
+    }
+
+    @Test
     fun deleteMissingInRangeKeepsListedAndOutOfRangeRows() = runTest {
         dao.upsertAll(listOf(entity(1, "2026-11-25"), entity(2, "2026-11-26"), entity(3, "2026-12-20")))
 
