@@ -139,14 +139,14 @@ class DefaultTimelineRepository(
         }
 
     /** Best effort: the timeline only carries user ids, so names come from the household members.
-     * An existing row's `admin` flag is kept (the members endpoint doesn't report it). */
+     * An existing row keeps everything but its name (the members endpoint reports nothing else). */
     private suspend fun syncMembers() {
         networkClient.getMembers().onRight { members ->
-            userDao.upsertAll(members.items.map {
+            userDao.upsertSummaries(members.items.map {
                 UserEntity(
                     id = it.id,
                     username = it.username,
-                    admin = userDao.getById(it.id)?.admin ?: false,
+                    admin = false,
                     fullName = it.fullName,
                 )
             })
