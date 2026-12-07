@@ -89,7 +89,7 @@ import kotlin.time.ExperimentalTime
         MealPlanEntryEntity::class,
         ProfileSnapshotEntity::class,
     ],
-    version = 12,
+    version = 13,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -99,6 +99,7 @@ import kotlin.time.ExperimentalTime
         AutoMigration(from = 9, to = 10),
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13),
     ],
 )
 @ColumnTypeConverters(Converters::class)

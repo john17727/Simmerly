@@ -49,6 +49,23 @@ class MealPlanEntryDaoTest {
     }
 
     @Test
+    fun observeRangeOrdersADayByPositionThenId() = runTest {
+        dao.upsertAll(
+            listOf(
+                entity(1, "2026-11-25").copy(position = 1),
+                entity(2, "2026-11-25").copy(position = 0),
+                entity(3, "2026-11-25").copy(position = 1),
+                entity(4, "2026-11-24").copy(position = 5),
+            )
+        )
+
+        dao.observeRange("2026-11-24", "2026-11-30").test {
+            assertThat(awaitItem().map { it.id }).isEqualTo(listOf(4, 2, 1, 3))
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
     fun deleteMissingInRangeKeepsListedAndOutOfRangeRows() = runTest {
         dao.upsertAll(listOf(entity(1, "2026-11-25"), entity(2, "2026-11-26"), entity(3, "2026-12-20")))
 

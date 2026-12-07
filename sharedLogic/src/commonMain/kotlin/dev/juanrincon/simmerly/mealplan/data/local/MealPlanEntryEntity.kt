@@ -24,4 +24,5 @@ data class MealPlanEntryEntity(
     @ColumnInfo(name = "recipe_scale") val recipeScale: Double,
     @ColumnInfo(name = "recipe_name") val recipeName: String?,
     @ColumnInfo(name = "recipe_servings") val recipeServings: Double?,
+    @ColumnInfo(defaultValue = "0") val position: Int = 0,
 )
