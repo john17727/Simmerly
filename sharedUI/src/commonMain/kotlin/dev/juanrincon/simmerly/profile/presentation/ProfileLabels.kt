@@ -174,8 +174,8 @@ fun ProfileRow.subtitle(state: ProfileState): String? = when (this) {
 
 /** The value shown at the trailing edge of a row, e.g. the current start screen. */
 @Composable
-fun ProfileRow.value(): String? = when (this) {
-    ProfileRow.StartScreen -> stringResource(Res.string.profile_start_screen_value)
+fun ProfileRow.value(state: ProfileState): String? = when (this) {
+    ProfileRow.StartScreen -> stringResource(state.settings.startScreen.label())
     else -> null
 }
 

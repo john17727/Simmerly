@@ -7,8 +7,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
+import dev.juanrincon.simmerly.settings.domain.ShoppingStart
+import dev.juanrincon.simmerly.settings.domain.StartScreen
 import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,6 +30,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private val wifiOnlyPhotos = booleanPreferencesKey("settings_wifi_only_photos")
     private val haptics = booleanPreferencesKey("settings_haptics")
     private val dismissedUpdate = stringPreferencesKey("settings_dismissed_update_version")
+    private val startScreen = stringPreferencesKey("settings_start_screen")
+    private val mealPlanStart = stringPreferencesKey("settings_meal_plan_start")
+    private val shoppingStart = stringPreferencesKey("settings_shopping_start")
 
     override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
         val defaults = DeviceSettings()
@@ -41,6 +47,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             wifiOnlyPhotos = p[wifiOnlyPhotos] ?: defaults.wifiOnlyPhotos,
             haptics = p[haptics] ?: defaults.haptics,
             dismissedUpdateVersion = p[dismissedUpdate],
+            startScreen = p[startScreen].toEnum(defaults.startScreen),
+            mealPlanStart = p[mealPlanStart].toEnum(defaults.mealPlanStart),
+            shoppingStart = p[shoppingStart].toEnum(defaults.shoppingStart),
         )
     }.distinctUntilChanged()
 
@@ -54,6 +63,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setWifiOnlyPhotos(value: Boolean) = set(wifiOnlyPhotos, value)
     override suspend fun setHaptics(value: Boolean) = set(haptics, value)
     override suspend fun setDismissedUpdateVersion(value: String) = set(dismissedUpdate, value)
+    override suspend fun setStartScreen(value: StartScreen) = set(startScreen, value.name)
+    override suspend fun setMealPlanStart(value: MealPlanStart) = set(mealPlanStart, value.name)
+    override suspend fun setShoppingStart(value: ShoppingStart) = set(shoppingStart, value.name)
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         store.edit { it[key] = value }

@@ -1,5 +1,15 @@
 package dev.juanrincon.simmerly.navigation.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.juanrincon.simmerly.settings.domain.AppTab
+import dev.juanrincon.simmerly.settings.domain.StartDestination
+import dev.juanrincon.simmerly.settings.presentation.AppStartViewModel
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -39,14 +49,36 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AppContent(
     profileViewModel: ProfileViewModel = koinViewModel(),
+    appStartViewModel: AppStartViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
 ) {
-    var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.RECIPES) }
+    // The start screen is read from local data only, so this blank moment is a frame or two.
+    val start = appStartViewModel.start.collectAsState().value
+    if (start == null) {
+        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface))
+        return
+    }
+    AppShell(start, profileViewModel, appStartViewModel, modifier)
+}
+
+@Composable
+private fun AppShell(
+    start: StartDestination,
+    profileViewModel: ProfileViewModel,
+    appStartViewModel: AppStartViewModel,
+    modifier: Modifier,
+) {
+    var currentDestination by rememberSaveable { mutableStateOf(start.tab()) }
     var isAtRecipesRoot by rememberSaveable { mutableStateOf(true) }
     var isAtShoppingListsRoot by rememberSaveable { mutableStateOf(true) }
     var isAtProfileRoot by rememberSaveable { mutableStateOf(true) }
+    // The start screen is applied once per launch, not again after rotation or process restore.
+    var startApplied by rememberSaveable { mutableStateOf(false) }
     // A request from one tab for another to handle; that tab consumes it once it is showing.
-    var pendingRequest by remember { mutableStateOf<AppNavRequest?>(null) }
+    var pendingRequest by remember { mutableStateOf(if (startApplied) null else start.request()) }
+    SideEffect { startApplied = true }
+    LaunchedEffect(currentDestination) { appStartViewModel.onTabChanged(currentDestination.tab()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appStartViewModel.onBackgrounded() }
     val user by profileViewModel.user.collectAsState()
     val baseNavSuiteType =
         NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
@@ -114,6 +146,7 @@ fun AppContent(
             when (currentDestination) {
                 AppDestinations.RECIPES -> RecipesContent(
                     onAtRootChanged = { isAtRecipesRoot = it },
+                    onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
                     onNavigate = { request ->
                         pendingRequest = request
                         currentDestination = when (request) {
@@ -143,6 +176,7 @@ fun AppContent(
 
                 AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
                     onAtRootChanged = { isAtShoppingListsRoot = it },
+                    onOpenListChanged = appStartViewModel::onOpenListChanged,
                     request = pendingRequest as? AppNavRequest.OpenShoppingList,
                     onRequestHandled = { pendingRequest = null },
                     modifier = Modifier.fillMaxSize()
@@ -164,3 +198,24 @@ private val RAIL_TYPES = setOf(
     NavigationSuiteType.WideNavigationRailExpanded,
     NavigationSuiteType.NavigationRail,
 )
+
+private fun StartDestination.tab(): AppDestinations = when (this) {
+    StartDestination.Recipes, is StartDestination.Recipe -> AppDestinations.RECIPES
+    is StartDestination.MealPlan -> AppDestinations.MEAL_PLAN
+    StartDestination.ShoppingLists, is StartDestination.ShoppingList -> AppDestinations.SHOPPING_LIST
+    StartDestination.Profile -> AppDestinations.PROFILE
+}
+
+private fun StartDestination.request(): AppNavRequest? = when (this) {
+    is StartDestination.Recipe -> AppNavRequest.OpenRecipe(recipeId)
+    is StartDestination.MealPlan -> AppNavRequest.OpenMealPlan(date)
+    is StartDestination.ShoppingList -> AppNavRequest.OpenShoppingList(listId)
+    else -> null
+}
+
+private fun AppDestinations.tab(): AppTab = when (this) {
+    AppDestinations.RECIPES -> AppTab.Recipes
+    AppDestinations.MEAL_PLAN -> AppTab.MealPlan
+    AppDestinations.SHOPPING_LIST -> AppTab.ShoppingList
+    AppDestinations.PROFILE -> AppTab.Profile
+}

@@ -180,6 +180,8 @@ internal fun ProfileSubScreen(row: ProfileRow, onBack: () -> Unit, modifier: Mod
         AppearanceScreen(onBack = onBack, modifier = modifier)
     } else if (row == ProfileRow.EditProfile) {
         EditProfileScreen(onBack = onBack, modifier = modifier)
+    } else if (row == ProfileRow.StartScreen) {
+        StartScreenScreen(onBack = onBack, modifier = modifier)
     } else {
         SubScreenScaffold(title = row.title(ProfileState()), onBack = onBack, modifier = modifier.fillMaxSize()) { padding ->
             ComingSoon(row, Modifier.padding(padding).fillMaxSize().padding(16.dp))

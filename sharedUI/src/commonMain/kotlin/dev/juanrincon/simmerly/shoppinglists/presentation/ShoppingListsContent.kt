@@ -36,6 +36,8 @@ import kotlinx.serialization.modules.polymorphic
 fun ShoppingListsContent(
     modifier: Modifier = Modifier,
     onAtRootChanged: (Boolean) -> Unit = {},
+    /** The list open in the detail pane, or null; remembered for the start screen. */
+    onOpenListChanged: (String?) -> Unit = {},
     /** A list to open on top of the lists, e.g. from a recipe's "View list" action. */
     request: AppNavRequest.OpenShoppingList? = null,
     onRequestHandled: () -> Unit = {},
@@ -53,6 +55,8 @@ fun ShoppingListsContent(
 
     val isAtRoot by remember { derivedStateOf { backStack.size <= 1 } }
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
+    val openListId = backStack.filterIsInstance<ShoppingListDestinations.Detail>().lastOrNull()?.listId
+    LaunchedEffect(openListId) { onOpenListChanged(openListId) }
     LaunchedEffect(request) {
         if (request != null) {
             backStack.removeAll { it is ShoppingListDestinations.Detail }
