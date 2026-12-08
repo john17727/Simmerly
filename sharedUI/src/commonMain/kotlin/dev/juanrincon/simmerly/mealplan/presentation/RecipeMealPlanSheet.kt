@@ -50,6 +50,7 @@ import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
@@ -136,6 +137,7 @@ private fun RecipeMealPlanPhone(
     onEvent: (MealPlanAddIntent) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val scheme = MaterialTheme.colorScheme
     var month by remember { mutableStateOf(state.date) }
     val recipe = state.allRecipes.firstOrNull { it.id == state.selectedRecipeId }
@@ -170,7 +172,10 @@ private fun RecipeMealPlanPhone(
                 }
                 Switch(
                     checked = state.wholeWeek,
-                    onCheckedChange = { onEvent(MealPlanAddIntent.SetWholeWeek(it)) },
+                    onCheckedChange = {
+                        haptics.toggle(it)
+                        onEvent(MealPlanAddIntent.SetWholeWeek(it))
+                    },
                     thumbContent = if (state.wholeWeek) {
                         { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp)) }
                     } else null,

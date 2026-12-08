@@ -69,6 +69,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
 import dev.juanrincon.simmerly.welcome.presentation.orbit.ServerStatus
 import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
@@ -370,6 +371,7 @@ private fun CredentialForm(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CredentialTypeToggle(state: WelcomeState, onEvent: (WelcomeIntent) -> Unit) {
+    val haptics = rememberAppHaptics()
     val description = stringResource(Res.string.welcome_sign_in_with)
     Row(
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = description },
@@ -379,7 +381,10 @@ private fun CredentialTypeToggle(state: WelcomeState, onEvent: (WelcomeIntent) -
             val credentials = type == CredentialType.CREDENTIALS
             ToggleButton(
                 checked = state.effectiveCredentialType == type,
-                onCheckedChange = { onEvent(WelcomeIntent.OnCredentialTypeChanged(type)) },
+                onCheckedChange = {
+                    if (it) haptics.tick()
+                    onEvent(WelcomeIntent.OnCredentialTypeChanged(type))
+                },
                 modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
                 enabled = !state.isLoading,
                 shapes = if (credentials) {

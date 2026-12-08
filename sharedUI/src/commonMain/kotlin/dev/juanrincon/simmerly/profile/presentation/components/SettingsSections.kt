@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -61,6 +62,7 @@ internal fun <T> RadioSection(
     selected: T,
     onSelect: (T) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     SettingsSection(heading) {
         OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(Modifier.selectableGroup()) {
@@ -75,7 +77,10 @@ internal fun <T> RadioSection(
                             .selectable(
                                 selected = option.value == selected,
                                 role = Role.RadioButton,
-                                onClick = { onSelect(option.value) },
+                                onClick = {
+                                    if (option.value != selected) haptics.tick()
+                                    onSelect(option.value)
+                                },
                             )
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     ) {

@@ -95,21 +95,29 @@ fun ShoppingList.toLinkedRecipesUi(): List<LinkedRecipeUi> =
     }
 
 /**
- * Groups the unchecked items into sections. By aisle, sections follow the list's own label order,
- * then any other labels alphabetically, with unlabelled items last under "No aisle". By recipe,
- * each item sits under the first recipe it came from, with hand-added items last.
+ * Groups the items into sections. By aisle, sections follow the list's own label order, then any
+ * other labels alphabetically, with unlabelled items last under "No aisle". By recipe, each item
+ * sits under the first recipe it came from, with hand-added items last.
+ *
+ * With [checkedToBottom] (the Profile switch, on by default) only unchecked items are grouped and
+ * the checked ones go to [checkedItemsUi]'s card. Off, checked items stay where they are in their
+ * section.
  */
-fun ShoppingList.toSections(grouping: ItemGrouping, format: AmountFormat = AmountFormat()): List<ItemSectionUi> {
-    val unchecked = items.filterNot { it.checked }.sortedBy { it.position }
+fun ShoppingList.toSections(
+    grouping: ItemGrouping,
+    format: AmountFormat = AmountFormat(),
+    checkedToBottom: Boolean = true,
+): List<ItemSectionUi> {
+    val shown = items.filter { !checkedToBottom || !it.checked }.sortedBy { it.position }
     return when (grouping) {
-        ItemGrouping.ByAisle -> aisleSections(unchecked, format)
-        ItemGrouping.ByRecipe -> recipeSections(unchecked, format)
+        ItemGrouping.ByAisle -> aisleSections(shown, format)
+        ItemGrouping.ByRecipe -> recipeSections(shown, format)
     }
 }
 
-private fun ShoppingList.aisleSections(unchecked: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
+private fun ShoppingList.aisleSections(shown: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val labelNames = items.mapNotNull { it.label }.associate { it.id to it.name }
-    val (labelled, unlabelled) = unchecked.partition { it.labelId != null && it.labelId in labelNames }
+    val (labelled, unlabelled) = shown.partition { it.labelId != null && it.labelId in labelNames }
     val byLabel = labelled.groupBy { it.labelId!! }
     val orderedIds = labelOrder.filter { it in byLabel } +
         byLabel.keys.filterNot { it in labelOrder }.sortedBy { labelNames.getValue(it).lowercase() }
@@ -127,9 +135,9 @@ private fun ShoppingList.aisleSections(unchecked: List<ShoppingListItem>, format
     )
 }
 
-private fun ShoppingList.recipeSections(unchecked: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
+private fun ShoppingList.recipeSections(shown: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val recipeIds = recipes.map { it.recipeId }.toSet()
-    val (fromRecipes, byHand) = unchecked.partition { item ->
+    val (fromRecipes, byHand) = shown.partition { item ->
         item.recipeRefs.any { it.recipeId in recipeIds }
     }
     val byRecipe = fromRecipes.groupBy { item -> item.recipeRefs.first { it.recipeId in recipeIds }.recipeId }
@@ -147,8 +155,13 @@ private fun ShoppingList.recipeSections(unchecked: List<ShoppingListItem>, forma
     )
 }
 
-fun ShoppingList.checkedItemsUi(format: AmountFormat = AmountFormat()): List<ShoppingItemUi> =
-    items.filter { it.checked }.sortedBy { it.position }.map { it.toItemUi(this, format) }
+/** The checked items for the bottom card; empty when they stay in their sections instead. */
+fun ShoppingList.checkedItemsUi(
+    format: AmountFormat = AmountFormat(),
+    checkedToBottom: Boolean = true,
+): List<ShoppingItemUi> =
+    if (!checkedToBottom) emptyList()
+    else items.filter { it.checked }.sortedBy { it.position }.map { it.toItemUi(this, format) }
 
 fun ShoppingListItem.toItemUi(list: ShoppingList, format: AmountFormat = AmountFormat()): ShoppingItemUi {
     val unit = unit?.toAmountUnit()

@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.settings.domain.AccentColor
@@ -195,6 +196,7 @@ private fun GroupLabel(title: String, content: @Composable () -> Unit) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    val haptics = rememberAppHaptics()
     val options = listOf(
         Triple(ThemeMode.System, Icons.Rounded.BrightnessAuto, Res.string.profile_theme_label_system),
         Triple(ThemeMode.Light, Icons.Rounded.LightMode, Res.string.profile_theme_label_light),
@@ -207,7 +209,10 @@ private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
         options.forEachIndexed { index, (mode, icon, label) ->
             ToggleButton(
                 checked = mode == selected,
-                onCheckedChange = { onSelect(mode) },
+                onCheckedChange = {
+                    if (it) haptics.tick()
+                    onSelect(mode)
+                },
                 shapes = when (index) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()

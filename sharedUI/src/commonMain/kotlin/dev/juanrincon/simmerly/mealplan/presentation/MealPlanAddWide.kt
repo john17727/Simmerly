@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddIntent
@@ -58,6 +59,7 @@ internal fun MealPlanAddWide(
     onDismiss: () -> Unit,
     title: String? = null,
 ) {
+    val haptics = rememberAppHaptics()
     val scheme = MaterialTheme.colorScheme
     var month by remember { mutableStateOf(state.date) }
     Column(Modifier.fillMaxWidth()) {
@@ -88,7 +90,10 @@ internal fun MealPlanAddWide(
                     Text("Any day this week", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                     Switch(
                         checked = state.wholeWeek,
-                        onCheckedChange = { onEvent(MealPlanAddIntent.SetWholeWeek(it)) },
+                        onCheckedChange = {
+                            haptics.toggle(it)
+                            onEvent(MealPlanAddIntent.SetWholeWeek(it))
+                        },
                         thumbContent = if (state.wholeWeek) {
                             { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp)) }
                         } else null,
@@ -120,7 +125,10 @@ internal fun MealPlanAddWide(
                     Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                         ToggleButton(
                             checked = state.tab == AddTab.Recipe,
-                            onCheckedChange = { onEvent(MealPlanAddIntent.SetTab(AddTab.Recipe)) },
+                            onCheckedChange = {
+                                if (it) haptics.tick()
+                                onEvent(MealPlanAddIntent.SetTab(AddTab.Recipe))
+                            },
                             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
@@ -129,7 +137,10 @@ internal fun MealPlanAddWide(
                         }
                         ToggleButton(
                             checked = state.tab == AddTab.Note,
-                            onCheckedChange = { onEvent(MealPlanAddIntent.SetTab(AddTab.Note)) },
+                            onCheckedChange = {
+                                if (it) haptics.tick()
+                                onEvent(MealPlanAddIntent.SetTab(AddTab.Note))
+                            },
                             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {

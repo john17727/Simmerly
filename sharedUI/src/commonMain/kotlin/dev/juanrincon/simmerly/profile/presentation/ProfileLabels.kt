@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Webhook
-import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileRow
@@ -56,7 +55,6 @@ fun ProfileRow.icon(): ImageVector = when (this) {
     ProfileRow.CheckedToBottom -> Icons.Rounded.Checklist
     ProfileRow.Reminders -> Icons.Rounded.Notifications
     ProfileRow.OfflineRecipes -> Icons.Rounded.DownloadForOffline
-    ProfileRow.WifiOnlyPhotos -> Icons.Rounded.Wifi
     ProfileRow.Haptics -> Icons.Rounded.Vibration
     ProfileRow.HouseholdSettings -> Icons.Rounded.Tune
     ProfileRow.Members -> Icons.Rounded.Group
@@ -130,7 +128,6 @@ fun ProfileRow.title(state: ProfileState): String = when (this) {
             ProfileRow.CheckedToBottom -> Res.string.profile_row_checked_to_bottom
             ProfileRow.Reminders -> Res.string.profile_row_reminders
             ProfileRow.OfflineRecipes -> Res.string.profile_row_offline_recipes
-            ProfileRow.WifiOnlyPhotos -> Res.string.profile_row_wifi_only
             ProfileRow.Haptics -> Res.string.profile_row_haptics
             ProfileRow.HouseholdSettings -> Res.string.profile_row_household_settings
             ProfileRow.Members -> Res.string.profile_row_members

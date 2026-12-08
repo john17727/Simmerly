@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.profile.presentation.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.profile.domain.ProfileStats
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileAccount
@@ -240,7 +241,6 @@ fun SettingsRows(
 private fun dev.juanrincon.simmerly.settings.domain.DeviceSettings.isOn(row: ProfileRow) = when (row) {
     ProfileRow.KeepScreenOn -> keepScreenOn
     ProfileRow.CheckedToBottom -> checkedToBottom
-    ProfileRow.WifiOnlyPhotos -> wifiOnlyPhotos
     ProfileRow.Haptics -> haptics
     else -> false
 }
@@ -302,6 +302,7 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val haptics = rememberAppHaptics()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -312,7 +313,10 @@ fun SwitchRow(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
-                onValueChange = onCheckedChange,
+                onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                },
             )
             .defaultMinSize(minHeight = 64.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),

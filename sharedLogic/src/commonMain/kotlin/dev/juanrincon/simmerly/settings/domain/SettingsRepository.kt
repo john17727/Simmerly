@@ -12,7 +12,6 @@ interface SettingsRepository {
     suspend fun setRecipeTextSize(value: RecipeTextSize)
     suspend fun setKeepScreenOn(value: Boolean)
     suspend fun setCheckedToBottom(value: Boolean)
-    suspend fun setWifiOnlyPhotos(value: Boolean)
     suspend fun setHaptics(value: Boolean)
     suspend fun setDismissedUpdateVersion(value: String)
     suspend fun setStartScreen(value: StartScreen)

@@ -21,11 +21,15 @@ data class ShoppingListDetailState(
     val progress: Float = 0f,
     val linkedRecipes: List<LinkedRecipeUi> = emptyList(),
     val grouping: ItemGrouping = ItemGrouping.ByAisle,
-    /** The unchecked items, grouped by [grouping]. */
+    /** The items grouped by [grouping]: unchecked only, or all of them when [checkedToBottom] is off. */
     val sections: List<ItemSectionUi> = emptyList(),
     /** Keys of the sections the user has collapsed. They stay collapsed as items change and
      * across switching grouping, since aisle and recipe keys never clash. */
     val collapsedSections: Set<String> = emptySet(),
+    /** Profile's "Move checked items to the bottom". Off, checked items stay in [sections] and
+     * [checkedItems] is empty, so "Delete checked items" moves to the overflow menu. */
+    val checkedToBottom: Boolean = true,
+    /** The checked items for the bottom card; empty when [checkedToBottom] is off. */
     val checkedItems: List<ShoppingItemUi> = emptyList(),
     val checkedExpanded: Boolean = true,
     val addText: String = "",

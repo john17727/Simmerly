@@ -63,6 +63,7 @@ import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.formatAmount
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartEntry
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartRow
@@ -128,6 +129,7 @@ internal fun MealPlanCartContent(
     onDismiss: () -> Unit,
     tall: Boolean = true,
 ) {
+    val haptics = rememberAppHaptics()
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().then(if (tall) Modifier.fillMaxHeight(0.94f) else Modifier)) {
         Text(
@@ -145,7 +147,10 @@ internal fun MealPlanCartContent(
                     Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                         ToggleButton(
                             checked = state.scope == CartScope.Day,
-                            onCheckedChange = { onEvent(MealPlanCartIntent.SetScope(CartScope.Day)) },
+                            onCheckedChange = {
+                                if (it) haptics.tick()
+                                onEvent(MealPlanCartIntent.SetScope(CartScope.Day))
+                            },
                             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
@@ -156,7 +161,10 @@ internal fun MealPlanCartContent(
                         }
                         ToggleButton(
                             checked = state.scope == CartScope.Week,
-                            onCheckedChange = { onEvent(MealPlanCartIntent.SetScope(CartScope.Week)) },
+                            onCheckedChange = {
+                                if (it) haptics.tick()
+                                onEvent(MealPlanCartIntent.SetScope(CartScope.Week))
+                            },
                             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                             modifier = Modifier.weight(1f),
                         ) {
@@ -283,7 +291,10 @@ internal fun MealPlanCartContent(
                     }
                     Switch(
                         checked = state.combine,
-                        onCheckedChange = { onEvent(MealPlanCartIntent.SetCombine(it)) },
+                        onCheckedChange = {
+                            haptics.toggle(it)
+                            onEvent(MealPlanCartIntent.SetCombine(it))
+                        },
                         thumbContent = if (state.combine) {
                             { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp)) }
                         } else null,
@@ -352,14 +363,19 @@ private fun SectionHeader(title: String, trailing: String?) {
 
 @Composable
 private fun EntryRow(c: CartEntry, onToggle: () -> Unit) {
+    val haptics = rememberAppHaptics()
+    val toggle = {
+        haptics.toggle(!c.included)
+        onToggle()
+    }
     val scheme = MaterialTheme.colorScheme
     val recipe = c.entry.recipe ?: return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onToggle).padding(vertical = 4.dp, horizontal = 4.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = toggle).padding(vertical = 4.dp, horizontal = 4.dp),
     ) {
-        Checkbox(checked = c.included, onCheckedChange = { onToggle() })
+        Checkbox(checked = c.included, onCheckedChange = { toggle() })
         SubcomposeAsyncImage(
             model = recipe.image,
             contentDescription = null,
@@ -424,13 +440,18 @@ private fun ListOption(
 
 @Composable
 private fun IngredientRow(row: CartRow, onToggle: () -> Unit) {
+    val haptics = rememberAppHaptics()
+    val toggle = {
+        haptics.toggle(!row.selected)
+        onToggle()
+    }
     val scheme = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onToggle).padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = toggle).padding(vertical = 2.dp),
     ) {
-        Checkbox(checked = row.selected, onCheckedChange = { onToggle() })
+        Checkbox(checked = row.selected, onCheckedChange = { toggle() })
         Column(Modifier.weight(1f).padding(top = 12.dp)) {
             Text(
                 quantityText(row) + row.food,

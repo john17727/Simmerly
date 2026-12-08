@@ -248,8 +248,8 @@ class ProfileScreenViewModelTest {
         test {
             awaitStateMatching { it.status == ProfileStatus.Ready }
             viewModel.onEvent(ProfileIntent.OnSettingToggled(ProfileRow.KeepScreenOn, false))
-            viewModel.onEvent(ProfileIntent.OnSettingToggled(ProfileRow.WifiOnlyPhotos, false))
-            val state = awaitStateMatching { !it.settings.keepScreenOn && !it.settings.wifiOnlyPhotos }
+            viewModel.onEvent(ProfileIntent.OnSettingToggled(ProfileRow.CheckedToBottom, false))
+            val state = awaitStateMatching { !it.settings.keepScreenOn && !it.settings.checkedToBottom }
             assertThat(state.settings.haptics).isTrue()
             assertThat(settings.current.value.keepScreenOn).isFalse()
         }

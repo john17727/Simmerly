@@ -20,7 +20,6 @@ enum class ProfileRow(
     CheckedToBottom(ProfileSection.Device, ProfileRowKind.Switch),
     Reminders(ProfileSection.Device, ProfileRowKind.Link),
     OfflineRecipes(ProfileSection.Device, ProfileRowKind.Link),
-    WifiOnlyPhotos(ProfileSection.Device, ProfileRowKind.Switch),
     Haptics(ProfileSection.Device, ProfileRowKind.Switch),
 
     HouseholdSettings(ProfileSection.Household, ProfileRowKind.Link),

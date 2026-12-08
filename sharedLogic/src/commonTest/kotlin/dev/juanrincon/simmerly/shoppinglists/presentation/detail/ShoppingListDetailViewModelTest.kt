@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.shoppinglists.presentation.detail
 import arrow.core.left
 import arrow.core.right
 import assertk.assertThat
+import assertk.assertions.isEmpty
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
@@ -42,6 +43,7 @@ class ShoppingListDetailViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repo: FakeShoppingListRepository
     private lateinit var viewModel: ShoppingListDetailViewModel
+    private lateinit var settings: FakeSettingsRepository
 
     private val produce = aLabel("produce", "Produce")
     private val list = aShoppingList(
@@ -58,7 +60,8 @@ class ShoppingListDetailViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repo = FakeShoppingListRepository()
         repo.lists.value = listOf(list)
-        viewModel = ShoppingListDetailViewModel("list-1", repo, FakeSettingsRepository())
+        settings = FakeSettingsRepository()
+        viewModel = ShoppingListDetailViewModel("list-1", repo, settings)
     }
 
     @AfterTest
@@ -75,6 +78,26 @@ class ShoppingListDetailViewModelTest {
             assertThat(state.checkedCount).isEqualTo(1)
             assertThat(state.sections.map { it.kind }).containsExactly(SectionKind.Aisle, SectionKind.NoAisle)
             assertThat(state.checkedItems.map { it.id }).containsExactly("cumin")
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun withCheckedToBottomOffCheckedItemsStayInTheirSectionAndTheCardIsEmpty() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            awaitStateMatching { it.name != null && it.checkedItems.isNotEmpty() }
+            settings.setCheckedToBottom(false)
+            val state = awaitStateMatching { !it.checkedToBottom }
+            assertThat(state.checkedItems).isEmpty()
+            // Cumin has no aisle, so it stays in "No aisle" after napkins, in list order.
+            assertThat(state.sections.last().items.map { it.id }).containsExactly("napkins", "cumin")
+            assertThat(state.checkedCount).isEqualTo(1)
+
+            settings.setCheckedToBottom(true)
+            val back = awaitStateMatching { it.checkedToBottom }
+            assertThat(back.checkedItems.map { it.id }).containsExactly("cumin")
+            assertThat(back.sections.last().items.map { it.id }).containsExactly("napkins")
             cancelAndIgnoreRemainingItems()
         }
     }

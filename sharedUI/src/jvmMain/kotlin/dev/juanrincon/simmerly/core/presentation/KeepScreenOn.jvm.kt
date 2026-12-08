@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 
 /**
- * Holds a `caffeinate -d` child process for as long as Cook Mode is composed, which is macOS's
+ * Holds a `caffeinate -d` child process for as long as a screen holding the display awake is composed, which is macOS's
  * supported way to keep the display from sleeping without touching power settings. It dies with
  * the process, so a crash can't leave the display pinned awake.
  *

@@ -30,7 +30,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private val recipeTextSize = stringPreferencesKey("settings_recipe_text_size")
     private val keepScreenOn = booleanPreferencesKey("settings_keep_screen_on")
     private val checkedToBottom = booleanPreferencesKey("settings_checked_to_bottom")
-    private val wifiOnlyPhotos = booleanPreferencesKey("settings_wifi_only_photos")
     private val haptics = booleanPreferencesKey("settings_haptics")
     private val dismissedUpdate = stringPreferencesKey("settings_dismissed_update_version")
     private val startScreen = stringPreferencesKey("settings_start_screen")
@@ -50,7 +49,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             recipeTextSize = p[recipeTextSize].toEnum(defaults.recipeTextSize),
             keepScreenOn = p[keepScreenOn] ?: defaults.keepScreenOn,
             checkedToBottom = p[checkedToBottom] ?: defaults.checkedToBottom,
-            wifiOnlyPhotos = p[wifiOnlyPhotos] ?: defaults.wifiOnlyPhotos,
             haptics = p[haptics] ?: defaults.haptics,
             dismissedUpdateVersion = p[dismissedUpdate],
             startScreen = p[startScreen].toEnum(defaults.startScreen),
@@ -71,7 +69,6 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setRecipeTextSize(value: RecipeTextSize) = set(recipeTextSize, value.name)
     override suspend fun setKeepScreenOn(value: Boolean) = set(keepScreenOn, value)
     override suspend fun setCheckedToBottom(value: Boolean) = set(checkedToBottom, value)
-    override suspend fun setWifiOnlyPhotos(value: Boolean) = set(wifiOnlyPhotos, value)
     override suspend fun setHaptics(value: Boolean) = set(haptics, value)
     override suspend fun setDismissedUpdateVersion(value: String) = set(dismissedUpdate, value)
     override suspend fun setStartScreen(value: StartScreen) = set(startScreen, value.name)

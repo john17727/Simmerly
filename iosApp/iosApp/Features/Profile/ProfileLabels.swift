@@ -71,7 +71,6 @@ extension ProfileRow {
         case .checkedToBottom: return "checklist"
         case .reminders: return "bell"
         case .offlineRecipes: return "arrow.down.circle"
-        case .wifiOnlyPhotos: return "wifi"
         case .haptics: return "iphone.radiowaves.left.and.right"
         case .householdSettings: return "slider.horizontal.3"
         case .members: return "person.2"
@@ -103,7 +102,6 @@ extension ProfileRow {
         case .checkedToBottom: return String(localized: "Move checked items to the bottom")
         case .reminders: return String(localized: "Reminders")
         case .offlineRecipes: return String(localized: "Offline recipes")
-        case .wifiOnlyPhotos: return String(localized: "Download photos on Wi-Fi only")
         case .haptics: return String(localized: "Haptic feedback")
         case .householdSettings: return String(localized: "Household settings")
         case .members: return String(localized: "Members")
@@ -157,7 +155,7 @@ extension ProfileRow {
     }
 
     var isSwitch: Bool {
-        self == .keepScreenOn || self == .checkedToBottom || self == .wifiOnlyPhotos || self == .haptics
+        self == .keepScreenOn || self == .checkedToBottom || self == .haptics
     }
 
     /// "Connected · Mealie v3.31 · Up to date", "Connecting…", "Offline · last synced 9:41 AM"…

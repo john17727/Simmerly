@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab
@@ -178,6 +179,7 @@ private fun AddForm(
     onPickDate: () -> Unit,
     onPickType: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 24.dp, end = 8.dp)) {
@@ -214,7 +216,10 @@ private fun AddForm(
                 Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                     ToggleButton(
                         checked = state.tab == AddTab.Recipe,
-                        onCheckedChange = { onEvent(MealPlanAddIntent.SetTab(AddTab.Recipe)) },
+                        onCheckedChange = {
+                            if (it) haptics.tick()
+                            onEvent(MealPlanAddIntent.SetTab(AddTab.Recipe))
+                        },
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
@@ -224,7 +229,10 @@ private fun AddForm(
                     }
                     ToggleButton(
                         checked = state.tab == AddTab.Note,
-                        onCheckedChange = { onEvent(MealPlanAddIntent.SetTab(AddTab.Note)) },
+                        onCheckedChange = {
+                            if (it) haptics.tick()
+                            onEvent(MealPlanAddIntent.SetTab(AddTab.Note))
+                        },
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
@@ -510,6 +518,7 @@ private fun AddDateView(
     plannedDays: Set<LocalDate>,
     onBack: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     var month by remember { mutableStateOf(state.date) }
     val days = state.date.weekDays(state.firstDay)
     Column(Modifier.fillMaxWidth()) {
@@ -539,7 +548,10 @@ private fun AddDateView(
                 }
                 Switch(
                     checked = state.wholeWeek,
-                    onCheckedChange = { onEvent(MealPlanAddIntent.SetWholeWeek(it)) },
+                    onCheckedChange = {
+                        haptics.toggle(it)
+                        onEvent(MealPlanAddIntent.SetWholeWeek(it))
+                    },
                     thumbContent = if (state.wholeWeek) {
                         { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(16.dp)) }
                     } else null,

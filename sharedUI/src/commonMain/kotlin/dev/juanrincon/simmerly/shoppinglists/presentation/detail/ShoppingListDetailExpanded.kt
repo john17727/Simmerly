@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.shoppinglists.presentation.detail
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextDecoration
 import dev.juanrincon.simmerly.core.presentation.EmptyMessage
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
@@ -72,7 +74,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -101,6 +102,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.FoodOptionUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemSectionUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.LinkedRecipeUi
@@ -249,6 +251,7 @@ private fun DetailColumn(
                         sectionCount = state.sections.size,
                         grouping = state.grouping,
                         anyExpanded = state.anySectionExpanded,
+                        showCheckAll = state.remainingCount > 0,
                         onCheckAll = { onEvent(ShoppingListDetailIntent.OnCheckAllClicked) },
                         onToggleAll = { onEvent(ShoppingListDetailIntent.OnToggleAllSectionsClicked) },
                         modifier = Modifier.weight(1f).padding(start = 12.dp),
@@ -309,6 +312,15 @@ private fun Header(
                             onEvent(ShoppingListDetailIntent.OnRenameClicked)
                         },
                     )
+                    if (!state.checkedToBottom && state.checkedCount > 0) {
+                        DropdownMenuItem(
+                            text = { Text("Delete checked items") },
+                            onClick = {
+                                menuExpanded = false
+                                onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked)
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text("Delete list", color = MaterialTheme.colorScheme.error) },
                         onClick = {
@@ -757,7 +769,7 @@ private fun SectionCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                 )
                 Text(
-                    text = section.items.size.toString(),
+                    text = section.items.count { !it.checked }.toString(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
@@ -789,6 +801,7 @@ private fun DesktopItemRow(
     onCheckedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     Row(
@@ -806,7 +819,10 @@ private fun DesktopItemRow(
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 48.dp)
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                }),
         ) {
             Checkbox(
                 checked = item.checked,
@@ -815,9 +831,13 @@ private fun DesktopItemRow(
                 modifier = Modifier.size(24.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+                // Checked items only show up here when "Move checked items to the bottom" is off;
+                // they're struck through like the rows in the bottom card.
                 Text(
                     text = itemText(item.quantityText.asString(), item.name.asString(), item.nameIsFood),
                     style = MaterialTheme.typography.bodyLarge,
+                    color = if (item.checked) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                    textDecoration = if (item.checked) TextDecoration.LineThrough else null,
                 )
                 item.note?.let {
                     Text(
@@ -829,7 +849,7 @@ private fun DesktopItemRow(
             }
             val attribution = item.attribution
             if (attribution != null) {
-                Attribution(attribution)
+                Attribution(attribution, muted = item.checked)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(

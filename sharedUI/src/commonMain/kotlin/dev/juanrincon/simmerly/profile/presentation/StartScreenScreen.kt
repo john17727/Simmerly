@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.profile.presentation
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -39,7 +40,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
 import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
@@ -210,6 +211,7 @@ private fun StartCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = rememberAppHaptics()
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
         if (selected) colors.primary.copy(alpha = 0.08f).compositeOver(colors.surface) else colors.surfaceContainerLow,
@@ -223,7 +225,10 @@ private fun StartCard(
         border = BorderStroke(if (selected) 2.dp else 1.dp, ring),
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = {
+                if (!selected) haptics.tick()
+                onClick()
+            }),
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.juanrincon.simmerly.core.presentation.LocalHapticsEnabled
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.AmountFormat
 
@@ -16,6 +17,7 @@ fun SimmerlyTheme(
     pureBlack: Boolean = false,
     recipeTextScale: Float = 1f,
     amountFormat: AmountFormat = AmountFormat(),
+    haptics: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val base = if (darkTheme) SimmerlyDarkColorScheme else SimmerlyLightColorScheme
@@ -30,6 +32,7 @@ fun SimmerlyTheme(
     CompositionLocalProvider(
         LocalRecipeTextScale provides recipeTextScale,
         LocalAmountFormat provides amountFormat,
+        LocalHapticsEnabled provides haptics,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
