@@ -67,6 +67,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListStep
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
+import dev.juanrincon.simmerly.theme.LocalAmountFormat
 
 /**
  * The "Add to shopping list" flow: choose a list (or name a new one), then pick which ingredients
@@ -439,7 +440,7 @@ private fun PickIngredientsContent(
                     Column(modifier = Modifier.padding(vertical = 12.dp)) {
                         val color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                         Text(
-                            text = listOfNotNull(ingredient.formattedQuantity, ingredient.formattedDisplay).joinToString(" "),
+                            text = listOfNotNull(ingredient.formattedQuantity(LocalAmountFormat.current), ingredient.formattedDisplay).joinToString(" "),
                             style = MaterialTheme.typography.bodyLarge,
                             color = color,
                         )

@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
 
 
 @Composable
@@ -14,6 +15,7 @@ fun SimmerlyTheme(
     accent: AccentColor = AccentColor.Coral,
     pureBlack: Boolean = false,
     recipeTextScale: Float = 1f,
+    amountFormat: AmountFormat = AmountFormat(),
     content: @Composable () -> Unit
 ) {
     val base = if (darkTheme) SimmerlyDarkColorScheme else SimmerlyLightColorScheme
@@ -25,7 +27,10 @@ fun SimmerlyTheme(
         if (darkTheme && pureBlack) it.withPureBlack() else it
     }
 
-    CompositionLocalProvider(LocalRecipeTextScale provides recipeTextScale) {
+    CompositionLocalProvider(
+        LocalRecipeTextScale provides recipeTextScale,
+        LocalAmountFormat provides amountFormat,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = simmerlyTypography(),

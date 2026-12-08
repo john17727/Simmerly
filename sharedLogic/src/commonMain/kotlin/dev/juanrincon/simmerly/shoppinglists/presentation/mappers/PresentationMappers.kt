@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.shoppinglists.presentation.mappers
 
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.utils.AmountUnit
+import dev.juanrincon.simmerly.core.utils.formatAmount
+import dev.juanrincon.simmerly.core.utils.unitText
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
 import dev.juanrincon.simmerly.shoppinglists.domain.model.LinkedRecipe
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingFood
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
@@ -95,15 +99,15 @@ fun ShoppingList.toLinkedRecipesUi(): List<LinkedRecipeUi> =
  * then any other labels alphabetically, with unlabelled items last under "No aisle". By recipe,
  * each item sits under the first recipe it came from, with hand-added items last.
  */
-fun ShoppingList.toSections(grouping: ItemGrouping): List<ItemSectionUi> {
+fun ShoppingList.toSections(grouping: ItemGrouping, format: AmountFormat = AmountFormat()): List<ItemSectionUi> {
     val unchecked = items.filterNot { it.checked }.sortedBy { it.position }
     return when (grouping) {
-        ItemGrouping.ByAisle -> aisleSections(unchecked)
-        ItemGrouping.ByRecipe -> recipeSections(unchecked)
+        ItemGrouping.ByAisle -> aisleSections(unchecked, format)
+        ItemGrouping.ByRecipe -> recipeSections(unchecked, format)
     }
 }
 
-private fun ShoppingList.aisleSections(unchecked: List<ShoppingListItem>): List<ItemSectionUi> {
+private fun ShoppingList.aisleSections(unchecked: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val labelNames = items.mapNotNull { it.label }.associate { it.id to it.name }
     val (labelled, unlabelled) = unchecked.partition { it.labelId != null && it.labelId in labelNames }
     val byLabel = labelled.groupBy { it.labelId!! }
@@ -114,16 +118,16 @@ private fun ShoppingList.aisleSections(unchecked: List<ShoppingListItem>): List<
             key = "label-$labelId",
             kind = SectionKind.Aisle,
             title = UiText.Dynamic(labelNames.getValue(labelId)),
-            items = byLabel.getValue(labelId).map { it.toItemUi(this) },
+            items = byLabel.getValue(labelId).map { it.toItemUi(this, format) },
         )
     } + listOfNotNull(
         unlabelled.takeIf { it.isNotEmpty() }?.let { items ->
-            ItemSectionUi("no-aisle", SectionKind.NoAisle, UiText.Dynamic(""), items.map { it.toItemUi(this) })
+            ItemSectionUi("no-aisle", SectionKind.NoAisle, UiText.Dynamic(""), items.map { it.toItemUi(this, format) })
         }
     )
 }
 
-private fun ShoppingList.recipeSections(unchecked: List<ShoppingListItem>): List<ItemSectionUi> {
+private fun ShoppingList.recipeSections(unchecked: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val recipeIds = recipes.map { it.recipeId }.toSet()
     val (fromRecipes, byHand) = unchecked.partition { item ->
         item.recipeRefs.any { it.recipeId in recipeIds }
@@ -134,26 +138,30 @@ private fun ShoppingList.recipeSections(unchecked: List<ShoppingListItem>): List
             key = "recipe-${recipe.recipeId}",
             kind = SectionKind.Recipe,
             title = UiText.Dynamic(recipe.name),
-            items = byRecipe.getValue(recipe.recipeId).map { it.toItemUi(this) },
+            items = byRecipe.getValue(recipe.recipeId).map { it.toItemUi(this, format) },
         )
     } + listOfNotNull(
         byHand.takeIf { it.isNotEmpty() }?.let { items ->
-            ItemSectionUi("by-hand", SectionKind.AddedByHand, UiText.Dynamic(""), items.map { it.toItemUi(this) })
+            ItemSectionUi("by-hand", SectionKind.AddedByHand, UiText.Dynamic(""), items.map { it.toItemUi(this, format) })
         }
     )
 }
 
-fun ShoppingList.checkedItemsUi(): List<ShoppingItemUi> =
-    items.filter { it.checked }.sortedBy { it.position }.map { it.toItemUi(this) }
+fun ShoppingList.checkedItemsUi(format: AmountFormat = AmountFormat()): List<ShoppingItemUi> =
+    items.filter { it.checked }.sortedBy { it.position }.map { it.toItemUi(this, format) }
 
-fun ShoppingListItem.toItemUi(list: ShoppingList): ShoppingItemUi {
-    val unitText = unit?.displayName(quantity)
+fun ShoppingListItem.toItemUi(list: ShoppingList, format: AmountFormat = AmountFormat()): ShoppingItemUi {
+    val unit = unit?.toAmountUnit()
     val food = food
     return if (food != null) {
         ShoppingItemUi(
             id = id,
             quantityText = UiText.Dynamic(
-                listOfNotNull(quantity.takeIf { it > 0 }?.let(::formatQuantity), unitText).joinToString(" ")
+                if (quantity > 0) {
+                    formatAmount(quantity, unit, format, scaled = false)
+                } else {
+                    unit?.let { unitText(it, quantity, format.units) }.orEmpty()
+                }
             ),
             name = UiText.Dynamic(if (quantity > 1 && unit == null) food.pluralName ?: food.name else food.name),
             nameIsFood = true,
@@ -167,7 +175,7 @@ fun ShoppingListItem.toItemUi(list: ShoppingList): ShoppingItemUi {
         ShoppingItemUi(
             id = id,
             quantityText = UiText.Dynamic(
-                if (showQuantity) listOfNotNull(formatQuantity(quantity), unitText).joinToString(" ") else ""
+                if (showQuantity) formatAmount(quantity, unit, format, scaled = false) else ""
             ),
             name = UiText.Dynamic(note.ifBlank { display }),
             nameIsFood = false,
@@ -200,11 +208,13 @@ private fun ShoppingListItem.attributionText(list: ShoppingList): String? {
     }
 }
 
-fun ShoppingUnit.displayName(quantity: Double): String = when {
-    useAbbreviation && abbreviation.isNotBlank() -> abbreviation
-    quantity > 1 && !pluralName.isNullOrBlank() -> pluralName
-    else -> name
-}
+/** Shopping units don't keep a plural abbreviation, so "Short" uses the singular one. */
+fun ShoppingUnit.toAmountUnit() = AmountUnit(
+    name = name,
+    pluralName = pluralName,
+    abbreviation = abbreviation,
+    useAbbreviation = useAbbreviation,
+)
 
 fun ShoppingUnit.toOptionUi() = UnitOptionUi(id = id, name = UiText.Dynamic(name))
 
@@ -246,7 +256,7 @@ private val FRACTIONS = listOf(
     0.25 to "¼", 0.5 to "½", 0.75 to "¾", 1.0 / 3 to "⅓", 2.0 / 3 to "⅔", 0.125 to "⅛",
 )
 
-/** "2", "1½", "⅓" or, failing a common fraction, up to two decimals ("1.15"). */
+/** A recipe multiplier: "2", "1½", "⅓" or, failing a common fraction, up to two decimals ("1.15"). */
 fun formatQuantity(quantity: Double): String {
     val whole = quantity.toLong()
     val fraction = quantity - whole

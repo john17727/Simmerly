@@ -18,4 +18,7 @@ interface SettingsRepository {
     suspend fun setStartScreen(value: StartScreen)
     suspend fun setMealPlanStart(value: MealPlanStart)
     suspend fun setShoppingStart(value: ShoppingStart)
+    suspend fun setNumberStyle(value: NumberStyle)
+    suspend fun setUnitStyle(value: UnitStyle)
+    suspend fun setRoundWhenScaled(value: Boolean)
 }

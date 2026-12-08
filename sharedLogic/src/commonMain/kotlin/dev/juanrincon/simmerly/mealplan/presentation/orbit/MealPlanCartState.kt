@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.mealplan.presentation.orbit
 
+import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
@@ -37,6 +38,10 @@ data class CartRow(
     val note: String,
     val selected: Boolean,
     val sources: List<CartIngredient>,
+    /** The unit as the Amounts setting needs it, to write it short or spelled out. */
+    val unit: AmountUnit? = null,
+    /** Whether any source recipe was planned for a different number of servings. */
+    val scaled: Boolean = false,
 )
 
 data class CartGroup(
@@ -97,13 +102,15 @@ data class MealPlanCartState(
                 note = ing.note.orEmpty(),
                 selected = isOn(key),
                 sources = listOf(CartIngredient(id, ing)),
+                unit = ing.unit?.toAmountUnit(),
+                scaled = c.entry.recipeScale != 1.0,
             )
         }
         return CartGroup(c.entry, rows)
     }
 
     private fun combinedGroups(): List<CartGroup> {
-        data class Acc(var qty: Double?, val first: Ingredient, val from: MutableList<String>, val notes: MutableList<String>, val sources: MutableList<CartIngredient>)
+        data class Acc(var qty: Double?, val first: Ingredient, val from: MutableList<String>, val notes: MutableList<String>, val sources: MutableList<CartIngredient>, var scaled: Boolean = false)
         val acc = LinkedHashMap<String, Acc>()
         for (c in includedEntries) {
             val recipe = c.entry.recipe!!
@@ -116,6 +123,7 @@ data class MealPlanCartState(
                 if (recipe.name !in a.from) a.from += recipe.name
                 ing.note?.takeIf { it.isNotBlank() && it !in a.notes }?.let { a.notes += it }
                 a.sources += CartIngredient(c.entry.id, ing)
+                if (c.entry.recipeScale != 1.0) a.scaled = true
             }
         }
         val rows = acc.map { (key, a) ->
@@ -128,8 +136,18 @@ data class MealPlanCartState(
                 note = if (a.from.size > 1) "For " + a.from.joinToString(", ") else a.notes.joinToString("; "),
                 selected = isOn(key),
                 sources = a.sources,
+                unit = a.first.unit?.toAmountUnit(),
+                scaled = a.scaled,
             )
         }
         return listOf(CartGroup(null, rows))
     }
 }
+
+private fun dev.juanrincon.simmerly.recipes.domain.model.Unit.toAmountUnit() = AmountUnit(
+    name = name,
+    pluralName = pluralName,
+    abbreviation = abbreviation,
+    pluralAbbreviation = pluralAbbreviation,
+    useAbbreviation = useAbbreviation,
+)

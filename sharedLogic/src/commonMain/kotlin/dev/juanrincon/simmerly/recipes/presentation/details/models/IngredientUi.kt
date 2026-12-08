@@ -1,9 +1,9 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
-import dev.juanrincon.simmerly.core.utils.format
-import dev.juanrincon.simmerly.core.utils.nullIfEmpty
-import dev.juanrincon.simmerly.core.utils.toFractionString
+import dev.juanrincon.simmerly.core.utils.formatAmount
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
 
 data class IngredientUi(
     val referenceId: String,
@@ -11,7 +11,11 @@ data class IngredientUi(
     val display: String,
     val food: FoodUi?,
     val unit: UnitUi?,
-    val note: String?
+    val note: String?,
+    /** The amount the recipe itself asks for, before any change of servings. */
+    val baseQuantity: Double? = quantity,
+    /** Whether [quantity] was scaled away from [baseQuantity] for a different number of servings. */
+    val scaled: Boolean = false,
 ) {
     val formattedDisplay: String = if (food != null) {
         if ((quantity ?: 2.0) > 1.0) {
@@ -23,34 +27,21 @@ data class IngredientUi(
         display
     }
 
-    val formattedQuantity = if (food != null) {
-        if (unit != null) {
-            val name = if (unit.useAbbreviation) {
-                unit.abbreviation
-            } else {
-                unit.name
-            }
-            val pluralName = if (unit.useAbbreviation) {
-                unit.pluralAbbreviation
-            } else {
-                unit.pluralName ?: unit.name
-            }
-            val formattedQuantity =
-                if (unit.fraction) quantity?.toFractionString() else quantity?.format(2)
-            val formattedUnit = if ((quantity ?: 0.0) > 1.0) {
-                (pluralName ?: name).nullIfEmpty()
-            } else {
-                name.nullIfEmpty()
-            }
-            if (formattedUnit == null) {
-                formattedQuantity
-            } else {
-                "$formattedQuantity $formattedUnit"
-            }
-        } else {
-            quantity?.format(2)
-        }
-    } else {
-        null
+    /**
+     * "1½ tbsp" written the way the Amounts setting asks, or null for an unparsed line (shown
+     * as Mealie's own [display] text instead) or a line without an amount.
+     */
+    fun formattedQuantity(format: AmountFormat): String? {
+        if (food == null) return null
+        val quantity = quantity ?: return null
+        return formatAmount(quantity, unit?.toAmountUnit(), format, scaled)
     }
 }
+
+fun UnitUi.toAmountUnit() = AmountUnit(
+    name = name,
+    pluralName = pluralName,
+    abbreviation = abbreviation,
+    pluralAbbreviation = pluralAbbreviation,
+    useAbbreviation = useAbbreviation,
+)

@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import arrow.core.Either
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
+import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import dev.juanrincon.simmerly.shoppinglists.domain.ShoppingListError
 import dev.juanrincon.simmerly.shoppinglists.domain.ShoppingListRepository
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingFood
@@ -26,6 +28,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
@@ -39,6 +43,7 @@ private const val ADD_SEARCH_DEBOUNCE_MS = 250L
 class ShoppingListDetailViewModel(
     private val listId: String,
     private val repository: ShoppingListRepository,
+    private val settings: SettingsRepository,
 ) : OrbitContainerHost<ShoppingListDetailState, ShoppingListDetailState, ShoppingListDetailSideEffect>,
     ViewModel() {
 
@@ -57,9 +62,13 @@ class ShoppingListDetailViewModel(
     /** The items the last Check all checked, so Undo unchecks exactly those. */
     private var lastCheckedAll: Set<String> = emptySet()
 
+    /** How quantities are written, from the Amounts setting. */
+    private var amountFormat = AmountFormat()
+
     override val container: OrbitContainer<ShoppingListDetailState, ShoppingListDetailState, ShoppingListDetailSideEffect> =
         orbitContainer(initialState = ShoppingListDetailState()) {
             observeList()
+            observeAmountFormat()
             refresh()
         }
 
@@ -217,6 +226,14 @@ class ShoppingListDetailViewModel(
                     ifRight = { postSideEffect(ShoppingListDetailSideEffect.NavigateBack) }
                 )
             }
+        }
+    }
+
+    private fun observeAmountFormat() = intent {
+        settings.observe().map { it.amountFormat }.distinctUntilChanged().collect { format ->
+            if (format == amountFormat) return@collect
+            amountFormat = format
+            reduce { state.withList(list) }
         }
     }
 
@@ -431,8 +448,8 @@ class ShoppingListDetailViewModel(
             checkedCount = checked,
             progress = if (list.items.isEmpty()) 0f else checked.toFloat() / list.items.size,
             linkedRecipes = list.toLinkedRecipesUi(),
-            sections = list.toSections(grouping),
-            checkedItems = list.checkedItemsUi(),
+            sections = list.toSections(grouping, amountFormat),
+            checkedItems = list.checkedItemsUi(amountFormat),
         )
     }
 

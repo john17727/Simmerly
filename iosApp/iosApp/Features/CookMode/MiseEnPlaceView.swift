@@ -152,7 +152,7 @@ private struct CheckableIngredientRow: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .top, spacing: 4) {
-                        if let quantity = ingredient.formattedQuantity {
+                        if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                             Text(quantity)
                                 .fontWeight(.bold)
                                 .strikethrough(checked)

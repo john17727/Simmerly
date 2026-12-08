@@ -240,6 +240,8 @@ private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileSta
         AppearanceContent()
     } else if (row == ProfileRow.StartScreen) {
         StartScreenContent()
+    } else if (row == ProfileRow.Amounts) {
+        AmountsContent()
     } else {
         ComingSoon(row, Modifier.fillMaxWidth().heightIn(min = 360.dp))
     }

@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.details
 
-import dev.juanrincon.simmerly.core.presentation.StepperPill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +43,7 @@ import coil3.compose.AsyncImage
 import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.material3.RichText
+import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
@@ -52,6 +52,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.entries
 import dev.juanrincon.simmerly.recipes.presentation.shared.IngredientChipRow
+import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.scaledForRecipe
 
@@ -159,7 +160,7 @@ private fun IngredientEntry(
             verticalAlignment = Alignment.Top
         ) {
             Text(
-                text = ingredient.formattedQuantity.orEmpty(),
+                text = ingredient.formattedQuantity(LocalAmountFormat.current).orEmpty(),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier = Modifier.width(INGREDIENT_QUANTITY_WIDTH)

@@ -7,7 +7,6 @@ import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.recipes.domain.model.Tool
-import kotlin.math.round
 
 data class RecipeDetailUi(
     val id: String,
@@ -28,7 +27,9 @@ data class RecipeDetailUi(
     val tools: List<Tool>,
     val nutrition: NutritionUi,
     val notes: List<Note>,
-    val settings: Settings
+    val settings: Settings,
+    /** The servings the recipe is written for; [servings] is what the cook scaled it to. */
+    val baseServings: Double = servings,
 ) {
 
     val isParsed = ingredients.any { it.food != null }
@@ -83,10 +84,10 @@ data class RecipeDetailUi(
 }
 
 /**
- * Recomputes every ingredient's [IngredientUi.quantity] for a new serving count, scaling
- * proportionally and rounding to two decimal places. [newServings] is clamped to at least 1 — a
- * recipe can't serve zero people. Returns this unchanged (`===`-equal via data class equality) if
- * the clamped value doesn't actually change anything, so callers can cheaply detect a no-op.
+ * Recomputes every ingredient's [IngredientUi.quantity] for a new serving count, always from the
+ * recipe's own amounts so scaling back and forth never drifts. [newServings] is clamped to at
+ * least 1 — a recipe can't serve zero people. Returns this unchanged if the clamped value doesn't
+ * actually change anything, so callers can cheaply detect a no-op.
  *
  * Shared by [dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsViewModel] and
  * [dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel] — both let a cook
@@ -96,12 +97,15 @@ fun RecipeDetailUi.withServings(newServings: Double): RecipeDetailUi {
     val clamped = newServings.coerceAtLeast(1.0)
     if (clamped == servings) return this
 
-    val factor = clamped / servings
+    // A recipe without a servings count can still be scaled, relative to where it is now.
+    val (from, base) = if (baseServings > 0.0) baseServings to true else servings to false
+    val factor = clamped / from
     return copy(
         servings = clamped,
         ingredients = ingredients.map { ingredient ->
-            val quantity = ingredient.quantity ?: return@map ingredient
-            ingredient.copy(quantity = round(quantity * factor * 100.0) / 100.0)
+            val original = (if (base) ingredient.baseQuantity else ingredient.quantity)
+                ?: return@map ingredient
+            ingredient.copy(quantity = original * factor, scaled = clamped != baseServings)
         }
     )
 }

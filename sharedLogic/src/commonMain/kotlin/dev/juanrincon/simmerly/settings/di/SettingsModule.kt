@@ -7,6 +7,7 @@ import dev.juanrincon.simmerly.settings.domain.LaunchMemory
 import dev.juanrincon.simmerly.settings.domain.ResolveStartDestination
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import dev.juanrincon.simmerly.settings.domain.StartChecks
+import dev.juanrincon.simmerly.settings.presentation.AmountsViewModel
 import dev.juanrincon.simmerly.settings.presentation.AppStartViewModel
 import dev.juanrincon.simmerly.settings.presentation.StartScreenViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -19,4 +20,5 @@ val settingsModule = module {
     factory { ResolveStartDestination(get(), get(), get()) }
     viewModelOf(::AppStartViewModel)
     viewModelOf(::StartScreenViewModel)
+    viewModelOf(::AmountsViewModel)
 }

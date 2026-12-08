@@ -18,6 +18,8 @@ final class AppSettings {
     var checkedToBottom = true
     var wifiOnlyPhotos = true
     var haptics = true
+    /// How amounts are written (the Amounts setting); read when ingredient quantities are drawn.
+    var amountFormat = AmountFormat()
 
     func apply(_ settings: DeviceSettings) {
         themeMode = settings.themeMode
@@ -28,6 +30,7 @@ final class AppSettings {
         checkedToBottom = settings.checkedToBottom
         wifiOnlyPhotos = settings.wifiOnlyPhotos
         haptics = settings.haptics
+        amountFormat = settings.amountFormat
     }
 
     var colorScheme: ColorScheme? {

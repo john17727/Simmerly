@@ -8,5 +8,5 @@ import org.koin.dsl.module
 
 val shoppingListPresentationModule = module {
     viewModelOf(::ShoppingListsViewModel)
-    viewModel { (listId: String) -> ShoppingListDetailViewModel(listId, get()) }
+    viewModel { (listId: String) -> ShoppingListDetailViewModel(listId, get(), get()) }
 }

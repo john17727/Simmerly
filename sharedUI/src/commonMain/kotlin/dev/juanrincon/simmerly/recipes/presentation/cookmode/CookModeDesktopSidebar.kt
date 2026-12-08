@@ -1,8 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
-import dev.juanrincon.simmerly.core.presentation.StepperPillSize
-import dev.juanrincon.simmerly.core.presentation.StepperPill
-import dev.juanrincon.simmerly.core.presentation.Eyebrow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,6 +45,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.juanrincon.simmerly.core.presentation.Eyebrow
+import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.VerticalScrollbar
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookStepUi
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
@@ -55,6 +55,7 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
+import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
 
@@ -350,7 +351,7 @@ private fun SidebarIngredientRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ingredient.formattedQuantity?.let { quantity ->
+                ingredient.formattedQuantity(LocalAmountFormat.current)?.let { quantity ->
                     Text(
                         quantity,
                         style = MaterialTheme.typography.bodyMedium.copy(

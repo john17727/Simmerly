@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -50,6 +48,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
+import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.ShoppingStart
@@ -334,60 +334,6 @@ private fun ScreenSketch(option: StartScreen, title: String) {
                         Modifier.width(14.dp).height(6.dp).clip(CircleShape)
                             .background(if (i == activeTab) tint else colors.outline.copy(alpha = 0.45f)),
                     )
-                }
-            }
-        }
-    }
-}
-
-private data class RadioOption<T>(val value: T, val label: StringResource, val sub: String)
-
-/** A heading over a card of radio rows, the radio at the trailing edge. */
-@Composable
-private fun <T> RadioSection(
-    heading: String,
-    options: List<RadioOption<T>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            heading,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-        OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Column(Modifier.selectableGroup()) {
-                options.forEachIndexed { index, option ->
-                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 64.dp)
-                            .selectable(
-                                selected = option.value == selected,
-                                role = Role.RadioButton,
-                                onClick = { onSelect(option.value) },
-                            )
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                stringResource(option.label),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                            )
-                            Text(
-                                option.sub,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        RadioButton(selected = option.value == selected, onClick = null)
-                    }
                 }
             }
         }

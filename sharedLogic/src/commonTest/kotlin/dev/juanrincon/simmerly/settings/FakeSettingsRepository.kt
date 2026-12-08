@@ -3,6 +3,8 @@ package dev.juanrincon.simmerly.settings
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
+import dev.juanrincon.simmerly.settings.domain.NumberStyle
+import dev.juanrincon.simmerly.settings.domain.UnitStyle
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import dev.juanrincon.simmerly.settings.domain.ShoppingStart
@@ -32,4 +34,10 @@ class FakeSettingsRepository(initial: DeviceSettings = DeviceSettings()) : Setti
     override suspend fun setStartScreen(value: StartScreen) = current.update { it.copy(startScreen = value) }
     override suspend fun setMealPlanStart(value: MealPlanStart) = current.update { it.copy(mealPlanStart = value) }
     override suspend fun setShoppingStart(value: ShoppingStart) = current.update { it.copy(shoppingStart = value) }
+    override suspend fun setNumberStyle(value: NumberStyle) =
+        current.update { it.copy(amountFormat = it.amountFormat.copy(numbers = value)) }
+    override suspend fun setUnitStyle(value: UnitStyle) =
+        current.update { it.copy(amountFormat = it.amountFormat.copy(units = value)) }
+    override suspend fun setRoundWhenScaled(value: Boolean) =
+        current.update { it.copy(amountFormat = it.amountFormat.copy(roundWhenScaled = value)) }
 }

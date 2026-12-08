@@ -3,11 +3,13 @@ package dev.juanrincon.simmerly.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.times
-import androidx.compose.ui.graphics.Color
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
 
 /** An accent's seed colors, as drawn in the Appearance design. */
 data class AccentPalette(val primary: Color, val container: Color, val onContainer: Color)
@@ -59,6 +61,9 @@ fun ColorScheme.withPureBlack(): ColorScheme = copy(
     surfaceContainerLow = Color(0xFF121314),
     surfaceContainer = Color(0xFF1B1D20),
 )
+
+/** How amounts are written, from the Profile "Amounts" setting. */
+val LocalAmountFormat = staticCompositionLocalOf { AmountFormat() }
 
 /** Scale for ingredient and step text, from the Appearance "Recipe text" setting. */
 val LocalRecipeTextScale = compositionLocalOf { 1f }

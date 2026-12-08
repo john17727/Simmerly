@@ -128,7 +128,7 @@ private struct IngredientEntry: View {
         VStack(alignment: .leading, spacing: 0) {
             Divider().overlay(SimmerlyColor.surfaceContainer)
             HStack(alignment: .top, spacing: 10) {
-                Text(ingredient.formattedQuantity ?? "")
+                Text(ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) ?? "")
                     .font(SimmerlyFont.titleSmall)
                     .foregroundStyle(SimmerlyColor.secondary)
                     .frame(width: Self.quantityWidth, alignment: .leading)
@@ -268,7 +268,7 @@ private struct IngredientChip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if let quantity = ingredient.formattedQuantity {
+            if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                 Text(quantity)
                     .fontWeight(.bold)
             }

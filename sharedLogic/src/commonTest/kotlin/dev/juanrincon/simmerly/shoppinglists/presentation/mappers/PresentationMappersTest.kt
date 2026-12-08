@@ -6,6 +6,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
+import dev.juanrincon.simmerly.settings.domain.NumberStyle
+import dev.juanrincon.simmerly.settings.domain.UnitStyle
 import dev.juanrincon.simmerly.shoppinglists.aFood
 import dev.juanrincon.simmerly.shoppinglists.aLabel
 import dev.juanrincon.simmerly.shoppinglists.aRecipe
@@ -144,6 +147,14 @@ class PresentationMappersTest {
         val ricotta = anItem(quantity = 2.0, unit = aUnit(), food = aFood(name = "ricotta")).toItemUi(list)
         assertThat(ricotta.quantityText).isEqualTo(UiText.Dynamic("2 cups"))
         assertThat(ricotta.name).isEqualTo(UiText.Dynamic("ricotta"))
+    }
+
+    @Test
+    fun itemQuantitiesFollowTheAmountsSetting() {
+        val item = anItem(quantity = 1.5, unit = aUnit(), food = aFood(name = "ricotta"))
+        val decimals = AmountFormat(numbers = NumberStyle.Decimals, units = UnitStyle.SpelledOut)
+        assertThat(item.toItemUi(aShoppingList()).quantityText).isEqualTo(UiText.Dynamic("1½ cups"))
+        assertThat(item.toItemUi(aShoppingList(), decimals).quantityText).isEqualTo(UiText.Dynamic("1.5 cups"))
     }
 
     @Test
