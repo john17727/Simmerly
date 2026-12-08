@@ -230,7 +230,7 @@ private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileSta
         return
     }
     BackHandler(onBack = onBack)
-    val breadcrumb = if (row == ProfileRow.Invite || section == null) {
+    val breadcrumb = if (section == null) {
         stringResource(Res.string.profile)
     } else {
         section.title()

@@ -66,7 +66,6 @@ class ProfileScreenViewModel(
                 state.server?.latestVersion?.let { settings.setDismissedUpdateVersion(it) }
             }
 
-            // Invite is designed later and opens a placeholder for now.
             ProfileIntent.OnEditProfileClicked -> intent {
                 postSideEffect(ProfileSideEffect.OpenRow(ProfileRow.EditProfile))
             }

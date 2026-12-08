@@ -73,6 +73,7 @@ fun ProfileContent(
     }
     val closeSub: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
     var sectionName by rememberSaveable { mutableStateOf(ProfileSection.Device.name) }
+    var inviteOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val serverAddress = state.server?.address.orEmpty()
 
@@ -80,9 +81,12 @@ fun ProfileContent(
     LaunchedEffect(viewModel, serverAddress) {
         viewModel.sideEffectFlow.collect { effect ->
             when (effect) {
-                is ProfileSideEffect.OpenRow -> {
+                // Invite opens over the profile (a sheet or dialog) rather than as a sub-screen.
+                is ProfileSideEffect.OpenRow -> if (effect.row == ProfileRow.Invite) {
+                    inviteOpen = true
+                } else {
                     openSub(effect.row.name)
-                    if (effect.row != ProfileRow.EditProfile && effect.row != ProfileRow.Invite) {
+                    if (effect.row != ProfileRow.EditProfile) {
                         sectionName = effect.row.section.name
                     }
                 }
@@ -144,6 +148,10 @@ fun ProfileContent(
                 },
             )
         }
+    }
+
+    if (inviteOpen) {
+        InviteModal(asSheet = !twoPane, onDismiss = { inviteOpen = false })
     }
 
     if (state.confirmSignOut) {
