@@ -1,81 +1,150 @@
-<picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo/simmerly_logo_text_white.png">
-        <source media="(prefers-color-scheme: light)" srcset="docs/media/logo/simmerly_logo_text_black.png">
-        <img src="docs/media/logo/simmerly_logo_text_black.png" alt="Simmerly Logo" width="300">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo/simmerly_logo_text_white.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/logo/simmerly_logo_text_black.png">
+    <img src="docs/media/logo/simmerly_logo_text_black.png" alt="Simmerly Logo" width="300">
+  </picture>
+</p>
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0)
-[![Kotlin](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin)](https://www.jetbrains.com/kotlin-multiplatform/)
-[![Compose](https://img.shields.io/badge/Compose-Multiplatform-4285F4?logo=jetpackcompose)](https://www.jetbrains.com/compose-multiplatform/)
+<p align="center">
+  <b>Your self-hosted recipe nook.</b><br/>
+  A free and open source client for <a href="https://mealie.io/">Mealie</a> on Android, iOS and desktop.
+</p>
 
-<br/>
+<p align="center">
+  <a href="http://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
+  <a href="https://www.jetbrains.com/kotlin-multiplatform/"><img src="https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin" alt="Kotlin Multiplatform"></a>
+  <a href="https://www.jetbrains.com/compose-multiplatform/"><img src="https://img.shields.io/badge/Compose-Multiplatform-4285F4?logo=jetpackcompose" alt="Compose Multiplatform"></a>
+  <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://img.shields.io/badge/SwiftUI-iOS-F05138?logo=swift&logoColor=white" alt="SwiftUI"></a>
+</p>
 
-Simmerly is a Free and Open Source (FOSS) frontend client for [Mealie](https://mealie.io/), the
-self-hosted recipe manager. It brings the power of Mealie to your fingertips on Android, iOS, and
-desktop platforms — all from a single Kotlin codebase.
+<p align="center">
+  <img src="docs/media/screenshots/welcome.png" width="160" alt="Welcome screen">
+  <img src="docs/media/screenshots/recipes.png" width="160" alt="Recipes">
+  <img src="docs/media/screenshots/meal_plan.png" width="160" alt="Meal plan">
+  <img src="docs/media/screenshots/shopping_list.png" width="160" alt="Shopping list">
+  <img src="docs/media/screenshots/profile.png" width="160" alt="Profile and settings">
+</p>
 
-<br/>
+Simmerly brings your [Mealie](https://mealie.io/) server to your phone and desktop. Browse and cook
+your recipes, plan the week's meals and shop from a list that sorts itself by aisle. Android and
+desktop share one Compose UI, and the iOS app uses native SwiftUI on top of the same Kotlin
+business logic.
+
+## Features
+
+- **Sign in your way:** username and password, API token, or your server's OIDC single sign-on.
+- **Recipes:** search your collection, favorite and rate recipes, read and post comments, and
+  check the recipe timeline.
+- **Cook mode:** a distraction-free, step-by-step view that keeps the screen awake while you cook.
+- **Meal plan:** plan breakfast, lunch and dinner by week, adjust servings, and send a day's meals
+  straight to a shopping list.
+- **Shopping lists:** group items by aisle or by recipe, scale linked recipes, and add items in
+  plain language ("2 lb chicken thighs") with Mealie's ingredient parser.
+- **Profile and household:** edit your profile and photo, invite people to your household, and see
+  your recipe, category, tag and tool counts at a glance.
+- **Make it yours:** light, dark or system theme, accent colors, your preferred start screen and
+  how amounts are written. These settings stay on your device.
+- **Adaptive layouts:** phone, tablet and desktop layouts from the same screens.
 
 ## Platforms
 
-| Platform                        | Status      |
-|---------------------------------|-------------|
-| Android                         | ✅ Supported |
-| iOS                             | ✅ Supported |
-| Desktop (Windows, macOS, Linux) | ✅ Supported |
+| Platform                        | UI                    | Status       |
+|---------------------------------|-----------------------|--------------|
+| Android (7.0+)                  | Compose Multiplatform | ✅ Supported |
+| iOS (26.1+)                     | SwiftUI               | ✅ Supported |
+| Desktop (Windows, macOS, Linux) | Compose Multiplatform | ✅ Supported |
 
-<br/>
+Simmerly needs a running [Mealie](https://docs.mealie.io/) server that you can reach from your
+device.
 
-## Tech Stack
+## Building from source
 
-### UI
+You'll need a recent JDK (17 or newer), Android Studio or IntelliJ IDEA with the Kotlin
+Multiplatform plugin, and Xcode 26 on a Mac for iOS.
 
-- [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) — shared UI across all
-  platforms
-- [Material 3](https://m3.material.io/components) — design system and components
-- [Material 3 Adaptive](https://developer.android.com/develop/ui/compose/layouts/adaptive) —
-  adaptive layouts for different screen sizes
-- [Coil](https://github.com/coil-kt/coil) — image loading
+```bash
+# Android: install a debug build on a connected device or emulator
+./gradlew :androidApp:installDebug
 
-### Navigation
+# Desktop: run the app
+./gradlew :desktopApp:run
 
-- [Navigation 3](https://developer.android.com/jetpack/compose/navigation) — type-safe navigation
-  for Compose Multiplatform
+# Desktop: build an installer for your OS (.dmg, .msi or .deb)
+./gradlew :desktopApp:packageDistributionForCurrentOS
 
-### Architecture
+# Shared logic tests
+./gradlew :sharedLogic:jvmTest
+```
 
-- MVI pattern with [Orbit MVI](https://github.com/orbit-mvi/orbit-mvi)
-- [Koin](https://github.com/InsertKoinIO/koin) — dependency injection
-- [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle) —
-  ViewModel & lifecycle-aware Compose
+For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the
+`Shared` Kotlin framework for you.
 
-### Networking
+## Project structure
 
-- [Ktor](https://github.com/ktorio/ktor) — HTTP client for all platforms
-- [Kotlin Serialization](https://github.com/Kotlin/kotlinx.serialization) — JSON parsing
+| Module             | What's inside                                                                     |
+|--------------------|-----------------------------------------------------------------------------------|
+| `sharedLogic`      | Kotlin Multiplatform data and domain layers, Mealie API client, Room database and Orbit MVI ViewModels, shared by every platform |
+| `sharedUI`         | Compose Multiplatform screens for Android and desktop                             |
+| `androidApp`       | Android entry point                                                               |
+| `desktopApp`       | Desktop entry point and installers                                                |
+| `iosApp`           | Native SwiftUI app that drives the `sharedLogic` ViewModels                        |
+| `baselineprofile`  | Android baseline profile generator for faster startup                             |
 
-### Data
+## Tech stack
 
-- [Room](https://developer.android.com/training/data-storage/room) — local database (KMP)
-- [DataStore](https://developer.android.com/topic/libraries/architecture/datastore) — preferences
-  storage
-- [Kotlinx DateTime](https://github.com/Kotlin/kotlinx-datetime) — date and time utilities
+### Shared logic (all platforms)
 
-### Async
+- [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) for one codebase of
+  business logic
+- [Orbit MVI](https://github.com/orbit-mvi/orbit-mvi) on
+  [AndroidX Lifecycle ViewModels](https://developer.android.com/jetpack/androidx/releases/lifecycle)
+- [Koin](https://github.com/InsertKoinIO/koin) for dependency injection
+- [Ktor](https://github.com/ktorio/ktor) and
+  [Kotlin Serialization](https://github.com/Kotlin/kotlinx.serialization) for networking
+- [Room](https://developer.android.com/kotlin/multiplatform/room) (KMP) for the local database and
+  [Paging](https://developer.android.com/topic/libraries/architecture/paging/v3-overview) for long lists
+- [DataStore](https://developer.android.com/topic/libraries/architecture/datastore) for preferences
+- [Coroutines](https://github.com/Kotlin/kotlinx.coroutines) and
+  [Kotlinx DateTime](https://github.com/Kotlin/kotlinx-datetime)
+- [Arrow](https://arrow-kt.io/) for typed error handling (`Either`, `raise`) and parallel work
+  (`parZip`)
+- [SKIE](https://skie.touchlab.co/) for Swift-friendly Kotlin APIs (flows, sealed classes,
+  suspend functions)
 
-- [Coroutines](https://github.com/Kotlin/kotlinx.coroutines) — asynchronous operations
-- [Arrow](https://arrow-kt.io/) — functional error handling (`Either`, `raise`) and concurrent
-  operations (`parZip`)
+### Android and desktop UI
 
-### Other
+- [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) with
+  [Material 3](https://m3.material.io/) and
+  [Material 3 Adaptive](https://developer.android.com/develop/ui/compose/layouts/adaptive)
+- [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) for navigation
+- [Coil](https://github.com/coil-kt/coil) for images
+- [Compose Rich Text](https://github.com/MohamedRejeb/compose-rich-editor) for recipe text
+- [FileKit](https://github.com/vinceglb/FileKit) for picking photos
+- [QRCode-Kotlin](https://github.com/g0dkar/qrcode-kotlin) for invite QR codes
+- [Splashify](https://github.com/sudarshanmhasrup/splashify) for the desktop splash screen
+- [Baseline Profiles](https://developer.android.com/topic/performance/baselineprofiles/overview)
+  for faster Android startup
 
-- [Compose Rich Text](https://github.com/MohamedRejeb/compose-rich-editor) — rich text rendering and
-  editing
+### iOS UI
 
-<br/>
+- [SwiftUI](https://developer.apple.com/xcode/swiftui/) native screens for every feature
+- [Kingfisher](https://github.com/onevcat/Kingfisher) for images
+
+### Testing
+
+- [kotlin.test](https://kotlinlang.org/api/core/kotlin-test/),
+  [AssertK](https://github.com/willowtreeapps/assertk),
+  [Turbine](https://github.com/cashapp/turbine), Orbit Test and Ktor MockEngine
+
+## Contributing
+
+Issues and pull requests are welcome. Please open an issue first for larger changes so we can talk
+through the approach.
 
 ## License
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0)
+Simmerly is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for
+details.
 
-This project is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
+Simmerly is an independent project and isn't affiliated with Mealie.
