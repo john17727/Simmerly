@@ -132,11 +132,9 @@ struct MealPlanCartView: View {
     private func rowText(_ row: CartRow) -> String {
         var parts: [String] = []
         if let quantity = row.quantity?.doubleValue, quantity > 0 {
-            let rounded = (quantity * 100).rounded() / 100
-            parts.append(rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded))
-            if let unit = (quantity > 1 ? (row.unitPluralName ?? row.unitName) : row.unitName), !unit.isEmpty {
-                parts.append(unit)
-            }
+            parts.append(AmountFormatterKt.formatAmount(
+                quantity: quantity, unit: row.unit, format: AppSettings.shared.amountFormat, scaled: row.scaled
+            ))
         }
         parts.append(row.food)
         return parts.joined(separator: " ")

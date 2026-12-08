@@ -176,6 +176,7 @@ fun ProfileRow.subtitle(state: ProfileState): String? = when (this) {
 @Composable
 fun ProfileRow.value(state: ProfileState): String? = when (this) {
     ProfileRow.StartScreen -> stringResource(state.settings.startScreen.label())
+    ProfileRow.Amounts -> stringResource(state.settings.amountFormat.numbers.label())
     else -> null
 }
 

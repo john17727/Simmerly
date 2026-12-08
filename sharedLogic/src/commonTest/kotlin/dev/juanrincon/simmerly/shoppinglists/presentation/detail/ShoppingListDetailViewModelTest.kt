@@ -9,6 +9,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.settings.FakeSettingsRepository
 import dev.juanrincon.simmerly.shoppinglists.FakeShoppingListRepository
 import dev.juanrincon.simmerly.shoppinglists.aFood
 import dev.juanrincon.simmerly.shoppinglists.aLabel
@@ -23,6 +24,9 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.SectionK
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.DetailDialog
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailSideEffect
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,9 +35,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.orbitmvi.orbit.test.testWithInternalState
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ShoppingListDetailViewModelTest {
@@ -57,7 +58,7 @@ class ShoppingListDetailViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repo = FakeShoppingListRepository()
         repo.lists.value = listOf(list)
-        viewModel = ShoppingListDetailViewModel("list-1", repo)
+        viewModel = ShoppingListDetailViewModel("list-1", repo, FakeSettingsRepository())
     }
 
     @AfterTest

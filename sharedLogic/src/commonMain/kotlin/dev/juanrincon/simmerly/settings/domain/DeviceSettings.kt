@@ -29,6 +29,20 @@ enum class ShoppingStart {
     AllLists,
 }
 
+/** How amounts are written: "1½" or "1.5". Overrides each Mealie unit's own fraction flag. */
+enum class NumberStyle { Fractions, Decimals }
+
+/** How units are written: "tbsp", "tablespoons", or whatever each unit is set to on the server. */
+enum class UnitStyle { Short, SpelledOut, SameAsMealie }
+
+/** The Amounts setting. Only changes how amounts are shown; recipes on the server stay as they are. */
+data class AmountFormat(
+    val numbers: NumberStyle = NumberStyle.Fractions,
+    val units: UnitStyle = UnitStyle.Short,
+    /** Snap scaled amounts to easy kitchen measures (⅛, ¼, ⅓ …, or two decimals). */
+    val roundWhenScaled: Boolean = true,
+)
+
 /** Settings saved on this device only; the Mealie server is never changed by these. */
 data class DeviceSettings(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -43,6 +57,7 @@ data class DeviceSettings(
     val startScreen: StartScreen = StartScreen.Recipes,
     val mealPlanStart: MealPlanStart = MealPlanStart.Today,
     val shoppingStart: ShoppingStart = ShoppingStart.RecentList,
+    val amountFormat: AmountFormat = AmountFormat(),
     /** The server version whose "update available" prompt was dismissed, so it stays dismissed. */
     val dismissedUpdateVersion: String? = null,
 )

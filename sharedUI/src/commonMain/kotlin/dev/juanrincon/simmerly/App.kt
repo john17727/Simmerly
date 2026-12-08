@@ -44,6 +44,7 @@ fun App(settingsRepository: SettingsRepository = koinInject()) {
         accent = settings.accent,
         pureBlack = settings.pureBlack,
         recipeTextScale = settings.recipeTextSize.scale,
+        amountFormat = settings.amountFormat,
     ) {
         SimmerlyApp(modifier = Modifier.fillMaxSize())
     }

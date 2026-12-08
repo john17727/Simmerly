@@ -15,10 +15,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Surface
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,9 +57,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
+import dev.juanrincon.simmerly.core.utils.formatAmount
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartEntry
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartRow
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartScope
@@ -73,13 +74,11 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
+import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
-import kotlin.math.abs
-import kotlin.math.floor
-import kotlin.math.roundToInt
 
 /** "Add meal plan to shopping list": pick recipes, a list and ingredients, then add. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -446,20 +445,8 @@ private fun IngredientRow(row: CartRow, onToggle: () -> Unit) {
     }
 }
 
+@Composable
 private fun quantityText(row: CartRow): String {
     val q = row.quantity ?: return ""
-    val unit = row.unitName?.let { if (q > 1.0) row.unitPluralName ?: it else it }
-    return formatQuantity(q) + (if (unit != null) " $unit" else "") + " "
-}
-
-/** 0.5 -> "½", 2.25 -> "2¼", 1.7 -> "1.7". */
-internal fun formatQuantity(n: Double): String {
-    val fractions = listOf(0.0 to "", 0.25 to "¼", 1.0 / 3 to "⅓", 0.5 to "½", 2.0 / 3 to "⅔", 0.75 to "¾", 1.0 to "")
-    var whole = floor(n + 1e-9).toInt()
-    val rest = n - whole
-    val best = fractions.minBy { abs(it.first - rest) }
-    if (abs(best.first - rest) > 0.06) return ((n * 10).roundToInt() / 10.0).toString().removeSuffix(".0")
-    if (best.first == 1.0) whole += 1
-    val sym = if (best.first == 1.0) "" else best.second
-    return if (whole == 0) sym.ifEmpty { "0" } else "$whole$sym"
+    return formatAmount(q, row.unit, LocalAmountFormat.current, row.scaled) + " "
 }

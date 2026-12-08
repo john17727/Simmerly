@@ -199,7 +199,7 @@ private struct StepIngredientChip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if let quantity = ingredient.formattedQuantity {
+            if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                 Text(quantity).fontWeight(.bold)
             }
             Text(ingredient.formattedDisplay)

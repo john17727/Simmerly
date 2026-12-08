@@ -1,8 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
-import dev.juanrincon.simmerly.core.presentation.SimmerlyChip
-import dev.juanrincon.simmerly.core.presentation.StepperPillSize
-import dev.juanrincon.simmerly.core.presentation.StepperPill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,6 +51,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SimmerlyChip
+import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
@@ -66,6 +66,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.InstructionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.UnitUi
+import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 
 /**
@@ -277,7 +278,7 @@ private fun CheckableIngredientRow(
         }
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ingredient.formattedQuantity?.let {
+                ingredient.formattedQuantity(LocalAmountFormat.current)?.let {
                     Text(
                         it,
                         fontWeight = FontWeight.Bold,

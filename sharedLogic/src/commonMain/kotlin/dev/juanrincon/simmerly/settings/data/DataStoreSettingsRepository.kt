@@ -6,6 +6,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.AmountFormat
+import dev.juanrincon.simmerly.settings.domain.NumberStyle
+import dev.juanrincon.simmerly.settings.domain.UnitStyle
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
@@ -33,6 +36,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private val startScreen = stringPreferencesKey("settings_start_screen")
     private val mealPlanStart = stringPreferencesKey("settings_meal_plan_start")
     private val shoppingStart = stringPreferencesKey("settings_shopping_start")
+    private val amountNumbers = stringPreferencesKey("settings_amount_numbers")
+    private val amountUnits = stringPreferencesKey("settings_amount_units")
+    private val amountRound = booleanPreferencesKey("settings_amount_round")
 
     override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
         val defaults = DeviceSettings()
@@ -50,6 +56,11 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             startScreen = p[startScreen].toEnum(defaults.startScreen),
             mealPlanStart = p[mealPlanStart].toEnum(defaults.mealPlanStart),
             shoppingStart = p[shoppingStart].toEnum(defaults.shoppingStart),
+            amountFormat = AmountFormat(
+                numbers = p[amountNumbers].toEnum(defaults.amountFormat.numbers),
+                units = p[amountUnits].toEnum(defaults.amountFormat.units),
+                roundWhenScaled = p[amountRound] ?: defaults.amountFormat.roundWhenScaled,
+            ),
         )
     }.distinctUntilChanged()
 
@@ -66,6 +77,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setStartScreen(value: StartScreen) = set(startScreen, value.name)
     override suspend fun setMealPlanStart(value: MealPlanStart) = set(mealPlanStart, value.name)
     override suspend fun setShoppingStart(value: ShoppingStart) = set(shoppingStart, value.name)
+    override suspend fun setNumberStyle(value: NumberStyle) = set(amountNumbers, value.name)
+    override suspend fun setUnitStyle(value: UnitStyle) = set(amountUnits, value.name)
+    override suspend fun setRoundWhenScaled(value: Boolean) = set(amountRound, value)
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         store.edit { it[key] = value }

@@ -61,6 +61,7 @@ fun aRecipeDetailUi(
 ) = RecipeDetailUi.emptyRecipe.copy(
     id = id,
     servings = servings,
+    baseServings = servings,
     settings = settings,
     ingredients = ingredients
 )

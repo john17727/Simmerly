@@ -7,6 +7,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.settings.FakeSettingsRepository
 import dev.juanrincon.simmerly.shoppinglists.FakeShoppingListRepository
 import dev.juanrincon.simmerly.shoppinglists.FakeShoppingListRepository.AddedFoodItem
 import dev.juanrincon.simmerly.shoppinglists.aFood
@@ -18,6 +19,9 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.FoodOpti
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailSideEffect
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailState
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -26,9 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.orbitmvi.orbit.test.OrbitScopedTestContextInternal
 import org.orbitmvi.orbit.test.testWithInternalState
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 private typealias DetailTestContext = OrbitScopedTestContextInternal<
     ShoppingListDetailState, ShoppingListDetailState, ShoppingListDetailSideEffect, ShoppingListDetailViewModel>
@@ -50,7 +51,7 @@ class AddItemFlowTest {
         repo = FakeShoppingListRepository()
         repo.lists.value = listOf(aShoppingList())
         repo.unitsResult = listOf(cup).right()
-        viewModel = ShoppingListDetailViewModel("list-1", repo)
+        viewModel = ShoppingListDetailViewModel("list-1", repo, FakeSettingsRepository())
     }
 
     @AfterTest
