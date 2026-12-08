@@ -137,11 +137,6 @@ For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xc
   [AssertK](https://github.com/willowtreeapps/assertk),
   [Turbine](https://github.com/cashapp/turbine), Orbit Test and Ktor MockEngine
 
-## Contributing
-
-Issues and pull requests are welcome. Please open an issue first for larger changes so we can talk
-through the approach.
-
 ## License
 
 Simmerly is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for
