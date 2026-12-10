@@ -1,6 +1,9 @@
 package dev.juanrincon.simmerly.settings
 
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.CookReminder
+import dev.juanrincon.simmerly.settings.domain.MealReminder
+import dev.juanrincon.simmerly.settings.domain.PlanReminder
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.NumberStyle
@@ -39,4 +42,10 @@ class FakeSettingsRepository(initial: DeviceSettings = DeviceSettings()) : Setti
         current.update { it.copy(amountFormat = it.amountFormat.copy(units = value)) }
     override suspend fun setRoundWhenScaled(value: Boolean) =
         current.update { it.copy(amountFormat = it.amountFormat.copy(roundWhenScaled = value)) }
+    override suspend fun setMealReminder(value: MealReminder) =
+        current.update { it.copy(reminders = it.reminders.copy(meal = value)) }
+    override suspend fun setCookReminder(value: CookReminder) =
+        current.update { it.copy(reminders = it.reminders.copy(cook = value)) }
+    override suspend fun setPlanReminder(value: PlanReminder) =
+        current.update { it.copy(reminders = it.reminders.copy(plan = value)) }
 }

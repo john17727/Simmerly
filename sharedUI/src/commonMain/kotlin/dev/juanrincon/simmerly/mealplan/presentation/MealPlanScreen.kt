@@ -87,17 +87,18 @@ fun MealPlanScreen(
     onRequestHandled: () -> Unit = {},
     viewModel: MealPlanViewModel = koinViewModel(),
 ) {
-    androidx.compose.runtime.LaunchedEffect(request) {
-        if (request != null) {
-            viewModel.onEvent(MealPlanIntent.SelectDate(request.date))
-            onRequestHandled()
-        }
-    }
     val state by viewModel.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var addArgs by remember { mutableStateOf<MealPlanAddArgs?>(null) }
     var showCalendar by remember { mutableStateOf(false) }
     var cartRequest by remember { mutableStateOf<MealPlanCartRequest?>(null) }
+    androidx.compose.runtime.LaunchedEffect(request) {
+        if (request != null) {
+            viewModel.onEvent(MealPlanIntent.SelectDate(request.date))
+            if (request.openCart) cartRequest = MealPlanCartRequest(request.date, CartRequestScope.Day, null)
+            onRequestHandled()
+        }
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     viewModel.collectSideEffect { effect ->

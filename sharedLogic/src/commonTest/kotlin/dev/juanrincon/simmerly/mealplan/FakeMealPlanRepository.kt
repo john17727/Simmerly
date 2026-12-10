@@ -55,6 +55,10 @@ class FakeMealPlanRepository : MealPlanRepository {
         return planFlow
     }
 
+    val cached = MutableStateFlow<List<MealPlanEntry>>(emptyList())
+
+    override fun observeCached(start: LocalDate, end: LocalDate): Flow<List<MealPlanEntry>> = cached
+
     override suspend fun refresh(start: LocalDate, end: LocalDate): Either<MealPlanError, Unit> {
         refreshCount++
         return refreshResult

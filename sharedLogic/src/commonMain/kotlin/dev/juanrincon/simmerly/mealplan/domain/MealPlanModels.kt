@@ -43,6 +43,8 @@ data class PlannedRecipe(
     val servings: Double,
     /** Thumbnail URL, or empty while the server host is unknown. */
     val image: String,
+    /** Free-text total time from the server ("1 hr 30 min"), if the recipe has one. */
+    val totalTime: String? = null,
 )
 
 /** A new entry or an edit: [id] is null for a new one. */

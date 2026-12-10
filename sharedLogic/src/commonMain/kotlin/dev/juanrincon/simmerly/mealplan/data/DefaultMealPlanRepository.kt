@@ -63,6 +63,13 @@ class DefaultMealPlanRepository(
             .collect { send(Either.Right(LoadingResult.Loaded(it))) }
     }
 
+    override fun observeCached(start: LocalDate, end: LocalDate): Flow<List<MealPlanEntry>> =
+        combine(
+            sessionDataStore.observeServerAddress(),
+            dao.observeRange(start.toString(), end.toString()),
+        ) { host, rows -> rows.map { it.toDomain(host) } }
+            .distinctUntilChanged()
+
     override suspend fun refresh(start: LocalDate, end: LocalDate): Either<MealPlanError, Unit> = either {
         val page = networkClient.getEntries(start, end).mapLeft { MealPlanError.FetchError }.bind()
         val entities = page.items.map { it.toEntity() }

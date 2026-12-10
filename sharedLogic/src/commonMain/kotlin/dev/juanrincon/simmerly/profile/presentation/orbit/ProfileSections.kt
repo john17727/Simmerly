@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.profile.presentation.orbit
 
 import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
+import dev.juanrincon.simmerly.reminders.domain.remindersSupported
 
 enum class ProfileSection { Device, Household, Group, Server, About }
 
@@ -43,11 +44,12 @@ enum class ProfileRow(
     EditProfile(ProfileSection.Device, ProfileRowKind.Link),
     Invite(ProfileSection.Household, ProfileRowKind.Link);
 
-    /** Whether this row is shown for a user with [permissions]. Hidden, not disabled. */
+    /** Whether this row is shown for a user with [permissions] on this platform. Hidden, not disabled. */
     fun isVisibleFor(permissions: UserPermissions): Boolean = when (this) {
         HouseholdSettings, Webhooks, Notifiers -> permissions.canManageHousehold
         GroupSettings, DataMigrations -> permissions.canManage
         ManageData -> permissions.canOrganize
+        Reminders -> remindersSupported
         else -> true
     }
 
