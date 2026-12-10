@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -63,7 +64,8 @@ fun PreviewStage(
                 .fillMaxWidth()
                 .shadow(if (dark) 3.dp else 2.dp, CardShape)
                 .clip(CardShape)
-                .background(if (dark) scheme.surfaceContainerLow else Color.White.copy(alpha = 0.92f))
+                // Opaque on purpose: a see-through card let a white box show behind the sample on Android.
+                .background(if (dark) scheme.surfaceContainerLow else Color.White.copy(alpha = 0.92f).compositeOver(scheme.surfaceContainerHigh))
                 .padding(cardPadding),
             content = content,
         )
