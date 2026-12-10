@@ -17,6 +17,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,7 +43,6 @@ import dev.juanrincon.simmerly.profile.presentation.components.CollapsedProfileB
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileHero
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileStatus
 import simmerly.shared.generated.resources.profile_settings_label
-import dev.juanrincon.simmerly.core.presentation.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.widthIn
@@ -63,25 +64,31 @@ import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.profile_section_about_sub
 import simmerly.shared.generated.resources.profile
 
+/** How [ProfileTwoPaneLayout] sized and coloured its panes, for the entries drawn inside them. */
+internal class ProfilePaneStyle(
+    val desktop: Boolean,
+    val listColor: Color,
+    val listPadding: PaddingValues,
+    /** Sub-panes (e.g. Offline recipes' Undo) show their snackbars over the detail pane's corner. */
+    val snackbar: SnackbarHostState,
+)
+
+internal val LocalProfilePaneStyle = staticCompositionLocalOf<ProfilePaneStyle> {
+    error("Profile's panes are only drawn inside ProfileTwoPaneLayout")
+}
+
 /**
  * The foldable and desktop layout: account and section list on the left, the selected section's
- * rows (or an open sub-screen) on the right.
+ * rows (or an open sub-screen) on the right. Drawn by
+ * [dev.juanrincon.simmerly.profile.presentation.navigation.ProfileTwoPaneSceneStrategy] around the
+ * list entry and the detail entry.
  */
 @Composable
-fun ProfileTwoPane(
-    state: ProfileState,
-    selectedSection: ProfileSection,
-    onSectionSelected: (ProfileSection) -> Unit,
-    subRow: ProfileRow?,
-    onCloseSub: () -> Unit,
-    onIntent: (ProfileIntent) -> Unit,
-    onWhatsNew: () -> Unit,
+internal fun ProfileTwoPaneLayout(
+    listPane: @Composable () -> Unit,
+    detailPane: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appVersion = rememberAppVersion()
-    val sections = state.sections
-    val selected = sections.firstOrNull { it.section == selectedSection } ?: sections.firstOrNull()
-    // Sub-panes (e.g. Offline recipes' Undo) show their snackbars over the detail pane's corner.
     val paneSnackbar = remember { SnackbarHostState() }
 
     Scaffold(
@@ -107,42 +114,77 @@ fun ProfileTwoPane(
             } else {
                 PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)
             }
-            Row(Modifier.fillMaxSize()) {
-                ListPane(
-                    state = state,
-                    selected = selected?.section,
-                    onSectionSelected = onSectionSelected,
-                    onIntent = onIntent,
-                    color = listColor,
-                    contentPadding = listPadding,
-                    desktop = desktop,
-                    appVersion = appVersion,
-                    modifier = Modifier.width(listWidth).fillMaxHeight(),
-                )
-                if (desktop) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = detailPadding, vertical = 24.dp),
-                ) {
+            val style = ProfilePaneStyle(desktop, listColor, listPadding, paneSnackbar)
+            CompositionLocalProvider(LocalProfilePaneStyle provides style) {
+                Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.width(listWidth).fillMaxHeight()) { listPane() }
+                    if (desktop) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Column(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = detailPadding, vertical = 24.dp),
                     ) {
-                        when {
-                            subRow != null -> SubPane(subRow, selected?.section, state, paneSnackbar, onCloseSub)
-                            selected != null -> {
-                                SectionHeader(selected.section, selected.section.subtitle(state, appVersion))
-                                SectionBody(selected.section, selected.rows, state, onIntent, onWhatsNew)
-                            }
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            detailPane()
                         }
                     }
                 }
             }
         }
     }
+}
+
+/** The list pane: hero, account actions and the section list, with [selected] highlighted. */
+@Composable
+internal fun ProfileListPane(
+    state: ProfileState,
+    selected: ProfileSection,
+    onSectionSelected: (ProfileSection) -> Unit,
+    onIntent: (ProfileIntent) -> Unit,
+) {
+    val style = LocalProfilePaneStyle.current
+    val highlighted = state.sections.firstOrNull { it.section == selected } ?: state.sections.firstOrNull()
+    ListPane(
+        state = state,
+        selected = highlighted?.section,
+        onSectionSelected = onSectionSelected,
+        onIntent = onIntent,
+        color = style.listColor,
+        contentPadding = style.listPadding,
+        desktop = style.desktop,
+        appVersion = rememberAppVersion(),
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+/** A section's header and rows in the detail pane. */
+@Composable
+internal fun ProfileSectionPane(
+    section: ProfileSection,
+    state: ProfileState,
+    onIntent: (ProfileIntent) -> Unit,
+    onWhatsNew: () -> Unit,
+) {
+    val appVersion = rememberAppVersion()
+    val entry = state.sections.firstOrNull { it.section == section } ?: state.sections.firstOrNull() ?: return
+    SectionHeader(entry.section, entry.section.subtitle(state, appVersion))
+    SectionBody(entry.section, entry.rows, state, onIntent, onWhatsNew)
+}
+
+/** An open setting in the detail pane, under [section]'s breadcrumb. */
+@Composable
+internal fun ProfileSubPane(
+    row: ProfileRow,
+    section: ProfileSection?,
+    state: ProfileState,
+    onBack: () -> Unit,
+) {
+    SubPane(row, section, state, LocalProfilePaneStyle.current.snackbar, onBack)
 }
 
 /** The hero, account actions and section list, with the compact account bar once the hero scrolls away. */
@@ -259,7 +301,6 @@ private fun SubPane(
         OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
         return
     }
-    BackHandler(onBack = onBack)
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     if (row == ProfileRow.Appearance) {
         AppearanceContent()

@@ -106,7 +106,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.profile.domain.ApiToken
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileAvatar
@@ -177,7 +176,6 @@ fun EditProfilePane(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendOpenedOnce(viewModel)
-    BackHandler(onBack = onBack)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier.fillMaxWidth()) {
         SubScreenHeader(
             breadcrumb = stringResource(Res.string.edit_profile_breadcrumb),

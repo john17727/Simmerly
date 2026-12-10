@@ -25,13 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import dev.juanrincon.simmerly.core.presentation.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.navigation.isProfileTwoPane
+import dev.juanrincon.simmerly.profile.presentation.navigation.ProfileTwoPaneSceneStrategy
+import dev.juanrincon.simmerly.profile.presentation.navigation.rememberProfileTwoPaneSceneStrategy
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileIntent
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileRow
@@ -45,9 +46,9 @@ import simmerly.shared.generated.resources.*
 
 /**
  * The Profile tab. A phone gets one scrolling column with sub-screens pushed on top; from Medium
- * width up it is a section list beside the selected section, with sub-screens opening in the
- * detail pane. [sub] (a [ProfileRow] name) is the only navigation state, so folding or resizing
- * keeps the open screen.
+ * width up [ProfileTwoPaneSceneStrategy] lays it out as a section list beside the selected section,
+ * with sub-screens opening in the detail pane. Both layouts share one back stack, so folding or
+ * resizing keeps the open screen.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Composable
@@ -66,21 +67,45 @@ fun ProfileContent(
         },
         ProfileDestinations.Home,
     )
-    val sub = (backStack.lastOrNull() as? ProfileDestinations.Sub)?.row
-    val openSub: (String) -> Unit = { row ->
+    val sub = backStack.filterIsInstance<ProfileDestinations.Sub>().lastOrNull()?.row
+    val selectedSection = backStack.filterIsInstance<ProfileDestinations.Section>().lastOrNull()
+        ?.let { key -> ProfileSection.entries.firstOrNull { it.name == key.name } }
+        ?: DEFAULT_SECTION
+    val selectSection: (ProfileSection) -> Unit = { section ->
+        backStack.removeAll { it is ProfileDestinations.Section || it is ProfileDestinations.Sub }
+        if (section != DEFAULT_SECTION) backStack.add(ProfileDestinations.Section(section.name))
+    }
+    val openSub: (ProfileRow) -> Unit = { row ->
+        // Two panes show the setting under its own section; Edit profile belongs to none.
+        if (twoPane && row != ProfileRow.EditProfile && row.section != selectedSection) {
+            selectSection(row.section)
+        }
         backStack.removeAll { it is ProfileDestinations.Sub }
-        backStack.add(ProfileDestinations.Sub(row))
+        backStack.add(ProfileDestinations.Sub(row.name))
     }
     val closeSub: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
-    var sectionName by rememberSaveable { mutableStateOf(ProfileSection.Device.name) }
     var inviteOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val serverAddress = state.server?.address.orEmpty()
 
     LaunchedEffect(sub, twoPane) { onAtRootChanged(sub == null || twoPane) }
-    // Pages deeper inside a setting are phone screens; two panes show them inside the row's pane.
     LaunchedEffect(twoPane) {
-        if (twoPane) backStack.removeAll { it is ProfileDestinations.Sub && it.page != null }
+        if (twoPane) {
+            // Pages deeper inside a setting are phone screens; two panes show them inside the row's pane.
+            backStack.removeAll { it is ProfileDestinations.Sub && it.page != null }
+            // A setting opened on a phone shows under its own section once there's room for the list.
+            val open = backStack.filterIsInstance<ProfileDestinations.Sub>().lastOrNull()
+                ?.let { key -> ProfileRow.entries.firstOrNull { it.name == key.row } }
+            if (open != null && open != ProfileRow.EditProfile && open.section != DEFAULT_SECTION &&
+                backStack.none { it is ProfileDestinations.Section }
+            ) {
+                val at = backStack.indexOfFirst { it is ProfileDestinations.Sub }
+                backStack.add(at, ProfileDestinations.Section(open.section.name))
+            }
+        } else {
+            // A phone shows every section in one column.
+            backStack.removeAll { it is ProfileDestinations.Section }
+        }
     }
     LaunchedEffect(viewModel, serverAddress) {
         viewModel.sideEffectFlow.collect { effect ->
@@ -89,10 +114,7 @@ fun ProfileContent(
                 is ProfileSideEffect.OpenRow -> if (effect.row == ProfileRow.Invite) {
                     inviteOpen = true
                 } else {
-                    openSub(effect.row.name)
-                    if (effect.row != ProfileRow.EditProfile) {
-                        sectionName = effect.row.section.name
-                    }
+                    openSub(effect.row)
                 }
                 is ProfileSideEffect.OpenWeb -> {
                     val path = effect.path
@@ -104,7 +126,6 @@ fun ProfileContent(
         }
     }
 
-    val subRow = sub?.let { name -> ProfileRow.entries.firstOrNull { it.name == name } }
     val onIntent = viewModel::onEvent
     val onWhatsNew = {
         state.server?.latestVersion?.let {
@@ -116,47 +137,64 @@ fun ProfileContent(
     }
 
     Box(modifier.fillMaxSize()) {
-        if (twoPane) {
-            ProfileTwoPane(
-                state = state,
-                selectedSection = ProfileSection.entries.firstOrNull { it.name == sectionName }
-                    ?: ProfileSection.Device,
-                onSectionSelected = {
-                    sectionName = it.name
-                    backStack.removeAll { key -> key is ProfileDestinations.Sub }
-                },
-                subRow = subRow,
-                onCloseSub = closeSub,
-                onIntent = onIntent,
-                onWhatsNew = onWhatsNew,
-            )
-        } else {
-            // A NavDisplay, rather than swapping composables, so the predictive back gesture
-            // shows the screen underneath.
-            NavDisplay(
-                backStack = backStack,
-                modifier = Modifier.fillMaxSize(),
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    entry<ProfileDestinations.Home> {
+        // A NavDisplay in both layouts, so the predictive back gesture shows the screen underneath
+        // and the two-pane scene comes from the back stack rather than a separate code path.
+        NavDisplay(
+            backStack = backStack,
+            sceneStrategies = listOf(rememberProfileTwoPaneSceneStrategy()),
+            modifier = Modifier.fillMaxSize(),
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<ProfileDestinations.Home>(
+                    metadata = ProfileTwoPaneSceneStrategy.listPane(
+                        detailPlaceholder = {
+                            ProfileSectionPane(DEFAULT_SECTION, state, onIntent, onWhatsNew)
+                        }
+                    )
+                ) {
+                    if (twoPane) {
+                        ProfileListPane(
+                            state = state,
+                            selected = selectedSection,
+                            onSectionSelected = selectSection,
+                            onIntent = onIntent,
+                        )
+                    } else {
                         ProfileCompact(state = state, onIntent = onIntent, onWhatsNew = onWhatsNew)
                     }
-                    entry<ProfileDestinations.Sub> { key ->
-                        ProfileRow.entries.firstOrNull { it.name == key.row }?.let {
+                }
+                entry<ProfileDestinations.Section>(
+                    metadata = ProfileTwoPaneSceneStrategy.detailPane()
+                ) { key ->
+                    val section = ProfileSection.entries.firstOrNull { it.name == key.name } ?: DEFAULT_SECTION
+                    ProfileSectionPane(section, state, onIntent, onWhatsNew)
+                }
+                entry<ProfileDestinations.Sub>(
+                    metadata = ProfileTwoPaneSceneStrategy.detailPane()
+                ) { key ->
+                    ProfileRow.entries.firstOrNull { it.name == key.row }?.let { row ->
+                        if (twoPane) {
+                            ProfileSubPane(
+                                row = row,
+                                section = selectedSection.takeIf { row != ProfileRow.EditProfile },
+                                state = state,
+                                onBack = closeSub,
+                            )
+                        } else {
                             ProfileSubScreen(
-                                row = it,
+                                row = row,
                                 page = key.page,
                                 onBack = closeSub,
                                 onOpenPage = { page -> backStack.add(ProfileDestinations.Sub(key.row, page)) },
                             )
                         }
                     }
-                },
-            )
-        }
+                }
+            },
+        )
     }
 
     if (inviteOpen) {
@@ -211,6 +249,9 @@ internal fun ProfileSubScreen(
         }
     }
 }
+
+/** The section the two-pane layout shows while none is picked. */
+private val DEFAULT_SECTION = ProfileSection.Device
 
 /** The [ProfileDestinations.Sub.page] of Offline recipes' saved list. */
 private const val OFFLINE_SAVED_PAGE = "saved"

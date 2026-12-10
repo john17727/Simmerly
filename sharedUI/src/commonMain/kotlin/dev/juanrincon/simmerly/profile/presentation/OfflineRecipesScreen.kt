@@ -194,7 +194,6 @@ fun OfflineRecipesPane(
         )
         SavedRecipesList(state, onIntent)
     } else {
-        BackHandler(onBack = onBack)
         SubScreenHeader(
             breadcrumb = breadcrumb,
             title = stringResource(Res.string.profile_row_offline_recipes),
