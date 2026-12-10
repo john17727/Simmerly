@@ -23,4 +23,7 @@ interface SettingsRepository {
     suspend fun setMealReminder(value: MealReminder)
     suspend fun setCookReminder(value: CookReminder)
     suspend fun setPlanReminder(value: PlanReminder)
+    suspend fun setOfflineKeep(value: OfflineKeep)
+    suspend fun setOfflinePhotos(value: OfflinePhotos)
+    suspend fun setOfflineWifiOnly(value: Boolean)
 }

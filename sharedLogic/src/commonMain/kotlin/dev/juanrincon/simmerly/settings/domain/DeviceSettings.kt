@@ -79,6 +79,26 @@ data class ReminderSettings(
     val anyEnabled: Boolean get() = meal.enabled || cook.enabled || plan.enabled
 }
 
+/** Which recipes are downloaded for use without a connection. */
+enum class OfflineKeep {
+    All,
+    /** Planned this week and next, plus favorites. */
+    PlannedAndFavorites,
+    /** Nothing downloads in the background; recipes opened recently stay cached. */
+    OnlyOpened,
+}
+
+/** Which version of each offline recipe's main photo is kept. */
+enum class OfflinePhotos { Full, Smaller, None }
+
+/** The Offline recipes setting. */
+data class OfflineSettings(
+    val keep: OfflineKeep = OfflineKeep.OnlyOpened,
+    val photos: OfflinePhotos = OfflinePhotos.Full,
+    /** Background downloads wait for an unmetered network. Ignored where that can't be told. */
+    val wifiOnly: Boolean = true,
+)
+
 /** Settings saved on this device only; the Mealie server is never changed by these. */
 data class DeviceSettings(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -94,6 +114,7 @@ data class DeviceSettings(
     val shoppingStart: ShoppingStart = ShoppingStart.RecentList,
     val amountFormat: AmountFormat = AmountFormat(),
     val reminders: ReminderSettings = ReminderSettings(),
+    val offline: OfflineSettings = OfflineSettings(),
     /** The server version whose "update available" prompt was dismissed, so it stays dismissed. */
     val dismissedUpdateVersion: String? = null,
 )

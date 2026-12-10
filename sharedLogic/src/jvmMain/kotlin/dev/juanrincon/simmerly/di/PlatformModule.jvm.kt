@@ -10,7 +10,11 @@ import dev.juanrincon.simmerly.reminders.domain.FixedNotificationAccess
 import dev.juanrincon.simmerly.reminders.domain.NoOpReminderAlarms
 import dev.juanrincon.simmerly.reminders.domain.NotificationAccess
 import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
+import dev.juanrincon.simmerly.offline.data.DesktopOfflineSyncScheduler
+import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
 import org.koin.core.module.Module
+import java.io.File
 import org.koin.dsl.module
 
 actual val platformModule: Module = module {
@@ -19,4 +23,8 @@ actual val platformModule: Module = module {
     // Reminders are Android-only for now.
     single<ReminderAlarms> { NoOpReminderAlarms }
     single<NotificationAccess> { FixedNotificationAccess() }
+    single {
+        OfflinePhotoStore(File(System.getProperty("user.home"), ".simmerly/offline/photos").absolutePath)
+    }
+    single<OfflineSyncScheduler> { DesktopOfflineSyncScheduler(get()) }
 }

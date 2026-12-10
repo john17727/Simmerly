@@ -43,6 +43,10 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileStatus
 import simmerly.shared.generated.resources.profile_settings_label
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
@@ -77,8 +81,18 @@ fun ProfileTwoPane(
     val appVersion = rememberAppVersion()
     val sections = state.sections
     val selected = sections.firstOrNull { it.section == selectedSection } ?: sections.firstOrNull()
+    // Sub-panes (e.g. Offline recipes' Undo) show their snackbars over the detail pane's corner.
+    val paneSnackbar = remember { SnackbarHostState() }
 
-    Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { padding ->
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.BottomEnd) {
+                SnackbarHost(paneSnackbar, Modifier.widthIn(max = 360.dp))
+            }
+        },
+    ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             // The designs draw the list at 424dp (foldable) and 440dp (desktop) in 1100-1440dp windows;
             // in a narrower window it shrinks so the detail pane keeps enough room.
@@ -118,7 +132,7 @@ fun ProfileTwoPane(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         when {
-                            subRow != null -> SubPane(subRow, selected?.section, state, onCloseSub)
+                            subRow != null -> SubPane(subRow, selected?.section, state, paneSnackbar, onCloseSub)
                             selected != null -> {
                                 SectionHeader(selected.section, selected.section.subtitle(state, appVersion))
                                 SectionBody(selected.section, selected.rows, state, onIntent, onWhatsNew)
@@ -223,18 +237,29 @@ private fun ListPane(
 }
 
 @Composable
-private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileState, onBack: () -> Unit) {
+private fun SubPane(
+    row: ProfileRow,
+    section: ProfileSection?,
+    state: ProfileState,
+    snackbar: SnackbarHostState,
+    onBack: () -> Unit,
+) {
     // Edit profile brings its own header (under "Account") and back handling.
     if (row == ProfileRow.EditProfile) {
         EditProfilePane(onBack = onBack)
         return
     }
-    BackHandler(onBack = onBack)
     val breadcrumb = if (section == null) {
         stringResource(Res.string.profile)
     } else {
         section.title()
     }
+    // Offline recipes also brings its own: its saved list opens in this pane, under its own header.
+    if (row == ProfileRow.OfflineRecipes) {
+        OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
+        return
+    }
+    BackHandler(onBack = onBack)
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     if (row == ProfileRow.Appearance) {
         AppearanceContent()

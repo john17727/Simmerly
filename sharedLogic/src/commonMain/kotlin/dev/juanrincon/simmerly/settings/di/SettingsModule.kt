@@ -9,6 +9,7 @@ import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import dev.juanrincon.simmerly.settings.domain.StartChecks
 import dev.juanrincon.simmerly.settings.presentation.AmountsViewModel
 import dev.juanrincon.simmerly.settings.presentation.AppStartViewModel
+import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesViewModel
 import dev.juanrincon.simmerly.settings.presentation.RemindersViewModel
 import dev.juanrincon.simmerly.settings.presentation.StartScreenViewModel
 import org.koin.core.module.dsl.viewModel
@@ -23,5 +24,6 @@ val settingsModule = module {
     viewModelOf(::AppStartViewModel)
     viewModelOf(::StartScreenViewModel)
     viewModelOf(::AmountsViewModel)
+    viewModelOf(::OfflineRecipesViewModel)
     viewModel { RemindersViewModel(get(), get(), get()) }
 }

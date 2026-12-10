@@ -213,6 +213,17 @@ class SimmerlyRecipeRepository(
 
     override suspend fun refreshRecipe(id: String): Either<RecipesError, Unit> = fetchRecipeDetails(id)
 
+    /**
+     * Downloads [id] for offline use. It is the same as a refresh, and also returns the size of
+     * the details as served, which the Offline recipes screen reports as the recipe's text size.
+     */
+    suspend fun saveForOffline(id: String): Either<RecipesError, Long> = either {
+        val dto = networkClient.getRecipe(id).mapLeft { RecipesError.FetchError }.bind()
+        persistRecipeData(dto)
+        freshness.markSynced(CacheKeys.recipeDetail(id))
+        sizeJson.encodeToString(RecipeDetailDto.serializer(), dto).encodeToByteArray().size.toLong()
+    }
+
     /** Fetches a recipe's details into Room and records the sync for [Freshness]. */
     private suspend fun fetchRecipeDetails(id: String): Either<RecipesError, Unit> = either {
         val dto = networkClient.getRecipe(id).mapLeft { RecipesError.FetchError }.bind()
@@ -406,6 +417,8 @@ class SimmerlyRecipeRepository(
             }
 
     override suspend fun recordRecipeView(recipeId: String) {
+        // Opening a recipe removed from the offline list by hand lets syncs keep it again.
+        database.offlineRecipeDao().include(recipeId)
         recentlyViewedDao.upsert(
             RecentlyViewedEntity(
                 recipeId,
@@ -426,3 +439,6 @@ class SimmerlyRecipeRepository(
         )
     }
 }
+
+/** Encodes recipe details only to measure them, compactly, as the server sends them. */
+private val sizeJson = kotlinx.serialization.json.Json { encodeDefaults = false }

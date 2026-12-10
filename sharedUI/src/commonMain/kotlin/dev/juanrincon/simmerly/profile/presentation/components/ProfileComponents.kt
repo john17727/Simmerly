@@ -610,6 +610,8 @@ fun SubScreenScaffold(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = androidx.compose.material3.TopAppBarDefaults
@@ -620,6 +622,7 @@ fun SubScreenScaffold(
         topBar = {
             androidx.compose.material3.LargeFlexibleTopAppBar(
                 title = { Text(title) },
+                subtitle = subtitle?.let { { Text(it) } },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.profile_back))
@@ -628,6 +631,7 @@ fun SubScreenScaffold(
                 scrollBehavior = scrollBehavior,
             )
         },
+        snackbarHost = snackbarHost,
         content = content,
     )
 }

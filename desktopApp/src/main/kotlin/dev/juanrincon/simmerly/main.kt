@@ -9,6 +9,11 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import dev.juanrincon.simmerly.di.initKoin
+import dev.juanrincon.simmerly.di.simmerlyKoin
+import dev.juanrincon.simmerly.offline.domain.OfflineRecipes
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import dev.juanrincon.simmerly.splash.presentation.SplashScreen
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import io.github.sudarshanmhasrup.splashify.SplashifyApp
@@ -18,6 +23,8 @@ import java.util.prefs.Preferences
 
 fun main() {
     initKoin()
+    // Offline copies sync in-process on desktop, for as long as the app runs.
+    simmerlyKoin.koin.get<OfflineRecipes>().start(CoroutineScope(SupervisorJob() + Dispatchers.Default))
     application {
         val prefs = remember { Preferences.userRoot().node("dev.juanrincon.simmerly.window") }
         val initialSize = remember {
