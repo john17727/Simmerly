@@ -11,6 +11,7 @@ import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.domain.PlanRule
 import dev.juanrincon.simmerly.mealplan.domain.PlannedRecipe
+import dev.juanrincon.simmerly.recipes.data.mappers.formatSeconds
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -19,6 +20,7 @@ internal fun PlanEntryOutDto.toEntity() = MealPlanEntryEntity(
     entryType = entryType, title = title, text = text, recipeId = recipeId ?: recipe?.id,
     recipeScale = recipeScale, recipeName = recipe?.name, recipeServings = recipe?.recipeServings,
     position = position,
+    recipeTotalTime = recipe?.let { it.totalTime?.takeIf(String::isNotBlank) ?: formatSeconds(it.totalTimeSeconds) },
 )
 
 internal fun MealPlanEntryEntity.toDomain(host: String?) = MealPlanEntry(
@@ -31,6 +33,7 @@ internal fun MealPlanEntryEntity.toDomain(host: String?) = MealPlanEntry(
             name = recipeName.orEmpty(),
             servings = recipeServings ?: 1.0,
             image = recipeImageUrl(host, it, RecipeImageSize.Thumbnail),
+            totalTime = recipeTotalTime,
         )
     },
     recipeScale = recipeScale,

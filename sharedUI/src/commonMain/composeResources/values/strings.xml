@@ -353,4 +353,43 @@
     <string name="invite_email_sent">Invite sent to %1$s</string>
     <string name="invite_email_failed_reason">Couldn't send the email. Mealie said: %1$s. You can still share the link.</string>
     <string name="invite_email_failed">Couldn't send the email. You can still share the link.</string>
+
+    <!-- Reminders setting -->
+    <string name="reminders_blocked_title">Notifications are off for Simmerly</string>
+    <string name="reminders_blocked_body">Your reminders are saved, but they can’t show up until you allow notifications in system settings.</string>
+    <string name="reminders_not_asked_body">Your reminders are saved, but they can’t show up until you allow notifications.</string>
+    <string name="reminders_open_settings">Open settings</string>
+    <string name="reminders_allow">Allow notifications</string>
+    <string name="reminders_preview_label">Example notification</string>
+    <string name="reminders_preview_app">Simmerly</string>
+    <string name="reminders_preview_view_recipe">View recipe</string>
+    <string name="reminders_preview_add_to_list">Add to list</string>
+    <string name="reminders_preview_caption">Preview. Add to list opens that day’s recipes, ready to add to a list.</string>
+    <string name="reminders_sample_breakfast_title">This morning: Lemon ricotta pancakes</string>
+    <string name="reminders_sample_breakfast_body">Ready in 25 min. Serves 4.</string>
+    <string name="reminders_sample_lunch_title">Lunch today: Homemade Pizza</string>
+    <string name="reminders_sample_lunch_body">Dough needs 1 h to rise. Serves 2.</string>
+    <string name="reminders_sample_dinner_title">Tonight: Sheet Pan Chicken and Roasted Carrots +1 more</string>
+    <string name="reminders_sample_dinner_body">Ready in 40 min. Serves 4. Also planned: Caesar Salad.</string>
+    <string name="reminders_meal_breakfast">What’s for breakfast</string>
+    <string name="reminders_meal_lunch">What’s for lunch</string>
+    <string name="reminders_meal_dinner">What’s for dinner</string>
+    <string name="reminders_every_day_at">Every day at %1$s</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_time">Time</string>
+    <string name="reminders_about">About</string>
+    <string name="reminders_nudge">Nudge me when nothing’s planned</string>
+    <string name="reminders_nudge_sub">Otherwise days without a plan stay quiet</string>
+    <string name="reminders_cook_title">Time to start cooking</string>
+    <string name="reminders_cook_on_sub">Works back from each recipe’s total time</string>
+    <string name="reminders_cook_off_sub">Off · needs a recipe’s total time</string>
+    <string name="reminders_ready_by">Dinner ready by</string>
+    <string name="reminders_cook_tonight">Tonight that’s a nudge at %1$s. %2$s takes %3$s. Recipes without a total time don’t get this reminder.</string>
+    <string name="reminders_cook_none">Recipes without a total time don’t get this reminder.</string>
+    <string name="reminders_plan_title">Plan next week</string>
+    <string name="reminders_plan_sub">%1$s at %2$s</string>
+    <string name="reminders_plan_week_start">Starts on your household’s first day of the week</string>
+    <string name="reminders_pick_time">Pick a time</string>
+    <string name="reminders_ok">OK</string>
+    <string name="reminders_footnote">Reminders are scheduled on this device from your synced meal plan, so they still arrive when you’re offline. They’re not sent by your Mealie server. On Android they can arrive a few minutes late to save battery.</string>
 </resources>

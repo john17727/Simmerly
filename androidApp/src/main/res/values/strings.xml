@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">Simmerly</string>
+    <string name="reminders_channel_name">Reminders</string>
+    <string name="reminders_channel_description">What’s for dinner, when to start cooking and planning next week</string>
+    <string name="reminders_action_view_recipe">View recipe</string>
+    <string name="reminders_action_add_to_list">Add to list</string>
 </resources>

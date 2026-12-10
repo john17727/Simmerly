@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
+import dev.juanrincon.simmerly.core.presentation.navigation.ExternalNavRequests
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanTab
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.profile.presentation.ProfileContent
@@ -78,6 +79,16 @@ private fun AppShell(
     var pendingRequest by remember { mutableStateOf(if (startApplied) null else start.request()) }
     SideEffect { startApplied = true }
     LaunchedEffect(currentDestination) { appStartViewModel.onTabChanged(currentDestination.tab()) }
+    // A tapped reminder wins over the start screen.
+    LaunchedEffect(Unit) {
+        ExternalNavRequests.requests.collect { request ->
+            if (request != null) {
+                pendingRequest = request
+                currentDestination = request.destination()
+                ExternalNavRequests.consumed(request)
+            }
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appStartViewModel.onBackgrounded() }
     val user by profileViewModel.user.collectAsState()
     val baseNavSuiteType =
@@ -204,6 +215,12 @@ private fun StartDestination.tab(): AppDestinations = when (this) {
     is StartDestination.MealPlan -> AppDestinations.MEAL_PLAN
     StartDestination.ShoppingLists, is StartDestination.ShoppingList -> AppDestinations.SHOPPING_LIST
     StartDestination.Profile -> AppDestinations.PROFILE
+}
+
+private fun AppNavRequest.destination(): AppDestinations = when (this) {
+    is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
+    is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
+    is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
 }
 
 private fun StartDestination.request(): AppNavRequest? = when (this) {

@@ -22,6 +22,10 @@ import kotlinx.coroutines.test.runTest
 import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
+import dev.juanrincon.simmerly.reminders.domain.FixedNotificationAccess
+import dev.juanrincon.simmerly.reminders.domain.NoOpReminderAlarms
+import dev.juanrincon.simmerly.reminders.domain.NotificationAccess
+import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
 import org.koin.test.check.checkModules
 import java.nio.file.Files
 import kotlin.test.AfterTest
@@ -47,6 +51,8 @@ class KoinGraphTest {
             PreferenceDataStoreFactory.create(produceFile = { tempDir.resolve("session.preferences_pb") })
         }
         single<RoomDatabase.Builder<SimmerlyDatabase>> { Room.inMemoryDatabaseBuilder<SimmerlyDatabase>() }
+        single<ReminderAlarms> { NoOpReminderAlarms }
+        single<NotificationAccess> { FixedNotificationAccess() }
     }
 
     private lateinit var app: KoinApplication

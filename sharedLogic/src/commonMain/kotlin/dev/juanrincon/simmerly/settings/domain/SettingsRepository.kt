@@ -20,4 +20,7 @@ interface SettingsRepository {
     suspend fun setNumberStyle(value: NumberStyle)
     suspend fun setUnitStyle(value: UnitStyle)
     suspend fun setRoundWhenScaled(value: Boolean)
+    suspend fun setMealReminder(value: MealReminder)
+    suspend fun setCookReminder(value: CookReminder)
+    suspend fun setPlanReminder(value: PlanReminder)
 }

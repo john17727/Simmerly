@@ -1,5 +1,9 @@
 package dev.juanrincon.simmerly.settings.domain
 
+import dev.juanrincon.simmerly.mealplan.domain.MealType
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalTime
+
 enum class ThemeMode { System, Light, Dark }
 
 enum class AccentColor { Coral, Sage, Ocean, Plum, Saffron }
@@ -43,6 +47,38 @@ data class AmountFormat(
     val roundWhenScaled: Boolean = true,
 )
 
+/** "What's for dinner": a daily heads-up about the planned [meal]. */
+data class MealReminder(
+    val enabled: Boolean = false,
+    val time: LocalTime = LocalTime(16, 0),
+    /** Breakfast, lunch or dinner only. */
+    val meal: MealType = MealType.Dinner,
+    /** Days with nothing planned get a nudge instead of staying quiet. */
+    val nudgeWhenEmpty: Boolean = true,
+)
+
+/** "Time to start cooking": fires the longest dinner recipe's total time before [readyBy]. */
+data class CookReminder(
+    val enabled: Boolean = false,
+    val readyBy: LocalTime = LocalTime(18, 30),
+)
+
+/** "Plan next week": weekly on [day] at [time]. */
+data class PlanReminder(
+    val enabled: Boolean = false,
+    val day: DayOfWeek = DayOfWeek.SUNDAY,
+    val time: LocalTime = LocalTime(10, 0),
+)
+
+/** The Reminders setting. Scheduled on this device from the synced meal plan; all off by default. */
+data class ReminderSettings(
+    val meal: MealReminder = MealReminder(),
+    val cook: CookReminder = CookReminder(),
+    val plan: PlanReminder = PlanReminder(),
+) {
+    val anyEnabled: Boolean get() = meal.enabled || cook.enabled || plan.enabled
+}
+
 /** Settings saved on this device only; the Mealie server is never changed by these. */
 data class DeviceSettings(
     val themeMode: ThemeMode = ThemeMode.System,
@@ -57,6 +93,7 @@ data class DeviceSettings(
     val mealPlanStart: MealPlanStart = MealPlanStart.Today,
     val shoppingStart: ShoppingStart = ShoppingStart.RecentList,
     val amountFormat: AmountFormat = AmountFormat(),
+    val reminders: ReminderSettings = ReminderSettings(),
     /** The server version whose "update available" prompt was dismissed, so it stays dismissed. */
     val dismissedUpdateVersion: String? = null,
 )

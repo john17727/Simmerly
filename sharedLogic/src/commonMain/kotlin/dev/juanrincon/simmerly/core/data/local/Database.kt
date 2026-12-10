@@ -94,7 +94,7 @@ import kotlin.time.ExperimentalTime
         AccountEntity::class,
         ApiTokenEntity::class,
     ],
-    version = 14,
+    version = 15,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -106,6 +106,7 @@ import kotlin.time.ExperimentalTime
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
+        AutoMigration(from = 14, to = 15),
     ],
 )
 @ColumnTypeConverters(Converters::class)

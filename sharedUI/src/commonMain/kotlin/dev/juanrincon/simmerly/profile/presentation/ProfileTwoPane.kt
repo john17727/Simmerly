@@ -242,6 +242,8 @@ private fun SubPane(row: ProfileRow, section: ProfileSection?, state: ProfileSta
         StartScreenContent()
     } else if (row == ProfileRow.Amounts) {
         AmountsContent()
+    } else if (row == ProfileRow.Reminders) {
+        RemindersContent()
     } else {
         ComingSoon(row, Modifier.fillMaxWidth().heightIn(min = 360.dp))
     }

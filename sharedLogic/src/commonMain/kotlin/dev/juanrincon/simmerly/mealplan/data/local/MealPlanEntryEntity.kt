@@ -25,4 +25,6 @@ data class MealPlanEntryEntity(
     @ColumnInfo(name = "recipe_name") val recipeName: String?,
     @ColumnInfo(name = "recipe_servings") val recipeServings: Double?,
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    /** The recipe's free-text total time ("1 hr 30 min"), for the cooking reminder. */
+    @ColumnInfo(name = "recipe_total_time") val recipeTotalTime: String? = null,
 )

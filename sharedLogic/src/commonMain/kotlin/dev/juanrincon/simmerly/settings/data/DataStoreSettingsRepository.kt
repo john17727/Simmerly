@@ -4,8 +4,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.CookReminder
+import dev.juanrincon.simmerly.settings.domain.MealReminder
+import dev.juanrincon.simmerly.settings.domain.PlanReminder
+import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import dev.juanrincon.simmerly.settings.domain.AmountFormat
 import dev.juanrincon.simmerly.settings.domain.NumberStyle
 import dev.juanrincon.simmerly.settings.domain.UnitStyle
@@ -19,6 +25,7 @@ import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalTime
 
 /** Device-only settings in the shared preferences DataStore. Survives sign-out on purpose. */
 class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : SettingsRepository {
@@ -38,6 +45,15 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private val amountNumbers = stringPreferencesKey("settings_amount_numbers")
     private val amountUnits = stringPreferencesKey("settings_amount_units")
     private val amountRound = booleanPreferencesKey("settings_amount_round")
+    private val mealOn = booleanPreferencesKey("settings_reminder_meal_on")
+    private val mealTime = intPreferencesKey("settings_reminder_meal_time")
+    private val mealType = stringPreferencesKey("settings_reminder_meal_type")
+    private val mealNudge = booleanPreferencesKey("settings_reminder_meal_nudge")
+    private val cookOn = booleanPreferencesKey("settings_reminder_cook_on")
+    private val cookReadyBy = intPreferencesKey("settings_reminder_cook_ready_by")
+    private val planOn = booleanPreferencesKey("settings_reminder_plan_on")
+    private val planDay = stringPreferencesKey("settings_reminder_plan_day")
+    private val planTime = intPreferencesKey("settings_reminder_plan_time")
 
     override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
         val defaults = DeviceSettings()
@@ -59,6 +75,25 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
                 units = p[amountUnits].toEnum(defaults.amountFormat.units),
                 roundWhenScaled = p[amountRound] ?: defaults.amountFormat.roundWhenScaled,
             ),
+            reminders = defaults.reminders.let { d ->
+                ReminderSettings(
+                    meal = MealReminder(
+                        enabled = p[mealOn] ?: d.meal.enabled,
+                        time = p[mealTime].toTime(d.meal.time),
+                        meal = p[mealType].toEnum(d.meal.meal).takeIf { it.isMainMeal } ?: d.meal.meal,
+                        nudgeWhenEmpty = p[mealNudge] ?: d.meal.nudgeWhenEmpty,
+                    ),
+                    cook = CookReminder(
+                        enabled = p[cookOn] ?: d.cook.enabled,
+                        readyBy = p[cookReadyBy].toTime(d.cook.readyBy),
+                    ),
+                    plan = PlanReminder(
+                        enabled = p[planOn] ?: d.plan.enabled,
+                        day = p[planDay].toEnum(d.plan.day),
+                        time = p[planTime].toTime(d.plan.time),
+                    ),
+                )
+            },
         )
     }.distinctUntilChanged()
 
@@ -78,6 +113,30 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     override suspend fun setUnitStyle(value: UnitStyle) = set(amountUnits, value.name)
     override suspend fun setRoundWhenScaled(value: Boolean) = set(amountRound, value)
 
+    override suspend fun setMealReminder(value: MealReminder) {
+        store.edit {
+            it[mealOn] = value.enabled
+            it[mealTime] = value.time.minuteOfDay()
+            it[mealType] = value.meal.name
+            it[mealNudge] = value.nudgeWhenEmpty
+        }
+    }
+
+    override suspend fun setCookReminder(value: CookReminder) {
+        store.edit {
+            it[cookOn] = value.enabled
+            it[cookReadyBy] = value.readyBy.minuteOfDay()
+        }
+    }
+
+    override suspend fun setPlanReminder(value: PlanReminder) {
+        store.edit {
+            it[planOn] = value.enabled
+            it[planDay] = value.day.name
+            it[planTime] = value.time.minuteOfDay()
+        }
+    }
+
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         store.edit { it[key] = value }
     }
@@ -85,3 +144,8 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
 
 private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
     enumValues<E>().firstOrNull { it.name == this } ?: default
+
+private fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
+
+private fun Int?.toTime(default: LocalTime): LocalTime =
+    if (this == null || this !in 0 until 24 * 60) default else LocalTime(this / 60, this % 60)

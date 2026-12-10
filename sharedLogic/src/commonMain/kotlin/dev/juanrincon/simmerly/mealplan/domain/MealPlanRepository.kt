@@ -13,6 +13,9 @@ interface MealPlanRepository {
         end: LocalDate,
     ): Flow<Either<MealPlanError, LoadingResult<List<MealPlanEntry>>>>
 
+    /** Entries touching [start]..[end] saved on this device. Never hits the network. */
+    fun observeCached(start: LocalDate, end: LocalDate): Flow<List<MealPlanEntry>>
+
     /** Explicit refresh (pull-to-refresh / retry): skips the TTL. */
     suspend fun refresh(start: LocalDate, end: LocalDate): Either<MealPlanError, Unit>
 
