@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.core.presentation.navigation.PaneWidths
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 
@@ -206,12 +207,16 @@ private fun SettingsSheetContent(
 
 @Composable
 private fun SettingRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val haptics = rememberAppHaptics()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = {
+                haptics.toggle(it)
+                onCheckedChange(it)
+            })
             .padding(horizontal = 24.dp)
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

@@ -230,11 +230,12 @@ class ShoppingListDetailViewModel(
     }
 
     private fun observeAmountFormat() = intent {
-        settings.observe().map { it.amountFormat }.distinctUntilChanged().collect { format ->
-            if (format == amountFormat) return@collect
-            amountFormat = format
-            reduce { state.withList(list) }
-        }
+        settings.observe().map { it.amountFormat to it.checkedToBottom }.distinctUntilChanged()
+            .collect { (format, toBottom) ->
+                if (format == amountFormat && toBottom == state.checkedToBottom) return@collect
+                amountFormat = format
+                reduce { state.copy(checkedToBottom = toBottom).withList(list) }
+            }
     }
 
     private fun observeList() = intent {
@@ -448,8 +449,8 @@ class ShoppingListDetailViewModel(
             checkedCount = checked,
             progress = if (list.items.isEmpty()) 0f else checked.toFloat() / list.items.size,
             linkedRecipes = list.toLinkedRecipesUi(),
-            sections = list.toSections(grouping, amountFormat),
-            checkedItems = list.checkedItemsUi(amountFormat),
+            sections = list.toSections(grouping, amountFormat, checkedToBottom),
+            checkedItems = list.checkedItemsUi(amountFormat, checkedToBottom),
         )
     }
 

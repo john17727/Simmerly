@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.details
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,12 +55,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListState
@@ -152,6 +153,7 @@ private fun ChooseListContent(
     recipeTitle: String,
     onEvent: (RecipeDetailsIntent) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetHeader(title = "Add to shopping list", subtitle = recipeTitle)
         Row(
@@ -161,7 +163,10 @@ private fun ChooseListContent(
             ListFilter.entries.forEach { filter ->
                 FilterChip(
                     selected = sheet.filter == filter,
-                    onClick = { onEvent(RecipeDetailsIntent.AddToListFilterChanged(filter)) },
+                    onClick = {
+                        haptics.toggle(sheet.filter != filter)
+                        onEvent(RecipeDetailsIntent.AddToListFilterChanged(filter))
+                    },
                     label = { Text(if (filter == ListFilter.Mine) "Mine" else "Household") },
                     leadingIcon = if (sheet.filter == filter) {
                         { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
@@ -290,6 +295,7 @@ private fun NewListNameContent(
     recipeTitle: String,
     onEvent: (RecipeDetailsIntent) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     val canContinue = sheet.newListName.isNotBlank()
@@ -326,7 +332,10 @@ private fun NewListNameContent(
             Text("Or use", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilterChip(
                 selected = sheet.newListName == recipeTitle,
-                onClick = { onEvent(RecipeDetailsIntent.AddToListNameChanged(recipeTitle)) },
+                onClick = {
+                    haptics.toggle(sheet.newListName != recipeTitle)
+                    onEvent(RecipeDetailsIntent.AddToListNameChanged(recipeTitle))
+                },
                 label = { Text(recipeTitle, maxLines = 1) },
                 leadingIcon = { Icon(Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 modifier = Modifier.weight(1f, fill = false),
@@ -365,6 +374,7 @@ private fun PickIngredientsContent(
     ingredients: List<IngredientUi>,
     onEvent: (RecipeDetailsIntent) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val target = sheet.target ?: return
     val isNew = target is AddToListTarget.New
     val count = sheet.selected.size
@@ -430,7 +440,10 @@ private fun PickIngredientsContent(
                         .toggleable(
                             value = on,
                             role = Role.Checkbox,
-                            onValueChange = { onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index)) },
+                            onValueChange = {
+                                haptics.toggle(it)
+                                onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index))
+                            },
                         )
                         .padding(start = 16.dp, end = 24.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.Top,

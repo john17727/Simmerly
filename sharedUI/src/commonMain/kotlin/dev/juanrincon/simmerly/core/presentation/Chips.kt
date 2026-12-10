@@ -111,6 +111,7 @@ fun SelectableChip(
     modifier: Modifier = Modifier,
     role: Role = Role.Tab,
 ) {
+    val haptics = rememberAppHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
@@ -140,7 +141,11 @@ fun SelectableChip(
                 interactionSource = interactionSource,
                 indication = null,
                 role = role,
-                onClick = onClick,
+                onClick = {
+                    // A tab only changes when picking a new one; a filter flips either way.
+                    if (role != Role.Tab) haptics.toggle(!selected) else if (!selected) haptics.tick()
+                    onClick()
+                },
             )
             .padding(start = if (selected) 8.dp else 16.dp, end = 16.dp),
     ) {

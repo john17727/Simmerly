@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import kotlinx.datetime.LocalDate
@@ -73,13 +74,17 @@ fun PlanFilterChip(
     enabled: Boolean = true,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
+    val haptics = rememberAppHaptics()
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val scheme = MaterialTheme.colorScheme
     val text = if (hovered) scheme.onSurface else scheme.onSurfaceVariant
     androidx.compose.material3.FilterChip(
         selected = selected,
-        onClick = onClick,
+        onClick = {
+            haptics.toggle(!selected)
+            onClick()
+        },
         label = label,
         modifier = modifier,
         enabled = enabled,

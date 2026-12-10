@@ -57,7 +57,6 @@
     <string name="profile_row_reminders_sub">What’s for dinner, and more</string>
     <string name="profile_row_offline_recipes">Offline recipes</string>
     <string name="profile_row_offline_recipes_sub">Saved recipes and photos</string>
-    <string name="profile_row_wifi_only">Download photos on Wi-Fi only</string>
     <string name="profile_row_haptics">Haptic feedback</string>
     <string name="profile_row_household_settings">Household settings</string>
     <string name="profile_row_household_settings_sub">Meal plan start day, privacy</string>

@@ -93,7 +93,6 @@ struct SettingsRows: View {
         switch row {
         case .keepScreenOn: return state.settings.keepScreenOn
         case .checkedToBottom: return state.settings.checkedToBottom
-        case .wifiOnlyPhotos: return state.settings.wifiOnlyPhotos
         case .haptics: return state.settings.haptics
         default: return false
         }

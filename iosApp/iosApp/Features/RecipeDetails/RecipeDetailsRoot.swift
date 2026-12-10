@@ -120,6 +120,7 @@ struct RecipeDetailsRoot: View {
         } message: {
             Text("The recipe will be removed for everyone in your household. This can't be undone.")
         }
+        .keepsScreenAwake()
         .task { await model.activate() }
         .sheet(isPresented: $showMealPlan) {
             MealPlanAddRoot(

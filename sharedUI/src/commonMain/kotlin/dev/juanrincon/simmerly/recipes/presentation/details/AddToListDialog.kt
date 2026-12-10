@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListState
@@ -276,6 +277,7 @@ private fun SelectableCard(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -284,7 +286,10 @@ private fun SelectableCard(
         modifier = modifier
             .defaultMinSize(minHeight = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = {
+                if (!selected) haptics.tick()
+                onClick()
+            }),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
@@ -304,6 +309,7 @@ private fun NewListCard(
     recipeTitle: String,
     onEvent: (RecipeDetailsIntent) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(12.dp),
@@ -345,7 +351,10 @@ private fun NewListCard(
                 Text("Or use", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 FilterChip(
                     selected = sheet.newListName == recipeTitle,
-                    onClick = { onEvent(RecipeDetailsIntent.AddToListNameChanged(recipeTitle)) },
+                    onClick = {
+                        haptics.toggle(sheet.newListName != recipeTitle)
+                        onEvent(RecipeDetailsIntent.AddToListNameChanged(recipeTitle))
+                    },
                     label = { Text(recipeTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingIcon = { Icon(Icons.Default.Restaurant, contentDescription = null, modifier = Modifier.size(18.dp)) },
                 )
@@ -429,6 +438,7 @@ private fun IngredientsSection(
     ingredients: List<IngredientUi>,
     onEvent: (RecipeDetailsIntent) -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     val allSelected = sheet.selected.size == ingredients.size
     Column {
         Row(
@@ -458,7 +468,10 @@ private fun IngredientsSection(
                     .toggleable(
                         value = on,
                         role = Role.Checkbox,
-                        onValueChange = { onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index)) },
+                        onValueChange = {
+                            haptics.toggle(it)
+                            onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index))
+                        },
                     ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.shoppinglists.presentation.mappers
 
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
@@ -111,6 +112,23 @@ class PresentationMappersTest {
         )
         // The checked produce item belongs to the checked card, not the aisle.
         assertThat(sections[1].items.map { it.id }).containsExactly("2")
+    }
+
+    @Test
+    fun withCheckedToBottomOffCheckedItemsKeepTheirPlaceInTheirSection() {
+        val produce = aLabel("produce", "Produce")
+        val list = aShoppingList(
+            items = listOf(
+                anItem(id = "1", label = produce, position = 0),
+                anItem(id = "2", label = produce, checked = true, position = 1),
+                anItem(id = "3", label = produce, position = 2),
+            ),
+            labelOrder = listOf("produce"),
+        )
+        val sections = list.toSections(ItemGrouping.ByAisle, checkedToBottom = false)
+        assertThat(sections.single().items.map { it.id }).containsExactly("1", "2", "3")
+        assertThat(list.checkedItemsUi(checkedToBottom = false)).isEmpty()
+        assertThat(list.checkedItemsUi().map { it.id }).containsExactly("2")
     }
 
     @Test

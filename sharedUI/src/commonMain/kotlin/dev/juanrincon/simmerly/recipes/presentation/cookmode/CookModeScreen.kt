@@ -1,9 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.juanrincon.simmerly.settings.domain.SettingsRepository
-import kotlinx.coroutines.flow.map
-import org.koin.compose.koinInject
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
-import dev.juanrincon.simmerly.core.presentation.KeepScreenOn
+import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toTimerPresets
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeSideEffect
@@ -42,21 +39,32 @@ fun CookModeScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.collectAsState()
+    val haptics = rememberAppHaptics()
 
     viewModel.collectSideEffect { effect ->
         when (effect) {
             CookModeSideEffect.Exit -> onExit()
-            is CookModeSideEffect.TimerFinished -> Unit // the rail/sheet already reflect it live
+            // The rail/sheet already show it; the buzz is for a cook who isn't looking.
+            is CookModeSideEffect.TimerFinished -> haptics.confirm()
         }
     }
 
-    // The "Keep screen on while cooking" setting from Profile.
-    val keepScreenOn by koinInject<SettingsRepository>().observe()
-        .map { it.keepScreenOn }
-        .collectAsStateWithLifecycle(initialValue = true)
-    if (keepScreenOn) KeepScreenOn()
+    KeepScreenOnWhileCooking()
 
-    Content(state = state, onEvent = viewModel::onEvent, onExit = onExit, modifier = modifier)
+    // Haptics are added here, once, so buttons, swipes and the desktop arrow keys all feel the same.
+    val onEvent: (CookModeIntent) -> Unit = remember(viewModel, haptics) {
+        { intent ->
+            when (intent) {
+                CookModeIntent.NextStep, CookModeIntent.PreviousStep, is CookModeIntent.JumpToStep,
+                CookModeIntent.BeginSteps, CookModeIntent.AddServing, CookModeIntent.RemoveServing,
+                is CookModeIntent.ToggleIngredient -> haptics.tick()
+                else -> Unit
+            }
+            viewModel.onEvent(intent)
+        }
+    }
+
+    Content(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier)
 }
 
 @Composable

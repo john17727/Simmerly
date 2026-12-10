@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.shoppinglists.presentation.detail
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -94,6 +96,7 @@ import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemSectionUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.LinkedRecipeUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.SectionKind
@@ -183,6 +186,7 @@ private fun Content(
                 name = state.name?.asString().orEmpty(),
                 scrollBehavior = scrollBehavior,
                 onNavigateBack = onNavigateBack,
+                showDeleteChecked = !state.checkedToBottom && state.checkedCount > 0,
                 onEvent = onEvent,
             )
         },
@@ -307,6 +311,8 @@ private fun TopBar(
     name: String,
     scrollBehavior: TopAppBarScrollBehavior,
     onNavigateBack: () -> Unit,
+    /** "Delete checked items" lives here when checked items stay in their sections. */
+    showDeleteChecked: Boolean,
     onEvent: (ShoppingListDetailIntent) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -334,6 +340,15 @@ private fun TopBar(
                             onEvent(ShoppingListDetailIntent.OnRenameClicked)
                         },
                     )
+                    if (showDeleteChecked) {
+                        DropdownMenuItem(
+                            text = { Text("Delete checked items") },
+                            onClick = {
+                                menuExpanded = false
+                                onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked)
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text("Delete list", color = MaterialTheme.colorScheme.error) },
                         onClick = {
@@ -425,6 +440,7 @@ private fun ListBody(
                         sectionCount = state.sections.size,
                         grouping = state.grouping,
                         anyExpanded = state.anySectionExpanded,
+                        showCheckAll = state.remainingCount > 0,
                         onCheckAll = { onEvent(ShoppingListDetailIntent.OnCheckAllClicked) },
                         onToggleAll = { onEvent(ShoppingListDetailIntent.OnToggleAllSectionsClicked) },
                         modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -493,7 +509,7 @@ private fun LazyStaggeredGridScope.section(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                     )
                     Text(
-                        text = section.items.size.toString(),
+                        text = section.items.count { !it.checked }.toString(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
@@ -531,12 +547,16 @@ private fun ItemRow(
     onCheckedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                })
                 .padding(vertical = 12.dp),
         ) {
             Checkbox(
@@ -546,9 +566,13 @@ private fun ItemRow(
                 modifier = Modifier.size(24.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // Checked items only show up here when "Move checked items to the bottom" is off;
+                // they're struck through like the rows in the bottom card.
                 Text(
                     text = itemText(item.quantityText.asString(), item.name.asString(), item.nameIsFood),
                     style = MaterialTheme.typography.bodyLarge,
+                    color = if (item.checked) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
+                    textDecoration = if (item.checked) TextDecoration.LineThrough else null,
                 )
                 item.note?.let {
                     Text(
@@ -557,7 +581,7 @@ private fun ItemRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                item.attribution?.let { Attribution(it) }
+                item.attribution?.let { Attribution(it, muted = item.checked) }
             }
         }
         IconButton(onClick = onEdit) {

@@ -52,7 +52,6 @@ data class DeviceSettings(
     val recipeTextSize: RecipeTextSize = RecipeTextSize.Default,
     val keepScreenOn: Boolean = true,
     val checkedToBottom: Boolean = true,
-    val wifiOnlyPhotos: Boolean = true,
     val haptics: Boolean = true,
     val startScreen: StartScreen = StartScreen.Recipes,
     val mealPlanStart: MealPlanStart = MealPlanStart.Today,

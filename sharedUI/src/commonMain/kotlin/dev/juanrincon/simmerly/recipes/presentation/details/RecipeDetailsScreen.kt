@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
 import dev.juanrincon.simmerly.mealplan.presentation.RecipeMealPlanSheet
 import dev.juanrincon.simmerly.mealplan.presentation.label
 import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
@@ -54,6 +55,7 @@ fun RecipeDetailsScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.collectAsState()
+    KeepScreenOnWhileCooking()
     val snackbarHostState = remember { SnackbarHostState() }
     viewModel.collectSideEffect { effect ->
         when (effect) {

@@ -56,7 +56,6 @@ class ProfileScreenViewModel(
                 when (event.row) {
                     ProfileRow.KeepScreenOn -> settings.setKeepScreenOn(event.value)
                     ProfileRow.CheckedToBottom -> settings.setCheckedToBottom(event.value)
-                    ProfileRow.WifiOnlyPhotos -> settings.setWifiOnlyPhotos(event.value)
                     ProfileRow.Haptics -> settings.setHaptics(event.value)
                     else -> Unit
                 }

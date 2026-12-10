@@ -59,6 +59,7 @@ import dev.juanrincon.simmerly.core.presentation.EmptyMessage
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
 import dev.juanrincon.simmerly.timeline.presentation.models.TimelineEventUi
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineIntent
@@ -318,11 +319,15 @@ internal fun EntryMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
 
 @Composable
 internal fun TypeFilters(state: TimelineState, onEvent: (TimelineIntent) -> Unit, modifier: Modifier = Modifier) {
+    val haptics = rememberAppHaptics()
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         TimelineEventType.entries.forEach { type ->
             FilterChip(
                 selected = type in state.visibleTypes,
-                onClick = { onEvent(TimelineIntent.ToggleType(type)) },
+                onClick = {
+                    haptics.toggle(type !in state.visibleTypes)
+                    onEvent(TimelineIntent.ToggleType(type))
+                },
                 label = { Text(type.label()) },
             )
         }

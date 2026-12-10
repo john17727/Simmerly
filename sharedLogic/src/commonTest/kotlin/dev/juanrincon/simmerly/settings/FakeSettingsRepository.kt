@@ -27,7 +27,6 @@ class FakeSettingsRepository(initial: DeviceSettings = DeviceSettings()) : Setti
         current.update { it.copy(recipeTextSize = value) }
     override suspend fun setKeepScreenOn(value: Boolean) = current.update { it.copy(keepScreenOn = value) }
     override suspend fun setCheckedToBottom(value: Boolean) = current.update { it.copy(checkedToBottom = value) }
-    override suspend fun setWifiOnlyPhotos(value: Boolean) = current.update { it.copy(wifiOnlyPhotos = value) }
     override suspend fun setHaptics(value: Boolean) = current.update { it.copy(haptics = value) }
     override suspend fun setDismissedUpdateVersion(value: String) =
         current.update { it.copy(dismissedUpdateVersion = value) }

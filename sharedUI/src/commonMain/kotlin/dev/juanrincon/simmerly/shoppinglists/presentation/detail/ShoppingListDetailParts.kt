@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.shoppinglists.presentation.detail
 
+import androidx.compose.ui.text.style.TextDecoration
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -52,11 +53,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemGrouping
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.LinkedRecipeUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ShoppingItemUi
@@ -94,10 +95,13 @@ internal fun SectionsControl(
     sectionCount: Int,
     grouping: ItemGrouping,
     anyExpanded: Boolean,
+    /** False once everything is checked; only happens when checked items stay in their sections. */
+    showCheckAll: Boolean,
     onCheckAll: () -> Unit,
     onToggleAll: () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp),
 ) {
+    val haptics = rememberAppHaptics()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
@@ -112,8 +116,11 @@ internal fun SectionsControl(
             modifier = Modifier.weight(1f),
         )
         // Only shown while there are unchecked items, so it never needs a disabled state.
-        TextButton(
-            onClick = onCheckAll,
+        if (showCheckAll) TextButton(
+            onClick = {
+                haptics.confirm()
+                onCheckAll()
+            },
             contentPadding = PaddingValues(start = 8.dp, end = 12.dp),
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)),
         ) {
@@ -152,6 +159,7 @@ internal fun GroupingToggle(
     onSelected: (ItemGrouping) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val haptics = rememberAppHaptics()
     val options = ItemGrouping.entries
     Row(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -160,7 +168,10 @@ internal fun GroupingToggle(
         options.forEachIndexed { index, grouping ->
             ToggleButton(
                 checked = grouping == selected,
-                onCheckedChange = { onSelected(grouping) },
+                onCheckedChange = {
+                    if (it) haptics.tick()
+                    onSelected(grouping)
+                },
                 shapes = when (index) {
                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
@@ -244,11 +255,15 @@ internal fun CheckedCard(
 
 @Composable
 internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit) {
+    val haptics = rememberAppHaptics()
     Row(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = true, role = Role.Checkbox, onValueChange = { onUncheck() })
+            .toggleable(value = true, role = Role.Checkbox, onValueChange = {
+                haptics.toggle(false)
+                onUncheck()
+            })
             .padding(vertical = 12.dp),
     ) {
         Checkbox(

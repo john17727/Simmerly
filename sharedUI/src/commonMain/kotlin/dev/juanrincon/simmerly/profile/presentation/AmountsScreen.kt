@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
+import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.formatAmount
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
@@ -149,6 +150,7 @@ internal fun AmountsBody(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NumberStyleSelector(selected: NumberStyle, onSelect: (NumberStyle) -> Unit) {
+    val haptics = rememberAppHaptics()
     val options = listOf(NumberStyle.Fractions to "½", NumberStyle.Decimals to "0.5")
     Row(
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -157,7 +159,10 @@ private fun NumberStyleSelector(selected: NumberStyle, onSelect: (NumberStyle) -
         options.forEachIndexed { index, (style, glyph) ->
             ToggleButton(
                 checked = style == selected,
-                onCheckedChange = { onSelect(style) },
+                onCheckedChange = {
+                    if (it) haptics.tick()
+                    onSelect(style)
+                },
                 shapes = if (index == 0) {
                     ButtonGroupDefaults.connectedLeadingButtonShapes()
                 } else {

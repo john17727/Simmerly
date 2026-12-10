@@ -28,6 +28,12 @@ struct ShoppingListDetailView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button("Rename", systemImage: "pencil") { onEvent(ShoppingListDetailIntentOnRenameClicked.shared) }
+                        // With "Move checked items to the bottom" off there's no checked card to hold this.
+                        if !state.checkedToBottom && state.checkedCount > 0 {
+                            Button("Delete checked items", systemImage: "checklist.checked") {
+                                onEvent(ShoppingListDetailIntentOnDeleteCheckedClicked.shared)
+                            }
+                        }
                         Button("Delete list", systemImage: "trash", role: .destructive) {
                             onEvent(ShoppingListDetailIntentOnDeleteListClicked.shared)
                         }
@@ -96,6 +102,7 @@ struct ShoppingListDetailView: View {
                             sectionCount: state.sections.count,
                             grouping: state.grouping,
                             anyExpanded: state.anySectionExpanded,
+                            showCheckAll: state.remainingCount > 0,
                             onEvent: onEvent
                         )
                     }
@@ -297,6 +304,8 @@ private struct SectionsControl: View {
     let sectionCount: Int
     let grouping: ItemGrouping
     let anyExpanded: Bool
+    /// False once everything is checked; only happens when checked items stay in their sections.
+    let showCheckAll: Bool
     let onEvent: (ShoppingListDetailIntent) -> Void
 
     var body: some View {
@@ -306,10 +315,12 @@ private struct SectionsControl: View {
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Only shown while there are unchecked items, so it never needs a disabled state.
-            Button {
-                onEvent(ShoppingListDetailIntentOnCheckAllClicked.shared)
-            } label: {
-                Label("Check all", systemImage: "checkmark.circle")
+            if showCheckAll {
+                Button {
+                    onEvent(ShoppingListDetailIntentOnCheckAllClicked.shared)
+                } label: {
+                    Label("Check all", systemImage: "checkmark.circle")
+                }
             }
             Button {
                 onEvent(ShoppingListDetailIntentOnToggleAllSectionsClicked.shared)
@@ -366,7 +377,7 @@ private struct ItemSection: View {
                     Text(title)
                         .font(SimmerlyFont.titleSmall)
                         .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
-                    Text("\(section.items.count)")
+                    Text("\(section.items.filter { !$0.checked }.count)")
                         .font(SimmerlyFont.bodyMedium)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     Spacer()
@@ -418,9 +429,11 @@ private struct ItemRow: View {
                     SimmerlyCheckbox(checked: item.checked)
                         .padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
+                        // Checked items sit here only when "Move checked items to the bottom" is off.
                         itemText(item)
                             .font(SimmerlyFont.bodyLarge)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .strikethrough(item.checked)
+                            .foregroundStyle(item.checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
                         if let note = item.note {
                             Text(note.localized)
                                 .font(SimmerlyFont.bodySmall)
@@ -619,6 +632,7 @@ private func previewState(collapsed: Set<String> = [], empty: Bool = false) -> S
             ]),
         ],
         collapsedSections: collapsed,
+        checkedToBottom: true,
         checkedItems: empty ? [] : [previewItem("5", "1 tsp", "ground cumin", from: "Shakshuka", checked: true)],
         checkedExpanded: true,
         addText: "",

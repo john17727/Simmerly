@@ -16,7 +16,6 @@ final class AppSettings {
     var recipeTextScale: CGFloat = 1
     var keepScreenOn = true
     var checkedToBottom = true
-    var wifiOnlyPhotos = true
     var haptics = true
     /// How amounts are written (the Amounts setting); read when ingredient quantities are drawn.
     var amountFormat = AmountFormat()
@@ -28,7 +27,6 @@ final class AppSettings {
         recipeTextScale = CGFloat(settings.recipeTextSize.scale)
         keepScreenOn = settings.keepScreenOn
         checkedToBottom = settings.checkedToBottom
-        wifiOnlyPhotos = settings.wifiOnlyPhotos
         haptics = settings.haptics
         amountFormat = settings.amountFormat
     }
