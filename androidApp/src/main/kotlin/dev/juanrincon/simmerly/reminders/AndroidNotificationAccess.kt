@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.reminders
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
@@ -27,11 +28,14 @@ class AndroidNotificationAccess(private val context: Context) : NotificationAcce
     }
 
     override fun openSystemSettings() {
-        context.startActivity(
+        // The app's notification page exists from API 26; before that, its App info page has the switch.
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+        }
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     private fun read(): NotificationStatus = when {

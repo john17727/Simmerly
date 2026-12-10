@@ -18,6 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock
 
 /**
@@ -46,7 +47,7 @@ class Reminders(
             mealPlan.observeCached(today, ReminderPlanner.horizon(today).endInclusive),
             session.observeServerAddress().map { it != null }.distinctUntilChanged(),
         ) { reminders, entries, signedIn -> Triple(reminders, entries, signedIn) }
-            .debounce(DEBOUNCE_MS)
+            .debounce(DEBOUNCE)
             .onEach { (reminders, entries, signedIn) -> apply(reminders, entries, signedIn) }
             .launchIn(scope)
     }
@@ -111,7 +112,7 @@ class Reminders(
     private fun today(): LocalDate = clock.now().toLocalDateTime(zone()).date
 
     private companion object {
-        const val DEBOUNCE_MS = 500L
+        val DEBOUNCE = 500.milliseconds
     }
 }
 

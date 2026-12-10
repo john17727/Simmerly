@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.util.Calendar
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A reminder's alarm going off: words the notification from what's saved now, posts it, then sets
@@ -32,7 +33,7 @@ class ReminderReceiver : BroadcastReceiver(), KoinComponent {
         scope.launch {
             try {
                 // A receiver gets about ten seconds; leave room for the reschedule.
-                withTimeoutOrNull(WORK_TIMEOUT_MS) {
+                withTimeoutOrNull(WORK_TIMEOUT) {
                     if (kind != null) {
                         val timeFormat = DateFormat.getTimeFormat(context)
                         val content = reminders.content(kind) { time ->
@@ -55,7 +56,7 @@ class ReminderReceiver : BroadcastReceiver(), KoinComponent {
     companion object {
         const val ACTION_FIRE = "dev.juanrincon.simmerly.action.REMINDER"
         const val EXTRA_KIND = "kind"
-        private const val WORK_TIMEOUT_MS = 8_000L
+        private val WORK_TIMEOUT = 8.seconds
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }

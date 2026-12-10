@@ -1,8 +1,6 @@
 package dev.juanrincon.simmerly.reminders
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -11,10 +9,10 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.getSystemService
 import dev.juanrincon.simmerly.MainActivity
 import dev.juanrincon.simmerly.R
 import dev.juanrincon.simmerly.reminders.domain.ReminderContent
@@ -25,12 +23,12 @@ import java.net.URL
 class ReminderNotifier(private val context: Context) {
 
     fun createChannel() {
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(R.string.reminders_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = context.getString(R.string.reminders_channel_description) }
-        context.getSystemService<NotificationManager>()?.createNotificationChannel(channel)
+        // Channels exist from API 26; the compat call does nothing below that.
+        val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            .setName(context.getString(R.string.reminders_channel_name))
+            .setDescription(context.getString(R.string.reminders_channel_description))
+            .build()
+        NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }
 
     fun post(content: ReminderContent) {
@@ -49,27 +47,27 @@ class ReminderNotifier(private val context: Context) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(content.body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
-            .setContentIntent(open(id, ReminderLinks.plan(content.date, id), requestCode = id))
+            .setContentIntent(open(ReminderLinks.plan(content.date, id), requestCode = id))
         content.imageUrl?.let(::loadBitmap)?.let(builder::setLargeIcon)
         content.recipeId?.let { recipeId ->
             builder.addAction(
                 0,
                 context.getString(R.string.reminders_action_view_recipe),
-                open(id, ReminderLinks.recipe(recipeId, id), requestCode = id * 10 + 1),
+                open(ReminderLinks.recipe(recipeId, id), requestCode = id * 10 + 1),
             )
         }
         if (content.addToList) {
             builder.addAction(
                 0,
                 context.getString(R.string.reminders_action_add_to_list),
-                open(id, ReminderLinks.cart(content.date, id), requestCode = id * 10 + 2),
+                open(ReminderLinks.cart(content.date, id), requestCode = id * 10 + 2),
             )
         }
         @Suppress("MissingPermission") // Checked above.
         manager.notify(id, builder.build())
     }
 
-    private fun open(id: Int, link: Uri, requestCode: Int): PendingIntent = PendingIntent.getActivity(
+    private fun open(link: Uri, requestCode: Int): PendingIntent = PendingIntent.getActivity(
         context,
         requestCode,
         Intent(Intent.ACTION_VIEW, link, context, MainActivity::class.java)
