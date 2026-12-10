@@ -28,17 +28,17 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -54,8 +54,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.settings.domain.AccentColor
@@ -68,8 +68,8 @@ import dev.juanrincon.simmerly.theme.rememberDynamicColorScheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.*
+import simmerly.shared.generated.resources.Res
 
 /** Appearance as its own phone screen: back arrow, serif title, then the settings. */
 @Composable
@@ -291,40 +291,36 @@ private fun TextSizeSlider(selected: RecipeTextSize, onSelect: (RecipeTextSize) 
 /** A sample recipe card that restyles live as the settings change. */
 @Composable
 private fun RecipePreview() {
-    OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(Res.drawable.recipe_1),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(72.dp).clip(MaterialTheme.shapes.small),
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.profile_preview_recipe_title), style = MaterialTheme.typography.titleMedium)
-                    Row {
-                        repeat(5) {
-                            Icon(Icons.Rounded.Star, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                        }
+    PreviewStage(
+        caption = stringResource(Res.string.profile_appearance_preview),
+        cardSpacing = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            androidx.compose.foundation.Image(
+                painter = painterResource(Res.drawable.recipe_1),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(72.dp).clip(MaterialTheme.shapes.small),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                Text(stringResource(Res.string.profile_preview_recipe_title), style = MaterialTheme.typography.titleMedium)
+                Row {
+                    repeat(5) {
+                        Icon(Icons.Rounded.Star, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
-            Text(
-                stringResource(Res.string.profile_preview_recipe_body),
-                style = MaterialTheme.typography.bodyMedium.let {
-                    it.copy(fontSize = it.fontSize * LocalRecipeTextScale.current, lineHeight = it.lineHeight * LocalRecipeTextScale.current)
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PreviewPill(Icons.Rounded.DinnerDining, stringResource(Res.string.profile_preview_dinner), filled = false)
-                PreviewPill(Icons.Rounded.PlayArrow, stringResource(Res.string.profile_preview_start_cooking), filled = true)
-            }
-            Text(
-                stringResource(Res.string.profile_appearance_preview),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        }
+        Text(
+            stringResource(Res.string.profile_preview_recipe_body),
+            style = MaterialTheme.typography.bodyMedium.let {
+                it.copy(fontSize = it.fontSize * LocalRecipeTextScale.current, lineHeight = it.lineHeight * LocalRecipeTextScale.current)
+            },
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            PreviewPill(Icons.Rounded.DinnerDining, stringResource(Res.string.profile_preview_dinner), filled = false)
+            PreviewPill(Icons.Rounded.PlayArrow, stringResource(Res.string.profile_preview_start_cooking), filled = true)
         }
     }
 }
