@@ -11,6 +11,9 @@ import androidx.room3.migration.AutoMigrationSpec
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import dev.juanrincon.simmerly.mealplan.data.local.MealPlanEntryDao
 import dev.juanrincon.simmerly.mealplan.data.local.MealPlanEntryEntity
+import dev.juanrincon.simmerly.offline.data.local.OfflineExclusionEntity
+import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeDao
+import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeEntity
 import dev.juanrincon.simmerly.recipes.data.local.metadata.RecipeRemoteKey
 import dev.juanrincon.simmerly.recipes.data.local.metadata.RecipeRemoteKeyDao
 import dev.juanrincon.simmerly.recipes.data.local.recent.RecentSearchQueryDao
@@ -93,8 +96,10 @@ import kotlin.time.ExperimentalTime
         ProfileSnapshotEntity::class,
         AccountEntity::class,
         ApiTokenEntity::class,
+        OfflineRecipeEntity::class,
+        OfflineExclusionEntity::class,
     ],
-    version = 15,
+    version = 16,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -107,6 +112,7 @@ import kotlin.time.ExperimentalTime
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -160,6 +166,8 @@ abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun timelineEventDao(): TimelineEventDao
 
     abstract fun mealPlanEntryDao(): MealPlanEntryDao
+
+    abstract fun offlineRecipeDao(): OfflineRecipeDao
 }
 
 @Suppress("KotlinNoActualForExpect")

@@ -14,6 +14,8 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeT
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
+import dev.juanrincon.simmerly.offline.domain.OPENED_RECIPES_KEPT_FOR
+import kotlin.time.Clock
 
 /**
  * The one place a page of the recipe list is fetched and written to Room. Both the Paging
@@ -24,6 +26,7 @@ class RecipeListSyncer(
     private val networkClient: RecipeNetworkClient,
     private val database: SimmerlyDatabase,
     private val freshness: Freshness,
+    private val clock: Clock = Clock.System,
 ) {
     private val recipeDao = database.recipeDao()
     private val tagDao = database.tagDao()
@@ -60,9 +63,16 @@ class RecipeListSyncer(
         } else null
 
         val recipeIds = response.items.map { it.id }
+        // A refresh keeps only page 1, except recipes saved for offline use and recipes opened
+        // recently: "Only what I open" promises those stay for a while.
+        val keepIds = if (isRefresh) {
+            val offlineDao = database.offlineRecipeDao()
+            val openedSince = clock.now().minus(OPENED_RECIPES_KEPT_FOR).toEpochMilliseconds()
+            (recipeIds + offlineDao.ids() + offlineDao.openedSince(openedSince)).distinct()
+        } else recipeIds
         database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
-                if (isRefresh) recipeDao.deleteAllExcept(recipeIds)
+                if (isRefresh) recipeDao.deleteAllExcept(keepIds)
 
                 recipeDao.upsertAll(response.items.map { it.toEntity() })
                 tagDao.upsertAll(response.items.flatMap { recipe -> recipe.tags.map { it.toEntity() } })

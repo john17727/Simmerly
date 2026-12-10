@@ -13,12 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Straighten
-import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,18 +25,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
-import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.formatAmount
+import dev.juanrincon.simmerly.profile.presentation.components.ConnectedChoice
 import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
 import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
@@ -148,37 +141,13 @@ internal fun AmountsBody(
 }
 
 /** Fractions or decimals as a connected button group; the checked button rounds fully. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NumberStyleSelector(selected: NumberStyle, onSelect: (NumberStyle) -> Unit) {
-    val haptics = rememberAppHaptics()
-    val options = listOf(NumberStyle.Fractions to "½", NumberStyle.Decimals to "0.5")
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        options.forEachIndexed { index, (style, glyph) ->
-            ToggleButton(
-                checked = style == selected,
-                onCheckedChange = {
-                    if (it) haptics.tick()
-                    onSelect(style)
-                },
-                shapes = if (index == 0) {
-                    ButtonGroupDefaults.connectedLeadingButtonShapes()
-                } else {
-                    ButtonGroupDefaults.connectedTrailingButtonShapes()
-                },
-                modifier = Modifier.weight(1f).semantics {
-                    role = Role.RadioButton
-                    this.selected = style == selected
-                },
-            ) {
-                Text(glyph, fontWeight = FontWeight.SemiBold, modifier = Modifier.clearAndSetSemantics { })
-                Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
-                Text(stringResource(style.label()))
-            }
-        }
+    ConnectedChoice(NumberStyle.entries, selected, onSelect) { style ->
+        val glyph = if (style == NumberStyle.Fractions) "½" else "0.5"
+        Text(glyph, fontWeight = FontWeight.SemiBold, modifier = Modifier.clearAndSetSemantics { })
+        Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+        Text(stringResource(style.label()))
     }
 }
 

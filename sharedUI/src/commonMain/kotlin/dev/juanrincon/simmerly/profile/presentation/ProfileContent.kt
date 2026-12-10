@@ -78,6 +78,10 @@ fun ProfileContent(
     val serverAddress = state.server?.address.orEmpty()
 
     LaunchedEffect(sub, twoPane) { onAtRootChanged(sub == null || twoPane) }
+    // Pages deeper inside a setting are phone screens; two panes show them inside the row's pane.
+    LaunchedEffect(twoPane) {
+        if (twoPane) backStack.removeAll { it is ProfileDestinations.Sub && it.page != null }
+    }
     LaunchedEffect(viewModel, serverAddress) {
         viewModel.sideEffectFlow.collect { effect ->
             when (effect) {
@@ -142,7 +146,12 @@ fun ProfileContent(
                     }
                     entry<ProfileDestinations.Sub> { key ->
                         ProfileRow.entries.firstOrNull { it.name == key.row }?.let {
-                            ProfileSubScreen(it, onBack = closeSub)
+                            ProfileSubScreen(
+                                row = it,
+                                page = key.page,
+                                onBack = closeSub,
+                                onOpenPage = { page -> backStack.add(ProfileDestinations.Sub(key.row, page)) },
+                            )
                         }
                     }
                 },
@@ -175,8 +184,16 @@ fun ProfileContent(
 
 /** A full-window sub-screen on a phone. */
 @Composable
-internal fun ProfileSubScreen(row: ProfileRow, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    if (row == ProfileRow.Appearance) {
+internal fun ProfileSubScreen(
+    row: ProfileRow,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    page: String? = null,
+    onOpenPage: (String) -> Unit = {},
+) {
+    if (row == ProfileRow.OfflineRecipes && page == OFFLINE_SAVED_PAGE) {
+        SavedRecipesScreen(onBack = onBack, modifier = modifier)
+    } else if (row == ProfileRow.Appearance) {
         AppearanceScreen(onBack = onBack, modifier = modifier)
     } else if (row == ProfileRow.EditProfile) {
         EditProfileScreen(onBack = onBack, modifier = modifier)
@@ -186,12 +203,17 @@ internal fun ProfileSubScreen(row: ProfileRow, onBack: () -> Unit, modifier: Mod
         AmountsScreen(onBack = onBack, modifier = modifier)
     } else if (row == ProfileRow.Reminders) {
         RemindersScreen(onBack = onBack, modifier = modifier)
+    } else if (row == ProfileRow.OfflineRecipes) {
+        OfflineRecipesScreen(onBack = onBack, onSeeAll = { onOpenPage(OFFLINE_SAVED_PAGE) }, modifier = modifier)
     } else {
         SubScreenScaffold(title = row.title(ProfileState()), onBack = onBack, modifier = modifier.fillMaxSize()) { padding ->
             ComingSoon(row, Modifier.padding(padding).fillMaxSize().padding(16.dp))
         }
     }
 }
+
+/** The [ProfileDestinations.Sub.page] of Offline recipes' saved list. */
+private const val OFFLINE_SAVED_PAGE = "saved"
 
 @Composable
 internal fun ComingSoon(row: ProfileRow, modifier: Modifier = Modifier) {

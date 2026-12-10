@@ -15,7 +15,11 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import coil3.ImageLoader
+import coil3.compose.setSingletonImageLoaderFactory
 import dev.juanrincon.simmerly.core.presentation.LocalKeepScreenOnEnabled
+import dev.juanrincon.simmerly.core.presentation.images.OfflineImageMapper
+import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadScreen
 import dev.juanrincon.simmerly.navigation.app.AppContent
 import dev.juanrincon.simmerly.navigation.auth.AuthDestinations
@@ -34,7 +38,17 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun App(settingsRepository: SettingsRepository = koinInject()) {
+fun App(
+    settingsRepository: SettingsRepository = koinInject(),
+    offlinePhotos: OfflinePhotoStore = koinInject(),
+) {
+    // Recipe photos saved for offline use are served from disk; everything else as before.
+    setSingletonImageLoaderFactory { context ->
+        ImageLoader.Builder(context)
+            .components { add(OfflineImageMapper(offlinePhotos)) }
+            .build()
+    }
+    LaunchedEffect(offlinePhotos) { offlinePhotos.load() }
     val settings by settingsRepository.observe().collectAsState(initial = DeviceSettings())
     SimmerlyTheme(
         darkTheme = when (settings.themeMode) {

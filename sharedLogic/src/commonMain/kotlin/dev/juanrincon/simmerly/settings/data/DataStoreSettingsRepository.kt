@@ -16,6 +16,9 @@ import dev.juanrincon.simmerly.settings.domain.AmountFormat
 import dev.juanrincon.simmerly.settings.domain.NumberStyle
 import dev.juanrincon.simmerly.settings.domain.UnitStyle
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.OfflineKeep
+import dev.juanrincon.simmerly.settings.domain.OfflinePhotos
+import dev.juanrincon.simmerly.settings.domain.OfflineSettings
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
@@ -54,6 +57,9 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
     private val planOn = booleanPreferencesKey("settings_reminder_plan_on")
     private val planDay = stringPreferencesKey("settings_reminder_plan_day")
     private val planTime = intPreferencesKey("settings_reminder_plan_time")
+    private val offlineKeep = stringPreferencesKey("settings_offline_keep")
+    private val offlinePhotos = stringPreferencesKey("settings_offline_photos")
+    private val offlineWifiOnly = booleanPreferencesKey("settings_offline_wifi_only")
 
     override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
         val defaults = DeviceSettings()
@@ -94,6 +100,11 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
                     ),
                 )
             },
+            offline = OfflineSettings(
+                keep = p[offlineKeep].toEnum(defaults.offline.keep),
+                photos = p[offlinePhotos].toEnum(defaults.offline.photos),
+                wifiOnly = p[offlineWifiOnly] ?: defaults.offline.wifiOnly,
+            ),
         )
     }.distinctUntilChanged()
 
@@ -136,6 +147,10 @@ class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : S
             it[planTime] = value.time.minuteOfDay()
         }
     }
+
+    override suspend fun setOfflineKeep(value: OfflineKeep) = set(offlineKeep, value.name)
+    override suspend fun setOfflinePhotos(value: OfflinePhotos) = set(offlinePhotos, value.name)
+    override suspend fun setOfflineWifiOnly(value: Boolean) = set(offlineWifiOnly, value)
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         store.edit { it[key] = value }

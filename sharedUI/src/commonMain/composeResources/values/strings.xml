@@ -392,4 +392,89 @@
     <string name="reminders_pick_time">Pick a time</string>
     <string name="reminders_ok">OK</string>
     <string name="reminders_footnote">Reminders are scheduled on this device from your synced meal plan, so they still arrive when you’re offline. They’re not sent by your Mealie server. On Android they can arrive a few minutes late to save battery.</string>
+
+    <!-- Offline recipes -->
+    <string name="offline_on_device">on this device</string>
+    <string name="offline_legend_photos">Photos %1$s</string>
+    <string name="offline_legend_recipes">Recipes %1$s</string>
+    <plurals name="offline_saved_count">
+        <item quantity="one">%1$d recipe saved</item>
+        <item quantity="other">%1$d recipes saved</item>
+    </plurals>
+    <string name="offline_saved_none">No recipes saved</string>
+    <string name="offline_saved_partial">%1$d of %2$d recipes saved</string>
+    <string name="offline_status_synced">Last synced %1$s</string>
+    <string name="offline_status_never">Not synced yet</string>
+    <string name="offline_status_syncing">Downloading changes…</string>
+    <string name="offline_status_syncing_count">Downloading %1$d of %2$d…</string>
+    <string name="offline_status_only_opened">Recipes load when you open them</string>
+    <string name="offline_status_full">Stopped, device is full</string>
+    <plurals name="offline_status_failed">
+        <item quantity="one">%1$d recipe couldn’t download</item>
+        <item quantity="other">%1$d recipes couldn’t download</item>
+    </plurals>
+    <string name="offline_sync_now">Sync now</string>
+    <string name="offline_syncing">Syncing</string>
+    <string name="offline_full_title">Your device is full</string>
+    <string name="offline_full_body">Downloads stopped at %1$d of %2$d recipes. Free up space, or save room with smaller photos.</string>
+    <string name="offline_use_smaller">Use smaller photos</string>
+    <string name="offline_keep">Keep on this device</string>
+    <string name="offline_keep_note">Your meal plan and shopping lists are always kept offline. They’re small.</string>
+    <string name="offline_keep_all">All recipes</string>
+    <plurals name="offline_keep_all_sub">
+        <item quantity="one">%1$d recipe · about %2$s</item>
+        <item quantity="other">%1$d recipes · about %2$s</item>
+    </plurals>
+    <string name="offline_keep_all_sub_unknown">Every recipe on your server</string>
+    <string name="offline_keep_planned">Planned and favorites</string>
+    <plurals name="offline_keep_planned_sub">
+        <item quantity="one">This week, next week and favorites · %1$d recipe</item>
+        <item quantity="other">This week, next week and favorites · %1$d recipes</item>
+    </plurals>
+    <string name="offline_keep_opened">Only what I open</string>
+    <string name="offline_keep_opened_sub">Recipes you’ve opened stay for a while, then clear out</string>
+    <string name="offline_photos">Photos</string>
+    <string name="offline_photos_full">Full</string>
+    <string name="offline_photos_smaller">Smaller</string>
+    <string name="offline_photos_none">None</string>
+    <string name="offline_photos_full_note">Same quality as your server. Best for step photos.</string>
+    <string name="offline_photos_smaller_note">Sized for this screen. About a third of the space.</string>
+    <string name="offline_photos_none_note">Text only. Photos load when you’re online.</string>
+    <string name="offline_wifi_only">Download on Wi-Fi only</string>
+    <string name="offline_wifi_only_sub">Recipes and photos wait for Wi-Fi. Opening a recipe still loads it.</string>
+    <string name="offline_saved_recipes">Saved recipes</string>
+    <string name="offline_see_all">See all %1$d</string>
+    <string name="offline_saved_empty">Nothing saved yet. Pick what to keep above.</string>
+    <string name="offline_row_downloading">Downloading…</string>
+    <string name="offline_row_queued">Waiting to download</string>
+    <string name="offline_row_failed">Couldn’t download. Sync now to try again.</string>
+    <string name="offline_row_full">Stopped, device is full</string>
+    <string name="offline_row_no_photo">%1$s · no photo</string>
+    <string name="offline_state_saved">Saved</string>
+    <string name="offline_state_downloading">Downloading</string>
+    <string name="offline_state_failed">Download failed</string>
+    <string name="offline_remove_all">Remove offline copies</string>
+    <string name="offline_removed">Offline copies removed</string>
+    <string name="offline_undo">Undo</string>
+    <string name="offline_all_title">Saved recipes</string>
+    <plurals name="offline_all_sub">
+        <item quantity="one">%1$d recipe · %2$s · largest first</item>
+        <item quantity="other">%1$d recipes · %2$s · largest first</item>
+    </plurals>
+    <string name="offline_all_back">Back to offline recipes</string>
+    <string name="offline_remove_one">Remove %1$s from this device</string>
+    <plurals name="offline_confirm_title">
+        <item quantity="one">Download %1$d recipe?</item>
+        <item quantity="other">Download all %1$d recipes?</item>
+    </plurals>
+    <string name="offline_confirm_title_unknown">Download all recipes?</string>
+    <string name="offline_confirm_body">That’s about %1$s with %2$s photos, an estimate until it’s done. New recipes on your server download too.</string>
+    <string name="offline_confirm_body_unknown">Every recipe on your server downloads, with %1$s photos. New recipes download too.</string>
+    <string name="offline_confirm_wifi">It waits for Wi-Fi.</string>
+    <string name="offline_photo_word_full">full-size</string>
+    <string name="offline_photo_word_smaller">smaller</string>
+    <string name="offline_photo_word_none">no</string>
+    <string name="offline_confirm_download">Download</string>
+    <string name="offline_cancel">Cancel</string>
+    <string name="offline_row_summary">%1$s · %2$s</string>
 </resources>

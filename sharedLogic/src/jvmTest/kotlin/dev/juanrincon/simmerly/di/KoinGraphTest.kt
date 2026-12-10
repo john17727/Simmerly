@@ -16,6 +16,9 @@ import dev.juanrincon.simmerly.core.aRecipeEntity
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.domain.LocalDataCleaner
 import dev.juanrincon.simmerly.core.domain.ResettableCache
+import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.offline.domain.NoOpOfflineSyncScheduler
+import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.shoppinglists.domain.ShoppingListRepository
 import kotlinx.coroutines.test.runTest
@@ -53,6 +56,8 @@ class KoinGraphTest {
         single<RoomDatabase.Builder<SimmerlyDatabase>> { Room.inMemoryDatabaseBuilder<SimmerlyDatabase>() }
         single<ReminderAlarms> { NoOpReminderAlarms }
         single<NotificationAccess> { FixedNotificationAccess() }
+        single { OfflinePhotoStore(tempDir.resolve("offline").absolutePath) }
+        single<OfflineSyncScheduler> { NoOpOfflineSyncScheduler }
     }
 
     private lateinit var app: KoinApplication

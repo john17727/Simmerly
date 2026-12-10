@@ -10,7 +10,12 @@ import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeEntity
+import dev.juanrincon.simmerly.offline.domain.OPENED_RECIPES_KEPT_FOR
+import dev.juanrincon.simmerly.offline.domain.OfflineRecipeStatus
+import dev.juanrincon.simmerly.recipes.data.local.recent.RecentlyViewedEntity
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
+import kotlin.time.Clock
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -90,6 +95,23 @@ class RecipeListSyncerTest {
         body = page(recipe("b"), recipe("c"))
         syncer.sync(null)
         assertThat(cachedIds()).containsExactlyInAnyOrder("b", "c")
+    }
+
+    @Test
+    fun refreshKeepsRecipesSavedForOfflineAndRecipesOpenedRecently() = runTest {
+        body = page(recipe("a"), recipe("offline"), recipe("opened"), recipe("opened-long-ago"))
+        syncer.sync(null)
+        db.offlineRecipeDao().upsert(OfflineRecipeEntity("offline", OfflineRecipeStatus.Saved.name))
+        val now = Clock.System.now()
+        db.recentlyViewedDao().upsert(RecentlyViewedEntity("opened", now.toEpochMilliseconds()))
+        db.recentlyViewedDao().upsert(
+            RecentlyViewedEntity("opened-long-ago", (now - OPENED_RECIPES_KEPT_FOR - 1.hours).toEpochMilliseconds())
+        )
+
+        body = page(recipe("b"))
+        syncer.sync(null)
+
+        assertThat(cachedIds()).containsExactlyInAnyOrder("b", "offline", "opened")
     }
 
     @Test
