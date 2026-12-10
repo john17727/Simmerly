@@ -1,11 +1,7 @@
 package dev.juanrincon.simmerly.core.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.juanrincon.simmerly.settings.domain.SettingsRepository
-import kotlinx.coroutines.flow.map
-import org.koin.compose.koinInject
+import androidx.compose.runtime.compositionLocalOf
 
 /**
  * Keeps the display awake for as long as the calling composable is in composition. Several
@@ -16,14 +12,17 @@ import org.koin.compose.koinInject
 expect fun KeepScreenOn()
 
 /**
+ * Profile's "Keep screen on while cooking" switch, provided once by `App` from the settings it
+ * already observes, so screens don't each open their own settings collection.
+ */
+val LocalKeepScreenOnEnabled = compositionLocalOf { true }
+
+/**
  * [KeepScreenOn], but only while Profile's "Keep screen on while cooking" switch is on. Called by
  * recipe details and Cook Mode — a cook's hands are usually busy, so the screen shouldn't dim
  * or lock mid-recipe.
  */
 @Composable
 fun KeepScreenOnWhileCooking() {
-    val enabled by koinInject<SettingsRepository>().observe()
-        .map { it.keepScreenOn }
-        .collectAsStateWithLifecycle(initialValue = true)
-    if (enabled) KeepScreenOn()
+    if (LocalKeepScreenOnEnabled.current) KeepScreenOn()
 }

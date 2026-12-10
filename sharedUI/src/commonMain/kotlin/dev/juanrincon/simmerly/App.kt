@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,6 +15,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import dev.juanrincon.simmerly.core.presentation.LocalKeepScreenOnEnabled
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadScreen
 import dev.juanrincon.simmerly.navigation.app.AppContent
 import dev.juanrincon.simmerly.navigation.auth.AuthDestinations
@@ -47,7 +49,9 @@ fun App(settingsRepository: SettingsRepository = koinInject()) {
         amountFormat = settings.amountFormat,
         haptics = settings.haptics,
     ) {
-        SimmerlyApp(modifier = Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalKeepScreenOnEnabled provides settings.keepScreenOn) {
+            SimmerlyApp(modifier = Modifier.fillMaxSize())
+        }
     }
 }
 
