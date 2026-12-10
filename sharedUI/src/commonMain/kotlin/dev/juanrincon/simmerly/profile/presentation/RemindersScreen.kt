@@ -55,14 +55,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -73,6 +70,7 @@ import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.core.presentation.rememberNotificationPermissionRequest
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.label
+import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.reminders.domain.NotificationStatus
 import dev.juanrincon.simmerly.reminders.domain.formatClock
@@ -85,8 +83,8 @@ import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.*
+import simmerly.shared.generated.resources.Res
 
 /** Reminders as its own phone screen. */
 @Composable
@@ -313,72 +311,51 @@ private fun NotificationPreview(
     val title = preview?.title ?: stringResource(sampleTitle)
     val body = preview?.body ?: stringResource(sampleBody)
     val previewLabel = stringResource(Res.string.reminders_preview_label)
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceContainerHigh)))
-            .padding(16.dp)
-            .semantics { contentDescription = "$previewLabel. $title. $body" },
+    PreviewStage(
+        caption = stringResource(Res.string.reminders_preview_caption),
+        cardSpacing = Arrangement.spacedBy(8.dp),
+        modifier = modifier.semantics { contentDescription = "$previewLabel. $title. $body" },
     ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(2.dp, RoundedCornerShape(16.dp))
-                .clip(RoundedCornerShape(16.dp))
-                .background(scheme.surface.copy(alpha = 0.92f))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(scheme.primary),
-                ) {
-                    Icon(Icons.Rounded.SoupKitchen, null, tint = scheme.onPrimary, modifier = Modifier.size(14.dp))
-                }
-                Text(
-                    stringResource(Res.string.reminders_preview_app),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(20.dp).clip(RoundedCornerShape(6.dp)).background(scheme.primary),
+            ) {
+                Icon(Icons.Rounded.SoupKitchen, null, tint = scheme.onPrimary, modifier = Modifier.size(14.dp))
+            }
+            Text(
+                stringResource(Res.string.reminders_preview_app),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(format(reminders.meal.time), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            }
+            val imageModifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
+            if (preview == null) {
+                androidx.compose.foundation.Image(
+                    painterResource(Res.drawable.recipe_3),
+                    null,
+                    contentScale = ContentScale.Crop,
+                    modifier = imageModifier,
                 )
-                Text(format(reminders.meal.time), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            } else if (preview.imageUrl != null) {
+                AsyncImage(preview.imageUrl, null, contentScale = ContentScale.Crop, modifier = imageModifier)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
-                    Text(body, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                }
-                val imageModifier = Modifier.size(44.dp).clip(RoundedCornerShape(8.dp))
-                if (preview == null) {
-                    androidx.compose.foundation.Image(
-                        painterResource(Res.drawable.recipe_3),
-                        null,
-                        contentScale = ContentScale.Crop,
-                        modifier = imageModifier,
-                    )
-                } else if (preview.imageUrl != null) {
-                    AsyncImage(preview.imageUrl, null, contentScale = ContentScale.Crop, modifier = imageModifier)
-                }
-            }
-            if (preview == null || preview.recipeId != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 2.dp)) {
-                    ActionLabel(stringResource(Res.string.reminders_preview_view_recipe))
-                    if (preview == null || preview.addToList) {
-                        ActionLabel(stringResource(Res.string.reminders_preview_add_to_list))
-                    }
+        }
+        if (preview == null || preview.recipeId != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 2.dp)) {
+                ActionLabel(stringResource(Res.string.reminders_preview_view_recipe))
+                if (preview == null || preview.addToList) {
+                    ActionLabel(stringResource(Res.string.reminders_preview_add_to_list))
                 }
             }
         }
-        Text(
-            stringResource(Res.string.reminders_preview_caption),
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

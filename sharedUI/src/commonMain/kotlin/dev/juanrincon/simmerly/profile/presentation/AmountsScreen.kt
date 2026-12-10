@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.profile.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,12 +35,12 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.formatAmount
+import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
 import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
@@ -54,8 +55,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.*
+import simmerly.shared.generated.resources.Res
 
 /** Amounts as its own phone screen. */
 @Composable
@@ -201,48 +202,43 @@ private val PREVIEW_LINES = listOf(
 private fun AmountsPreview(format: AmountFormat) {
     var servings by rememberSaveable { mutableIntStateOf(PREVIEW_SERVINGS) }
     val scale = servings.toDouble() / PREVIEW_SERVINGS
-    OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-                Text(
-                    stringResource(Res.string.amounts_preview_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                StepperPill(
-                    label = pluralStringResource(Res.plurals.amounts_preview_servings, servings, servings),
-                    onDecrease = { servings = (servings - 1).coerceAtLeast(1) },
-                    onIncrease = { servings += 1 },
-                    decreaseDescription = stringResource(Res.string.amounts_preview_fewer),
-                    increaseDescription = stringResource(Res.string.amounts_preview_more),
-                    canDecrease = servings > 1,
-                    size = StepperPillSize.Compact,
-                    labelMinWidth = 76.dp,
-                )
-            }
-            PREVIEW_LINES.forEachIndexed { index, line ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                ) {
-                    line.quantity?.let { quantity ->
-                        Text(
-                            formatAmount(quantity * scale, line.unit, format, scaled = servings != PREVIEW_SERVINGS),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            softWrap = false,
-                        )
-                    }
-                    Text(stringResource(line.food), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
+    PreviewStage(
+        caption = stringResource(Res.string.amounts_preview_caption),
+        cardPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
             Text(
-                stringResource(Res.string.amounts_preview_caption),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
+                stringResource(Res.string.amounts_preview_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.weight(1f),
             )
+            StepperPill(
+                label = pluralStringResource(Res.plurals.amounts_preview_servings, servings, servings),
+                onDecrease = { servings = (servings - 1).coerceAtLeast(1) },
+                onIncrease = { servings += 1 },
+                decreaseDescription = stringResource(Res.string.amounts_preview_fewer),
+                increaseDescription = stringResource(Res.string.amounts_preview_more),
+                canDecrease = servings > 1,
+                size = StepperPillSize.Compact,
+                labelMinWidth = 76.dp,
+            )
+        }
+        PREVIEW_LINES.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            ) {
+                line.quantity?.let { quantity ->
+                    Text(
+                        formatAmount(quantity * scale, line.unit, format, scaled = servings != PREVIEW_SERVINGS),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        softWrap = false,
+                    )
+                }
+                Text(stringResource(line.food), style = MaterialTheme.typography.bodyLarge)
+            }
         }
     }
 }
