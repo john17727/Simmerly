@@ -70,7 +70,7 @@ struct TimelineEditView: View {
                     }
                 }
 
-                OutlinedField(label: "Subject") {
+                LabeledOutline(label: "Subject") {
                     TextField(
                         "",
                         text: Binding(
@@ -83,7 +83,7 @@ struct TimelineEditView: View {
                     .frame(height: 56)
                 }
 
-                OutlinedField(label: "Message") {
+                LabeledOutline(label: "Message") {
                     ZStack(alignment: .topLeading) {
                         TextEditor(
                             text: Binding(
@@ -219,7 +219,7 @@ struct TimelineEditView: View {
 }
 
 /// Outlined field with its label sitting on the top border, as in the design's text fields.
-private struct OutlinedField<Content: View>: View {
+private struct LabeledOutline<Content: View>: View {
     let label: String
     @ViewBuilder let content: Content
 

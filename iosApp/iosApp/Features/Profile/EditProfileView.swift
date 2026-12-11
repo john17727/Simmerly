@@ -305,24 +305,24 @@ private struct PasswordForm: View {
                 text: Binding(get: { state.newPassword }, set: { onEvent(EditProfileIntentNewPasswordChanged(value: $0)) }),
                 secure: true,
                 contentType: .newPassword,
-                fill: SimmerlyColor.surface
-            ) {
-                StrengthMeter(password: state.newPassword, strength: Int(state.passwordStrength))
-            }
+                fill: SimmerlyColor.surface,
+                supporting: { StrengthMeter(password: state.newPassword, strength: Int(state.passwordStrength)) }
+            )
             OutlinedInput(
                 label: String(localized: "Confirm new password"),
                 text: Binding(get: { state.confirmPassword }, set: { onEvent(EditProfileIntentConfirmPasswordChanged(value: $0)) }),
                 secure: true,
                 isError: confirmTyped && !state.passwordsMatch,
                 contentType: .newPassword,
-                fill: SimmerlyColor.surface
-            ) {
-                if state.passwordsMatch {
-                    StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Passwords match"), color: SimmerlyColor.tertiary)
-                } else if confirmTyped {
-                    StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Passwords don’t match"), color: SimmerlyColor.error)
+                fill: SimmerlyColor.surface,
+                supporting: {
+                    if state.passwordsMatch {
+                        StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Passwords match"), color: SimmerlyColor.tertiary)
+                    } else if confirmTyped {
+                        StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Passwords don’t match"), color: SimmerlyColor.error)
+                    }
                 }
-            }
+            )
             if state.passwordError == .noResponse {
                 StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Your Mealie server didn’t respond. Try again."), color: SimmerlyColor.error)
             }
@@ -378,20 +378,6 @@ private struct StrengthMeter: View {
         case 3: return String(localized: "Strong. At least 8 characters.")
         default: return String(localized: "Very strong. At least 8 characters.")
         }
-    }
-}
-
-private struct StatusLine: View {
-    let icon: String
-    let text: String
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 13))
-            Text(text).font(SimmerlyFont.bodySmall)
-        }
-        .foregroundStyle(color)
     }
 }
 

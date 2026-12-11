@@ -56,7 +56,7 @@ struct SignInForm: View {
 
     private var addressField: some View {
         VStack(alignment: .leading, spacing: 4) {
-            OutlinedField(
+            SignInField(
                 label: "Server Address",
                 systemImage: "server.rack",
                 isEmpty: serverAddress.isEmpty,
@@ -203,7 +203,7 @@ struct SignInForm: View {
 
             VStack(spacing: 16) {
                 if usesCredentials {
-                    OutlinedField(label: "Username/Email", systemImage: "person.fill", isEmpty: username.isEmpty) {
+                    SignInField(label: "Username/Email", systemImage: "person.fill", isEmpty: username.isEmpty) {
                         TextField("Username/Email", text: $username)
                             .textContentType(.username)
                             .keyboardType(.emailAddress)
@@ -278,7 +278,7 @@ struct SignInForm: View {
 
     private var secretField: some View {
         let label: LocalizedStringKey = usesCredentials ? "Password" : "API Token"
-        return OutlinedField(label: label, systemImage: usesCredentials ? "lock.fill" : "key.fill", isEmpty: password.isEmpty) {
+        return SignInField(label: label, systemImage: usesCredentials ? "lock.fill" : "key.fill", isEmpty: password.isEmpty) {
             Group {
                 if secretVisible {
                     TextField(label, text: $password)
@@ -306,7 +306,7 @@ struct SignInForm: View {
 }
 
 /// A bordered field with a leading icon whose label moves onto the border once there is text.
-private struct OutlinedField<Content: View, Trailing: View>: View {
+private struct SignInField<Content: View, Trailing: View>: View {
     let label: LocalizedStringKey
     let systemImage: String
     let isEmpty: Bool
@@ -348,7 +348,7 @@ private struct OutlinedField<Content: View, Trailing: View>: View {
     }
 }
 
-extension OutlinedField where Trailing == EmptyView {
+extension SignInField where Trailing == EmptyView {
     init(
         label: LocalizedStringKey,
         systemImage: String,

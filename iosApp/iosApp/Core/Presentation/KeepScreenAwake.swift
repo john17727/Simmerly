@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// Keeps the device from auto-locking while a view is on screen. iOS counterpart to
 /// core/presentation/KeepScreenOn.kt, which has no iOS `actual` since `:sharedUI` has no iOS
