@@ -38,31 +38,45 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    // The completion-handler forms, not the async ones: UIKit asserts its handler runs on the main
+    // thread, and an async delegate method hands it back from a background thread, which crashed
+    // the app on every tap.
+
     /// Reminders show as banners in the foreground too. Cook timers stay quiet there: cook mode
     /// already buzzes and shows the finish.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        Names.shared.isReminder(identifier: notification.request.identifier) ? [.banner, .list, .sound] : []
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        let reminder = Names.shared.isReminder(identifier: notification.request.identifier)
+        completionHandler(reminder ? [.banner, .list, .sound] : [])
     }
 
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let route = Self.route(for: response)
+        DispatchQueue.main.async {
+            if let route { NotificationRoutes.shared.pending = route }
+            completionHandler()
+        }
+    }
+
+    /// Where a tap on a reminder, or on one of its buttons, goes; nil for other notifications.
+    private nonisolated static func route(for response: UNNotificationResponse) -> NotificationRoute? {
         let request = response.notification.request
-        guard Names.shared.isReminder(identifier: request.identifier) else { return }
+        guard Names.shared.isReminder(identifier: request.identifier) else { return nil }
         let info = request.content.userInfo
         let day = (info[Names.shared.KEY_DATE] as? String).flatMap(PlanDay.epochDay(iso:))
         let recipeId = info[Names.shared.KEY_RECIPE] as? String
-        let route: NotificationRoute? = switch response.actionIdentifier {
+        return switch response.actionIdentifier {
         case Names.shared.ACTION_VIEW_RECIPE: recipeId.map { .recipe($0) }
         case Names.shared.ACTION_ADD_TO_LIST: day.map { .mealPlan(day: $0, openCart: true) }
         default: day.map { .mealPlan(day: $0, openCart: false) }
         }
-        guard let route else { return }
-        await MainActor.run { NotificationRoutes.shared.pending = route }
     }
 
     /// The buttons under a reminder, one category for each combination a reminder can offer.
