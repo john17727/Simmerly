@@ -37,7 +37,6 @@ import dev.juanrincon.simmerly.core.presentation.navigation.ExternalNavRequests
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -66,9 +65,9 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.shoppingLis
 
 @Composable
 fun AppContent(
+    modifier: Modifier = Modifier,
     profileViewModel: ProfileViewModel = koinViewModel(),
     appStartViewModel: AppStartViewModel = koinViewModel(),
-    modifier: Modifier = Modifier,
 ) {
     // The start screen is read from local data only, so this blank moment is a frame or two.
     val start = appStartViewModel.start.collectAsState().value
@@ -79,7 +78,7 @@ fun AppContent(
     AppShell(start, profileViewModel, appStartViewModel, modifier)
 }
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalSharedTransitionApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 private fun AppShell(
     start: StartDestination,

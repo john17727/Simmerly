@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.navigation
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,8 +32,7 @@ import kotlinx.datetime.LocalDate
  */
 @OptIn(
     ExperimentalMaterial3AdaptiveApi::class,
-    ExperimentalMaterial3Api::class,
-    ExperimentalSharedTransitionApi::class,
+    ExperimentalMaterial3Api::class
 )
 fun EntryProviderScope<NavKey>.recipesSection(
     backStack: NavBackStack<NavKey>,
