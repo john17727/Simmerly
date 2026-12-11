@@ -1,7 +1,6 @@
 package dev.juanrincon.simmerly.mealplan.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,45 +9,32 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddShoppingCart
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.StickyNote2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -58,11 +44,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.UiText
-import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.formatAmount
@@ -73,7 +56,6 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartState
-import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
@@ -82,16 +64,28 @@ import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
-/** "Add meal plan to shopping list": pick recipes, a list and ingredients, then add. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * "Add meal plan to shopping list": pick recipes, a list and ingredients, then add. The content of
+ * the [dev.juanrincon.simmerly.mealplan.presentation.navigation.MealPlanDestinations.Cart] entry;
+ * [dev.juanrincon.simmerly.core.presentation.navigation.SheetOrDialogSceneStrategy] puts it in a
+ * sheet or a dialog.
+ */
+/** What the cart entry reports back to the plan, through Navigation 3's result bus. */
+sealed interface MealPlanCartResult {
+    /** Added to [listId]; the plan offers "View list". */
+    data class Added(val message: UiText, val listId: String) : MealPlanCartResult
+
+    /** Something went wrong; the plan shows [message]. */
+    data class Message(val message: UiText) : MealPlanCartResult
+}
+
 @Composable
-fun MealPlanCartSheet(
+fun MealPlanCartPane(
     args: MealPlanCartArgs,
     onDismiss: () -> Unit,
     onAdded: (message: UiText, listId: String) -> Unit,
-    onError: suspend (UiText) -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: MealPlanCartViewModel = koinViewModel(key = "meal-plan-cart-${args}") { parametersOf(args) },
+    onError: (UiText) -> Unit,
+    viewModel: MealPlanCartViewModel = koinViewModel { parametersOf(args) },
 ) {
     val state by viewModel.collectAsState()
     viewModel.collectSideEffect { effect ->
@@ -100,31 +94,15 @@ fun MealPlanCartSheet(
             is MealPlanCartSideEffect.Added -> onAdded(effect.message, effect.listId)
         }
     }
-    if (isMediumWidthOrWider()) {
-        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.width(720.dp).heightIn(max = 760.dp).padding(vertical = 16.dp),
-            ) {
-                MealPlanCartContent(state, viewModel::onEvent, showScopes = args.entryId == null, onDismiss = onDismiss, tall = false)
-            }
-        }
-    } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            ),
-            modifier = modifier,
-        ) {
-            MealPlanCartContent(state, viewModel::onEvent, showScopes = args.entryId == null, onDismiss = onDismiss)
-        }
-    }
+    MealPlanCartContent(
+        state,
+        viewModel::onEvent,
+        showScopes = args.entryId == null,
+        onDismiss = onDismiss,
+        tall = !isMediumWidthOrWider(),
+    )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MealPlanCartContent(
     state: MealPlanCartState,
@@ -208,7 +186,7 @@ internal fun MealPlanCartContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
-                    Icon(Icons.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+                    Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                     Column {
                         Text(note.title, style = MaterialTheme.typography.bodyMedium)
                         Text("Note, nothing to buy", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
@@ -397,7 +375,7 @@ private fun EntryRow(c: CartEntry, onToggle: () -> Unit) {
             )
             val whenText = if (c.unscheduled) "any day, not scheduled yet" else c.entry.date.shortDayLabel()
             Text(
-                "${c.entry.type.label()} · ${whenText} · ${servingsLabel(c.entry.servings ?: 1.0)}",
+                "${c.entry.type.label()} · $whenText · ${servingsLabel(c.entry.servings ?: 1.0)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,

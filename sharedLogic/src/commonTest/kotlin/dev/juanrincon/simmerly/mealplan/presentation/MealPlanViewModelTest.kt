@@ -31,10 +31,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanViewModelTest {
 
     private val dispatcher = UnconfinedTestDispatcher()
@@ -74,6 +73,16 @@ class MealPlanViewModelTest {
         val state = viewModel.container.stateFlow.value
         assertThat(state.selectedDate).isEqualTo(today)
         assertThat(state.isLoading).isTrue()
+    }
+
+    @Test
+    fun startsOnTheInitialDateWhenGivenOne() {
+        val reminderDay = LocalDate(2026, 12, 3)
+        val opened = MealPlanViewModel(repo, clock, TimeZone.UTC, initialDate = reminderDay)
+
+        val state = opened.container.stateFlow.value
+        assertThat(state.selectedDate).isEqualTo(reminderDay)
+        assertThat(state.today).isEqualTo(today)
     }
 
     @Test

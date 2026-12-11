@@ -1,33 +1,18 @@
 package dev.juanrincon.simmerly.mealplan.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.Error
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,18 +39,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
-import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
-import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartScope
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
-import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import kotlinx.coroutines.launch
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanSideEffect
@@ -74,6 +53,10 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation3.runtime.result.ResultEffect
+import dev.juanrincon.simmerly.mealplan.presentation.navigation.MealPlanDestinations
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
@@ -82,24 +65,41 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 fun MealPlanScreen(
     onOpenRecipe: (recipeId: String) -> Unit,
     onOpenShoppingList: (listId: String) -> Unit,
+    onOpenCart: (MealPlanDestinations.Cart) -> Unit,
     modifier: Modifier = Modifier,
-    request: dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest.OpenMealPlan? = null,
-    onRequestHandled: () -> Unit = {},
-    viewModel: MealPlanViewModel = koinViewModel(),
+    /** The day to show; today when null. The plan follows it when it changes. */
+    date: LocalDate? = null,
+    /** The day shown, as the user moves around, so the back stack's key can follow it. */
+    onDateChanged: (LocalDate) -> Unit = {},
+    viewModel: MealPlanViewModel = koinViewModel { if (date != null) parametersOf(date) else parametersOf() },
 ) {
     val state by viewModel.collectAsState()
+    LaunchedEffect(date) {
+        if (date != null && date != viewModel.stateFlow.value.selectedDate) {
+            viewModel.onEvent(MealPlanIntent.SelectDate(date))
+        }
+    }
+    LaunchedEffect(state.selectedDate) { onDateChanged(state.selectedDate) }
     val snackbarHostState = remember { SnackbarHostState() }
     var addArgs by remember { mutableStateOf<MealPlanAddArgs?>(null) }
     var showCalendar by remember { mutableStateOf(false) }
-    var cartRequest by remember { mutableStateOf<MealPlanCartRequest?>(null) }
-    androidx.compose.runtime.LaunchedEffect(request) {
-        if (request != null) {
-            viewModel.onEvent(MealPlanIntent.SelectDate(request.date))
-            if (request.openCart) cartRequest = MealPlanCartRequest(request.date, CartRequestScope.Day, null)
-            onRequestHandled()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
+    ResultEffect<MealPlanCartResult> { result ->
+        when (result) {
+            is MealPlanCartResult.Added -> scope.launch {
+                val action = snackbarHostState.showSnackbar(
+                    message = result.message.asStringSuspend(),
+                    actionLabel = "View list",
+                    duration = SnackbarDuration.Long,
+                )
+                if (action == SnackbarResult.ActionPerformed) onOpenShoppingList(result.listId)
+            }
+            is MealPlanCartResult.Message -> scope.launch {
+                snackbarHostState.showSnackbar(result.message.asStringSuspend())
+            }
         }
     }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     viewModel.collectSideEffect { effect ->
         when (effect) {
@@ -122,7 +122,15 @@ fun MealPlanScreen(
         onEdit = { entry ->
             addArgs = MealPlanAddArgs(date = state.selectedDate, type = entry.type, entryId = entry.id)
         },
-        onAddToList = { scope, entryId -> cartRequest = MealPlanCartRequest(state.selectedDate, scope, entryId) },
+        onAddToList = { scope, entryId ->
+            onOpenCart(
+                MealPlanDestinations.Cart(
+                    date = state.selectedDate,
+                    scope = if (scope == CartRequestScope.Week) CartScope.Week else CartScope.Day,
+                    entryId = entryId,
+                )
+            )
+        },
     )
     when {
         isTwoPaneWidth() -> MealPlanDesktop(state, actions, snackbarHostState, modifier)
@@ -141,28 +149,6 @@ fun MealPlanScreen(
             onDismiss = { showCalendar = false },
         )
     }
-    cartRequest?.let { request ->
-        MealPlanCartSheet(
-            args = MealPlanCartArgs(
-                date = request.date,
-                scope = if (request.scope == CartRequestScope.Week) CartScope.Week else CartScope.Day,
-                entryId = request.entryId,
-            ),
-            onDismiss = { cartRequest = null },
-            onAdded = { message, listId ->
-                cartRequest = null
-                scope.launch {
-                    val result = snackbarHostState.showSnackbar(
-                        message = message.asStringSuspend(),
-                        actionLabel = "View list",
-                        duration = SnackbarDuration.Long,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) onOpenShoppingList(listId)
-                }
-            },
-            onError = { snackbarHostState.showSnackbar(it.asStringSuspend()) },
-        )
-    }
     addArgs?.let { args ->
         MealPlanAddSheet(
             args = args,
@@ -179,12 +165,9 @@ fun MealPlanScreen(
     }
 }
 
-/** What the shopping-list cart should open on; wired in a later step. */
-data class MealPlanCartRequest(val date: LocalDate, val scope: CartRequestScope, val entryId: Int?)
-
+/** Which "Add to shopping list" a button opens: the day, the week, or one entry. */
 enum class CartRequestScope { Day, Week, Entry }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MealPlanPhone(
     state: MealPlanState,

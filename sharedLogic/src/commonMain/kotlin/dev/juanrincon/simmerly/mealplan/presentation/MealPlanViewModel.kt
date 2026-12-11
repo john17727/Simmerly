@@ -26,22 +26,23 @@ import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanViewModel(
     private val repository: MealPlanRepository,
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZone.currentSystemDefault(),
+    /** The day to open on, e.g. from a reminder; today when null. */
+    initialDate: LocalDate? = null,
 ) : OrbitContainerHost<MealPlanState, MealPlanState, MealPlanSideEffect>, ViewModel() {
 
     private val today = clock.todayIn(zone)
 
     /** What is being viewed: the selected date and the week start it implies. */
-    private val view = MutableStateFlow(today to DayOfWeek.MONDAY)
+    private val view = MutableStateFlow((initialDate ?: today) to DayOfWeek.MONDAY)
 
     override val container: OrbitContainer<MealPlanState, MealPlanState, MealPlanSideEffect> =
-        orbitContainer(initialState = MealPlanState(today = today, selectedDate = today)) {
+        orbitContainer(initialState = MealPlanState(today = today, selectedDate = initialDate ?: today)) {
             observeFirstDay()
             observePlan()
             refreshPreferences()
@@ -93,10 +94,8 @@ class MealPlanViewModel(
                 repository.observe(start, start.plusDays(MONTH_GRID_DAYS - 1))
             }
             .collect { result ->
-                var failed = false
                 result.fold(
                     ifLeft = {
-                        failed = true
                         val hasData = state.entries.isNotEmpty()
                         reduce {
                             state.copy(
