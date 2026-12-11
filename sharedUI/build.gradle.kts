@@ -88,6 +88,13 @@ kotlin {
             implementation(libs.orbit.compose)
         }
 
+        // Navigation logic (Navigator, deep links) is plain Kotlin over back-stack lists, so it's
+        // tested on the JVM without a UI.
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.assertk)
+        }
+
         all {
             languageSettings.optIn("kotlin.time.ExperimentalTime")
         }

@@ -1,9 +1,8 @@
 package dev.juanrincon.simmerly.core.presentation.navigation
 
 /**
- * A request for the app shell to go somewhere in another tab. Tabs keep their own back stacks, so
- * one tab asks with one of these rather than reaching into another's navigation; the shell switches
- * tabs and hands the request to the tab that handles it.
+ * A request from outside the app's UI, such as a tapped reminder, for the app shell to open a
+ * screen. Within the UI, tabs navigate through the Navigator instead.
  */
 sealed interface AppNavRequest {
     /** Open a shopping list's items in the Shopping List tab. */

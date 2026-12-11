@@ -26,3 +26,7 @@ sealed interface RecipeDestinations : NavKey {
     @Serializable
     data class CookMode(val recipeId: String) : RecipeDestinations
 }
+
+/** The Recipes back stack that shows [recipeId]: the list with the recipe on top, as tapping it would. */
+fun recipeDetailStack(recipeId: String): List<NavKey> =
+    listOf(RecipeDestinations.List, RecipeDestinations.Detail(recipeId))

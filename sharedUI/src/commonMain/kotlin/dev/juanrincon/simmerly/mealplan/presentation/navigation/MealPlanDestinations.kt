@@ -22,3 +22,9 @@ sealed interface MealPlanDestinations : NavKey {
         val entryId: Int? = null,
     ) : MealPlanDestinations
 }
+
+/** The Meal plan back stack showing [date], with that day's "Add to shopping list" open if [openCart]. */
+fun mealPlanStack(date: LocalDate, openCart: Boolean = false): List<NavKey> = buildList {
+    add(MealPlanDestinations.Plan(date))
+    if (openCart) add(MealPlanDestinations.Cart(date))
+}

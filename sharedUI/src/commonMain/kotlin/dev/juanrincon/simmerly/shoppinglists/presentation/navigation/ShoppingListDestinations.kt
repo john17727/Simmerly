@@ -11,3 +11,7 @@ sealed interface ShoppingListDestinations : NavKey {
     @Serializable
     data class Detail(val listId: String) : ShoppingListDestinations
 }
+
+/** The Shopping List back stack that shows [listId]'s items: the lists with that one open. */
+fun shoppingListDetailStack(listId: String): List<NavKey> =
+    listOf(ShoppingListDestinations.Lists, ShoppingListDestinations.Detail(listId))

@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.juanrincon.simmerly.settings.domain.AppTab
@@ -27,11 +26,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -39,13 +34,35 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.core.presentation.navigation.ExternalNavRequests
-import dev.juanrincon.simmerly.mealplan.presentation.MealPlanTab
 import dev.juanrincon.simmerly.core.presentation.asString
-import dev.juanrincon.simmerly.profile.presentation.ProfileContent
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
-import dev.juanrincon.simmerly.recipes.presentation.RecipesContent
-import dev.juanrincon.simmerly.shoppinglists.presentation.ShoppingListsContent
 import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import dev.juanrincon.simmerly.core.presentation.navigation.BottomSheetSceneStrategy
+import dev.juanrincon.simmerly.core.presentation.navigation.isProfileTwoPane
+import dev.juanrincon.simmerly.core.presentation.navigation.rememberSheetOrDialogSceneStrategy
+import dev.juanrincon.simmerly.core.presentation.navigation.rememberTwoPaneDirective
+import dev.juanrincon.simmerly.mealplan.presentation.navigation.mealPlanSection
+import dev.juanrincon.simmerly.mealplan.presentation.navigation.mealPlanStack
+import dev.juanrincon.simmerly.profile.presentation.ProfileBackStackEffect
+import dev.juanrincon.simmerly.profile.presentation.isProfileAtRoot
+import dev.juanrincon.simmerly.profile.presentation.navigation.rememberProfileTwoPaneSceneStrategy
+import dev.juanrincon.simmerly.profile.presentation.profileSection
+import dev.juanrincon.simmerly.recipes.presentation.navigation.commentsOpen
+import dev.juanrincon.simmerly.recipes.presentation.navigation.openRecipeId
+import dev.juanrincon.simmerly.recipes.presentation.navigation.recipeDetailStack
+import dev.juanrincon.simmerly.recipes.presentation.navigation.recipesSection
+import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.openListId
+import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.shoppingListDetailStack
+import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.shoppingListsSection
 
 @Composable
 fun AppContent(
@@ -62,6 +79,7 @@ fun AppContent(
     AppShell(start, profileViewModel, appStartViewModel, modifier)
 }
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 private fun AppShell(
     start: StartDestination,
@@ -69,50 +87,61 @@ private fun AppShell(
     appStartViewModel: AppStartViewModel,
     modifier: Modifier,
 ) {
-    var currentDestination by rememberSaveable { mutableStateOf(start.tab()) }
-    var isAtRecipesRoot by rememberSaveable { mutableStateOf(true) }
-    var isAtShoppingListsRoot by rememberSaveable { mutableStateOf(true) }
-    var isAtProfileRoot by rememberSaveable { mutableStateOf(true) }
-    // The start screen is applied once per launch, not again after rotation or process restore.
-    var startApplied by rememberSaveable { mutableStateOf(false) }
-    // A request from one tab for another to handle; that tab consumes it once it is showing.
-    var pendingRequest by remember { mutableStateOf(if (startApplied) null else start.request()) }
-    SideEffect { startApplied = true }
-    LaunchedEffect(currentDestination) { appStartViewModel.onTabChanged(currentDestination.tab()) }
+    val navigationState = rememberNavigationState(
+        startRoute = start.tab(),
+        initialStacks = start.initialStacks(),
+    )
+    val navigator = remember(navigationState) { Navigator(navigationState) }
+    val currentRoute = navigationState.topLevelRoute
+    val recipes = navigationState.stack(TopLevelRoute.RECIPES)
+    val mealPlan = navigationState.stack(TopLevelRoute.MEAL_PLAN)
+    val shoppingLists = navigationState.stack(TopLevelRoute.SHOPPING_LIST)
+    val profile = navigationState.stack(TopLevelRoute.PROFILE)
+    val profileTwoPane = isProfileTwoPane()
+    // The signed-in app's ViewModels, for those shared by every entry in a tab.
+    val appViewModelStoreOwner = checkNotNull(LocalViewModelStoreOwner.current)
+
+    // Remembered for "Where I left off" and "Most recent list".
+    val openRecipeId = recipes.openRecipeId()
+    val openListId = shoppingLists.openListId()
+    LaunchedEffect(currentRoute) { appStartViewModel.onTabChanged(currentRoute.tab()) }
+    LaunchedEffect(openRecipeId) { appStartViewModel.onOpenRecipeChanged(openRecipeId) }
+    LaunchedEffect(openListId) { appStartViewModel.onOpenListChanged(openListId) }
     // A tapped reminder wins over the start screen.
-    LaunchedEffect(Unit) {
+    LaunchedEffect(navigator) {
         ExternalNavRequests.requests.collect { request ->
             if (request != null) {
-                pendingRequest = request
-                currentDestination = request.destination()
+                navigator.navigateTo(request.stack())
                 ExternalNavRequests.consumed(request)
             }
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appStartViewModel.onBackgrounded() }
+    ProfileBackStackEffect(profile, profileTwoPane)
+
     val user by profileViewModel.user.collectAsState()
     val baseNavSuiteType =
         NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
     // Drilling into a recipe or a list should hide the *bottom bar* on a phone, where the detail
     // screen owns the whole window — but never the rail, which the design keeps alongside it.
     val isRail = baseNavSuiteType in RAIL_TYPES
-    val isAtTabRoot = when (currentDestination) {
-        AppDestinations.RECIPES -> isAtRecipesRoot
-        AppDestinations.SHOPPING_LIST -> isAtShoppingListsRoot
-        AppDestinations.PROFILE -> isAtProfileRoot
-        else -> true
+    val isAtTabRoot = when (currentRoute) {
+        TopLevelRoute.RECIPES -> recipes.size <= 1
+        TopLevelRoute.SHOPPING_LIST -> shoppingLists.size <= 1
+        TopLevelRoute.PROFILE -> profile.isProfileAtRoot(profileTwoPane)
+        // Its cart opens over the plan, bar and all.
+        TopLevelRoute.MEAL_PLAN -> true
     }
     val effectiveNavSuiteType =
         if (!isAtTabRoot && !isRail) NavigationSuiteType.None else baseNavSuiteType
-    val saveableStateHolder = rememberSaveableStateHolder()
     NavigationSuiteScaffold(
         modifier = modifier,
         navigationSuiteType = effectiveNavSuiteType,
         navigationItems = {
-            AppDestinations.entries.forEach { destination ->
+            TopLevelRoute.entries.forEach { destination ->
                 NavigationSuiteItem(
                     icon = {
-                        if (destination == AppDestinations.PROFILE) {
+                        if (destination == TopLevelRoute.PROFILE) {
                             BadgedBox(badge = { if (user?.hasUpdate == true) Badge() }) {
                             SubcomposeAsyncImage(
                                 model = user?.image,
@@ -136,68 +165,54 @@ private fun AppShell(
                     },
                     label = {
                         Text(
-                            if (destination == AppDestinations.PROFILE)
+                            if (destination == TopLevelRoute.PROFILE)
                                 user?.name ?: destination.label.asString()
                             else
                                 destination.label.asString()
                         )
                     },
-                    selected = destination == currentDestination,
-                    onClick = { currentDestination = destination },
+                    selected = destination == currentRoute,
+                    onClick = { navigator.selectTab(destination) },
                 )
             }
         }
     ) {
-        // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
-        // from the composition tree when switching tabs. Without SaveableStateProvider, all
-        // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
-        // and lost when switching away. SaveableStateProvider snapshots and restores that state
-        // per destination, so each tab picks up exactly where it left off.
-        saveableStateHolder.SaveableStateProvider(currentDestination) {
-            when (currentDestination) {
-                AppDestinations.RECIPES -> RecipesContent(
-                    onAtRootChanged = { isAtRecipesRoot = it },
-                    onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
-                    onNavigate = { request ->
-                        pendingRequest = request
-                        currentDestination = when (request) {
-                            is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-                            is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
-                            is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
-                        }
-                    },
-                    request = pendingRequest as? AppNavRequest.OpenRecipe,
-                    onRequestHandled = { pendingRequest = null },
-                    modifier = Modifier.fillMaxSize()
+        SharedTransitionLayout {
+            val entryProvider: (NavKey) -> NavEntry<NavKey> = entryProvider {
+                recipesSection(
+                    backStack = recipes,
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    onOpenShoppingList = { navigator.navigateTo(shoppingListDetailStack(it)) },
+                    onOpenMealPlan = { navigator.navigateTo(mealPlanStack(it)) },
                 )
-
-                AppDestinations.MEAL_PLAN -> MealPlanTab(
-                    request = pendingRequest as? AppNavRequest.OpenMealPlan,
-                    onRequestHandled = { pendingRequest = null },
-                    onNavigate = { request ->
-                        pendingRequest = request
-                        currentDestination = when (request) {
-                            is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-                            is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
-                            is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize()
+                mealPlanSection(
+                    backStack = mealPlan,
+                    onOpenRecipe = { navigator.navigateTo(recipeDetailStack(it)) },
+                    onOpenShoppingList = { navigator.navigateTo(shoppingListDetailStack(it)) },
                 )
-
-                AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
-                    onAtRootChanged = { isAtShoppingListsRoot = it },
-                    onOpenListChanged = appStartViewModel::onOpenListChanged,
-                    request = pendingRequest as? AppNavRequest.OpenShoppingList,
-                    onRequestHandled = { pendingRequest = null },
-                    modifier = Modifier.fillMaxSize()
-                )
-
-                AppDestinations.PROFILE -> ProfileContent(
-                    onAtRootChanged = { isAtProfileRoot = it },
-                    modifier = Modifier.fillMaxSize()
+                shoppingListsSection(backStack = shoppingLists)
+                profileSection(
+                    backStack = profile,
+                    twoPane = profileTwoPane,
+                    viewModelStoreOwner = appViewModelStoreOwner,
                 )
             }
+            NavDisplay(
+                entries = navigationState.toDecoratedEntries(entryProvider),
+                onBack = navigator::goBack,
+                // Overlay strategies (the sheets) must come before the layouts beneath them.
+                sceneStrategies = listOf(
+                    BottomSheetSceneStrategy(),
+                    rememberSheetOrDialogSceneStrategy(),
+                    rememberProfileTwoPaneSceneStrategy(),
+                    rememberListDetailSceneStrategy(
+                        directive = rememberTwoPaneDirective(
+                            extraPaneOpen = currentRoute == TopLevelRoute.RECIPES && recipes.commentsOpen()
+                        )
+                    ),
+                ),
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
@@ -210,29 +225,31 @@ private val RAIL_TYPES = setOf(
     NavigationSuiteType.NavigationRail,
 )
 
-private fun StartDestination.tab(): AppDestinations = when (this) {
-    StartDestination.Recipes, is StartDestination.Recipe -> AppDestinations.RECIPES
-    is StartDestination.MealPlan -> AppDestinations.MEAL_PLAN
-    StartDestination.ShoppingLists, is StartDestination.ShoppingList -> AppDestinations.SHOPPING_LIST
-    StartDestination.Profile -> AppDestinations.PROFILE
+private fun StartDestination.tab(): TopLevelRoute = when (this) {
+    StartDestination.Recipes, is StartDestination.Recipe -> TopLevelRoute.RECIPES
+    is StartDestination.MealPlan -> TopLevelRoute.MEAL_PLAN
+    StartDestination.ShoppingLists, is StartDestination.ShoppingList -> TopLevelRoute.SHOPPING_LIST
+    StartDestination.Profile -> TopLevelRoute.PROFILE
 }
 
-private fun AppNavRequest.destination(): AppDestinations = when (this) {
-    is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-    is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
-    is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
+/** The start screen as the stacks to open with: a recipe, plan day or list on top of its tab's root. */
+internal fun StartDestination.initialStacks(): Map<TopLevelRoute, List<NavKey>> = when (this) {
+    is StartDestination.Recipe -> mapOf(TopLevelRoute.RECIPES to recipeDetailStack(recipeId))
+    is StartDestination.MealPlan -> mapOf(TopLevelRoute.MEAL_PLAN to mealPlanStack(date))
+    is StartDestination.ShoppingList -> mapOf(TopLevelRoute.SHOPPING_LIST to shoppingListDetailStack(listId))
+    StartDestination.Recipes, StartDestination.ShoppingLists, StartDestination.Profile -> emptyMap()
 }
 
-private fun StartDestination.request(): AppNavRequest? = when (this) {
-    is StartDestination.Recipe -> AppNavRequest.OpenRecipe(recipeId)
-    is StartDestination.MealPlan -> AppNavRequest.OpenMealPlan(date)
-    is StartDestination.ShoppingList -> AppNavRequest.OpenShoppingList(listId)
-    else -> null
+/** A request from outside the app's UI as the back stack it opens. */
+private fun AppNavRequest.stack(): List<NavKey> = when (this) {
+    is AppNavRequest.OpenRecipe -> recipeDetailStack(recipeId)
+    is AppNavRequest.OpenShoppingList -> shoppingListDetailStack(listId)
+    is AppNavRequest.OpenMealPlan -> mealPlanStack(date, openCart)
 }
 
-private fun AppDestinations.tab(): AppTab = when (this) {
-    AppDestinations.RECIPES -> AppTab.Recipes
-    AppDestinations.MEAL_PLAN -> AppTab.MealPlan
-    AppDestinations.SHOPPING_LIST -> AppTab.ShoppingList
-    AppDestinations.PROFILE -> AppTab.Profile
+private fun TopLevelRoute.tab(): AppTab = when (this) {
+    TopLevelRoute.RECIPES -> AppTab.Recipes
+    TopLevelRoute.MEAL_PLAN -> AppTab.MealPlan
+    TopLevelRoute.SHOPPING_LIST -> AppTab.ShoppingList
+    TopLevelRoute.PROFILE -> AppTab.Profile
 }
