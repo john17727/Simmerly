@@ -51,8 +51,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -98,6 +99,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.*
 import simmerly.shared.generated.resources.Res
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Invite someone, over the profile: a bottom sheet on phones ([asSheet]), a centred dialog on
@@ -126,7 +128,10 @@ fun InviteModal(
 private fun InviteSheet(state: InviteState, onEvent: (InviteIntent) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         InviteContent(
@@ -406,7 +411,7 @@ private fun LinkRow(meta: String, link: String) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
         if (copied) {
-            delay(2_000)
+            delay(2_000.milliseconds)
             copied = false
         }
     }
