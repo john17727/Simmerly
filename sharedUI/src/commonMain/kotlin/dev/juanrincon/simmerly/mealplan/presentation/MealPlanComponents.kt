@@ -334,7 +334,7 @@ fun PlanEntryCard(
             if (canEdit) {
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "Options for ${title}")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = "Options for $title")
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
@@ -414,8 +414,8 @@ private fun ServingsStepper(
             label = servingsLabel(servings),
             onDecrease = { onServings(-1) },
             onIncrease = { onServings(1) },
-            decreaseDescription = "Fewer servings of ${title}",
-            increaseDescription = "More servings of ${title}",
+            decreaseDescription = "Fewer servings of $title",
+            increaseDescription = "More servings of $title",
             canDecrease = servings > 1.0,
             size = StepperPillSize.Compact,
             labelMinWidth = 76.dp,

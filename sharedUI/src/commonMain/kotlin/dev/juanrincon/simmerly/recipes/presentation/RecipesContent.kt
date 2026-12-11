@@ -42,14 +42,14 @@ import kotlinx.serialization.modules.polymorphic
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalSerializationApi::class)
 @Composable
 fun RecipesContent(
+    modifier: Modifier = Modifier,
     onAtRootChanged: (Boolean) -> Unit = {},
     /** The recipe open in the detail pane, or null; remembered for "Where I left off". */
     onOpenRecipeChanged: (String?) -> Unit = {},
     onNavigate: (AppNavRequest) -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card. */
     request: AppNavRequest.OpenRecipe? = null,
-    onRequestHandled: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onRequestHandled: () -> Unit = {}
 ) {
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {

@@ -46,7 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -79,8 +78,8 @@ fun AppearanceScreen(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         AppearanceContent(
-            viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()),
+            viewModel
         )
     }
 }
@@ -88,8 +87,8 @@ fun AppearanceScreen(
 /** The Appearance settings without a header, so the two-pane layout can supply its own. */
 @Composable
 fun AppearanceContent(
-    viewModel: AppearanceViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: AppearanceViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
     val darkNow = when (settings.themeMode) {

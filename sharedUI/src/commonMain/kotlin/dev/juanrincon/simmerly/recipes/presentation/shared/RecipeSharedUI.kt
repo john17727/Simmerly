@@ -107,7 +107,7 @@ fun RatingChip(
     val filled = rating?.roundToInt()?.coerceIn(0, MAX_STARS) ?: 0
     val accent = MaterialTheme.colorScheme.secondary
     val description = if (rating == null) "Not rated yet. Rate this recipe"
-    else "Your rating: ${filled} out of $MAX_STARS. Change rating"
+    else "Your rating: $filled out of $MAX_STARS. Change rating"
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -258,7 +258,7 @@ fun RatingStars(
     modifier: Modifier = Modifier,
     starSize: Dp = 16.dp,
 ) {
-    val filled = rating?.let { it.roundToInt().coerceIn(0, MAX_STARS) } ?: 0
+    val filled = rating?.roundToInt()?.coerceIn(0, MAX_STARS) ?: 0
     val description = if (rating == null) "Not rated" else "Rated $rating out of $MAX_STARS"
     Row(
         verticalAlignment = Alignment.CenterVertically,

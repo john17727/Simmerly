@@ -1,7 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
 import dev.juanrincon.simmerly.theme.LocalRecipeTextScale
-import androidx.compose.ui.unit.times
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

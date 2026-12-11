@@ -74,8 +74,8 @@ fun StartScreenScreen(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         StartScreenContent(
-            viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            viewModel
         )
     }
 }
@@ -83,8 +83,8 @@ fun StartScreenScreen(
 /** The Start screen setting without a header, so the two-pane layout can supply its own. */
 @Composable
 fun StartScreenContent(
-    viewModel: StartScreenViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: StartScreenViewModel = koinViewModel()
 ) {
     val settings by viewModel.settings.collectAsState()
     val recentList by viewModel.recentListName.collectAsState()

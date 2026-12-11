@@ -406,7 +406,7 @@ private fun FilterDropdownChip(
             selected = picked > 0,
             enabled = options.isNotEmpty(),
             onClick = { open = true },
-            label = { Text(if (picked > 0) "${label} · ${picked}" else label) },
+            label = { Text(if (picked > 0) "$label · $picked" else label) },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
@@ -600,7 +600,7 @@ private fun AddTypeView(
                     Column(Modifier.weight(1f)) {
                         Text(type.label(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(
-                            if (count == 0) "Nothing planned" else "${count} planned",
+                            if (count == 0) "Nothing planned" else "$count planned",
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )

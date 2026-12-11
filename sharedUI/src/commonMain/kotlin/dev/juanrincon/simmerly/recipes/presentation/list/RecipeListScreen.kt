@@ -66,9 +66,9 @@ fun RecipeListScreen(
     selectedRecipeId: String,
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
+    modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null,
-    viewModel: RecipeListViewModel = koinViewModel(),
-    modifier: Modifier = Modifier
+    viewModel: RecipeListViewModel = koinViewModel()
 ) {
     val lazyPagingItems = viewModel.recipes.collectAsLazyPagingItems()
     Content(
@@ -93,8 +93,8 @@ private fun Content(
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null
 ) {
     val lazyListState = rememberLazyListState()
     val lazyGridState = rememberLazyGridState()

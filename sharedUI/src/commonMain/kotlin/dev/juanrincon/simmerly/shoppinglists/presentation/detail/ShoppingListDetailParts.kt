@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
@@ -31,12 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -272,9 +268,9 @@ internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit) {
     }
 }
 
-internal fun progressSummary(remaining: Int, checked: Int): String = when {
-    remaining == 0 && checked == 0 -> "No items yet"
-    remaining == 0 -> "All $checked checked"
+internal fun progressSummary(remaining: Int, checked: Int): String = when (remaining) {
+    0 if checked == 0 -> "No items yet"
+    0 -> "All $checked checked"
     else -> "$remaining to get · $checked checked"
 }
 

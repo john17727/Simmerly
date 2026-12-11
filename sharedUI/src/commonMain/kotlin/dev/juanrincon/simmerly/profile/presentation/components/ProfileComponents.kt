@@ -47,7 +47,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -226,9 +225,11 @@ fun SettingsRows(
                         state.server?.latestVersion?.trimStart('v')
                             ?.let { stringResource(Res.string.profile_update_badge, it) }
                     } else null,
-                    trailing = if (row.kind == ProfileRowKind.Web) Icons.AutoMirrored.Rounded.OpenInNew
-                    else if (row.kind == ProfileRowKind.Danger) null
-                    else Icons.Rounded.ChevronRight,
+                    trailing = when (row.kind) {
+                        ProfileRowKind.Web -> Icons.AutoMirrored.Rounded.OpenInNew
+                        ProfileRowKind.Danger -> null
+                        else -> Icons.Rounded.ChevronRight
+                    },
                     danger = row.kind == ProfileRowKind.Danger,
                     enabled = enabled,
                     onClick = { onClick(row) },

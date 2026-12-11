@@ -41,6 +41,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 @Composable
 fun RecipeDetailsScreen(
     recipeId: String,
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     onToggleComments: (recipeId: String) -> Unit,
     commentsOpen: Boolean = false,
@@ -49,8 +50,7 @@ fun RecipeDetailsScreen(
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onOpenMealPlan: (date: kotlinx.datetime.LocalDate) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
-    viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) },
-    modifier: Modifier = Modifier
+    viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) }
 ) {
     val state by viewModel.collectAsState()
     KeepScreenOnWhileCooking()
@@ -125,8 +125,8 @@ private fun Content(
     onOpenTimeline: (recipeId: String) -> Unit,
     onAddToMealPlan: () -> Unit,
     snackbarHostState: SnackbarHostState,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null
 ) {
     if (state.showDeleteConfirm) {
         ConfirmDeleteRecipeDialog(

@@ -77,12 +77,12 @@ internal fun ExpandedView(
     onEvent: (RecipeDetailsIntent) -> Unit,
     onToggleComments: (recipeId: String) -> Unit,
     commentsOpen: Boolean,
+    modifier: Modifier = Modifier,
     /** A side panel (comments or settings) shares the window, so the pane uses the phone's single-column sections. */
     narrow: Boolean = false,
     onStartCooking: (recipeId: String) -> Unit,
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
-    modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val recipe = state.recipe

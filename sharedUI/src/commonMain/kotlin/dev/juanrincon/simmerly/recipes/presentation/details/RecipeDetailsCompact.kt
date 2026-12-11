@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -327,6 +326,7 @@ internal fun CompactRecipeDetails(
     onEvent: (RecipeDetailsIntent) -> Unit,
     onNavigateBack: () -> Unit,
     onToggleComments: (recipeId: String) -> Unit,
+    modifier: Modifier = Modifier,
     onStartCooking: (recipeId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
@@ -335,7 +335,6 @@ internal fun CompactRecipeDetails(
     /** The comments extra pane is open beside the recipe: highlights the Comments action. */
     commentsOpen: Boolean = false,
     sharedTransitionScope: SharedTransitionScope? = null,
-    modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

@@ -39,7 +39,7 @@ class MealPlanNetworkClientTest {
             defaultRequest { contentType(ContentType.Application.Json) }
         })
 
-    private suspend fun HttpRequestData.bodyText() = (body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+    private fun HttpRequestData.bodyText() = (body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
 
     @Test
     fun getEntriesAsksForTheRangeIncludingWeekEntries() = runTest {
