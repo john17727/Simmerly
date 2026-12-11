@@ -51,7 +51,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
-import dev.juanrincon.simmerly.core.presentation.supportsHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.SectionHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SectionListItem
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
@@ -291,27 +290,29 @@ private fun SubPane(
         EditProfilePane(onBack = onBack)
         return
     }
-    val breadcrumb = if (section == null) {
-        stringResource(Res.string.profile)
-    } else {
-        section.title()
-    }
+    val breadcrumb = section?.title() ?: stringResource(Res.string.profile)
     // Offline recipes also brings its own: its saved list opens in this pane, under its own header.
     if (row == ProfileRow.OfflineRecipes) {
         OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
         return
     }
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
-    if (row == ProfileRow.Appearance) {
-        AppearanceContent()
-    } else if (row == ProfileRow.StartScreen) {
-        StartScreenContent()
-    } else if (row == ProfileRow.Amounts) {
-        AmountsContent()
-    } else if (row == ProfileRow.Reminders) {
-        RemindersContent()
-    } else {
-        ComingSoon(row, Modifier.fillMaxWidth().heightIn(min = 360.dp))
+    when (row) {
+        ProfileRow.Appearance -> {
+            AppearanceContent()
+        }
+        ProfileRow.StartScreen -> {
+            StartScreenContent()
+        }
+        ProfileRow.Amounts -> {
+            AmountsContent()
+        }
+        ProfileRow.Reminders -> {
+            RemindersContent()
+        }
+        else -> {
+            ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))
+        }
     }
 }
 

@@ -2,7 +2,6 @@ package dev.juanrincon.simmerly.profile.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -229,23 +228,40 @@ internal fun ProfileSubScreen(
     page: String? = null,
     onOpenPage: (String) -> Unit = {},
 ) {
-    if (row == ProfileRow.OfflineRecipes && page == OFFLINE_SAVED_PAGE) {
-        SavedRecipesScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.Appearance) {
-        AppearanceScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.EditProfile) {
-        EditProfileScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.StartScreen) {
-        StartScreenScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.Amounts) {
-        AmountsScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.Reminders) {
-        RemindersScreen(onBack = onBack, modifier = modifier)
-    } else if (row == ProfileRow.OfflineRecipes) {
-        OfflineRecipesScreen(onBack = onBack, onSeeAll = { onOpenPage(OFFLINE_SAVED_PAGE) }, modifier = modifier)
-    } else {
-        SubScreenScaffold(title = row.title(ProfileState()), onBack = onBack, modifier = modifier.fillMaxSize()) { padding ->
-            ComingSoon(row, Modifier.padding(padding).fillMaxSize().padding(16.dp))
+    when (row) {
+        ProfileRow.OfflineRecipes if page == OFFLINE_SAVED_PAGE -> {
+            SavedRecipesScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.Appearance -> {
+            AppearanceScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.EditProfile -> {
+            EditProfileScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.StartScreen -> {
+            StartScreenScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.Amounts -> {
+            AmountsScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.Reminders -> {
+            RemindersScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.OfflineRecipes -> {
+            OfflineRecipesScreen(
+                onBack = onBack,
+                onSeeAll = { onOpenPage(OFFLINE_SAVED_PAGE) },
+                modifier = modifier
+            )
+        }
+        else -> {
+            SubScreenScaffold(
+                title = row.title(ProfileState()),
+                onBack = onBack,
+                modifier = modifier.fillMaxSize()
+            ) { padding ->
+                ComingSoon(Modifier.padding(padding).fillMaxSize().padding(16.dp))
+            }
         }
     }
 }
@@ -257,7 +273,7 @@ private val DEFAULT_SECTION = ProfileSection.Device
 private const val OFFLINE_SAVED_PAGE = "saved"
 
 @Composable
-internal fun ComingSoon(row: ProfileRow, modifier: Modifier = Modifier) {
+internal fun ComingSoon(modifier: Modifier = Modifier) {
     OutlinedSurface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier,

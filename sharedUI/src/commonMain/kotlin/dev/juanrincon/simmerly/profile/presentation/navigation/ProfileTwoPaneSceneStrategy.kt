@@ -68,7 +68,7 @@ class ProfileTwoPaneSceneStrategy<T : Any>(private val twoPane: Boolean) : Scene
 
         override fun hashCode(): Int {
             var result = list.hashCode()
-            result = 31 * result + (detail?.hashCode() ?: 0)
+            result = 31 * result + detail.hashCode()
             result = 31 * result + previousEntries.hashCode()
             return result
         }
