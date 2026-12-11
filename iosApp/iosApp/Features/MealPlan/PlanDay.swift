@@ -22,6 +22,15 @@ enum PlanDay {
         Int(MealPlanIos.shared.isoDay(day: day))
     }
 
+    /// "2026-12-10" as an epoch day; nil when it isn't one.
+    static func epochDay(iso: String) -> Int? {
+        let parts = iso.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+        else { return nil }
+        return Int(date.timeIntervalSince1970 / 86_400)
+    }
+
     static func date(_ epochDay: Int) -> Date {
         Date(timeIntervalSince1970: Double(epochDay) * 86_400)
     }

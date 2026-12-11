@@ -1,6 +1,8 @@
 package dev.juanrincon.simmerly.reminders
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
@@ -9,11 +11,13 @@ import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.domain.PlannedRecipe
+import dev.juanrincon.simmerly.reminders.domain.ReminderKind
 import dev.juanrincon.simmerly.reminders.domain.ReminderPlanner
 import dev.juanrincon.simmerly.reminders.domain.totalMinutes
 import dev.juanrincon.simmerly.settings.domain.CookReminder
 import dev.juanrincon.simmerly.settings.domain.MealReminder
 import dev.juanrincon.simmerly.settings.domain.PlanReminder
+import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -163,5 +167,54 @@ class ReminderPlannerTest {
         assertThat(schedule.meal).isNull()
         assertThat(schedule.cook).isNull()
         assertThat(schedule.plan).isEqualTo(at(10, date = LocalDate(2026, 12, 13)))
+    }
+
+    @Test
+    fun `upcoming words a week of meal reminders and skips quiet days and today's past one`() {
+        val tomorrow = LocalDate(2026, 12, 11)
+        val entries = listOf(entry(1, "Sheet Pan Chicken", totalTime = "40 min", date = tomorrow))
+        val upcoming = ReminderPlanner.upcoming(
+            now = at(17), zone = zone,
+            reminders = ReminderSettings(meal = MealReminder(enabled = true, nudgeWhenEmpty = false)),
+            entries = entries, firstDay = DayOfWeek.MONDAY, formatTime = { it.toString() },
+        )
+        // Today's 16:00 has passed and the other days have nothing planned.
+        assertThat(upcoming.map { it.id }).containsExactly(ReminderPlanner.idFor(ReminderKind.Meal, tomorrow))
+        assertThat(upcoming.single().at).isEqualTo(at(16, date = tomorrow))
+        assertThat(upcoming.single().content.title).isEqualTo("Tonight: Sheet Pan Chicken")
+
+        val nudging = ReminderPlanner.upcoming(
+            now = at(9), zone = zone,
+            reminders = ReminderSettings(meal = MealReminder(enabled = true, nudgeWhenEmpty = true)),
+            entries = emptyList(), firstDay = DayOfWeek.MONDAY, formatTime = { it.toString() },
+        )
+        assertThat(nudging.size).isEqualTo(8)
+    }
+
+    @Test
+    fun `upcoming words cooking nudges and the next plan reminder, in time order`() {
+        val entries = listOf(entry(1, "Sheet Pan Chicken", totalTime = "40 min"))
+        val upcoming = ReminderPlanner.upcoming(
+            now = at(9), zone = zone,
+            reminders = ReminderSettings(
+                cook = CookReminder(enabled = true, readyBy = LocalTime(18, 30)),
+                plan = PlanReminder(enabled = true, day = DayOfWeek.SUNDAY, time = LocalTime(10, 0)),
+            ),
+            entries = entries, firstDay = DayOfWeek.MONDAY, formatTime = { "6:30 PM" },
+        )
+        assertThat(upcoming.map { it.at }).containsExactly(at(17, 50), at(10, date = LocalDate(2026, 12, 13)))
+        assertThat(upcoming[0].content.body)
+            .isEqualTo("Sheet Pan Chicken takes 40 min. Start now to eat by 6:30 PM.")
+        assertThat(upcoming[1].content.title).isEqualTo("Plan next week")
+    }
+
+    @Test
+    fun `upcoming is empty with every reminder off`() {
+        val upcoming = ReminderPlanner.upcoming(
+            now = at(9), zone = zone, reminders = ReminderSettings(),
+            entries = listOf(entry(1, "Soup", totalTime = "1 hr")),
+            firstDay = DayOfWeek.MONDAY, formatTime = { it.toString() },
+        )
+        assertThat(upcoming).isEmpty()
     }
 }

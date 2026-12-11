@@ -66,8 +66,8 @@ private enum PlanSheet: Identifiable {
 struct MealPlanRoot: View {
     @State private var model = MealPlanModel()
     @State private var sheet: PlanSheet?
-    /// Epoch day the shell asked to show ("View plan" on a recipe); consumed once.
-    let request: Int?
+    /// The day the shell asked to show ("View plan" on a recipe, a reminder); consumed once.
+    let request: MealPlanRequest?
     let onRequestHandled: () -> Void
     let onOpenRecipe: (String) -> Void
     let onOpenShoppingList: (String) -> Void
@@ -87,9 +87,10 @@ struct MealPlanRoot: View {
         )
         .snackbar($model.snackbar)
         .task { await model.activate() }
-        .onChange(of: request, initial: true) { _, day in
-            guard let day else { return }
-            model.send(MealPlanIntentSelectDate(date: PlanDay.kotlin(day)))
+        .onChange(of: request, initial: true) { _, request in
+            guard let request else { return }
+            model.send(MealPlanIntentSelectDate(date: PlanDay.kotlin(request.day)))
+            sheet = request.openCart ? .cart(day: request.day, scope: .day, entryId: nil) : nil
             onRequestHandled()
         }
         .sheet(item: $sheet) { sheet in

@@ -84,8 +84,8 @@ private struct MainTabs: View {
     /// A list the Shopping List tab should open, set by a cross-tab request such as the "View
     /// list" snackbar action on recipe details. Mirrors `pendingRequest` in AppContent.kt.
     @State private var pendingShoppingListId: String?
-    /// A day (epoch day) the Meal Plan tab should show, set by the "View plan" snackbar action.
-    @State private var pendingMealPlanDay: Int?
+    /// A day the Meal Plan tab should show, set by the "View plan" snackbar action or a reminder.
+    @State private var pendingMealPlanDay: MealPlanRequest?
     /// A recipe the Recipes tab should open; only the start screen sends one today.
     @State private var pendingRecipeId: String?
 
@@ -95,7 +95,7 @@ private struct MainTabs: View {
         var tab = AppTab.recipes
         var recipe: String?
         var list: String?
-        var day: Int?
+        var day: MealPlanRequest?
         switch onEnum(of: start) {
         case .recipes: tab = .recipes
         case .recipe(let destination):
@@ -103,7 +103,7 @@ private struct MainTabs: View {
             recipe = destination.recipeId
         case .mealPlan(let destination):
             tab = .mealPlan
-            day = PlanDay.epochDay(destination.date)
+            day = MealPlanRequest(day: PlanDay.epochDay(destination.date))
         case .shoppingLists: tab = .shoppingList
         case .shoppingList(let destination):
             tab = .shoppingList
@@ -169,6 +169,19 @@ private struct MainTabs: View {
         }
         .task { await model.activate() }
         .onChange(of: selectedTab, initial: true) { _, tab in startModel.tabChanged(tab) }
+        // A reminder tapped, also one that launched the app: wins over the start screen.
+        .onChange(of: NotificationRoutes.shared.pending, initial: true) { _, route in
+            guard let route else { return }
+            NotificationRoutes.shared.pending = nil
+            switch route {
+            case .mealPlan(let day, let openCart):
+                pendingMealPlanDay = MealPlanRequest(day: day, openCart: openCart)
+                selectedTab = .mealPlan
+            case .recipe(let recipeId):
+                pendingRecipeId = recipeId
+                selectedTab = .recipes
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { startModel.backgrounded() }
         }
@@ -180,7 +193,7 @@ private struct MainTabs: View {
     }
 
     private func openMealPlan(_ day: Int) {
-        pendingMealPlanDay = day
+        pendingMealPlanDay = MealPlanRequest(day: day)
         selectedTab = .mealPlan
     }
 

@@ -6,6 +6,7 @@ import dev.juanrincon.simmerly.recipes.domain.parseDurations
 import dev.juanrincon.simmerly.settings.domain.CookReminder
 import dev.juanrincon.simmerly.settings.domain.MealReminder
 import dev.juanrincon.simmerly.settings.domain.PlanReminder
+import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -126,6 +127,49 @@ object ReminderPlanner {
         cook = if (cook.enabled) nextCook(now, zone, cook, entries)?.fireAt else null,
         plan = if (plan.enabled) nextWeekly(now, zone, plan.day, plan.time) else null,
     )
+
+    /**
+     * Every notification due after [now] through the horizon, worded from [entries] as they stand,
+     * for platforms that schedule them ahead ([ReminderAlarms.wordsAhead]): each day's meal
+     * reminder (quiet empty days left out), each timed dinner's cooking nudge, and the next "Plan
+     * next week". Only the next weekly one, since the plan it counts isn't saved further out.
+     */
+    fun upcoming(
+        now: Instant,
+        zone: TimeZone,
+        reminders: ReminderSettings,
+        entries: List<MealPlanEntry>,
+        firstDay: DayOfWeek,
+        formatTime: (LocalTime) -> String,
+    ): List<WordedReminder> {
+        val today = now.toLocalDateTime(zone).date
+        val days = (0 until REMINDER_HORIZON_DAYS).map { today.plus(it, DateTimeUnit.DAY) }
+        val meal = reminders.meal.takeIf { it.enabled }?.let { reminder ->
+            days.mapNotNull { day ->
+                val at = day.atTime(reminder.time).toInstant(zone)
+                if (at <= now) return@mapNotNull null
+                mealContent(day, reminder, entries)?.let { WordedReminder(idFor(ReminderKind.Meal, day), at, it) }
+            }
+        }.orEmpty()
+        val cook = reminders.cook.takeIf { it.enabled }?.let { reminder ->
+            days.mapNotNull { day ->
+                cookFor(day, zone, reminder.readyBy, entries)
+                    ?.takeIf { it.fireAt > now }
+                    ?.let { WordedReminder(idFor(ReminderKind.Cook, day), it.fireAt, cookContent(it, formatTime(reminder.readyBy))) }
+            }
+        }.orEmpty()
+        val plan = reminders.plan.takeIf { it.enabled }?.let { reminder ->
+            val at = nextWeekly(now, zone, reminder.day, reminder.time)
+            val day = at.toLocalDateTime(zone).date
+            WordedReminder(idFor(ReminderKind.Plan, day), at, planContent(day, firstDay, entries))
+        }
+        return (meal + cook + listOfNotNull(plan)).sortedBy { it.at }
+    }
+
+    /** `reminder.meal.2026-12-10`: one per kind and day, so scheduling again replaces it. */
+    fun idFor(kind: ReminderKind, date: LocalDate): String = "$ID_PREFIX${kind.name.lowercase()}.$date"
+
+    const val ID_PREFIX = "reminder."
 
     /**
      * "What's for dinner" for [date]. Null when nothing's planned and [MealReminder.nudgeWhenEmpty]
