@@ -214,6 +214,8 @@ struct ProfileSubScreen: View {
             AppearanceRoot()
         case .amounts:
             AmountsRoot()
+        case .startScreen:
+            StartScreenRoot()
         default:
             ComingSoonView()
                 .navigationTitle(row.title(state))

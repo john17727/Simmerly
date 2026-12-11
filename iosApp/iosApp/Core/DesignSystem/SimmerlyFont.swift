@@ -4,7 +4,7 @@ import SwiftUI
 /// everything else uses the DM Sans variable font (weight comes from `.fontWeight`/`.weight`,
 /// which CoreText interpolates against the font's `wght` axis).
 enum SimmerlyFont {
-    private static let displayFamily = "DM Serif Display"
+    static let displayFamily = "DM Serif Display"
     private static let sansFamily = "DM Sans 9pt"
 
     static let displayLarge = Font.custom(displayFamily, size: 57)
