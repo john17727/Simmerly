@@ -26,9 +26,8 @@ import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanViewModel(
     private val repository: MealPlanRepository,
     clock: Clock = Clock.System,
@@ -95,10 +94,8 @@ class MealPlanViewModel(
                 repository.observe(start, start.plusDays(MONTH_GRID_DAYS - 1))
             }
             .collect { result ->
-                var failed = false
                 result.fold(
                     ifLeft = {
-                        failed = true
                         val hasData = state.entries.isNotEmpty()
                         reduce {
                             state.copy(

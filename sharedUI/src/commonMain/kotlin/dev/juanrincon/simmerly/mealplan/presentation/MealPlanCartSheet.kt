@@ -1,7 +1,6 @@
 package dev.juanrincon.simmerly.mealplan.presentation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,23 +16,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddShoppingCart
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.ShoppingCart
-import androidx.compose.material.icons.rounded.StickyNote2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +46,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.UiText
-import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.formatAmount
@@ -64,7 +56,6 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartState
-import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
@@ -112,7 +103,6 @@ fun MealPlanCartPane(
     )
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun MealPlanCartContent(
     state: MealPlanCartState,
@@ -196,7 +186,7 @@ internal fun MealPlanCartContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
-                    Icon(Icons.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+                    Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                     Column {
                         Text(note.title, style = MaterialTheme.typography.bodyMedium)
                         Text("Note, nothing to buy", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
@@ -385,7 +375,7 @@ private fun EntryRow(c: CartEntry, onToggle: () -> Unit) {
             )
             val whenText = if (c.unscheduled) "any day, not scheduled yet" else c.entry.date.shortDayLabel()
             Text(
-                "${c.entry.type.label()} · ${whenText} · ${servingsLabel(c.entry.servings ?: 1.0)}",
+                "${c.entry.type.label()} · $whenText · ${servingsLabel(c.entry.servings ?: 1.0)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,
