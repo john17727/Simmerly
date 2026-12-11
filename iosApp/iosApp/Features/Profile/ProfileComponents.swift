@@ -244,12 +244,12 @@ struct AccountActions: View {
     var body: some View {
         HStack(spacing: 8) {
             Button(action: onEdit) {
-                Label("Edit profile", systemImage: "pencil").frame(maxWidth: .infinity)
+                label(String(localized: "Edit profile"), icon: "pencil")
             }
             .buttonStyle(.bordered)
             if showInvite {
                 Button(action: onInvite) {
-                    Label("Invite someone", systemImage: "person.badge.plus").frame(maxWidth: .infinity)
+                    label(String(localized: "Invite someone"), icon: "person.badge.plus")
                 }
                 .buttonStyle(.borderedProminent)
             }
@@ -259,6 +259,19 @@ struct AccountActions: View {
         .lineLimit(1)
         .disabled(!enabled)
         .opacity(enabled ? 1 : disabledOpacity)
+    }
+
+    /// The same box for both icons and the same content height, so the two buttons match: a
+    /// bordered button sizes itself around its label, and person.badge.plus is taller than pencil.
+    private func label(_ title: String, icon: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(.system(size: 15, weight: .medium))
+                .frame(width: 20, height: 20)
+            Text(title)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 22)
     }
 }
 
