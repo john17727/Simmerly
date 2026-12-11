@@ -10,6 +10,8 @@ struct ProfileTabView: View {
     @State private var model = ProfileModel()
     @State private var path: [ProfileRow] = []
     @State private var selectedSection: ProfileSection? = .device
+    /// Invite opens over the profile, as a sheet, rather than being pushed like the other rows.
+    @State private var showInvite = false
 
     var body: some View {
         Group {
@@ -23,6 +25,10 @@ struct ProfileTabView: View {
         .onChange(of: model.rowToOpen) { _, row in
             guard let row else { return }
             model.rowToOpen = nil
+            if row == .invite {
+                showInvite = true
+                return
+            }
             // Replace whatever is open rather than stacking on it.
             path = [row]
             if row != .editProfile && row != .invite { selectedSection = row.section }
@@ -31,6 +37,10 @@ struct ProfileTabView: View {
             guard let webPath else { return }
             model.webToOpen = nil
             if let url = model.webURL(for: webPath) { openURL(url) }
+        }
+        // A new model each time it's presented, so every opening starts over at setup.
+        .sheet(isPresented: $showInvite) {
+            InviteRoot(onClose: { showInvite = false })
         }
         .alert(
             "Sign out?",

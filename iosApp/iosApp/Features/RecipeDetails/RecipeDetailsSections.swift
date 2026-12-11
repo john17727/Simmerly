@@ -80,20 +80,24 @@ struct StepperPill: View {
     let label: String
     var showButtons = true
     var canDecrease = true
+    var canIncrease = true
+    var decreaseLabel = String(localized: "Fewer servings")
+    var increaseLabel = String(localized: "More servings")
+    var labelMinWidth: CGFloat = 76
     let onDecrease: () -> Void
     let onIncrease: () -> Void
 
     var body: some View {
         HStack(spacing: 2) {
             if showButtons {
-                button("minus", "Fewer servings", enabled: canDecrease, action: onDecrease)
+                button("minus", decreaseLabel, enabled: canDecrease, action: onDecrease)
             }
             Text(label)
                 .font(SimmerlyFont.labelLarge.weight(.semibold))
-                .frame(minWidth: showButtons ? 76 : 0)
+                .frame(minWidth: showButtons ? labelMinWidth : 0)
                 .padding(.horizontal, showButtons ? 0 : 12)
             if showButtons {
-                button("plus", "More servings", enabled: true, action: onIncrease)
+                button("plus", increaseLabel, enabled: canIncrease, action: onIncrease)
             }
         }
         .padding(2)
