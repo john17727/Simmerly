@@ -1,9 +1,6 @@
 package dev.juanrincon.simmerly.navigation.app
 
 import androidx.navigation3.runtime.NavKey
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 
 /**
  * Moves around the app by changing [state], after the official multiple-back-stacks recipe.
@@ -11,14 +8,8 @@ import kotlinx.coroutines.flow.asSharedFlow
  */
 class Navigator(private val state: NavigationState) {
 
-    private val reselected = MutableSharedFlow<TopLevelRoute>(extraBufferCapacity = 1)
-
-    /** A tab tapped while already showing, e.g. to scroll it back to the top. */
-    val reselectEvents: SharedFlow<TopLevelRoute> = reselected.asSharedFlow()
-
     /** Shows [route], as it was left. */
     fun selectTab(route: TopLevelRoute) {
-        if (route == state.topLevelRoute) reselected.tryEmit(route)
         state.topLevelRoute = route
     }
 
