@@ -1,24 +1,5 @@
 package app.tracktion.core.domain.util
 
-//sealed interface DataError : Error {
-//    enum class NetworkError : DataError {
-//        REQUEST_TIMEOUT,
-//        BAD_REQUEST,
-//        UNAUTHORIZED,
-//        CONFLICT,
-//        TOO_MANY_REQUESTS,
-//        NO_INTERNET,
-//        PAYLOAD_TOO_LARGE,
-//        SERVER_ERROR,
-//        SERIALIZATION,
-//        UNKNOWN;
-//    }
-//
-//    enum class LocalError : DataError {
-//        DISK_FULL
-//    }
-//}
-
 sealed interface DataError : Error {
     sealed interface NetworkError<out E> : DataError {
         data object RequestTimeout : NetworkError<Nothing>
@@ -32,9 +13,5 @@ sealed interface DataError : Error {
         data object ServerError : NetworkError<Nothing>
         data object Serialization : NetworkError<Nothing>
         data object Unknown : NetworkError<Nothing>
-    }
-
-    enum class LocalError : DataError {
-        DISK_FULL
     }
 }

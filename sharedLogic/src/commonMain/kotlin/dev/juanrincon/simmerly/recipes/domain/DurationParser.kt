@@ -25,9 +25,6 @@ data class ParsedDuration(
      * internal encoding, not a millisecond count), so Swift can't do arithmetic on [duration]
      * directly — this is the number it actually wants. */
     val durationMillis: Long get() = duration.inWholeMilliseconds
-
-    /** [upperBound] in milliseconds — see [durationMillis] for why this exists. */
-    val upperBoundMillis: Long? get() = upperBound?.inWholeMilliseconds
 }
 
 private val DURATION_REGEX = Regex(

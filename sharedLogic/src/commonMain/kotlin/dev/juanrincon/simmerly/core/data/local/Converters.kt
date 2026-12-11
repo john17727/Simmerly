@@ -15,14 +15,4 @@ class Converters {
         // Converts the String from the database back into our Instant
         return value?.let { Instant.parse(it) }
     }
-
-    @ColumnTypeConverter
-    fun fromStringList(list: List<String>): String {
-        return list.joinToString(",") // Simple, but brittle. Using JSON is better.
-    }
-
-    @ColumnTypeConverter
-    fun toStringList(data: String): List<String> {
-        return data.split(",")
-    }
 }

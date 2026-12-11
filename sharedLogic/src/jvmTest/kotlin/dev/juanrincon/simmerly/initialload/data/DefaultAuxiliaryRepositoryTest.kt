@@ -69,7 +69,6 @@ class DefaultAuxiliaryRepositoryTest {
             tagDao = db.tagDao(),
             categoryDao = db.categoryDao(),
             toolDao = db.toolDao(),
-            foodDao = db.foodDao(),
             unitDao = db.unitDao(),
             freshness = freshness,
         )

@@ -8,13 +8,3 @@ inline fun Modifier.ifTrue(condition: Boolean, builder: Modifier.() -> Modifier)
     } else {
         this
     }
-
-inline fun Modifier.ifElse(
-    condition: Boolean,
-    ifTrue: Modifier.() -> Modifier,
-    ifFalse: Modifier.() -> Modifier
-): Modifier = if (condition) {
-    ifTrue(this)
-} else {
-    ifFalse(this)
-}
