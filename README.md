@@ -1,3 +1,6 @@
+<!-- GitHub drops style attributes, so align is the only way to center here, and the images are
+     drawn smaller than their files on purpose, to stay sharp on high-density screens. -->
+<!--suppress HtmlDeprecatedAttribute, CheckImageSize -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo/simmerly_logo_text_white.png">
@@ -6,11 +9,13 @@
   </picture>
 </p>
 
+<!--suppress HtmlDeprecatedAttribute, CheckImageSize -->
 <p align="center">
   <b>Your self-hosted recipe nook.</b><br/>
   A free and open source client for <a href="https://mealie.io/">Mealie</a> on Android, iOS and desktop.
 </p>
 
+<!--suppress HtmlDeprecatedAttribute, CheckImageSize -->
 <p align="center">
   <a href="http://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License"></a>
   <a href="https://www.jetbrains.com/kotlin-multiplatform/"><img src="https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin" alt="Kotlin Multiplatform"></a>
@@ -18,6 +23,7 @@
   <a href="https://developer.apple.com/xcode/swiftui/"><img src="https://img.shields.io/badge/SwiftUI-iOS-F05138?logo=swift&logoColor=white" alt="SwiftUI"></a>
 </p>
 
+<!--suppress HtmlDeprecatedAttribute, CheckImageSize -->
 <p align="center">
   <img src="docs/media/screenshots/welcome.png" width="160" alt="Welcome screen">
   <img src="docs/media/screenshots/recipes.png" width="160" alt="Recipes">
@@ -82,14 +88,14 @@ For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xc
 
 ## Project structure
 
-| Module             | What's inside                                                                     |
-|--------------------|-----------------------------------------------------------------------------------|
-| `sharedLogic`      | Kotlin Multiplatform data and domain layers, Mealie API client, Room database and Orbit MVI ViewModels, shared by every platform |
-| `sharedUI`         | Compose Multiplatform screens for Android and desktop                             |
-| `androidApp`       | Android entry point                                                               |
-| `desktopApp`       | Desktop entry point and installers                                                |
-| `iosApp`           | Native SwiftUI app that drives the `sharedLogic` ViewModels                        |
-| `baselineprofile`  | Android baseline profile generator for faster startup                             |
+| Module            | What's inside                                                                                                                    |
+|-------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| `sharedLogic`     | Kotlin Multiplatform data and domain layers, Mealie API client, Room database and Orbit MVI ViewModels, shared by every platform |
+| `sharedUI`        | Compose Multiplatform screens for Android and desktop                                                                            |
+| `androidApp`      | Android entry point                                                                                                              |
+| `desktopApp`      | Desktop entry point and installers                                                                                               |
+| `iosApp`          | Native SwiftUI app that drives the `sharedLogic` ViewModels                                                                      |
+| `baselineprofile` | Android baseline profile generator for faster startup                                                                            |
 
 ## Tech stack
 
