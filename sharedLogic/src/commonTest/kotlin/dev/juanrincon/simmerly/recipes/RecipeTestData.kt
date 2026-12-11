@@ -12,7 +12,6 @@ import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 fun anInstruction(
     id: String = "instruction-1",
@@ -94,7 +93,6 @@ fun anIngredientUi(
     note = null
 )
 
-@OptIn(ExperimentalTime::class)
 fun aRecipeDetail(
     id: String = "test-recipe",
     servings: Double = 4.0,
@@ -147,7 +145,6 @@ fun aRecipeDetail(
     comments = emptyList()
 )
 
-@OptIn(ExperimentalTime::class)
 fun aComment(
     id: String = "comment-1",
     text: String = "Hello",

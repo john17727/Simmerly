@@ -19,9 +19,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTag
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class DomainMappersTest {
 
     // region RecipeEntity.toDomain

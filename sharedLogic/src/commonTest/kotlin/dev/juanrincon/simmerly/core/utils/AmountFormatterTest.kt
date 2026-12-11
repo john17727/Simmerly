@@ -58,7 +58,7 @@ class AmountFormatterTest {
     }
 
     @Test
-    fun `short units use the abbreviation, falling back to the name`() {
+    fun `short units use the abbreviation and fall back to the name`() {
         assertThat(formatAmount(2.0, tbsp, fractions, scaled = false)).isEqualTo("2 tbsp")
         assertThat(formatAmount(2.0, tbsp.copy(pluralAbbreviation = "tbsps"), fractions, false)).isEqualTo("2 tbsps")
         assertThat(formatAmount(2.0, tbsp.copy(abbreviation = ""), fractions, false)).isEqualTo("2 tablespoons")

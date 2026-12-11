@@ -14,9 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class TimelineViewModel(
     private val recipeId: String,
     private val repository: TimelineRepository,

@@ -32,10 +32,8 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.TagDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.ToolDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UnitDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UserDto
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun RecipeSummaryDto.toEntity() = RecipeEntity(
     id = id,
     userId = userId,

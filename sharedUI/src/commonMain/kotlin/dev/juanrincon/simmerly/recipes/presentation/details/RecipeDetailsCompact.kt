@@ -2,14 +2,11 @@ package dev.juanrincon.simmerly.recipes.presentation.details
 
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.DropdownMenuItem
@@ -32,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -51,15 +47,12 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material3.AppBarRow
 import androidx.compose.material3.AppBarRowScope
 import androidx.compose.material3.BottomAppBar
-import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -134,7 +127,6 @@ import kotlinx.coroutines.launch
  * ordered by how often they are likely to be used, most used first. The overflow rows are drawn
  * by [actionItem] to match the design: leading icon, groups split by dividers.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 internal fun recipeActions(
     state: RecipeDetailsState,
     onEvent: (RecipeDetailsIntent) -> Unit,
@@ -180,7 +172,7 @@ internal fun recipeActions(
     )
     actionItem(
         onClick = { onOpenTimeline(state.recipe.id) },
-        icon = Icons.Outlined.Article,
+        icon = Icons.AutoMirrored.Outlined.Article,
         label = "Timeline",
         enabled = !state.loading,
     )
@@ -240,7 +232,7 @@ internal fun recipeActions(
  * can't draw (it is text only). [dividerBefore] starts a new group in the menu, [highlighted]
  * tints the row with the primary container and [destructive] uses the error color.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 private fun AppBarRowScope.actionItem(
     onClick: () -> Unit,
     icon: ImageVector,
@@ -328,13 +320,13 @@ private const val NARROW_TOP_BAR_MAX_ITEMS = 4
 /** Most items the medium top bar shows before overflowing: five icons plus the overflow button (maxItemCount counts the overflow button). */
 internal const val TOP_BAR_MAX_ITEMS = 6
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CompactRecipeDetails(
     state: RecipeDetailsState,
     onEvent: (RecipeDetailsIntent) -> Unit,
     onNavigateBack: () -> Unit,
     onToggleComments: (recipeId: String) -> Unit,
+    modifier: Modifier = Modifier,
     onStartCooking: (recipeId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
@@ -343,7 +335,6 @@ internal fun CompactRecipeDetails(
     /** The comments extra pane is open beside the recipe: highlights the Comments action. */
     commentsOpen: Boolean = false,
     sharedTransitionScope: SharedTransitionScope? = null,
-    modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -483,7 +474,6 @@ internal fun CompactRecipeDetails(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun CompactContent(
     state: RecipeDetailsState,
@@ -733,7 +723,6 @@ private fun CompactContent(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun RecipeHero(
     state: RecipeDetailsState,

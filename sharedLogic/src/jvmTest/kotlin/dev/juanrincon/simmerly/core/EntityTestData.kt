@@ -8,10 +8,8 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
 import dev.juanrincon.simmerly.recipes.data.local.recent.RecentSearchQueryEntity
 import dev.juanrincon.simmerly.recipes.data.local.recent.RecentlyViewedEntity
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun aRecipeEntity(
     id: String = "recipe-1",
     name: String = "Test Recipe",
@@ -43,7 +41,6 @@ fun aRecipeEntity(
     settings = SettingsEntity.empty()
 )
 
-@OptIn(ExperimentalTime::class)
 fun aCommentEntity(
     id: String = "comment-1",
     recipeId: String = "recipe-1",

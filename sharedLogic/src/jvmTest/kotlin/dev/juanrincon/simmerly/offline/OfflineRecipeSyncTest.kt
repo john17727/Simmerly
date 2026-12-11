@@ -19,7 +19,6 @@ import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.offline.data.DeviceFullException
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.offline.data.OfflineRecipeSync
-import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeEntity
 import dev.juanrincon.simmerly.offline.domain.OfflineRecipeStatus
 import dev.juanrincon.simmerly.offline.domain.OfflineSource
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncState

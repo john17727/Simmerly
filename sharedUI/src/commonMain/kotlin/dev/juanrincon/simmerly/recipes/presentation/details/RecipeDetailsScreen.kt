@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +25,6 @@ import dev.juanrincon.simmerly.mealplan.presentation.label
 import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
@@ -43,6 +41,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
 @Composable
 fun RecipeDetailsScreen(
     recipeId: String,
+    modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
     onToggleComments: (recipeId: String) -> Unit,
     commentsOpen: Boolean = false,
@@ -51,8 +50,7 @@ fun RecipeDetailsScreen(
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onOpenMealPlan: (date: kotlinx.datetime.LocalDate) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
-    viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) },
-    modifier: Modifier = Modifier
+    viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) }
 ) {
     val state by viewModel.collectAsState()
     KeepScreenOnWhileCooking()
@@ -116,7 +114,6 @@ fun RecipeDetailsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
     state: RecipeDetailsState,
@@ -128,8 +125,8 @@ private fun Content(
     onOpenTimeline: (recipeId: String) -> Unit,
     onAddToMealPlan: () -> Unit,
     snackbarHostState: SnackbarHostState,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null
 ) {
     if (state.showDeleteConfirm) {
         ConfirmDeleteRecipeDialog(

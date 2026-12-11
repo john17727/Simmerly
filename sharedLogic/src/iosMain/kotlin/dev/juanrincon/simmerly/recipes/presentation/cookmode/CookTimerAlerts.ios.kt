@@ -1,14 +1,12 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
-import kotlinx.cinterop.ExperimentalForeignApi
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 actual fun defaultCookTimerAlerts(): CookTimerAlerts = IosCookTimerAlerts()
 
@@ -22,7 +20,6 @@ actual fun defaultCookTimerAlerts(): CookTimerAlerts = IosCookTimerAlerts()
  * The request identifier is always the timer's own id, so re-scheduling (e.g. on resume after a
  * pause) replaces any pending request for that timer rather than stacking a second one.
  */
-@OptIn(ExperimentalForeignApi::class, ExperimentalTime::class)
 class IosCookTimerAlerts : CookTimerAlerts {
 
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()

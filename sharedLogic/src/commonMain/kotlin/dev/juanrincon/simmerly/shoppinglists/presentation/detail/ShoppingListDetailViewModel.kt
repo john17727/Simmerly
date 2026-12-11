@@ -12,7 +12,6 @@ import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingFood
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingUnit
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemEditorUi
-import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemGrouping
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.DetailDialog
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailSideEffect
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.map
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How long the food search waits after the last keystroke before querying the server. */
 private const val FOOD_SEARCH_DEBOUNCE_MS = 300L
@@ -274,7 +274,7 @@ class ShoppingListDetailViewModel(
     private fun searchAddSuggestions(text: String) {
         addSearch?.cancel()
         addSearch = intent {
-            delay(ADD_SEARCH_DEBOUNCE_MS)
+            delay(ADD_SEARCH_DEBOUNCE_MS.milliseconds)
             val query = addItemQuery(text, loadUnits())
             if (query.term.isBlank()) {
                 addResults = emptyList()
@@ -402,7 +402,7 @@ class ShoppingListDetailViewModel(
                 reduce { state.copy(foodSuggestions = emptyList()) }
                 return@intent
             }
-            delay(FOOD_SEARCH_DEBOUNCE_MS)
+            delay(FOOD_SEARCH_DEBOUNCE_MS.milliseconds)
             repository.searchFoods(query.trim()).onRight { foods ->
                 foodResults = foods
                 reduce { state.copy(foodSuggestions = foods.map { it.toOptionUi() }) }

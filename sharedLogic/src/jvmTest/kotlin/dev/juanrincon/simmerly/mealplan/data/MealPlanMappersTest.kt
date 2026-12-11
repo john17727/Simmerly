@@ -23,7 +23,7 @@ class MealPlanMappersTest {
 
         assertThat(entry.date).isEqualTo(LocalDate(2026, 11, 26))
         assertThat(entry.recipe!!.name).isEqualTo("Carbonara")
-        assertThat(entry.recipe!!.image).isEqualTo("https://m.example/api/media/recipes/r1/images/min-original.webp")
+        assertThat(entry.recipe.image).isEqualTo("https://m.example/api/media/recipes/r1/images/min-original.webp")
         assertThat(entry.servings).isEqualTo(6.0)
         assertThat(entry.isWholeWeek).isEqualTo(false)
     }

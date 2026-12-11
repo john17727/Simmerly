@@ -2,9 +2,7 @@ package dev.juanrincon.simmerly.timeline.presentation
 
 import dev.juanrincon.simmerly.timeline.domain.TimelineEvent
 import dev.juanrincon.simmerly.timeline.presentation.models.TimelineEventUi
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 fun TimelineEvent.toUi(): TimelineEventUi = TimelineEventUi(
     id = id,
     type = type,

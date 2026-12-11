@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -73,7 +72,6 @@ import kotlin.time.Duration.Companion.seconds
  * scroll wheels are a touch idiom that is miserable with a mouse, so the duration is typed or
  * stepped here instead.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DesktopNewTimerDialog(
     draft: NewTimerDraft,

@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Contrast
@@ -29,16 +28,14 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,8 +46,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,7 +54,6 @@ import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.settings.domain.AccentColor
-import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import dev.juanrincon.simmerly.theme.LocalRecipeTextScale
@@ -84,8 +78,8 @@ fun AppearanceScreen(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         AppearanceContent(
-            viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()),
+            viewModel
         )
     }
 }
@@ -93,8 +87,8 @@ fun AppearanceScreen(
 /** The Appearance settings without a header, so the two-pane layout can supply its own. */
 @Composable
 fun AppearanceContent(
-    viewModel: AppearanceViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: AppearanceViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
     val darkNow = when (settings.themeMode) {
@@ -193,7 +187,6 @@ private fun GroupLabel(title: String, content: @Composable () -> Unit) {
 }
 
 /** Light, dark and system as a connected button group; the checked button rounds fully. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val haptics = rememberAppHaptics()
@@ -271,11 +264,16 @@ private fun TextSizeSlider(selected: RecipeTextSize, onSelect: (RecipeTextSize) 
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("A", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Slider(
+            val sliderState = rememberSliderState(
                 value = selected.ordinal.toFloat(),
-                onValueChange = { onSelect(sizes[it.toInt().coerceIn(0, sizes.lastIndex)]) },
-                valueRange = 0f..sizes.lastIndex.toFloat(),
                 steps = sizes.size - 2,
+                trackRange = 0f..sizes.lastIndex.toFloat(),
+            )
+            // The setting is the source of truth; keep the thumb on it when it changes elsewhere.
+            sliderState.value = selected.ordinal.toFloat()
+            Slider(
+                state = sliderState,
+                onValueChange = { onSelect(sizes[it.toInt().coerceIn(0, sizes.lastIndex)]) },
                 modifier = Modifier.weight(1f),
             )
             Text("A", fontSize = 22.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

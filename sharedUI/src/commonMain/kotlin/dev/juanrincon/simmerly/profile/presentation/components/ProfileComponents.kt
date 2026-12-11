@@ -29,8 +29,8 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Handyman
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Sell
@@ -47,7 +47,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -155,7 +154,7 @@ fun AccountActions(
 @Composable
 fun StatTiles(stats: ProfileStats, modifier: Modifier = Modifier) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
-        StatTile(Icons.Rounded.MenuBook, stats.recipes, stringResource(Res.string.profile_stat_recipes), Modifier.weight(1f))
+        StatTile(Icons.AutoMirrored.Rounded.MenuBook, stats.recipes, stringResource(Res.string.profile_stat_recipes), Modifier.weight(1f))
         StatTile(Icons.Rounded.Category, stats.categories, stringResource(Res.string.profile_stat_categories), Modifier.weight(1f))
         StatTile(Icons.Rounded.Sell, stats.tags, stringResource(Res.string.profile_stat_tags), Modifier.weight(1f))
         StatTile(Icons.Rounded.Handyman, stats.tools, stringResource(Res.string.profile_stat_tools), Modifier.weight(1f))
@@ -226,9 +225,11 @@ fun SettingsRows(
                         state.server?.latestVersion?.trimStart('v')
                             ?.let { stringResource(Res.string.profile_update_badge, it) }
                     } else null,
-                    trailing = if (row.kind == ProfileRowKind.Web) Icons.Rounded.OpenInNew
-                    else if (row.kind == ProfileRowKind.Danger) null
-                    else Icons.Rounded.ChevronRight,
+                    trailing = when (row.kind) {
+                        ProfileRowKind.Web -> Icons.AutoMirrored.Rounded.OpenInNew
+                        ProfileRowKind.Danger -> null
+                        else -> Icons.Rounded.ChevronRight
+                    },
                     danger = row.kind == ProfileRowKind.Danger,
                     enabled = enabled,
                     onClick = { onClick(row) },
@@ -286,7 +287,7 @@ fun LinkRow(
             Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (trailing != null) {
-            Icon(trailing, null, Modifier.size(if (trailing == Icons.Rounded.OpenInNew) 20.dp else 24.dp),
+            Icon(trailing, null, Modifier.size(if (trailing == Icons.AutoMirrored.Rounded.OpenInNew) 20.dp else 24.dp),
                 tint = MaterialTheme.colorScheme.outline)
         }
     }
@@ -513,7 +514,7 @@ fun UpdateBanner(
                 Button(onClick = onWhatsNew) {
                     Text(stringResource(Res.string.profile_update_whats_new))
                     Spacer(Modifier.width(8.dp))
-                    Icon(Icons.Rounded.OpenInNew, null, Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, Modifier.size(18.dp))
                 }
             }
         }
@@ -601,10 +602,6 @@ fun SubScreenHeader(
 /**
  * A phone sub-screen: the same large collapsing top app bar as the Profile home, with a back arrow, and the system bar insets handled by the Scaffold.
  */
-@OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-)
 @Composable
 fun SubScreenScaffold(
     title: String,

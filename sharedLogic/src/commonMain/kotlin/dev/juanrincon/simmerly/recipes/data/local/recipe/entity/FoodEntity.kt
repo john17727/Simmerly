@@ -3,10 +3,8 @@ package dev.juanrincon.simmerly.recipes.data.local.recipe.entity
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 @Entity(tableName = "foods")
 data class FoodEntity(
     @PrimaryKey val id: String,

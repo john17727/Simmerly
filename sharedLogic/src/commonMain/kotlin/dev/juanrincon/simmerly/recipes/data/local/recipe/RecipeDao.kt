@@ -9,9 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTags
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import kotlinx.coroutines.flow.Flow
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 @Dao
 interface RecipeDao {
 
@@ -31,10 +29,6 @@ interface RecipeDao {
     @Transaction
     @Query("SELECT * FROM recipes WHERE id = :id")
     fun observeRecipeDetail(id: String): Flow<RecipeDetailWithRelations?>
-
-    @Transaction
-    @Query("SELECT * FROM recipes WHERE id = :id")
-    suspend fun getRecipeDetail(id: String): RecipeDetailWithRelations
 
     @Query("SELECT COUNT(*) FROM recipes WHERE id = :id")
     suspend fun existsById(id: String): Int

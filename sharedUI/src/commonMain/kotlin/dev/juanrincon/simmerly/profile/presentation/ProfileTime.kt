@@ -8,11 +8,9 @@ import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.profile_date_at
 import simmerly.shared.generated.resources.profile_today_at
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /** "9:41 AM". */
-@OptIn(ExperimentalTime::class)
 fun formatSyncTime(instant: Instant): String {
     val time = instant.toLocalDateTime(TimeZone.currentSystemDefault())
     val hour12 = (time.hour % 12).let { if (it == 0) 12 else it }
@@ -21,7 +19,6 @@ fun formatSyncTime(instant: Instant): String {
 }
 
 /** "today at 9:41 AM", or "Nov 28 at 9:41 AM" for an older sync. */
-@OptIn(ExperimentalTime::class)
 @Composable
 fun formatSyncMoment(instant: Instant): String {
     val zone = TimeZone.currentSystemDefault()
@@ -37,7 +34,6 @@ fun formatSyncMoment(instant: Instant): String {
 }
 
 /** "Oct 3, 2026". */
-@OptIn(ExperimentalTime::class)
 fun formatShortDate(instant: Instant): String {
     val date = instant.toLocalDateTime(TimeZone.currentSystemDefault())
     val month = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }

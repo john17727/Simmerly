@@ -11,9 +11,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.Instruction
 import dev.juanrincon.simmerly.recipes.domain.model.Nutrition
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class PresentationMappersTest {
 
     // region RecipeDetail.toRecipeDetailUi

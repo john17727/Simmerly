@@ -47,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
 import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
@@ -75,8 +74,8 @@ fun StartScreenScreen(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         StartScreenContent(
-            viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            viewModel
         )
     }
 }
@@ -84,8 +83,8 @@ fun StartScreenScreen(
 /** The Start screen setting without a header, so the two-pane layout can supply its own. */
 @Composable
 fun StartScreenContent(
-    viewModel: StartScreenViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: StartScreenViewModel = koinViewModel()
 ) {
     val settings by viewModel.settings.collectAsState()
     val recentList by viewModel.recentListName.collectAsState()

@@ -74,6 +74,9 @@ class KoinGraphTest {
         tempDir.deleteRecursively()
     }
 
+    // checkModules is deprecated for verify(), but verify() only inspects constructor types and
+    // never builds anything; this test is meant to instantiate the real graph.
+    @Suppress("DEPRECATION")
     @Test
     fun everyDefinitionResolves() {
         // checkModules closes the application it checks, so this test builds its own. Definitions

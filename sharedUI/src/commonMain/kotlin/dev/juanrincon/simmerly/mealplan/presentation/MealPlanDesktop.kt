@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.mealplan.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +10,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,13 +40,12 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.StickyNote2
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -62,6 +59,7 @@ import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
@@ -85,12 +83,10 @@ import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
-import kotlinx.datetime.LocalDate
 
 private val LabelColumn = 104.dp
 
 /** Desktop: a header with the week cart, a week-long any-day strip, and a day x meal board. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun MealPlanDesktop(
     state: MealPlanState,
@@ -122,7 +118,6 @@ internal fun MealPlanDesktop(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
     val days = state.weekDays
@@ -237,14 +232,13 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
 @Composable
 private fun HoverTip(text: String, content: @Composable () -> Unit) {
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(),
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(text) } },
         state = rememberTooltipState(),
         content = content,
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
     val scheme = MaterialTheme.colorScheme
@@ -303,7 +297,7 @@ private fun Thumb(image: String?, size: Int) {
         )
     } else {
         Box(Modifier.size(size.dp).clip(RoundedCornerShape(8.dp)).background(scheme.surfaceContainer), contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant)
+            Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant)
         }
     }
 }

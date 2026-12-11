@@ -6,7 +6,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.ExperimentalTime
 
 /** Identifies a cached dataset in `cache_metadata`. */
 object CacheKeys {
@@ -38,7 +37,6 @@ object CacheTtl {
  * older than its TTL. Pull-to-refresh and other explicit refreshes skip [isStale] and go straight
  * to the network, then call [markSynced].
  */
-@OptIn(ExperimentalTime::class)
 class Freshness(
     private val dao: CacheMetadataDao,
     private val clock: Clock = Clock.System,

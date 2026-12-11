@@ -7,14 +7,12 @@ import dev.juanrincon.simmerly.timeline.data.local.TimelineEventEntity
 import dev.juanrincon.simmerly.timeline.data.local.TimelineEventWithUser
 import dev.juanrincon.simmerly.timeline.domain.TimelineEvent
 import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /** Mealie's literal for "this entry has a photo"; anything else (or null) means none. */
 internal const val IMAGE_PRESENT = "has image"
 internal const val IMAGE_ABSENT = "does not have image"
 
-@OptIn(ExperimentalTime::class)
 internal fun RecipeTimelineEventOutDto.toEntity(): TimelineEventEntity = TimelineEventEntity(
     id = id,
     recipeId = recipeId,
@@ -32,7 +30,6 @@ private fun String.toEventType(): TimelineEventType = when (this) {
     else -> TimelineEventType.Info
 }
 
-@OptIn(ExperimentalTime::class)
 internal fun TimelineEventWithUser.toDomain(
     host: String?,
     currentUserId: String?,

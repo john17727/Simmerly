@@ -8,15 +8,12 @@ import assertk.assertions.isNull
 import dev.juanrincon.simmerly.core.aRecipeEntity
 import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class RecipeDaoTest {
 
     private lateinit var db: SimmerlyDatabase

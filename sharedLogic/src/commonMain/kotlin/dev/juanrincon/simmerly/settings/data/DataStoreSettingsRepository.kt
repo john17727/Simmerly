@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.CookReminder
 import dev.juanrincon.simmerly.settings.domain.MealReminder

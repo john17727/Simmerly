@@ -3,7 +3,6 @@ package dev.juanrincon.simmerly.mealplan.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,7 +45,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
@@ -65,13 +62,12 @@ import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /**
  * "Add to meal plan" from a recipe's details: the recipe is fixed, so only when, which meal and
  * servings are asked. A bottom sheet on a phone, the two-column add layout on wider windows.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTime::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeMealPlanSheet(
     recipeId: String,
@@ -137,7 +133,6 @@ fun RecipeMealPlanSheet(
 /** Days with something planned, for the calendar dots. */
 private fun MealPlanAddState.plannedDays() = weekEntries.filter { !it.isWholeWeek }.map { it.date }.toSet()
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecipeMealPlanPhone(
     state: MealPlanAddState,

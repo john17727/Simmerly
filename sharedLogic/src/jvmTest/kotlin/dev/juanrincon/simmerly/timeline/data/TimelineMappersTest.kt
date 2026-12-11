@@ -11,10 +11,8 @@ import dev.juanrincon.simmerly.timeline.data.local.TimelineEventEntity
 import dev.juanrincon.simmerly.timeline.data.local.TimelineEventWithUser
 import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class TimelineMappersTest {
 
     private fun dto(timestamp: String, image: String? = null, type: String = "comment") = RecipeTimelineEventOutDto(

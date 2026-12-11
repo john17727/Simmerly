@@ -32,19 +32,17 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.StickyNote2
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -177,7 +175,6 @@ internal fun MealPlanAddContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AddForm(
     state: MealPlanAddState,
@@ -230,7 +227,7 @@ private fun AddForm(
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.MenuBook, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
                         Text("Recipe")
                     }
@@ -243,7 +240,7 @@ private fun AddForm(
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.StickyNote2, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
                         Text("Note")
                     }
@@ -409,7 +406,7 @@ private fun FilterDropdownChip(
             selected = picked > 0,
             enabled = options.isNotEmpty(),
             onClick = { open = true },
-            label = { Text(if (picked > 0) "${label} · ${picked}" else label) },
+            label = { Text(if (picked > 0) "$label · $picked" else label) },
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
@@ -603,7 +600,7 @@ private fun AddTypeView(
                     Column(Modifier.weight(1f)) {
                         Text(type.label(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(
-                            if (count == 0) "Nothing planned" else "${count} planned",
+                            if (count == 0) "Nothing planned" else "$count planned",
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )

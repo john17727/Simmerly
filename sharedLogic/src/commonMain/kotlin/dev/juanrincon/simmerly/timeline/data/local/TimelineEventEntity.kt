@@ -7,11 +7,9 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import androidx.room3.Relation
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 /** No foreign key to `recipes`/`users`: a list refresh clears `recipes`, which must not wipe this. */
-@OptIn(ExperimentalTime::class)
 @Entity(
     tableName = "timeline_events",
     indices = [Index("recipe_id")],

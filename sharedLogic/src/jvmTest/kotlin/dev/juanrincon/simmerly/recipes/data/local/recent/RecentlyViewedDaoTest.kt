@@ -12,9 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 class RecentlyViewedDaoTest {
 
     private lateinit var db: SimmerlyDatabase

@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -49,7 +48,6 @@ import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import kotlin.math.roundToInt
 
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagRow(tags: List<Tag>, modifier: Modifier = Modifier) {
     if (tags.isEmpty()) return
@@ -69,7 +67,6 @@ fun TagRow(tags: List<Tag>, modifier: Modifier = Modifier) {
  * Total / Prep / Cook as icon + value. When [onRatingClick] is set the rating is a [RatingChip]
  * (a tinted pill with a chevron) so it reads as something to tap.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecipeMetaRow(
     rating: Double?,
@@ -110,7 +107,7 @@ fun RatingChip(
     val filled = rating?.roundToInt()?.coerceIn(0, MAX_STARS) ?: 0
     val accent = MaterialTheme.colorScheme.secondary
     val description = if (rating == null) "Not rated yet. Rate this recipe"
-    else "Your rating: ${filled} out of $MAX_STARS. Change rating"
+    else "Your rating: $filled out of $MAX_STARS. Change rating"
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,7 +174,6 @@ private fun MetaTime(icon: ImageVector, label: String, value: String) {
 
 /** A row of [IngredientChip]s, used both by the recipe detail's instruction list and by Cook
  * Mode's per-step ingredient callouts. Renders nothing for an empty list. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IngredientChipRow(ingredients: List<IngredientUi>, modifier: Modifier = Modifier) {
     if (ingredients.isEmpty()) return
@@ -262,7 +258,7 @@ fun RatingStars(
     modifier: Modifier = Modifier,
     starSize: Dp = 16.dp,
 ) {
-    val filled = rating?.let { it.roundToInt().coerceIn(0, MAX_STARS) } ?: 0
+    val filled = rating?.roundToInt()?.coerceIn(0, MAX_STARS) ?: 0
     val description = if (rating == null) "Not rated" else "Rated $rating out of $MAX_STARS"
     Row(
         verticalAlignment = Alignment.CenterVertically,

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanDraft
-import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.mealplan.domain.PlannedRecipe
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab
@@ -31,10 +30,9 @@ import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /** Add and edit share this one screen: edit just starts with the entry's values filled in. */
-@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanAddViewModel(
     private val args: MealPlanAddArgs,
     private val repository: MealPlanRepository,

@@ -3,7 +3,6 @@ package dev.juanrincon.simmerly.recipes.presentation.cookmode
 import androidx.compose.ui.semantics.Role
 import dev.juanrincon.simmerly.core.presentation.SelectableChip
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -460,7 +458,6 @@ fun NewTimerSheet(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PresetChipRow(
     presets: List<TimerPreset>,
@@ -541,7 +538,6 @@ private fun DurationWheelRow(
  * reach a true edge, which never happens in practice. */
 private const val WHEEL_LOOP_COUNT = 2000
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WheelColumn(
     range: IntRange,

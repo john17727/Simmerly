@@ -9,7 +9,6 @@ import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.initialload.data.remote.AuxiliaryNetworkClient
 import dev.juanrincon.simmerly.initialload.domain.AuxiliaryRepository
 import dev.juanrincon.simmerly.recipes.data.local.recipe.CategoryDao
-import dev.juanrincon.simmerly.recipes.data.local.recipe.FoodDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.TagDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.ToolDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UnitDao
@@ -20,7 +19,6 @@ class DefaultAuxiliaryRepository(
     private val tagDao: TagDao,
     private val categoryDao: CategoryDao,
     private val toolDao: ToolDao,
-    private val foodDao: FoodDao,
     private val unitDao: UnitDao,
     private val freshness: Freshness,
 ) : AuxiliaryRepository {
