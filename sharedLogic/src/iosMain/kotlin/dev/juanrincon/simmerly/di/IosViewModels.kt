@@ -14,6 +14,7 @@ import dev.juanrincon.simmerly.mealplan.presentation.MealPlanViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
+import dev.juanrincon.simmerly.settings.presentation.AmountsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel
 import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
@@ -65,6 +66,8 @@ object SimmerlyViewModels {
     fun profileScreen(): ProfileScreenViewModel = track(simmerlyKoin.koin.get())
 
     fun appearance(): AppearanceViewModel = track(simmerlyKoin.koin.get())
+
+    fun amounts(): AmountsViewModel = track(simmerlyKoin.koin.get())
 
     fun editProfile(): EditProfileViewModel = track(simmerlyKoin.koin.get())
 

@@ -203,15 +203,18 @@ private struct ProfileListPane: View {
     }
 }
 
-/// A screen opened from a row. Only Appearance is built; the rest say they're coming.
+/// A screen opened from a row. Rows whose screen isn't built yet say it's coming.
 struct ProfileSubScreen: View {
     let row: ProfileRow
     let state: ProfileState
 
     var body: some View {
-        if row == .appearance {
+        switch row {
+        case .appearance:
             AppearanceRoot()
-        } else {
+        case .amounts:
+            AmountsRoot()
+        default:
             ComingSoonView()
                 .navigationTitle(row.title(state))
                 .navigationBarTitleDisplayMode(.large)
