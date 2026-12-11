@@ -6,19 +6,39 @@ import Shared
 /// ListDetailSceneStrategy behaviour.
 struct RecipesTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// A recipe to open, e.g. from the start screen. Cleared through `onRequestHandled` once shown.
+    let request: String?
+    let onRequestHandled: () -> Void
+    /// The recipe open in this tab, or nil; remembered for "Where I left off".
+    let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
 
     var body: some View {
         if horizontalSizeClass == .regular {
-            RecipesSplitView(onOpenShoppingList: onOpenShoppingList, onOpenMealPlan: onOpenMealPlan)
+            RecipesSplitView(
+                request: request,
+                onRequestHandled: onRequestHandled,
+                onOpenRecipeChanged: onOpenRecipeChanged,
+                onOpenShoppingList: onOpenShoppingList,
+                onOpenMealPlan: onOpenMealPlan
+            )
         } else {
-            RecipesStackView(onOpenShoppingList: onOpenShoppingList, onOpenMealPlan: onOpenMealPlan)
+            RecipesStackView(
+                request: request,
+                onRequestHandled: onRequestHandled,
+                onOpenRecipeChanged: onOpenRecipeChanged,
+                onOpenShoppingList: onOpenShoppingList,
+                onOpenMealPlan: onOpenMealPlan
+            )
         }
     }
 }
 
 private struct RecipesStackView: View {
+    let request: String?
+    let onRequestHandled: () -> Void
+    let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
     @Environment(TabAccessoryModel.self) private var accessory
@@ -62,6 +82,22 @@ private struct RecipesStackView: View {
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
+        // Replace whatever is pushed rather than stacking on it, as the Shopping tab does.
+        .onChange(of: request, initial: true) { _, recipeId in
+            guard let recipeId else { return }
+            path = [.detail(recipeId: recipeId)]
+            onRequestHandled()
+        }
+        .onChange(of: openRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
+    }
+
+    /// The recipe the user drilled into: the first detail on the stack, under any comments or
+    /// timeline opened from it. Nil at the list.
+    private var openRecipeId: String? {
+        for route in path {
+            if case .detail(let recipeId) = route { return recipeId }
+        }
+        return nil
     }
 
     /// The recipe list is the stack's root, so a detail screen is on top exactly when the last
@@ -75,6 +111,9 @@ private struct RecipesStackView: View {
 }
 
 private struct RecipesSplitView: View {
+    let request: String?
+    let onRequestHandled: () -> Void
+    let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
     @Environment(TabAccessoryModel.self) private var accessory
@@ -148,6 +187,13 @@ private struct RecipesSplitView: View {
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
+        .onChange(of: request, initial: true) { _, recipeId in
+            guard let recipeId else { return }
+            detailPath = []
+            selectedRecipeId = recipeId
+            onRequestHandled()
+        }
+        .onChange(of: selectedRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
     }
 
     /// Here the detail column's root *is* a recipe detail, so an empty `detailPath` still counts —

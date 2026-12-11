@@ -21,16 +21,100 @@ final class ProfileTabModel {
     }
 }
 
+/// Works out the start screen once per launch and remembers what's open, bridging
+/// `AppStartViewModel` the way AppContent.kt uses it.
+@MainActor
+@Observable
+final class AppStartModel {
+    private let vm: AppStartViewModel
+    /// Nil until worked out; only local data is read, so that's a frame or two.
+    private(set) var start: StartDestination?
+
+    init() {
+        vm = SimmerlyViewModels.shared.appStart()
+        start = vm.start.value
+    }
+
+    deinit {
+        SimmerlyViewModels.shared.dispose(viewModel: vm)
+    }
+
+    func activate() async {
+        await observeFlow(vm.start) { [weak self] newStart in self?.start = newStart }
+    }
+
+    func tabChanged(_ tab: AppTab) {
+        let kotlinTab: Shared.AppTab = switch tab {
+        case .recipes: .recipes
+        case .mealPlan: .mealPlan
+        case .shoppingList: .shoppingList
+        case .profile: .profile
+        }
+        vm.onTabChanged(tab: kotlinTab)
+    }
+
+    func openRecipeChanged(_ recipeId: String?) { vm.onOpenRecipeChanged(recipeId: recipeId) }
+    func openListChanged(_ listId: String?) { vm.onOpenListChanged(listId: listId) }
+    func backgrounded() { vm.onBackgrounded() }
+}
+
 /// Tab shell, mirroring navigation/app/AppContent.kt.
 struct MainView: View {
+    @State private var startModel = AppStartModel()
+
+    var body: some View {
+        Group {
+            if let start = startModel.start {
+                MainTabs(start: start, startModel: startModel)
+            } else {
+                // The start screen is read from local data only, so this blank moment is brief.
+                SimmerlyColor.surface.ignoresSafeArea()
+            }
+        }
+        .task { await startModel.activate() }
+    }
+}
+
+private struct MainTabs: View {
+    let startModel: AppStartModel
+    @Environment(\.scenePhase) private var scenePhase
     @State private var model = ProfileTabModel()
     @State private var accessory = TabAccessoryModel()
-    @State private var selectedTab: AppTab = .recipes
+    @State private var selectedTab: AppTab
     /// A list the Shopping List tab should open, set by a cross-tab request such as the "View
     /// list" snackbar action on recipe details. Mirrors `pendingRequest` in AppContent.kt.
     @State private var pendingShoppingListId: String?
     /// A day (epoch day) the Meal Plan tab should show, set by the "View plan" snackbar action.
     @State private var pendingMealPlanDay: Int?
+    /// A recipe the Recipes tab should open; only the start screen sends one today.
+    @State private var pendingRecipeId: String?
+
+    /// The start screen is applied once, when the tabs are first built for this launch.
+    init(start: StartDestination, startModel: AppStartModel) {
+        self.startModel = startModel
+        var tab = AppTab.recipes
+        var recipe: String?
+        var list: String?
+        var day: Int?
+        switch onEnum(of: start) {
+        case .recipes: tab = .recipes
+        case .recipe(let destination):
+            tab = .recipes
+            recipe = destination.recipeId
+        case .mealPlan(let destination):
+            tab = .mealPlan
+            day = PlanDay.epochDay(destination.date)
+        case .shoppingLists: tab = .shoppingList
+        case .shoppingList(let destination):
+            tab = .shoppingList
+            list = destination.listId
+        case .profile: tab = .profile
+        }
+        _selectedTab = State(initialValue: tab)
+        _pendingRecipeId = State(initialValue: recipe)
+        _pendingShoppingListId = State(initialValue: list)
+        _pendingMealPlanDay = State(initialValue: day)
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -39,13 +123,17 @@ struct MainView: View {
                     switch tab {
                     case .recipes:
                         RecipesTabView(
+                            request: pendingRecipeId,
+                            onRequestHandled: { pendingRecipeId = nil },
+                            onOpenRecipeChanged: startModel.openRecipeChanged,
                             onOpenShoppingList: openShoppingList,
                             onOpenMealPlan: openMealPlan
                         )
                     case .shoppingList:
                         ShoppingListsTabView(
                             request: pendingShoppingListId,
-                            onRequestHandled: { pendingShoppingListId = nil }
+                            onRequestHandled: { pendingShoppingListId = nil },
+                            onOpenListChanged: startModel.openListChanged
                         )
                     case .mealPlan:
                         MealPlanTabView(
@@ -80,6 +168,10 @@ struct MainView: View {
             }
         }
         .task { await model.activate() }
+        .onChange(of: selectedTab, initial: true) { _, tab in startModel.tabChanged(tab) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { startModel.backgrounded() }
+        }
     }
 
     private func openShoppingList(_ listId: String) {
