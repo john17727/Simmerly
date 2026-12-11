@@ -32,8 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
-import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
-import dev.juanrincon.simmerly.core.presentation.navigation.ExternalNavRequests
+import dev.juanrincon.simmerly.core.presentation.navigation.PendingDeepLinks
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -108,10 +107,10 @@ private fun AppShell(
     LaunchedEffect(openListId) { appStartViewModel.onOpenListChanged(openListId) }
     // A tapped reminder wins over the start screen.
     LaunchedEffect(navigator) {
-        ExternalNavRequests.requests.collect { request ->
+        PendingDeepLinks.requests.collect { request ->
             if (request != null) {
-                navigator.navigateTo(request.stack())
-                ExternalNavRequests.consumed(request)
+                AppDeepLinks.backStackFor(request)?.let(navigator::navigateTo)
+                PendingDeepLinks.consumed(request)
             }
         }
     }
@@ -237,13 +236,6 @@ internal fun StartDestination.initialStacks(): Map<TopLevelRoute, List<NavKey>> 
     is StartDestination.MealPlan -> mapOf(TopLevelRoute.MEAL_PLAN to mealPlanStack(date))
     is StartDestination.ShoppingList -> mapOf(TopLevelRoute.SHOPPING_LIST to shoppingListDetailStack(listId))
     StartDestination.Recipes, StartDestination.ShoppingLists, StartDestination.Profile -> emptyMap()
-}
-
-/** A request from outside the app's UI as the back stack it opens. */
-private fun AppNavRequest.stack(): List<NavKey> = when (this) {
-    is AppNavRequest.OpenRecipe -> recipeDetailStack(recipeId)
-    is AppNavRequest.OpenShoppingList -> shoppingListDetailStack(listId)
-    is AppNavRequest.OpenMealPlan -> mealPlanStack(date, openCart)
 }
 
 private fun TopLevelRoute.tab(): AppTab = when (this) {

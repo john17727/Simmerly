@@ -1,39 +1,31 @@
 package dev.juanrincon.simmerly.reminders
 
 import android.net.Uri
-import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
+import dev.juanrincon.simmerly.navigation.app.AppDeepLinks
 import kotlinx.datetime.LocalDate
 
-/** `simmerly://reminder/<plan|cart>/<date>` and `simmerly://reminder/recipe/<id>`, with `?n=<notification id>`. */
+/**
+ * The deep links a reminder opens (see [AppDeepLinks], which matches them), each carrying its
+ * notification's id as `?n=` so tapping an action can dismiss it.
+ */
 object ReminderLinks {
-    private const val SCHEME = "simmerly"
-    private const val HOST = "reminder"
     private const val NOTIFICATION = "n"
 
-    fun plan(date: LocalDate, notificationId: Int): Uri = build("plan", date.toString(), notificationId)
-    fun cart(date: LocalDate, notificationId: Int): Uri = build("cart", date.toString(), notificationId)
-    fun recipe(recipeId: String, notificationId: Int): Uri = build("recipe", recipeId, notificationId)
+    fun plan(date: LocalDate, notificationId: Int): Uri = build(AppDeepLinks.PLAN, date.toString(), notificationId)
+    fun cart(date: LocalDate, notificationId: Int): Uri = build(AppDeepLinks.CART, date.toString(), notificationId)
+    fun recipe(recipeId: String, notificationId: Int): Uri = build(AppDeepLinks.RECIPE, recipeId, notificationId)
 
-    /** Null when [uri] isn't a reminder link. */
-    fun parse(uri: Uri): Pair<AppNavRequest, Int?>? {
-        if (uri.scheme != SCHEME || uri.host != HOST) return null
-        val (kind, value) = uri.pathSegments.takeIf { it.size == 2 } ?: return null
-        val request = when (kind) {
-            "plan" -> value.toDate()?.let { AppNavRequest.OpenMealPlan(it) }
-            "cart" -> value.toDate()?.let { AppNavRequest.OpenMealPlan(it, openCart = true) }
-            "recipe" -> AppNavRequest.OpenRecipe(value)
-            else -> null
-        } ?: return null
-        return request to uri.getQueryParameter(NOTIFICATION)?.toIntOrNull()
+    /** The reminder's notification id, or null when [uri] isn't a reminder link. */
+    fun notificationId(uri: Uri): Int? {
+        if (uri.scheme != AppDeepLinks.SCHEME || uri.host != AppDeepLinks.REMINDER_HOST) return null
+        return uri.getQueryParameter(NOTIFICATION)?.toIntOrNull()
     }
 
     private fun build(kind: String, value: String, notificationId: Int): Uri = Uri.Builder()
-        .scheme(SCHEME)
-        .authority(HOST)
+        .scheme(AppDeepLinks.SCHEME)
+        .authority(AppDeepLinks.REMINDER_HOST)
         .appendPath(kind)
         .appendPath(value)
         .appendQueryParameter(NOTIFICATION, notificationId.toString())
         .build()
-
-    private fun String.toDate(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
 }

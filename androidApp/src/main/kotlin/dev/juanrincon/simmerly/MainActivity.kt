@@ -12,7 +12,7 @@ import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.data.AppSchemeRedirectReceiver
 import dev.juanrincon.simmerly.auth.domain.AuthState
 import dev.juanrincon.simmerly.auth.domain.OAuthRedirectReceiver
-import dev.juanrincon.simmerly.core.presentation.navigation.ExternalNavRequests
+import dev.juanrincon.simmerly.core.presentation.navigation.PendingDeepLinks
 import dev.juanrincon.simmerly.reminders.ReminderLinks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -54,8 +54,8 @@ class MainActivity : ComponentActivity() {
             return
         }
         // A tapped reminder or one of its actions; actions don't dismiss the notification themselves.
-        val (request, notificationId) = intent.data?.let(ReminderLinks::parse) ?: return
-        notificationId?.let { NotificationManagerCompat.from(this).cancel(it) }
-        ExternalNavRequests.send(request)
+        intent.data?.let(ReminderLinks::notificationId)?.let { NotificationManagerCompat.from(this).cancel(it) }
+        // The app shell matches the link against its Navigation 3 deep links once it's showing.
+        PendingDeepLinks.send(url)
     }
 }
