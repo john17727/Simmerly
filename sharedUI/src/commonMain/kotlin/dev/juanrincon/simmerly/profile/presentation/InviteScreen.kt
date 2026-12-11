@@ -59,6 +59,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,12 +67,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -85,12 +85,14 @@ import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.QrCode
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
+import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.core.presentation.rememberShareText
 import dev.juanrincon.simmerly.profile.domain.Invite
 import dev.juanrincon.simmerly.profile.presentation.orbit.EmailStatus
 import dev.juanrincon.simmerly.profile.presentation.orbit.InviteIntent
 import dev.juanrincon.simmerly.profile.presentation.orbit.InviteState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -397,10 +399,10 @@ private fun ReadyStep(state: InviteState, invite: Invite, onEvent: (InviteIntent
     if (state.canEmail) EmailSection(state, onEvent)
 }
 
-@Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; plain text is all this copies.
 @Composable
 private fun LinkRow(meta: String, link: String) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
         if (copied) {
@@ -428,8 +430,10 @@ private fun LinkRow(meta: String, link: String) {
             }
             Button(
                 onClick = {
-                    clipboard.setText(AnnotatedString(link))
-                    copied = true
+                    scope.launch {
+                        clipboard.setClipEntry(plainTextClipEntry(link))
+                        copied = true
+                    }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (copied) scheme.tertiaryContainer else scheme.primaryContainer,
