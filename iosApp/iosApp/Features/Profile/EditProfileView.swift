@@ -102,6 +102,8 @@ private struct PhotoSection: View {
 
     var body: some View {
         let enabled = state.canEdit && !state.uploadingPhoto
+        // Read here: PhotosPicker's label closure is Sendable, and these colors follow the settings.
+        let badge = (fill: SimmerlyColor.primary, icon: SimmerlyColor.onPrimary, ring: SimmerlyColor.background)
         VStack(spacing: 12) {
             ZStack(alignment: .bottomTrailing) {
                 ProfileAvatar(account: state.account, size: 96)
@@ -116,11 +118,11 @@ private struct PhotoSection: View {
                 PhotosPicker(selection: $photoItem, matching: .images) {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 18))
-                        .foregroundStyle(SimmerlyColor.onPrimary)
+                        .foregroundStyle(badge.icon)
                         .frame(width: 34, height: 34)
-                        .background(SimmerlyColor.primary, in: Circle())
+                        .background(badge.fill, in: Circle())
                         .padding(3)
-                        .background(SimmerlyColor.background, in: Circle())
+                        .background(badge.ring, in: Circle())
                         // A 48pt target around the 40pt badge, on the photo's lower corner.
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())

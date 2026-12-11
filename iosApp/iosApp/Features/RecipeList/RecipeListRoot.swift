@@ -17,7 +17,7 @@ final class RecipeListModel {
         endReached = vm.endReached.value.boolValue
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 
@@ -28,11 +28,18 @@ final class RecipeListModel {
         let onRecipes: ([RecipeSummary]) -> Void = { [weak self] in self?.recipes = $0 }
         let onLoading: (KotlinBoolean) -> Void = { [weak self] in self?.isLoadingMore = $0.boolValue }
         let onEnd: (KotlinBoolean) -> Void = { [weak self] in self?.endReached = $0.boolValue }
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { await observeFlow(recipesFlow, onEach: onRecipes) }
-            group.addTask { await observeFlow(loadingFlow, onEach: onLoading) }
-            group.addTask { await observeFlow(endFlow, onEach: onEnd) }
+        // Like `observe(state:sideEffects:)`: the extra flows in tasks of their own on the main
+        // actor, cancelled with this one.
+        let loading = Task { await observeFlow(loadingFlow, onEach: onLoading) }
+        let end = Task { await observeFlow(endFlow, onEach: onEnd) }
+        await withTaskCancellationHandler {
+            await observeFlow(recipesFlow, onEach: onRecipes)
+        } onCancel: {
+            loading.cancel()
+            end.cancel()
         }
+        loading.cancel()
+        end.cancel()
     }
 
     func loadNextPage() {

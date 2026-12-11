@@ -12,7 +12,7 @@ final class RootModel {
         route = vm.isAuthenticated.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

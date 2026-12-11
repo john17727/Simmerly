@@ -13,7 +13,7 @@ final class AppearanceModel {
         settings = vm.settings.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

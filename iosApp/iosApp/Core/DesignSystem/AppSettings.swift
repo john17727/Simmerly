@@ -6,6 +6,7 @@ import Shared
 ///
 /// It is `@Observable` and `SimmerlyColor` reads it, so any view that uses a themed color
 /// re-renders when the user changes the accent or pure black — no view has to pass it down.
+@MainActor
 @Observable
 final class AppSettings {
     static let shared = AppSettings()

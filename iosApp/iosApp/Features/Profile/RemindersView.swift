@@ -268,7 +268,7 @@ private struct ReminderCard<Options: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Toggle(isOn: Binding(get: { isOn }, set: onChange).toggleHaptic()) {
+            Toggle(isOn: Binding(get: { isOn }, set: { onChange($0) }).toggleHaptic()) {
                 HStack(spacing: 16) {
                     IconCircle(icon: icon, on: isOn)
                     VStack(alignment: .leading, spacing: 0) {

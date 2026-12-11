@@ -60,44 +60,45 @@ enum SimmerlyPalette {
 }
 
 /// Semantic color roles, mirroring the Material 3 light/dark schemes in theme/Color.kt.
-/// Each role switches automatically with the system appearance.
+/// Each role switches automatically with the system appearance. The accent and pure-black roles
+/// read `AppSettings`, so they are main-actor like the views that use them; the rest are constants.
 enum SimmerlyColor {
     // The accent roles follow the user's accent choice (Appearance), like ColorScheme.withAccent.
-    private static var accent: AccentPalette? {
+    @MainActor private static var accent: AccentPalette? {
         let accent = AppSettings.shared.accent
         return accent == .coral ? nil : accent.palette
     }
 
-    static var primary: Color {
+    @MainActor static var primary: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral400, dark: SimmerlyPalette.coral200) }
         return Color(light: p.primary, dark: p.primary)
     }
-    static var onPrimary: Color {
+    @MainActor static var onPrimary: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.neutral0, dark: SimmerlyPalette.coral900) }
         return Color(light: SimmerlyPalette.neutral0, dark: p.onContainer)
     }
-    static var primaryContainer: Color {
+    @MainActor static var primaryContainer: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral100, dark: SimmerlyPalette.coral600) }
         return Color(light: p.container, dark: p.onContainer)
     }
-    static var onPrimaryContainer: Color {
+    @MainActor static var onPrimaryContainer: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral900, dark: SimmerlyPalette.coral100) }
         return Color(light: p.onContainer, dark: p.container)
     }
 
-    static var secondary: Color {
+    @MainActor static var secondary: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral600, dark: SimmerlyPalette.coral100) }
         return Color(light: p.primary, dark: p.container)
     }
-    static var onSecondary: Color {
+    @MainActor static var onSecondary: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.neutral0, dark: SimmerlyPalette.coral900) }
         return Color(light: SimmerlyPalette.neutral0, dark: p.onContainer)
     }
-    static var secondaryContainer: Color {
+    @MainActor static var secondaryContainer: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral100, dark: SimmerlyPalette.coral700) }
         return Color(light: p.container, dark: p.onContainer)
     }
-    static var onSecondaryContainer: Color {
+    @MainActor static var onSecondaryContainer: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral600, dark: SimmerlyPalette.coral200) }
         return Color(light: p.onContainer, dark: p.container)
     }
@@ -112,17 +113,17 @@ enum SimmerlyColor {
     static let errorContainer = Color(light: SimmerlyPalette.errorSubtle, dark: SimmerlyPalette.errorDarkContainer)
     static let onErrorContainer = Color(light: SimmerlyPalette.errorDark, dark: SimmerlyPalette.errorSubtle)
 
-    private static var pureBlack: Bool { AppSettings.shared.pureBlack }
+    @MainActor private static var pureBlack: Bool { AppSettings.shared.pureBlack }
 
-    static var background: Color { Color(light: SimmerlyPalette.neutral0, dark: pureBlack ? SimmerlyPalette.black : SimmerlyPalette.neutral900) }
+    @MainActor static var background: Color { Color(light: SimmerlyPalette.neutral0, dark: pureBlack ? SimmerlyPalette.black : SimmerlyPalette.neutral900) }
     static let onBackground = Color(light: SimmerlyPalette.neutral900, dark: SimmerlyPalette.neutral100)
 
-    static var surface: Color { Color(light: SimmerlyPalette.neutral0, dark: pureBlack ? SimmerlyPalette.black : SimmerlyPalette.neutral900) }
+    @MainActor static var surface: Color { Color(light: SimmerlyPalette.neutral0, dark: pureBlack ? SimmerlyPalette.black : SimmerlyPalette.neutral900) }
     static let onSurface = Color(light: SimmerlyPalette.neutral900, dark: SimmerlyPalette.neutral100)
     static let onSurfaceVariant = Color(light: SimmerlyPalette.neutral600, dark: SimmerlyPalette.neutral300)
 
-    static var surfaceContainerLow: Color { Color(light: SimmerlyPalette.neutral50, dark: pureBlack ? Color(hex: 0x121314) : SimmerlyPalette.neutral800) }
-    static var surfaceContainer: Color { Color(light: SimmerlyPalette.neutral100, dark: pureBlack ? Color(hex: 0x1B1D20) : SimmerlyPalette.neutral700) }
+    @MainActor static var surfaceContainerLow: Color { Color(light: SimmerlyPalette.neutral50, dark: pureBlack ? Color(hex: 0x121314) : SimmerlyPalette.neutral800) }
+    @MainActor static var surfaceContainer: Color { Color(light: SimmerlyPalette.neutral100, dark: pureBlack ? Color(hex: 0x1B1D20) : SimmerlyPalette.neutral700) }
     static let surfaceContainerHigh = Color(light: SimmerlyPalette.neutral200, dark: SimmerlyPalette.neutral600)
     static let surfaceContainerHighest = Color(light: SimmerlyPalette.neutral300, dark: SimmerlyPalette.neutral500)
 
@@ -131,7 +132,7 @@ enum SimmerlyColor {
 
     static let inverseSurface = Color(light: SimmerlyPalette.neutral800, dark: SimmerlyPalette.neutral100)
     static let inverseOnSurface = Color(light: SimmerlyPalette.neutral50, dark: SimmerlyPalette.neutral900)
-    static var inversePrimary: Color {
+    @MainActor static var inversePrimary: Color {
         guard let p = accent else { return Color(light: SimmerlyPalette.coral200, dark: SimmerlyPalette.coral400) }
         return Color(light: p.container, dark: p.primary)
     }

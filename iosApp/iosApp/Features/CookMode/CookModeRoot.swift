@@ -24,7 +24,7 @@ final class CookModeModel {
         nowMillis = initial.nowMillis
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

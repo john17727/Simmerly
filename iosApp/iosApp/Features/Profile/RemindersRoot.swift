@@ -15,7 +15,7 @@ final class RemindersModel {
         state = vm.state.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

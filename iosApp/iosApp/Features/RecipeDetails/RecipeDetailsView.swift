@@ -45,7 +45,9 @@ struct RecipeDetailsView: View {
     /// flicker through the sections it passes over. Mirrors `programmaticScrollTargetIndex`.
     @State private var pendingTab: RecipeTab?
 
-    private let scrollSpace = NamedCoordinateSpace.named("recipeDetailsScroll")
+    // The name is nonisolated so the Sendable geometry closures can build the space too.
+    private nonisolated static let scrollSpaceName = "recipeDetailsScroll"
+    private let scrollSpace = NamedCoordinateSpace.named(scrollSpaceName)
 
     private var isWide: Bool { availableWidth >= wideLayoutMinWidth }
     private var recipe: RecipeDetailUi { state.recipe }
@@ -219,7 +221,7 @@ struct RecipeDetailsView: View {
             // Measured in the scroll's own space so the "scrolled past" threshold below tracks
             // the bar wherever it sits, rather than assuming where the coordinate space starts.
             // Only the threshold reads this — it must not feed back into any layout.
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: scrollSpace).maxY } action: { bottom in
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.scrollSpaceName)).maxY } action: { bottom in
                 tabBarBottom = bottom
             }
         }
@@ -423,7 +425,7 @@ private struct RecipeDetailsSkeleton: View {
 // MARK: - Previews
 // Mirrors the preview data in recipes/presentation/details/RecipeDetailsCompact.kt.
 
-private let previewRecipe = RecipeDetailUi(
+@MainActor private let previewRecipe = RecipeDetailUi(
     id: "1",
     title: UiTextDynamic(text: "Spaghetti Carbonara"),
     image: "",
@@ -522,7 +524,7 @@ private let previewRecipe = RecipeDetailUi(
     )
 )
 
-private let previewState = RecipeDetailsState(
+@MainActor private let previewState = RecipeDetailsState(
     loading: false,
     isRefreshing: false,
     isPullRefreshing: false,

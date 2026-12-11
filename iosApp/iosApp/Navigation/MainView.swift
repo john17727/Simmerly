@@ -12,7 +12,7 @@ final class ProfileTabModel {
         user = vm.user.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 
@@ -35,7 +35,7 @@ final class AppStartModel {
         start = vm.start.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

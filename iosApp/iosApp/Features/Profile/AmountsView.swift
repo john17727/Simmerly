@@ -74,7 +74,8 @@ private struct PreviewLine {
 private let previewServings = 4
 
 // "cup" isn't abbreviated on a stock Mealie server, the others are, so "Same as Mealie" shows a mix.
-private let previewLines: [PreviewLine] = [
+// Kotlin `AmountUnit`s aren't Sendable, so the sample stays on the main actor with the view.
+@MainActor private let previewLines: [PreviewLine] = [
     PreviewLine(quantity: 1.5, unit: AmountUnit(name: "cup", pluralName: "cups", abbreviation: "cup", pluralAbbreviation: nil, useAbbreviation: false), food: String(localized: "all-purpose flour")),
     PreviewLine(quantity: 2, unit: AmountUnit(name: "tablespoon", pluralName: "tablespoons", abbreviation: "tbsp", pluralAbbreviation: nil, useAbbreviation: true), food: String(localized: "olive oil")),
     PreviewLine(quantity: 0.25, unit: AmountUnit(name: "teaspoon", pluralName: "teaspoons", abbreviation: "tsp", pluralAbbreviation: nil, useAbbreviation: true), food: String(localized: "kosher salt")),

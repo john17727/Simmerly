@@ -133,7 +133,9 @@ struct TimelineEditView: View {
     }
 
     private var photoSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Read here: PhotosPicker's label closure is Sendable, and the surface follows Pure black.
+        let surface = SimmerlyColor.surface
+        return VStack(alignment: .leading, spacing: 8) {
             Text("Photo")
                 .font(SimmerlyFont.labelMedium)
                 .tracking(0.5)
@@ -180,7 +182,7 @@ struct TimelineEditView: View {
                             .foregroundStyle(SimmerlyColor.onSurface)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)
-                            .background(SimmerlyColor.surface, in: Capsule())
+                            .background(surface, in: Capsule())
                             .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
                     }
                 }
