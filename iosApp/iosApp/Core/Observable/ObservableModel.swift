@@ -24,8 +24,10 @@ func observe<StateSeq: AsyncSequence, EffectSeq: AsyncSequence>(
     sideEffects: EffectSeq,
     onSideEffect: @escaping (EffectSeq.Element) -> Void
 ) async {
+    // The child tasks run on the main actor like their caller, so a conformance the caller can use
+    // (possibly main-actor-isolated) is safe to use in them too.
     await withTaskGroup(of: Void.self) { group in
-        group.addTask { await observeFlow(state, onEach: onState) }
-        group.addTask { await observeFlow(sideEffects, onEach: onSideEffect) }
+        group.addTask { @MainActor in await observeFlow(state, onEach: onState) }
+        group.addTask { @MainActor in await observeFlow(sideEffects, onEach: onSideEffect) }
     }
 }

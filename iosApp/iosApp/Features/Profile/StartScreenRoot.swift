@@ -20,14 +20,13 @@ final class StartScreenModel {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 
-    func activate() async {
-        // Same shape as `observe(state:sideEffects:)`: both flows for as long as the screen is up.
-        await observe(
-            state: vm.settings,
-            onState: { [weak self] in self?.settings = $0 },
-            sideEffects: vm.recentListName,
-            onSideEffect: { [weak self] in self?.recentListName = $0 }
-        )
+    /// Each flow in its own `.task`, both for as long as the screen is up.
+    func observeSettings() async {
+        await observeFlow(vm.settings) { [weak self] in self?.settings = $0 }
+    }
+
+    func observeRecentList() async {
+        await observeFlow(vm.recentListName) { [weak self] in self?.recentListName = $0 }
     }
 
     func selectStart(_ value: StartScreen) { vm.onStartScreenSelected(value: value) }
@@ -40,6 +39,7 @@ struct StartScreenRoot: View {
 
     var body: some View {
         StartScreenView(model: model)
-            .task { await model.activate() }
+            .task { await model.observeSettings() }
+            .task { await model.observeRecentList() }
     }
 }

@@ -89,6 +89,7 @@ private struct SetupStep: View {
                     text: String(localized: "Couldn't create the invite. Check your connection and try again."),
                     color: SimmerlyColor.error
                 )
+                .padding(.horizontal, 4)
             }
         }
     }
@@ -350,6 +351,7 @@ private struct EmailSection: View {
                 switch onEnum(of: status) {
                 case .sent(let sent):
                     StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Invite sent to \(sent.to)"), color: SimmerlyColor.tertiary)
+                        .padding(.horizontal, 4)
                 case .failed(let failure):
                     let reason = failure.reason?.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
                     StatusLine(
@@ -358,6 +360,7 @@ private struct EmailSection: View {
                             ?? String(localized: "Couldn't send the email. You can still share the link."),
                         color: SimmerlyColor.error
                     )
+                    .padding(.horizontal, 4)
                 }
             }
         }
@@ -420,21 +423,6 @@ private struct FilledButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-    }
-}
-
-private struct StatusLine: View {
-    let icon: String
-    let text: String
-    let color: Color
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Image(systemName: icon).font(.system(size: 13))
-            Text(text).font(SimmerlyFont.bodySmall)
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 4)
     }
 }
 

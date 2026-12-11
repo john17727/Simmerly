@@ -4,6 +4,9 @@ import Shared
 /// An outlined text field with its label on the top border, an error state, a help or error
 /// line under it, and optional `@` prefix, lock (managed elsewhere) and show/hide for passwords.
 /// The iOS counterpart of the `OutlinedTextField`s in EditProfileScreen.kt.
+///
+/// Pass `supporting:` with its label, never as a trailing closure: the no-supporting initializer
+/// below takes `onSubmit` last, so a trailing closure binds there and is silently never drawn.
 struct OutlinedInput<Supporting: View>: View {
     let label: String
     @Binding var text: String

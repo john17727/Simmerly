@@ -81,30 +81,6 @@ struct RecipeLimitedMetaRow: View {
     }
 }
 
-struct RecipeMetaRow: View {
-    let rating: Double?
-    let totalTime: String?
-    let prepTime: String?
-    let cookTime: String?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            if let rating {
-                MetaItem(systemImage: "star.fill", text: "\(rating)", tint: SimmerlyColor.onSurfaceVariant)
-            }
-            if let totalTime {
-                MetaItem(systemImage: "timer", text: totalTime, tint: SimmerlyColor.primary)
-            }
-            if let prepTime {
-                MetaItem(systemImage: "fork.knife", text: prepTime, tint: SimmerlyColor.primary)
-            }
-            if let cookTime {
-                MetaItem(systemImage: "flame", text: cookTime, tint: SimmerlyColor.primary)
-            }
-        }
-    }
-}
-
 private struct MetaItem: View {
     let systemImage: String
     let text: String

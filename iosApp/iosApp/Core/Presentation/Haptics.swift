@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 /// The app's haptic vocabulary, the iOS counterpart to `AppHaptics` in core/presentation/Haptics.kt,
 /// so every screen buzzes the same way for the same kind of action and all of it goes quiet when
