@@ -5,7 +5,6 @@ import arrow.core.Either
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandler
 import dev.juanrincon.simmerly.core.data.remote.dto.ItemListDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.CategoryDto
-import dev.juanrincon.simmerly.recipes.data.remote.dto.FoodDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.TagDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.ToolDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UnitDto

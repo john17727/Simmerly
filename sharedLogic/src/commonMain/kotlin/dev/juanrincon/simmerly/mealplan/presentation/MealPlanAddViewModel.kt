@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanDraft
-import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.mealplan.domain.PlannedRecipe
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab

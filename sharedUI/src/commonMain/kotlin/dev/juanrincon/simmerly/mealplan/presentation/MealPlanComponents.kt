@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.mealplan.presentation
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,9 +24,9 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.StickyNote2
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -58,7 +57,6 @@ import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
-import dev.juanrincon.simmerly.mealplan.domain.MealType
 import kotlinx.datetime.LocalDate
 
 /**
@@ -295,7 +293,7 @@ fun PlanEntryCard(
                     modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
                 )
             } else {
-                PlaceholderThumb(Icons.Rounded.StickyNote2)
+                PlaceholderThumb(Icons.AutoMirrored.Rounded.StickyNote2)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (entry.isWholeWeek) {
@@ -317,7 +315,7 @@ fun PlanEntryCard(
                 )
                 if (recipe == null && entry.text.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Rounded.Notes, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Rounded.Notes, null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                         Text(
                             entry.text,
                             style = MaterialTheme.typography.bodySmall,

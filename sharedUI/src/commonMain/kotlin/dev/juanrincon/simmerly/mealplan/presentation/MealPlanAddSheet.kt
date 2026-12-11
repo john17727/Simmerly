@@ -32,19 +32,18 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.StickyNote2
+import androidx.compose.material.icons.automirrored.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -230,7 +229,7 @@ private fun AddForm(
                         shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.MenuBook, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.MenuBook, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
                         Text("Recipe")
                     }
@@ -243,7 +242,7 @@ private fun AddForm(
                         shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Icon(Icons.Rounded.StickyNote2, null, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
                         Text("Note")
                     }

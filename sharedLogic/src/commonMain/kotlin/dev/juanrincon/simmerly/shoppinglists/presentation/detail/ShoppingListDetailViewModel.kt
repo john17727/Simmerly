@@ -12,7 +12,6 @@ import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingFood
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingUnit
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemEditorUi
-import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemGrouping
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.DetailDialog
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailSideEffect

@@ -89,6 +89,9 @@ private fun ChipGroupRow(label: String, content: @Composable () -> Unit) {
     }
 }
 
+// ContextualFlowRow and its overflow are deprecated with no replacement that reports the hidden
+// item count, which the "+N more" chip needs. Keep it until Compose ships one.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChipGroup(
