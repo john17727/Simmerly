@@ -77,6 +77,16 @@ class MealPlanViewModelTest {
     }
 
     @Test
+    fun startsOnTheInitialDateWhenGivenOne() {
+        val reminderDay = LocalDate(2026, 12, 3)
+        val opened = MealPlanViewModel(repo, clock, TimeZone.UTC, initialDate = reminderDay)
+
+        val state = opened.container.stateFlow.value
+        assertThat(state.selectedDate).isEqualTo(reminderDay)
+        assertThat(state.today).isEqualTo(today)
+    }
+
+    @Test
     fun loadedEntriesFillTheDaySectionsAnyDayStripAndDots() = runTest(dispatcher) {
         viewModel.testWithInternalState(this) {
             runOnCreate()

@@ -33,15 +33,17 @@ class MealPlanViewModel(
     private val repository: MealPlanRepository,
     clock: Clock = Clock.System,
     zone: TimeZone = TimeZone.currentSystemDefault(),
+    /** The day to open on, e.g. from a reminder; today when null. */
+    initialDate: LocalDate? = null,
 ) : OrbitContainerHost<MealPlanState, MealPlanState, MealPlanSideEffect>, ViewModel() {
 
     private val today = clock.todayIn(zone)
 
     /** What is being viewed: the selected date and the week start it implies. */
-    private val view = MutableStateFlow(today to DayOfWeek.MONDAY)
+    private val view = MutableStateFlow((initialDate ?: today) to DayOfWeek.MONDAY)
 
     override val container: OrbitContainer<MealPlanState, MealPlanState, MealPlanSideEffect> =
-        orbitContainer(initialState = MealPlanState(today = today, selectedDate = today)) {
+        orbitContainer(initialState = MealPlanState(today = today, selectedDate = initialDate ?: today)) {
             observeFirstDay()
             observePlan()
             refreshPreferences()
