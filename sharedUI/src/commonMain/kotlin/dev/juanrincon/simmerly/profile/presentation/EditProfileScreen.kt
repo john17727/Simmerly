@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -96,9 +95,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -106,8 +104,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.profile.domain.ApiToken
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileAvatar
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
@@ -135,6 +133,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.*
 import simmerly.shared.generated.resources.Res
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val DISABLED_ALPHA = 0.45f
 
@@ -177,7 +176,6 @@ fun EditProfilePane(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendOpenedOnce(viewModel)
-    BackHandler(onBack = onBack)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier.fillMaxWidth()) {
         SubScreenHeader(
             breadcrumb = stringResource(Res.string.edit_profile_breadcrumb),
@@ -730,7 +728,6 @@ private fun TokenRow(token: ApiToken, enabled: Boolean, onDelete: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PermissionsSection(permissions: List<AccountPermission>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -926,14 +923,14 @@ private fun NameToken(dialog: TokenDialog.Naming, onEvent: (EditProfileIntent) -
     }
 }
 
-@Suppress("DEPRECATION") // LocalClipboard needs a platform ClipEntry; plain text is all this copies.
 @Composable
 private fun RevealToken(dialog: TokenDialog.Created, onDone: () -> Unit, modifier: Modifier) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
         if (copied) {
-            delay(2_000)
+            delay(2_000.milliseconds)
             copied = false
         }
     }
@@ -973,8 +970,10 @@ private fun RevealToken(dialog: TokenDialog.Created, onDone: () -> Unit, modifie
                 }
                 FilledTonalButton(
                     onClick = {
-                        clipboard.setText(AnnotatedString(dialog.token))
-                        copied = true
+                        scope.launch {
+                            clipboard.setClipEntry(plainTextClipEntry(dialog.token, sensitive = true))
+                            copied = true
+                        }
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {

@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Cloud
@@ -194,7 +193,6 @@ fun OfflineRecipesPane(
         )
         SavedRecipesList(state, onIntent)
     } else {
-        BackHandler(onBack = onBack)
         SubScreenHeader(
             breadcrumb = breadcrumb,
             title = stringResource(Res.string.profile_row_offline_recipes),
