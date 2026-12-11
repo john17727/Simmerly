@@ -26,9 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.AppBarRow
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
@@ -73,7 +71,6 @@ private val EXPANDED_BOTTOM_PADDING = 96.dp
  * column ingredients/notes, nutrition tiles, AppBarRow actions, extended FAB) minus the overview,
  * with real tabs instead of scroll-linked ones. Comments open in the list-detail scene's extra pane.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ExpandedView(
     state: RecipeDetailsState,
@@ -249,7 +246,6 @@ internal fun ExpandedView(
  * The pane's header row: the section tabs on the left, the same [recipeActions] as the foldable
  * top bar on the right. The Comments action opens the comments extra pane.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ExpandedHeader(
     state: RecipeDetailsState,

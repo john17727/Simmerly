@@ -2,7 +2,6 @@ package dev.juanrincon.simmerly.recipes.presentation.details
 
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -55,7 +54,6 @@ import androidx.compose.material3.AppBarRowScope
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -130,7 +128,6 @@ import kotlinx.coroutines.launch
  * ordered by how often they are likely to be used, most used first. The overflow rows are drawn
  * by [actionItem] to match the design: leading icon, groups split by dividers.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 internal fun recipeActions(
     state: RecipeDetailsState,
     onEvent: (RecipeDetailsIntent) -> Unit,
@@ -236,7 +233,7 @@ internal fun recipeActions(
  * can't draw (it is text only). [dividerBefore] starts a new group in the menu, [highlighted]
  * tints the row with the primary container and [destructive] uses the error color.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 private fun AppBarRowScope.actionItem(
     onClick: () -> Unit,
     icon: ImageVector,
@@ -324,7 +321,6 @@ private const val NARROW_TOP_BAR_MAX_ITEMS = 4
 /** Most items the medium top bar shows before overflowing: five icons plus the overflow button (maxItemCount counts the overflow button). */
 internal const val TOP_BAR_MAX_ITEMS = 6
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CompactRecipeDetails(
     state: RecipeDetailsState,
@@ -479,7 +475,6 @@ internal fun CompactRecipeDetails(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun CompactContent(
     state: RecipeDetailsState,
@@ -729,7 +724,6 @@ private fun CompactContent(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun RecipeHero(
     state: RecipeDetailsState,

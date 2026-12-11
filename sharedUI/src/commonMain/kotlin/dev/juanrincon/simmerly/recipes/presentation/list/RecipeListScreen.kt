@@ -1,7 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.list
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -29,7 +28,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +86,6 @@ fun RecipeListScreen(
 internal val LazyPagingItems<*>.isRefreshingExistingItems: Boolean
     get() = loadState.refresh is LoadState.Loading && itemCount > 0
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Content(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
@@ -137,7 +134,6 @@ private fun Content(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun RecipeCard(
     recipe: RecipeSummary,

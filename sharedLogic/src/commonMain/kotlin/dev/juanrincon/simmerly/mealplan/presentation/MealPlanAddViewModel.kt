@@ -30,10 +30,9 @@ import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 
 /** Add and edit share this one screen: edit just starts with the entry's values filled in. */
-@OptIn(ExperimentalTime::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class MealPlanAddViewModel(
     private val args: MealPlanAddArgs,
     private val repository: MealPlanRepository,

@@ -9,9 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTags
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import kotlinx.coroutines.flow.Flow
-import kotlin.time.ExperimentalTime
 
-@OptIn(ExperimentalTime::class)
 @Dao
 interface RecipeDao {
 

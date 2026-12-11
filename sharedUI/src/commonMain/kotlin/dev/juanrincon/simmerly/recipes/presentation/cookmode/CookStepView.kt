@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -310,7 +309,6 @@ private fun StepBody(
  * the shortest preselected. [suggestedTimerOptions][dev.juanrincon.simmerly.recipes.domain.suggestedTimerOptions]
  * decides how many that is — a narrow range lists every minute, a wide one coarsens to round steps.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetectedRangeCard(
     options: List<Duration>,

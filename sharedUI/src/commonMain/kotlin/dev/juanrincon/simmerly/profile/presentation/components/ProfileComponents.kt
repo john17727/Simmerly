@@ -601,10 +601,6 @@ fun SubScreenHeader(
 /**
  * A phone sub-screen: the same large collapsing top app bar as the Profile home, with a back arrow, and the system bar insets handled by the Scaffold.
  */
-@OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-)
 @Composable
 fun SubScreenScaffold(
     title: String,

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddShoppingCart
 import androidx.compose.material.icons.rounded.ShoppingBasket
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -49,7 +48,6 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
  * Unfolded foldable: a calendar and the week's any-day entries on the left, the selected day on the
  * right. The calendar is always visible, so there is no jump-to-date sheet.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MealPlanFoldable(
     state: MealPlanState,

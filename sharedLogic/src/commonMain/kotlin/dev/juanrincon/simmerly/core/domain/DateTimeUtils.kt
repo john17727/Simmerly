@@ -4,10 +4,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun dateStringToInstant(dateString: String): Instant {
     // Step 1: Parse the string into a date-only object.
     // The format "YYYY-MM-DD" is the ISO standard and is parsed by default.

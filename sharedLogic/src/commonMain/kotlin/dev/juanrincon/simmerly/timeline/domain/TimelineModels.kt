@@ -1,12 +1,10 @@
 package dev.juanrincon.simmerly.timeline.domain
 
 import app.tracktion.core.domain.util.Error
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 enum class TimelineEventType { Info, Comment, System }
 
-@OptIn(ExperimentalTime::class)
 data class TimelineEvent(
     val id: String,
     val recipeId: String,

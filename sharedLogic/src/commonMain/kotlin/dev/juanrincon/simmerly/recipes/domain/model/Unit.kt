@@ -1,9 +1,7 @@
 package dev.juanrincon.simmerly.recipes.domain.model
 
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 data class Unit(
     val id: String,
     val name: String,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -82,7 +81,6 @@ import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
  * list picker, the servings stepper and the ingredient checklist, so nothing is spread over steps.
  * It drives the same state and ViewModel as the sheet.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AddToListDialog(
     sheet: AddToListState,
@@ -181,7 +179,6 @@ private fun confirmLabel(isNew: Boolean, count: Int): String = when {
 
 // region List
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ListSection(
     sheet: AddToListState,
@@ -301,7 +298,6 @@ private fun SelectableCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NewListCard(
     sheet: AddToListState,

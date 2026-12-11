@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,11 +39,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 
-@OptIn(
-    ExperimentalMaterial3AdaptiveApi::class,
-    ExperimentalMaterial3Api::class,
-    ExperimentalSharedTransitionApi::class, ExperimentalSerializationApi::class
-)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalSerializationApi::class)
 @Composable
 fun RecipesContent(
     onAtRootChanged: (Boolean) -> Unit = {},

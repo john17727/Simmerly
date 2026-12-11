@@ -10,10 +10,8 @@ import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
 import dev.juanrincon.simmerly.timeline.domain.TimelineRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 fun aTimelineEvent(
     id: String = "e1",
     type: TimelineEventType = TimelineEventType.Comment,

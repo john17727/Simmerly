@@ -64,7 +64,6 @@ import dev.juanrincon.simmerly.timeline.data.local.TimelineEventDao
 import dev.juanrincon.simmerly.timeline.data.local.TimelineEventEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlin.time.ExperimentalTime
 
 @Database(
     entities = [
@@ -116,7 +115,6 @@ import kotlin.time.ExperimentalTime
     ],
 )
 @ColumnTypeConverters(Converters::class)
-@OptIn(ExperimentalTime::class)
 @ConstructedBy(SimmerlyDatabaseConstructor::class)
 abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao

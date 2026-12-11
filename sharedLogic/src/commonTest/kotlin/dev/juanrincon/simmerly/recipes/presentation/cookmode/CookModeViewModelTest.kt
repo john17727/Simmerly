@@ -36,7 +36,6 @@ import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 private class FakeClock(var nowMillis: Long = 0L) : Clock {
@@ -58,7 +57,7 @@ private class RecordingCookTimerAlerts : CookTimerAlerts {
     }
 }
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalTime::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class CookModeViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()

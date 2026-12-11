@@ -16,10 +16,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
-import kotlin.time.ExperimentalTime
 
 /** Edits one entry. Nothing is kept on leaving without saving, so the ViewModel is the draft. */
-@OptIn(ExperimentalTime::class)
 class TimelineEditViewModel(
     private val recipeId: String,
     private val eventId: String,

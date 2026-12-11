@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import kotlinx.coroutines.flow.first
 import androidx.paging.compose.LazyPagingItems
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -38,7 +37,6 @@ import dev.juanrincon.simmerly.core.presentation.VerticalScrollbar
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SelectableList(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,

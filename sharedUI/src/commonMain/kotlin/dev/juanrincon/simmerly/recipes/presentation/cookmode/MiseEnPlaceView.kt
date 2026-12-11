@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingBasket
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,7 +68,6 @@ import dev.juanrincon.simmerly.theme.SimmerlyTheme
  * called out, before a cook moves into the timed steps. "Add missing" is drawn per the design but
  * intentionally inert — there is no shopping-list feature in the app for it to add to.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MiseEnPlaceView(
     state: CookModeState,
@@ -301,7 +298,6 @@ private fun CheckableIngredientRow(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ToolsSection(tools: List<Tool>, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {

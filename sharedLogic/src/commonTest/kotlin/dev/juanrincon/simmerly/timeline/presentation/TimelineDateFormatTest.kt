@@ -5,10 +5,8 @@ import assertk.assertions.isEqualTo
 import dev.juanrincon.simmerly.timeline.aTimelineEvent
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class TimelineDateFormatTest {
     private val noon = Instant.parse("2026-11-22T12:00:00Z")
 

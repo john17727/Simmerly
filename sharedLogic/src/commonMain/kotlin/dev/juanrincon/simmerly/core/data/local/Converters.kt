@@ -1,10 +1,8 @@
 package dev.juanrincon.simmerly.core.data.local
 
 import androidx.room3.ColumnTypeConverter
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-@OptIn(ExperimentalTime::class)
 class Converters {
     @ColumnTypeConverter
     fun fromInstant(instant: Instant?): String? {
