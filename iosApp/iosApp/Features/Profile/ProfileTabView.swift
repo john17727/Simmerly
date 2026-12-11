@@ -228,6 +228,8 @@ struct ProfileSubScreen: View {
             StartScreenRoot()
         case .editProfile:
             EditProfileRoot()
+        case .reminders:
+            RemindersRoot()
         default:
             ComingSoonView()
                 .navigationTitle(row.title(state))

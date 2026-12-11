@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onEach
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -93,7 +94,21 @@ class Reminders(
     private suspend fun cachedEntries(today: LocalDate): List<MealPlanEntry> =
         mealPlan.observeCached(today, ReminderPlanner.horizon(today).endInclusive).first()
 
-    private fun apply(reminders: ReminderSettings, entries: List<MealPlanEntry>, signedIn: Boolean) {
+    private suspend fun apply(reminders: ReminderSettings, entries: List<MealPlanEntry>, signedIn: Boolean) {
+        if (alarms.wordsAhead) {
+            val worded = if (signedIn) {
+                ReminderPlanner.upcoming(
+                    now = clock.now(),
+                    zone = zone(),
+                    reminders = reminders,
+                    entries = entries,
+                    firstDay = if (reminders.plan.enabled) mealPlan.observeFirstDayOfWeek().first() else DayOfWeek.MONDAY,
+                    formatTime = alarms::formatTime,
+                )
+            } else emptyList()
+            alarms.applyWorded(worded, syncDaily = signedIn && reminders.anyEnabled)
+            return
+        }
         if (!signedIn) {
             alarms.apply(ReminderSchedule(), syncDaily = false)
             return

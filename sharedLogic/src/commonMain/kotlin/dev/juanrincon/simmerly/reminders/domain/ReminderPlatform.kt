@@ -2,15 +2,32 @@ package dev.juanrincon.simmerly.reminders.domain
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.datetime.LocalTime
+import kotlin.time.Instant
 
-/** Sets the device alarms reminders fire from. Android only; elsewhere [NoOpReminderAlarms]. */
+/** Sets the device alarms reminders fire from. Desktop has none: [NoOpReminderAlarms]. */
 interface ReminderAlarms {
     /**
      * Sets or clears each reminder's next alarm from [schedule], replacing what was set before, and
      * keeps the daily background meal plan sync running while [syncDaily].
      */
     fun apply(schedule: ReminderSchedule, syncDaily: Boolean)
+
+    /**
+     * True where the app can't run when an alarm goes off to word its notification (iOS): then
+     * [applyWorded] gets the coming notifications already worded, instead of [apply].
+     */
+    val wordsAhead: Boolean get() = false
+
+    /** Replaces every pending reminder with [reminders]; see [wordsAhead]. */
+    fun applyWorded(reminders: List<WordedReminder>, syncDaily: Boolean) = Unit
+
+    /** How a time reads in a notification, e.g. "Start now to eat by 6:30 PM". */
+    fun formatTime(time: LocalTime): String = formatClock(time)
 }
+
+/** A notification worded ahead of time, to show at [at]. [id] is the same for the same day and kind. */
+data class WordedReminder(val id: String, val at: Instant, val content: ReminderContent)
 
 object NoOpReminderAlarms : ReminderAlarms {
     override fun apply(schedule: ReminderSchedule, syncDaily: Boolean) = Unit

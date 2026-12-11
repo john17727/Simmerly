@@ -1,10 +1,17 @@
 import SwiftUI
 import Shared
 
+/// A day for the meal plan to show, from another tab or a reminder; [openCart] also opens that
+/// day's recipes to add to a list ("Add to list" on a reminder).
+struct MealPlanRequest: Equatable {
+    let day: Int
+    var openCart = false
+}
+
 /// Meal Plan tab: the plan on a NavigationStack that can push into a recipe's details (and from
 /// there comments and timeline), like the recipes tab does.
 struct MealPlanTabView: View {
-    let request: Int?
+    let request: MealPlanRequest?
     let onRequestHandled: () -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
@@ -15,7 +22,11 @@ struct MealPlanTabView: View {
         NavigationStack(path: $path) {
             MealPlanRoot(
                 request: request,
-                onRequestHandled: onRequestHandled,
+                onRequestHandled: {
+                    // Back to the plan itself, as AppContent.kt clears the meal plan's back stack.
+                    path = []
+                    onRequestHandled()
+                },
                 onOpenRecipe: { path.append(.detail(recipeId: $0)) },
                 onOpenShoppingList: onOpenShoppingList
             )
