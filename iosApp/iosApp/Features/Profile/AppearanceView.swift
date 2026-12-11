@@ -14,7 +14,7 @@ struct AppearanceView: View {
                 RecipePreview()
 
                 group("Theme") {
-                    Picker("Theme", selection: Binding(get: { settings.themeMode }, set: model.selectTheme)) {
+                    Picker("Theme", selection: Binding(get: { settings.themeMode }, set: model.selectTheme).tickOnChange()) {
                         Label("System", systemImage: "circle.lefthalf.filled").tag(ThemeMode.system)
                         Label("Light", systemImage: "sun.max").tag(ThemeMode.light)
                         Label("Dark", systemImage: "moon").tag(ThemeMode.dark)
@@ -43,6 +43,7 @@ struct AppearanceView: View {
                     HStack(spacing: 8) {
                         ForEach(AccentColor.allCases, id: \.self) { accent in
                             AccentSwatch(accent: accent, selected: settings.accent == accent) {
+                                if settings.accent != accent { AppHaptics.tick() }
                                 model.selectAccent(accent)
                             }
                         }
@@ -126,7 +127,11 @@ private struct TextSizeSlider: View {
                 Slider(
                     value: Binding(
                         get: { Double(selected.ordinal) },
-                        set: { onSelect(sizes[min(max(Int($0.rounded()), 0), sizes.count - 1)]) }
+                        set: {
+                            let size = sizes[min(max(Int($0.rounded()), 0), sizes.count - 1)]
+                            if size != selected { AppHaptics.tick() }
+                            onSelect(size)
+                        }
                     ),
                     in: 0...Double(sizes.count - 1),
                     step: 1
@@ -152,10 +157,10 @@ private struct TextSizeSlider: View {
     }
 }
 
-/// A sample recipe card that restyles live as the settings change.
+/// A sample recipe card on the preview stage that restyles live as the settings change.
 private struct RecipePreview: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        PreviewStage(caption: String(localized: "Preview"), cardSpacing: 12) {
             HStack(spacing: 12) {
                 Image("recipe_1")
                     .resizable()
@@ -178,14 +183,7 @@ private struct RecipePreview: View {
                 pill("fork.knife", String(localized: "Dinner"), filled: false)
                 pill("play.fill", String(localized: "Start cooking"), filled: true)
             }
-            Text("Preview")
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
     }
 
     private func pill(_ icon: String, _ label: String, filled: Bool) -> some View {

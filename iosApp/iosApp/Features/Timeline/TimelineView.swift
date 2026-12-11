@@ -113,6 +113,7 @@ struct TimelineView: View {
                 ForEach([TimelineEventType.comment, .info, .system], id: \.self) { type in
                     let selected = state.visibleTypes.contains(type)
                     Button {
+                        AppHaptics.toggle(!selected)
                         onEvent(TimelineIntentToggleType(type: type))
                     } label: {
                         HStack(spacing: 8) {

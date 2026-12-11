@@ -71,7 +71,7 @@ struct AddToListSheet: View {
                     selection: Binding(
                         get: { sheet.filter },
                         set: { onEvent(RecipeDetailsIntentAddToListFilterChanged(filter: $0)) }
-                    )
+                    ).tickOnChange()
                 ) {
                     Text("Mine").tag(ListFilter.mine)
                     Text("Household").tag(ListFilter.household)
@@ -204,6 +204,7 @@ struct AddToListSheet: View {
             Section {
                 ForEach(Array(ingredients.enumerated()), id: \.element.referenceId) { index, ingredient in
                     Button {
+                        AppHaptics.toggle(!sheet.selected.contains(KotlinInt(int: Int32(index))))
                         onEvent(RecipeDetailsIntentAddToListToggleIngredient(index: Int32(index)))
                     } label: {
                         HStack(spacing: 12) {
