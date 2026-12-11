@@ -38,16 +38,22 @@ final class CookModeModel {
                 case .exit:
                     self?.didExit = true
                 case .timerFinished:
-                    // The Compose side deliberately ignores this side effect — the rail/sheet
-                    // already reflect it live. iOS adds a haptic here since backgrounded alerting
-                    // is handled separately by IosCookTimerAlerts (a local notification).
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    // The rail/sheet already show it; the buzz is for a cook who isn't looking.
+                    // Backgrounded alerting is handled separately by IosCookTimerAlerts.
+                    AppHaptics.confirm()
                 }
             }
         )
     }
 
+    /// Haptics are added here, once, so buttons and swipes all feel the same (as in CookModeScreen.kt).
     func send(_ intent: CookModeIntent) {
+        if intent is CookModeIntentNextStep || intent is CookModeIntentPreviousStep
+            || intent is CookModeIntentJumpToStep || intent is CookModeIntentBeginSteps
+            || intent is CookModeIntentAddServing || intent is CookModeIntentRemoveServing
+            || intent is CookModeIntentToggleIngredient {
+            AppHaptics.tick()
+        }
         vm.onEvent(event: intent)
     }
 

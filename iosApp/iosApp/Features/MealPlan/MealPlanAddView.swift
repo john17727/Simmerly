@@ -78,7 +78,7 @@ struct MealPlanAddView: View {
                     Picker("What", selection: Binding(
                         get: { state.tab },
                         set: { onEvent(MealPlanAddIntentSetTab(tab: $0)) }
-                    )) {
+                    ).tickOnChange()) {
                         Text("Recipe").tag(AddTab.recipe)
                         Text("Note").tag(AddTab.note)
                     }
@@ -132,6 +132,7 @@ struct MealPlanAddView: View {
                     ForEach(state.filters, id: \.id) { filter in
                         let on = state.selectedFilterIds.contains(filter.id)
                         Button {
+                            AppHaptics.toggle(!on)
                             onEvent(MealPlanAddIntentToggleFilter(id: filter.id))
                         } label: {
                             Label(filter.name, systemImage: on ? "checkmark" : (filter.isTag ? "tag" : "square.grid.2x2"))
@@ -280,7 +281,7 @@ struct MealPlanAddView: View {
                 )
                 Toggle(isOn: Binding(
                     get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntentSetWholeWeek(wholeWeek: $0)) }
-                )) {
+                ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
                         Text(dateText).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -342,7 +343,7 @@ struct MealPlanAddView: View {
             Section {
                 Toggle(isOn: Binding(
                     get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntentSetWholeWeek(wholeWeek: $0)) }
-                )) {
+                ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
                         Text(dateText).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)

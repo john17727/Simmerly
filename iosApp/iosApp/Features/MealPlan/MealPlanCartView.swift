@@ -51,7 +51,7 @@ struct MealPlanCartView: View {
         Section {
             Picker("Scope", selection: Binding(
                 get: { state.scope }, set: { onEvent(MealPlanCartIntentSetScope(scope: $0)) }
-            )) {
+            ).tickOnChange()) {
                 Text(PlanDay.dayTitle(PlanDay.epochDay(state.date))).tag(CartScope.day)
                 Text("This week").tag(CartScope.week)
             }
@@ -68,6 +68,7 @@ struct MealPlanCartView: View {
             }
             ForEach(state.candidates, id: \.entry.id) { candidate in
                 Button {
+                    AppHaptics.toggle(!candidate.included)
                     onEvent(MealPlanCartIntentToggleEntry(entryId: candidate.entry.id))
                 } label: {
                     HStack(spacing: 12) {
@@ -109,6 +110,7 @@ struct MealPlanCartView: View {
                 }
                 ForEach(group.rows, id: \.key) { row in
                     Button {
+                        AppHaptics.toggle(!row.selected)
                         onEvent(MealPlanCartIntentToggleRow(key: row.key))
                     } label: {
                         HStack(spacing: 12) {
@@ -145,7 +147,7 @@ struct MealPlanCartView: View {
         Section {
             Picker("Lists", selection: Binding(
                 get: { state.filter }, set: { onEvent(MealPlanCartIntentSetFilter(filter: $0)) }
-            )) {
+            ).tickOnChange()) {
                 Text("Mine").tag(ListFilter.mine)
                 Text("Household").tag(ListFilter.household)
             }

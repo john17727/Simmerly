@@ -18,7 +18,7 @@ struct SettingsCard<Content: View>: View {
     }
 }
 
-private struct RowDivider: View {
+struct RowDivider: View {
     var body: some View {
         Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
     }
@@ -160,7 +160,7 @@ struct SwitchRow: View {
     var enabled = true
 
     var body: some View {
-        Toggle(isOn: $isOn) {
+        Toggle(isOn: $isOn.toggleHaptic()) {
             HStack(spacing: 16) {
                 Image(systemName: icon)
                     .font(.system(size: 20))

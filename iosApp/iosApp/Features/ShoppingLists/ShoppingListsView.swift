@@ -77,7 +77,10 @@ struct ShoppingListsView: View {
                 FilterChipButton(
                     title: filter == .mine ? "Mine" : "Household",
                     isSelected: state.filter == filter,
-                    action: { onEvent(ShoppingListsIntentOnFilterSelected(filter: filter)) }
+                    action: {
+                        if state.filter != filter { AppHaptics.tick() }
+                        onEvent(ShoppingListsIntentOnFilterSelected(filter: filter))
+                    }
                 )
             }
         }

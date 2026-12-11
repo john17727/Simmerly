@@ -44,6 +44,12 @@ final class ShoppingListDetailModel {
     }
 
     func send(_ intent: ShoppingListDetailIntent) {
+        // As in ShoppingListDetailParts.kt: a tick-style buzz for (un)checking, a confirm for Check all.
+        if let checked = intent as? ShoppingListDetailIntentOnItemCheckedChanged {
+            AppHaptics.toggle(checked.checked)
+        } else if intent is ShoppingListDetailIntentOnCheckAllClicked {
+            AppHaptics.confirm()
+        }
         vm.onEvent(event: intent)
     }
 

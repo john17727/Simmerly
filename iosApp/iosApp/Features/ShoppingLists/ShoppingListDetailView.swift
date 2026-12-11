@@ -173,7 +173,7 @@ struct ShoppingListDetailView: View {
             selection: Binding(
                 get: { state.grouping },
                 set: { onEvent(ShoppingListDetailIntentOnGroupingSelected(grouping: $0)) }
-            )
+            ).tickOnChange()
         ) {
             Text("By aisle").tag(ItemGrouping.byAisle)
             Text("By recipe").tag(ItemGrouping.byRecipe)
