@@ -6,6 +6,7 @@ import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
 import dev.juanrincon.simmerly.profile.presentation.EditProfileViewModel
 import dev.juanrincon.simmerly.profile.presentation.InviteViewModel
+import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesViewModel
 import dev.juanrincon.simmerly.settings.presentation.RemindersViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileScreenViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
@@ -82,6 +83,8 @@ object SimmerlyViewModels {
     fun invite(): InviteViewModel = track(simmerlyKoin.koin.get())
 
     fun reminders(): RemindersViewModel = track(simmerlyKoin.koin.get())
+
+    fun offlineRecipes(): OfflineRecipesViewModel = track(simmerlyKoin.koin.get())
 
     fun initialLoad(): InitialLoadViewModel = track(simmerlyKoin.koin.get())
 

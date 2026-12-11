@@ -9,6 +9,15 @@ import dev.juanrincon.simmerly.reminders.domain.ReminderSchedule
 import dev.juanrincon.simmerly.reminders.domain.WordedReminder
 import dev.juanrincon.simmerly.reminders.domain.formatClock
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -31,6 +40,7 @@ import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.dateWithTimeIntervalSinceNow
 import platform.UserNotifications.UNCalendarNotificationTrigger
+import platform.UserNotifications.UNNotificationAttachment
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
@@ -40,30 +50,46 @@ import kotlin.time.Clock
 /**
  * iOS can't wake the app when a reminder is due to word it, as Android's alarm receiver does, so
  * the coming week's notifications are handed to the system already worded, each on a calendar
- * trigger. Every apply replaces them all. A background app refresh keeps the plan, and so the
- * wording, fresh while any reminder is on; opening the app re-plans too.
+ * trigger and with its recipe's photo attached. Every apply replaces them all. A background app
+ * refresh keeps the plan, and so the wording, fresh while any reminder is on; opening the app
+ * re-plans too.
  */
 class IosReminderAlarms : ReminderAlarms {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val mutex = Mutex()
+    private var job: Job? = null
 
     override val wordsAhead: Boolean = true
 
     override fun apply(schedule: ReminderSchedule, syncDaily: Boolean) = Unit
 
     override fun applyWorded(reminders: List<WordedReminder>, syncDaily: Boolean) {
-        val center = UNUserNotificationCenter.currentNotificationCenter()
-        // Clears every id the last apply could have used, in order with the adds below, so a
-        // reminder turned off can't linger. Those further back have already gone off.
-        center.removePendingNotificationRequestsWithIdentifiers(possibleIds())
-        reminders.forEach { reminder ->
-            val request = UNNotificationRequest.requestWithIdentifier(
-                identifier = reminder.id,
-                content = content(reminder.content),
-                trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
-                    components(reminder.at.toEpochMilliseconds()),
-                    repeats = false,
-                ),
-            )
-            center.addNotificationRequest(request, withCompletionHandler = null)
+        // Photos can take a moment to fetch, so this runs off the caller. One apply at a time,
+        // and a newer one stops the older: what it would add is out of date.
+        job?.cancel()
+        job = scope.launch {
+            mutex.withLock {
+                val center = UNUserNotificationCenter.currentNotificationCenter()
+                // Clears every id the last apply could have used, in order with the adds below,
+                // so a reminder turned off can't linger. Those further back have gone off.
+                center.removePendingNotificationRequestsWithIdentifiers(possibleIds())
+                reminders.forEach { reminder ->
+                    val photo = ReminderPhotos.attachmentFor(reminder.content)
+                    // Checked after the fetch and before the add, so a newer apply never sees
+                    // this one add behind it.
+                    ensureActive()
+                    val request = UNNotificationRequest.requestWithIdentifier(
+                        identifier = reminder.id,
+                        content = content(reminder.content, photo),
+                        trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
+                            components(reminder.at.toEpochMilliseconds()),
+                            repeats = false,
+                        ),
+                    )
+                    center.addNotificationRequest(request, withCompletionHandler = null)
+                }
+            }
         }
         scheduleRefresh(syncDaily)
     }
@@ -81,7 +107,8 @@ class IosReminderAlarms : ReminderAlarms {
         }.stringFromDate(date)
     }
 
-    private fun content(reminder: ReminderContent) = UNMutableNotificationContent().apply {
+    private fun content(reminder: ReminderContent, photo: UNNotificationAttachment?) = UNMutableNotificationContent().apply {
+        photo?.let { setAttachments(listOf(it)) }
         setTitle(reminder.title)
         setBody(reminder.body)
         setSound(UNNotificationSound.defaultSound)

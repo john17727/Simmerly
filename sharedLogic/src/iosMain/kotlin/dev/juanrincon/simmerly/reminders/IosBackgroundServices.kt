@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.reminders
 
 import dev.juanrincon.simmerly.di.simmerlyKoin
+import dev.juanrincon.simmerly.offline.data.IosNetworkPath
+import dev.juanrincon.simmerly.offline.data.IosOfflineImages
+import dev.juanrincon.simmerly.offline.data.IosOfflineSyncScheduler
+import dev.juanrincon.simmerly.offline.domain.OfflineRecipes
 import dev.juanrincon.simmerly.reminders.domain.Reminders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -9,7 +13,8 @@ import kotlinx.coroutines.launch
 
 /**
  * What runs for the app's whole life on iOS, the counterpart of the Android `Application`: keeps
- * the reminders in step with the settings and the plan, and the background refresh behind them.
+ * the reminders and the offline copies in step with their settings, and runs their background
+ * tasks.
  */
 object IosBackgroundServices {
 
@@ -17,12 +22,18 @@ object IosBackgroundServices {
     private var started = false
 
     private val reminders: Reminders get() = simmerlyKoin.koin.get()
+    private val offline: OfflineRecipes get() = simmerlyKoin.koin.get()
+    private val offlineScheduler: IosOfflineSyncScheduler get() = simmerlyKoin.koin.get()
 
     /** Once per process, after Koin has started. */
     fun start() {
         if (started) return
         started = true
+        IosNetworkPath.start()
+        // Which photos are saved is read before images ask for them.
+        scope.launch { IosOfflineImages.load() }
         reminders.start(scope)
+        offline.start(scope)
     }
 
     /** Back in the foreground: plans again from today, since days may have passed. */
@@ -37,4 +48,10 @@ object IosBackgroundServices {
         reminders.reschedule()
         return fetched
     }
+
+    /** The daily background processing task for offline recipes. */
+    suspend fun syncOfflineRecipes(): Boolean = offlineScheduler.runInBackground()
+
+    /** Also listed under BGTaskSchedulerPermittedIdentifiers in Info.plist. */
+    val offlineSyncTask: String = IosOfflineSyncScheduler.TASK
 }

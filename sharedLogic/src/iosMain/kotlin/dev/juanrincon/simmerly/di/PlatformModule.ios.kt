@@ -12,7 +12,7 @@ import dev.juanrincon.simmerly.reminders.domain.NotificationAccess
 import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.offline.data.iosOfflinePhotoDirectory
-import dev.juanrincon.simmerly.offline.domain.NoOpOfflineSyncScheduler
+import dev.juanrincon.simmerly.offline.data.IosOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -22,7 +22,7 @@ actual val platformModule: Module = module {
     single<RoomDatabase.Builder<SimmerlyDatabase>> { getDatabaseBuilder() }
     single<ReminderAlarms> { IosReminderAlarms() }
     single<NotificationAccess> { IosNotificationAccess() }
-    // The Offline recipes screen isn't on iOS yet; nothing syncs in the background there.
     single { OfflinePhotoStore(iosOfflinePhotoDirectory()) }
-    single<OfflineSyncScheduler> { NoOpOfflineSyncScheduler }
+    single { IosOfflineSyncScheduler(get()) }
+    single<OfflineSyncScheduler> { get<IosOfflineSyncScheduler>() }
 }

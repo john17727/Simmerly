@@ -1,5 +1,6 @@
 import SwiftUI
 import Kingfisher
+import Shared
 
 /// Loads a recipe/user image URL, matching the Android side's plain `Coil AsyncImage(model = url)`
 /// — Mealie's /api/media endpoints are unauthenticated, so no custom headers are needed here either.
@@ -28,7 +29,7 @@ struct RemoteImage<Placeholder: View, Failure: View>: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        var image = KFImage(URL(string: url))
+        var image = KFImage(source: source)
             .placeholder { placeholder() }
             .onFailureView { failure() }
         if let targetSize, targetSize.width > 0, targetSize.height > 0 {
@@ -41,6 +42,18 @@ struct RemoteImage<Placeholder: View, Failure: View>: View {
                 .scaleFactor(displayScale)
         }
         return image.resizable().id(url)
+    }
+}
+
+extension RemoteImage {
+    /// A recipe photo saved for offline use loads from disk, whichever size was asked for, so saved
+    /// recipes keep their photos without a connection: the iOS side of `OfflineImageMapper`.
+    /// Everything else loads from `url`.
+    private var source: Source? {
+        if let path = IosOfflineImages.shared.localPath(url: url) {
+            return .provider(LocalFileImageDataProvider(fileURL: URL(fileURLWithPath: path)))
+        }
+        return URL(string: url).map { .network($0) }
     }
 }
 
