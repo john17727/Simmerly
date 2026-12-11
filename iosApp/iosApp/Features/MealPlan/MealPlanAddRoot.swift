@@ -15,7 +15,7 @@ final class MealPlanAddModel {
         state = vm.stateFlow.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

@@ -186,7 +186,7 @@ extension TimelineEventType {
         }
     }
 
-    var dotBackground: Color {
+    @MainActor var dotBackground: Color {
         switch self {
         case .info: return SimmerlyColor.tertiaryContainer
         case .comment: return SimmerlyColor.primaryContainer
@@ -194,7 +194,7 @@ extension TimelineEventType {
         }
     }
 
-    var dotForeground: Color {
+    @MainActor var dotForeground: Color {
         switch self {
         case .info: return SimmerlyColor.onTertiaryContainer
         case .comment: return SimmerlyColor.onPrimaryContainer

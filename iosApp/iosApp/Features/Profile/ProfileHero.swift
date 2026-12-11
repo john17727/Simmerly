@@ -7,7 +7,7 @@ extension ProfileState {
 }
 
 /// The pale step of the primary container: the middle of the hero gradient and the collapsed bar.
-private var heroTint: Color { SimmerlyColor.primaryContainer.mix(with: SimmerlyColor.background, by: 0.6) }
+@MainActor private var heroTint: Color { SimmerlyColor.primaryContainer.mix(with: SimmerlyColor.background, by: 0.6) }
 
 /// The account block that opens the Profile screen: a large photo with a change-photo button, the
 /// name, the username line and the household, centered on a gradient that fades into `fadeTo`.

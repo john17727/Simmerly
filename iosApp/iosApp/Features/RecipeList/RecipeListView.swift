@@ -59,7 +59,7 @@ struct RecipeListView: View {
 
 // MARK: - Previews
 
-private let recipes = [
+@MainActor private let recipes = [
     RecipeSummary(
         id: "1",
         name: "Recipe 1",

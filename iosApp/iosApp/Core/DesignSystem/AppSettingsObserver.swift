@@ -13,7 +13,7 @@ final class AppSettingsModel {
         AppSettings.shared.apply(vm.settings.value)
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

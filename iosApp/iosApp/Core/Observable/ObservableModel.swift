@@ -24,10 +24,14 @@ func observe<StateSeq: AsyncSequence, EffectSeq: AsyncSequence>(
     sideEffects: EffectSeq,
     onSideEffect: @escaping (EffectSeq.Element) -> Void
 ) async {
-    // The child tasks run on the main actor like their caller, so a conformance the caller can use
-    // (possibly main-actor-isolated) is safe to use in them too.
-    await withTaskGroup(of: Void.self) { group in
-        group.addTask { @MainActor in await observeFlow(state, onEach: onState) }
-        group.addTask { @MainActor in await observeFlow(sideEffects, onEach: onSideEffect) }
+    // The side effects in a task of their own, on the main actor like this one; cancelled with
+    // the caller, and when the state flow ends. Not a task group: strict checking can't follow
+    // SKIE's flow wrappers, which aren't Sendable, into `addTask`.
+    let effects = Task { await observeFlow(sideEffects, onEach: onSideEffect) }
+    await withTaskCancellationHandler {
+        await observeFlow(state, onEach: onState)
+    } onCancel: {
+        effects.cancel()
     }
+    effects.cancel()
 }

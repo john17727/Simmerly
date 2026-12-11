@@ -12,7 +12,7 @@ final class RecipeCommentsModel {
         state = vm.stateFlow.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

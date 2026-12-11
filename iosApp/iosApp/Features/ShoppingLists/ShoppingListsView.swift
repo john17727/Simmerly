@@ -203,7 +203,7 @@ struct FilterChipButton: View {
 
 // MARK: - Previews
 
-private let previewLists: [ShoppingListCardUi] = {
+@MainActor private let previewLists: [ShoppingListCardUi] = {
     func text(_ value: String) -> UiText { UiTextDynamic(text: value) }
     let recipe = RecipeThumbUi(recipeId: "r1", name: text("Beef and broccoli"), imageUrl: "")
     return [

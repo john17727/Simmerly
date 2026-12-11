@@ -30,12 +30,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // Set before launch finishes, so a tap that launched the app still arrives.
         center.delegate = self
         center.setNotificationCategories(Self.categories)
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Names.shared.REFRESH_TASK, using: nil) { task in
+        // On the main queue: the handlers are main-actor code (they only start a Task), and Swift 6
+        // stops the app if main-actor code runs on the background queue `nil` would pick.
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Names.shared.REFRESH_TASK, using: .main) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             Self.handleRefresh(task)
         }
         BGTaskScheduler.shared.register(
-            forTaskWithIdentifier: IosBackgroundServices.shared.offlineSyncTask, using: nil
+            forTaskWithIdentifier: IosBackgroundServices.shared.offlineSyncTask, using: .main
         ) { task in
             guard let task = task as? BGProcessingTask else { return }
             Self.handleOfflineSync(task)
@@ -65,6 +67,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         let route = Self.route(for: response)
+        // UIKit's handler isn't marked Sendable but may be called from any thread; it's called
+        // once, on the main queue, which is what UIKit asks for.
+        nonisolated(unsafe) let completionHandler = completionHandler
         DispatchQueue.main.async {
             if let route { NotificationRoutes.shared.pending = route }
             completionHandler()
@@ -108,22 +113,24 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         ]
     }
 
-    /// Fetches the coming days of the plan and words the reminders again, which also asks for the
-    /// next refresh while any reminder is on.
     /// The daily offline recipes sync; it asks for the next one itself.
     private static func handleOfflineSync(_ task: BGProcessingTask) {
         let work = Task {
             let synced = (try? await IosBackgroundServices.shared.syncOfflineRecipes())?.boolValue ?? false
             task.setTaskCompleted(success: synced)
         }
-        task.expirationHandler = { work.cancel() }
+        // Sendable, so not main-actor: the system may call it from any queue.
+        task.expirationHandler = { @Sendable in work.cancel() }
     }
 
+    /// Fetches the coming days of the plan and words the reminders again, which also asks for the
+    /// next refresh while any reminder is on.
     private static func handleRefresh(_ task: BGAppRefreshTask) {
         let work = Task {
             let fetched = (try? await IosBackgroundServices.shared.refreshForReminders())?.boolValue ?? false
             task.setTaskCompleted(success: fetched)
         }
-        task.expirationHandler = { work.cancel() }
+        // Sendable, so not main-actor: the system may call it from any queue.
+        task.expirationHandler = { @Sendable in work.cancel() }
     }
 }

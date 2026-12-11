@@ -91,7 +91,7 @@ struct RecipeCardSkeleton: View {
 
 // MARK: - Previews
 
-private let recipe =
+@MainActor private let recipe =
     RecipeSummary(
         id: "1",
         name: "Recipe 1",

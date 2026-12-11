@@ -16,7 +16,7 @@ final class StartScreenModel {
         recentListName = vm.recentListName.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

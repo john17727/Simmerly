@@ -10,7 +10,7 @@ final class InitialLoadModel {
         vm = SimmerlyViewModels.shared.initialLoad()
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

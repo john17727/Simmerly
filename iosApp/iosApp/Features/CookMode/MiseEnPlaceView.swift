@@ -219,7 +219,7 @@ private struct ServingStepperButton: View {
 // Mirrors the preview data in recipes/presentation/cookmode/CookStepView.kt (previewCookRecipe)
 // and MiseEnPlaceView.kt (previewMiseEnPlaceState) — five ingredients, two checked, three tools.
 
-private let previewCookRecipe = RecipeDetailUi(
+@MainActor private let previewCookRecipe = RecipeDetailUi(
     id: "preview-recipe",
     title: UiTextDynamic(text: "Spaghetti Carbonara"),
     image: "",
@@ -330,7 +330,7 @@ private let previewCookRecipe = RecipeDetailUi(
     )
 )
 
-private func previewMiseEnPlaceState(checkedAll: Bool = false) -> CookModeState {
+@MainActor private func previewMiseEnPlaceState(checkedAll: Bool = false) -> CookModeState {
     let checked: Set<String> = checkedAll
         ? Set(previewCookRecipe.ingredients.map(\.referenceId))
         : ["ingredient-1", "ingredient-2"]

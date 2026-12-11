@@ -13,7 +13,7 @@ final class AmountsModel {
         format = vm.format.value
     }
 
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 

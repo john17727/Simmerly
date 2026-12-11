@@ -18,7 +18,7 @@ final class OfflineRecipesModel {
     }
 
     /// Leaving while the snackbar is up still removes the copies: the ViewModel commits on clear.
-    deinit {
+    isolated deinit {
         SimmerlyViewModels.shared.dispose(viewModel: vm)
     }
 
