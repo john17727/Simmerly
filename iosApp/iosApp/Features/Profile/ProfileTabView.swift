@@ -230,6 +230,8 @@ struct ProfileSubScreen: View {
             EditProfileRoot()
         case .reminders:
             RemindersRoot()
+        case .offlineRecipes:
+            OfflineRecipesRoot()
         default:
             ComingSoonView()
                 .navigationTitle(row.title(state))

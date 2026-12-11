@@ -17,8 +17,8 @@ final class NotificationRoutes {
     var pending: NotificationRoute?
 }
 
-/// Starts the background services, routes notification taps and runs the reminders' background
-/// refresh. The counterpart of Android's `Simmerly` application and `ReminderReceiver`.
+/// Starts the background services, routes notification taps and runs the background tasks for
+/// reminders and offline recipes. The counterpart of Android's `Simmerly` application and `ReminderReceiver`.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     private typealias Names = IosReminderNotifications
 
@@ -33,6 +33,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Names.shared.REFRESH_TASK, using: nil) { task in
             guard let task = task as? BGAppRefreshTask else { return }
             Self.handleRefresh(task)
+        }
+        BGTaskScheduler.shared.register(
+            forTaskWithIdentifier: IosBackgroundServices.shared.offlineSyncTask, using: nil
+        ) { task in
+            guard let task = task as? BGProcessingTask else { return }
+            Self.handleOfflineSync(task)
         }
         IosBackgroundServices.shared.start()
         return true
@@ -104,6 +110,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     /// Fetches the coming days of the plan and words the reminders again, which also asks for the
     /// next refresh while any reminder is on.
+    /// The daily offline recipes sync; it asks for the next one itself.
+    private static func handleOfflineSync(_ task: BGProcessingTask) {
+        let work = Task {
+            let synced = (try? await IosBackgroundServices.shared.syncOfflineRecipes())?.boolValue ?? false
+            task.setTaskCompleted(success: synced)
+        }
+        task.expirationHandler = { work.cancel() }
+    }
+
     private static func handleRefresh(_ task: BGAppRefreshTask) {
         let work = Task {
             let fetched = (try? await IosBackgroundServices.shared.refreshForReminders())?.boolValue ?? false
