@@ -46,20 +46,20 @@ enum class ProfileRow(
 
     /** Whether this row is shown for a user with [permissions] on this platform. Hidden, not disabled. */
     fun isVisibleFor(permissions: UserPermissions): Boolean = when (this) {
-        // Household settings opens read-only for everyone else.
+        // Household and Group settings open read-only for everyone else.
         Webhooks, Notifiers -> permissions.canManageHousehold
-        GroupSettings, DataMigrations -> permissions.canManage
+        DataMigrations -> permissions.canManage
         ManageData -> permissions.canOrganize
         Reminders -> remindersSupported
         else -> true
     }
 
     /**
-     * Rows that need the server; disabled while offline. Household settings and Members keep their
-     * own copies and show their offline state instead.
+     * Rows that need the server; disabled while offline. Household settings, Members and Group
+     * settings keep their own copies and show their offline state instead.
      */
     val needsServer: Boolean
-        get() = this != HouseholdSettings && this != Members &&
+        get() = this != HouseholdSettings && this != Members && this != GroupSettings &&
             (section == ProfileSection.Household || section == ProfileSection.Group)
 }
 

@@ -320,6 +320,9 @@ private fun SubPane(
         ProfileRow.Members -> {
             MembersContent(snackbar = snackbar, onInvite = onInvite, onOpenWeb = onOpenWeb)
         }
+        ProfileRow.GroupSettings -> {
+            GroupSettingsContent(snackbar = snackbar)
+        }
         else -> {
             ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))
         }

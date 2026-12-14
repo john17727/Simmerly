@@ -148,21 +148,22 @@ class ProfileScreenViewModelTest {
             val rows = state.sections.flatMap { it.rows }
             assertThat(rows).doesNotContain(ProfileRow.Webhooks)
             assertThat(rows).doesNotContain(ProfileRow.Notifiers)
-            assertThat(rows).doesNotContain(ProfileRow.GroupSettings)
             assertThat(rows).doesNotContain(ProfileRow.ManageData)
             assertThat(rows).doesNotContain(ProfileRow.DataMigrations)
-            // Members, and Household settings (read-only), are visible to everyone.
+            // Members, and Household and Group settings (read-only), are visible to everyone.
             assertThat(rows).contains(ProfileRow.Members)
             assertThat(rows).contains(ProfileRow.HouseholdSettings)
+            assertThat(rows).contains(ProfileRow.GroupSettings)
         }
     }
 
     @Test
-    fun groupSectionIsHiddenWhenEveryRowIsGated() {
+    fun groupSectionShowsOnlyGroupSettingsWithoutPermissions() {
         cached()
         test {
             val state = awaitStateMatching { it.status == ProfileStatus.Ready }
-            assertThat(state.sections.map { it.section }).doesNotContain(ProfileSection.Group)
+            val group = state.sections.single { it.section == ProfileSection.Group }
+            assertThat(group.rows).isEqualTo(listOf(ProfileRow.GroupSettings))
         }
     }
 

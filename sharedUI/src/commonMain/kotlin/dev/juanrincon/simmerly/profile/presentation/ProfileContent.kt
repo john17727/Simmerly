@@ -258,6 +258,9 @@ internal fun ProfileSubScreen(
         ProfileRow.Members -> {
             MembersScreen(onBack = onBack, onInvite = onInvite, onOpenWeb = onOpenWeb, modifier = modifier)
         }
+        ProfileRow.GroupSettings -> {
+            GroupSettingsScreen(onBack = onBack, modifier = modifier)
+        }
         ProfileRow.OfflineRecipes -> {
             OfflineRecipesScreen(
                 onBack = onBack,

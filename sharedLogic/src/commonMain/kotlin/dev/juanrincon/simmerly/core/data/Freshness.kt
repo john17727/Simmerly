@@ -18,6 +18,7 @@ internal object CacheKeys {
     const val PROFILE = "profile"
     const val HOUSEHOLD = "household"
     const val HOUSEHOLD_MEMBERS = "household_members"
+    const val GROUP = "group"
     const val OFFLINE_SYNC = "offline_sync"
     fun recipeDetail(id: String) = "recipe_detail:$id"
     fun recipeTimeline(id: String) = "recipe_timeline:$id"
