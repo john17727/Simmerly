@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.profile.presentation.components
 
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -583,19 +585,32 @@ fun SubScreenHeader(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    closes: Boolean = false,
+    backLabel: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.profile_back))
-        }
-        Column {
+        BackIcon(onBack, closes, backLabel)
+        Column(Modifier.weight(1f)) {
             Text(breadcrumb, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Text(title, style = MaterialTheme.typography.headlineMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+        actions()
+    }
+}
+
+/** A back arrow, or a close icon for screens that discard their edits on the way out. */
+@Composable
+private fun BackIcon(onBack: () -> Unit, closes: Boolean, label: String?) {
+    IconButton(onClick = onBack) {
+        Icon(
+            if (closes) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
+            contentDescription = label ?: stringResource(Res.string.profile_back),
+        )
     }
 }
 
@@ -609,6 +624,9 @@ fun SubScreenScaffold(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     snackbarHost: @Composable () -> Unit = {},
+    closes: Boolean = false,
+    backLabel: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = androidx.compose.material3.TopAppBarDefaults
@@ -620,11 +638,8 @@ fun SubScreenScaffold(
             androidx.compose.material3.LargeFlexibleTopAppBar(
                 title = { Text(title) },
                 subtitle = subtitle?.let { { Text(it) } },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(Res.string.profile_back))
-                    }
-                },
+                navigationIcon = { BackIcon(onBack, closes, backLabel) },
+                actions = actions,
                 scrollBehavior = scrollBehavior,
             )
         },

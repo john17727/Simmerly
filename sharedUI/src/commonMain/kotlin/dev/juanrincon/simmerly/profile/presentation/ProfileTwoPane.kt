@@ -300,6 +300,11 @@ private fun SubPane(
         OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
         return
     }
+    // So does Group settings: AI prompts and the prompt editor open inside this pane.
+    if (row == ProfileRow.GroupSettings) {
+        GroupSettingsPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
+        return
+    }
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     when (row) {
         ProfileRow.Appearance -> {
@@ -319,9 +324,6 @@ private fun SubPane(
         }
         ProfileRow.Members -> {
             MembersContent(snackbar = snackbar, onInvite = onInvite, onOpenWeb = onOpenWeb)
-        }
-        ProfileRow.GroupSettings -> {
-            GroupSettingsContent(snackbar = snackbar)
         }
         else -> {
             ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))

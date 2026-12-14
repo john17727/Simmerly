@@ -91,4 +91,27 @@ internal data class PageTotalDto(val total: Int? = null)
 @Serializable
 internal data class RenameGroupDto(val id: String, val name: String)
 
+/** `GET /api/groups/ai-providers/prompts`, and what saving or resetting one answers with. */
+@Serializable
+internal data class AiPromptsDto(
+    /** The text added to every recipe prompt; only ever appended. */
+    val globalInstructions: String? = null,
+    val prompts: List<AiPromptDto> = emptyList(),
+)
+
+@Serializable
+internal data class AiPromptDto(
+    val name: String,
+    val isSystem: Boolean = false,
+    val defaultContent: String = "",
+    /** "append" or "override"; null while Mealie's prompt is used as is. */
+    val mode: String? = null,
+    val content: String? = null,
+    val defaultChanged: Boolean = false,
+)
+
+/** `PUT /api/groups/ai-providers/prompts/{name}`. Mealie refuses blank [content]. */
+@Serializable
+internal data class AiPromptUpdateDto(val mode: String, val content: String)
+
 internal const val REDACTED = "********"

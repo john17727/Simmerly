@@ -136,10 +136,13 @@ class GroupSettingsViewModel(
     }
 
     private fun observe() = intent {
-        combine(group.observe(), profile.observeUser()) { details, user -> details to user }
-            .collect { [details, user] ->
+        combine(group.observe(), profile.observeUser(), group.observePrompts()) { details, user, prompts ->
+            Triple(details, user, prompts)
+        }
+            .collect { [details, user, prompts] ->
                 reduce {
                     state.copy(
+                        prompts = prompts,
                         loaded = details != null,
                         name = details?.name.orEmpty(),
                         householdCount = details?.householdCount,
@@ -163,12 +166,18 @@ class GroupSettingsViewModel(
             }
     }
 
-    /** The provider rows show each one's model; Mealie only lists names, so each is fetched. */
+    /**
+     * The provider rows show each one's model; Mealie only lists names, so each is fetched. The AI
+     * prompts row's summary comes along; it lands through [GroupRepository.observePrompts].
+     */
     private suspend fun GroupSyntax.loadProviderDetails() {
         if (!state.canManage) return
         val ids = state.ai?.providers?.map { it.id }.orEmpty()
         val details = coroutineScope {
-            ids.map { id -> async { group.provider(id).getOrNull() } }.awaitAll()
+            val prompts = async { group.refreshPrompts() }
+            val fetched = ids.map { id -> async { group.provider(id).getOrNull() } }.awaitAll()
+            prompts.await()
+            fetched
         }.filterNotNull().associateBy { it.id }
         reduce { state.copy(providerDetails = details) }
     }

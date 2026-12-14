@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.profile.presentation.orbit
 
+import dev.juanrincon.simmerly.profile.domain.AiPrompts
 import dev.juanrincon.simmerly.profile.domain.AiProvider
 import dev.juanrincon.simmerly.profile.domain.AiProviderDraft
 import dev.juanrincon.simmerly.profile.domain.AiRole
@@ -132,6 +133,8 @@ data class GroupSettingsState(
     val ai: AiSettings? = null,
     /** Model and address per provider id, fetched while online for people who can manage the group. */
     val providerDetails: Map<String, AiProvider> = emptyMap(),
+    /** For the AI prompts row's summary; null until fetched, or on servers without prompts. */
+    val prompts: AiPrompts? = null,
     /** "Manage group": may change these settings. */
     val canManage: Boolean = false,
     /** Only admins can rename a group in Mealie. */
