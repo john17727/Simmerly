@@ -70,7 +70,7 @@ private struct ProfileStackView: View {
                 onWhatsNew: { if let url = model.whatsNewURL { openURL(url) } }
             )
             .navigationDestination(for: ProfileRow.self) { row in
-                ProfileSubScreen(row: row, state: model.state)
+                ProfileSubScreen(row: row, model: model)
             }
         }
     }
@@ -125,7 +125,7 @@ private struct ProfileSplitView: View {
                 }
                 .background(SimmerlyColor.background)
                 .navigationDestination(for: ProfileRow.self) { row in
-                    ProfileSubScreen(row: row, state: model.state)
+                    ProfileSubScreen(row: row, model: model)
                 }
             }
         }
@@ -216,9 +216,10 @@ private struct ProfileListPane: View {
 /// A screen opened from a row. Rows whose screen isn't built yet say it's coming.
 struct ProfileSubScreen: View {
     let row: ProfileRow
-    let state: ProfileState
+    let model: ProfileModel
 
     var body: some View {
+        let state = model.state
         switch row {
         case .Appearance:
             AppearanceRoot()
@@ -232,6 +233,14 @@ struct ProfileSubScreen: View {
             RemindersRoot()
         case .OfflineRecipes:
             OfflineRecipesRoot()
+        case .HouseholdSettings:
+            HouseholdSettingsRoot()
+        case .Members:
+            // Invite and the Mealie website open the way they do from the Profile rows.
+            MembersRoot(
+                onInvite: { model.rowToOpen = .Invite },
+                onOpenWeb: { model.webToOpen = $0 }
+            )
         default:
             ComingSoonView()
                 .navigationTitle(row.title(state))
