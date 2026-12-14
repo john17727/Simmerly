@@ -362,14 +362,14 @@ private fun PromptRow(
 @Composable
 private fun PromptChip(prompt: AiPrompt) {
     val scheme = MaterialTheme.colorScheme
-    val [label, icon, colors] = when {
-        prompt.mode == PromptMode.Override && prompt.defaultChanged ->
+    val [label, icon, colors] = when (prompt.mode) {
+        PromptMode.Override if prompt.defaultChanged ->
             Triple(Res.string.ai_prompts_chip_changed, Icons.Rounded.Warning, amber())
-        prompt.mode == PromptMode.Override ->
+        PromptMode.Override ->
             Triple(Res.string.ai_prompts_chip_override, Icons.Rounded.SwapHoriz, scheme.primaryContainer to scheme.onPrimaryContainer)
-        prompt.mode == PromptMode.Append ->
+        PromptMode.Append ->
             Triple(Res.string.ai_prompts_chip_append, Icons.Rounded.Add, scheme.tertiaryContainer to scheme.onTertiaryContainer)
-        else -> return
+        null -> return
     }
     Chip(stringResource(label), colors.first, colors.second, icon)
 }
