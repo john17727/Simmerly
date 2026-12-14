@@ -90,7 +90,7 @@ class MembersViewModel(
 
     private fun observe() = intent {
         combine(members.observe(), profile.observeUser()) { list, user -> list to user }
-            .collect { (list, user) ->
+            .collect { [list, user] ->
                 reduce {
                     state.copy(
                         loaded = state.loaded || list.members.isNotEmpty(),

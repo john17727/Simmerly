@@ -48,6 +48,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -55,7 +56,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -350,7 +351,7 @@ private fun memberSummary(member: HouseholdMember): String? {
 
 @Composable
 private fun MemberAvatar(member: HouseholdMember, isYou: Boolean, size: Dp) {
-    val (background, content) = avatarColors(member.id, isYou)
+    val [background, content] = avatarColors(member.id, isYou)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(size).clip(CircleShape).background(background),
@@ -447,7 +448,10 @@ private fun MembersOverlays(
 private fun MemberSheet(state: MembersState, member: HouseholdMember, onEvent: (MembersIntent) -> Unit) {
     ModalBottomSheet(
         onDismissRequest = { onEvent(MembersIntent.SheetDismissed) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp).navigationBarsPadding()) {
             MemberDetails(state, member, onEvent, showClose = false)
@@ -597,7 +601,10 @@ private fun MemberDetails(
 private fun MoveSheet(state: MembersState, move: MoveDialog, target: HouseholdMember, onEvent: (MembersIntent) -> Unit) {
     ModalBottomSheet(
         onDismissRequest = { onEvent(MembersIntent.DialogDismissed) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp).navigationBarsPadding()) {
             MoveContent(state, move, target, onEvent)
