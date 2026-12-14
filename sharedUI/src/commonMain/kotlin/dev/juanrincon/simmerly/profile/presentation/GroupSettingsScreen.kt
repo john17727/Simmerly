@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -92,12 +93,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import kotlinx.coroutines.flow.drop
 import dev.juanrincon.simmerly.profile.domain.AiRole
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsSection
+import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.profile.presentation.components.cssLinearGradient
@@ -124,6 +127,7 @@ private val ChipShape = RoundedCornerShape(6.dp)
 @Composable
 fun GroupSettingsScreen(
     onBack: () -> Unit,
+    onOpenPrompts: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GroupSettingsViewModel = koinViewModel(),
 ) {
@@ -139,6 +143,7 @@ fun GroupSettingsScreen(
         GroupSettingsBody(
             state = state,
             onEvent = viewModel::onEvent,
+            onOpenPrompts = onOpenPrompts,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -156,14 +161,66 @@ fun GroupSettingsScreen(
 @Composable
 fun GroupSettingsContent(
     snackbar: SnackbarHostState,
+    onOpenPrompts: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GroupSettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendOpenedOnce(viewModel)
-    GroupSettingsBody(state, viewModel::onEvent, modifier.fillMaxWidth())
+    GroupSettingsBody(state, viewModel::onEvent, onOpenPrompts, modifier.fillMaxWidth())
     GroupSettingsOverlays(state, viewModel::onEvent, snackbar, asSheet = false)
 }
+
+/**
+ * Group settings in the detail pane with its own header, and the AI prompts and prompt editor
+ * opening inside the same pane: settings → prompts → one prompt.
+ */
+@Composable
+fun GroupSettingsPane(
+    breadcrumb: String,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState,
+) {
+    // Null is the settings; PROMPTS_PAGE the list; "prompt:<name>" one prompt.
+    var page by rememberSaveable { mutableStateOf<String?>(null) }
+    val prompt = page?.let(::promptOfPage)
+    when {
+        prompt != null -> {
+            val close = { page = PROMPTS_PAGE }
+            BackHandler(onBack = close)
+            AiPromptEditPane(name = prompt, onClose = close, snackbar = snackbar)
+        }
+        page == PROMPTS_PAGE -> {
+            val close = { page = null }
+            BackHandler(onBack = close)
+            SubScreenHeader(
+                breadcrumb = stringResource(Res.string.profile_row_group_settings),
+                title = stringResource(Res.string.group_prompts),
+                onBack = close,
+            )
+            AiPromptsContent(onOpenPrompt = { page = promptPage(it) })
+        }
+        else -> {
+            SubScreenHeader(
+                breadcrumb = breadcrumb,
+                title = stringResource(Res.string.profile_row_group_settings),
+                onBack = onBack,
+            )
+            GroupSettingsContent(snackbar = snackbar, onOpenPrompts = { page = PROMPTS_PAGE })
+        }
+    }
+}
+
+/** Group settings' [ProfileDestinations.Sub.page] for the AI prompts list. */
+internal const val PROMPTS_PAGE = "prompts"
+
+private const val PROMPT_PAGE_PREFIX = "prompt:"
+
+/** The page of one prompt. */
+internal fun promptPage(name: String) = PROMPT_PAGE_PREFIX + name
+
+/** The prompt a page opens, or null when it isn't one prompt. */
+internal fun promptOfPage(page: String): String? = page.removePrefix(PROMPT_PAGE_PREFIX).takeIf { page.startsWith(PROMPT_PAGE_PREFIX) }
 
 /** Once per opening, surviving rotation but not closing and reopening. */
 @Composable
@@ -184,6 +241,7 @@ private fun groupName(state: GroupSettingsState) = state.name.ifBlank { stringRe
 internal fun GroupSettingsBody(
     state: GroupSettingsState,
     onEvent: (GroupSettingsIntent) -> Unit,
+    onOpenPrompts: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp), modifier = modifier) {
@@ -222,6 +280,8 @@ internal fun GroupSettingsBody(
 
         if (state.ai != null) AiSection(state, onEvent)
         if (state.showProviders) ProvidersSection(state, onEvent)
+        // Hidden on servers without prompts (before Mealie 3.30): fetching them fails there.
+        if (state.showProviders && state.prompts != null) PromptsRow(state, onOpenPrompts)
 
         Text(
             stringResource(Res.string.group_footer, groupName(state)),
@@ -537,6 +597,23 @@ private fun ProviderRow(icon: ImageVector, name: String, subtitle: String, onCli
 }
 
 // endregion
+
+@Composable
+private fun PromptsRow(state: GroupSettingsState, onClick: () -> Unit) {
+    val prompts = state.prompts ?: return
+    val parts = listOfNotNull(
+        stringResource(Res.string.group_prompts_sub_global).takeIf { prompts.globalInstructions != null },
+        prompts.changedCount.takeIf { it > 0 }?.let { stringResource(Res.string.group_prompts_sub_changed, it) },
+    )
+    SettingsCard {
+        ProviderRow(
+            icon = Icons.Rounded.EditNote,
+            name = stringResource(Res.string.group_prompts),
+            subtitle = parts.joinToString(" · ").ifEmpty { stringResource(Res.string.group_prompts_sub_default) },
+            onClick = onClick,
+        )
+    }
+}
 
 // region Overlays
 

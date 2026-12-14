@@ -31,6 +31,18 @@ interface GroupRepository {
     /** Tries [draft] without saving it; with [id], as changes to that saved provider. */
     suspend fun testProvider(id: String?, draft: AiProviderDraft): Either<DataError.NetworkError<Unit>, AiTestResult>
 
+    /** The prompts as last fetched this session; null until [refreshPrompts] succeeds. */
+    fun observePrompts(): Flow<AiPrompts?>
+
+    /** Needs "Manage group", and Mealie 3.30 or newer. */
+    suspend fun refreshPrompts(): Either<DataError.NetworkError<Unit>, AiPrompts>
+
+    /** Adds to or replaces prompt [name]; [GLOBAL_PROMPT] can only be added to. [content] can't be blank. */
+    suspend fun savePrompt(name: String, mode: PromptMode, content: String): Either<DataError.NetworkError<Unit>, AiPrompts>
+
+    /** Back to Mealie's prompt; for [GLOBAL_PROMPT], clears the instructions. */
+    suspend fun resetPrompt(name: String): Either<DataError.NetworkError<Unit>, AiPrompts>
+
     /** Admins only. */
     suspend fun rename(name: String): Either<DataError.NetworkError<Unit>, Unit>
 }
@@ -108,3 +120,31 @@ data class AiProviderDraft(
 )
 
 data class AiTestResult(val success: Boolean, val message: String?, val supportsImages: Boolean?)
+
+/** The name Mealie uses for the instructions added to every recipe prompt. */
+const val GLOBAL_PROMPT = "global"
+
+/** Mealie caps each prompt's text. */
+const val PROMPT_MAX_LENGTH = 20_000
+
+enum class PromptMode { Append, Override }
+
+/** What Mealie tells the AI provider for one task, and the group's changes to it. */
+data class AiPrompt(
+    val name: String,
+    /** System prompts copy the source faithfully; the global instructions don't apply to them. */
+    val isSystem: Boolean,
+    val defaultContent: String,
+    /** Null while Mealie's prompt is used as is. */
+    val mode: PromptMode? = null,
+    val content: String? = null,
+    /** Mealie's prompt changed after the group replaced it. */
+    val defaultChanged: Boolean = false,
+)
+
+data class AiPrompts(
+    val globalInstructions: String? = null,
+    val prompts: List<AiPrompt> = emptyList(),
+) {
+    val changedCount: Int get() = prompts.count { it.mode != null }
+}

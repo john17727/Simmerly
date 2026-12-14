@@ -4,6 +4,8 @@ import app.tracktion.core.domain.util.DataError
 import arrow.core.Either
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandler
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandlerNoContent
+import dev.juanrincon.simmerly.profile.data.remote.dto.AiPromptUpdateDto
+import dev.juanrincon.simmerly.profile.data.remote.dto.AiPromptsDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderSettingsDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderSettingsUpdateDto
@@ -97,6 +99,21 @@ internal class GroupNetworkClient(private val client: HttpClient) {
                 timeout { requestTimeoutMillis = TEST_TIMEOUT_MS }
             }
         }
+
+    suspend fun prompts(): Either<DataError.NetworkError<Unit>, AiPromptsDto> =
+        arrowNetworkHandler { client.get("$AI/prompts") }
+
+    suspend fun savePrompt(name: String, body: AiPromptUpdateDto): Either<DataError.NetworkError<Unit>, AiPromptsDto> =
+        arrowNetworkHandler {
+            client.put("$AI/prompts/$name") {
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+        }
+
+    /** Back to Mealie's prompt; for `global`, clears the instructions. */
+    suspend fun resetPrompt(name: String): Either<DataError.NetworkError<Unit>, AiPromptsDto> =
+        arrowNetworkHandler { client.delete("$AI/prompts/$name") }
 
     /** Admin only. */
     suspend fun rename(body: RenameGroupDto): Either<DataError.NetworkError<Unit>, Unit> =

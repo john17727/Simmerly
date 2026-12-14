@@ -14,6 +14,7 @@ import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.profile.data.remote.GroupNetworkClient
 import dev.juanrincon.simmerly.profile.domain.AiProviderDraft
 import dev.juanrincon.simmerly.profile.domain.AiRole
+import dev.juanrincon.simmerly.profile.domain.PromptMode
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -26,6 +27,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -34,9 +38,6 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 class DefaultGroupRepositoryTest {
 
@@ -57,6 +58,11 @@ class DefaultGroupRepositoryTest {
     private val provider = """{"id":"p1","name":"OpenAI","baseUrl":null,"model":"gpt-5","timeout":300,
         "requestHeaders":{"OpenAI-Organization":"********"},"requestParams":{}}"""
 
+    private val prompts = """{"globalInstructions":"Metric.","prompts":[
+        {"name":"recipes.build-recipe","isSystem":false,"defaultContent":"Build it.","mode":"override","content":"Mine.","defaultChanged":true},
+        {"name":"recipes.translate-recipe","isSystem":false,"defaultContent":"Translate it.","mode":null,"content":null},
+        {"name":"system.compile-source","isSystem":true,"defaultContent":"Copy it.","somethingNew":1}]}"""
+
     @BeforeTest
     fun setUp() {
         db = buildTestDatabase()
@@ -69,6 +75,7 @@ class DefaultGroupRepositoryTest {
                 path == "/api/groups/self" -> respond(self(), HttpStatusCode.OK, json)
                 path == "/api/groups/households" -> respond("""{"total":2,"items":[]}""", HttpStatusCode.OK, json)
                 path == "/api/groups/members" -> respond("""{"total":5,"items":[]}""", HttpStatusCode.OK, json)
+                path.contains("/prompts") -> respond(prompts, HttpStatusCode.OK, json)
                 req.method == HttpMethod.Get -> respond(provider, HttpStatusCode.OK, json)
                 failWrites -> respond("", HttpStatusCode.InternalServerError)
                 path.endsWith("/preferences") -> respond(body, HttpStatusCode.OK, json)
@@ -193,5 +200,30 @@ class DefaultGroupRepositoryTest {
         assertThat(Json.parseToJsonElement(put.third).jsonObject.keys).isEqualTo(setOf("id", "name"))
         assertThat(put.third).contains("\"name\":\"Casa\"")
         assertThat(repository.observe().filterNotNull().first().name).isEqualTo("Casa")
+    }
+
+    @Test
+    fun promptsAreReadAndKeptForEveryScreen() = runTest {
+        val read = repository.refreshPrompts().getOrNull()!!
+        assertThat(read.globalInstructions).isEqualTo("Metric.")
+        assertThat(read.changedCount).isEqualTo(1)
+        val build = read.prompts.first()
+        assertThat(build.mode).isEqualTo(PromptMode.Override)
+        assertThat(build.defaultChanged).isTrue()
+        assertThat(read.prompts.last().isSystem).isTrue()
+        assertThat(repository.observePrompts().first()).isEqualTo(read)
+    }
+
+    @Test
+    fun savingAndResettingAPromptUseItsName() = runTest {
+        repository.savePrompt("recipes.translate-recipe", PromptMode.Append, "British English.")
+        val put = requests.last()
+        assertThat(put.first).isEqualTo(HttpMethod.Put)
+        assertThat(put.second).isEqualTo("/api/groups/ai-providers/prompts/recipes.translate-recipe")
+        assertThat(Json.parseToJsonElement(put.third).jsonObject["mode"]?.jsonPrimitive?.content).isEqualTo("append")
+        repository.resetPrompt("global")
+        assertThat(requests.last().first).isEqualTo(HttpMethod.Delete)
+        assertThat(requests.last().second).isEqualTo("/api/groups/ai-providers/prompts/global")
+        assertThat(repository.observePrompts().first()).isNotNull()
     }
 }
