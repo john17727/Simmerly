@@ -362,7 +362,7 @@ private fun PromptRow(
 @Composable
 private fun PromptChip(prompt: AiPrompt) {
     val scheme = MaterialTheme.colorScheme
-    val (label, icon, colors) = when {
+    val [label, icon, colors] = when {
         prompt.mode == PromptMode.Override && prompt.defaultChanged ->
             Triple(Res.string.ai_prompts_chip_changed, Icons.Rounded.Warning, amber())
         prompt.mode == PromptMode.Override ->
@@ -548,7 +548,7 @@ internal fun AiPromptEditBody(
 
 @Composable
 private fun ChangedBanner() {
-    val (container, content) = amber()
+    val [container, content] = amber()
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -581,7 +581,7 @@ private fun ModePicker(state: AiPromptEditState, onEvent: (AiPromptEditIntent) -
     val label = stringResource(Res.string.ai_prompt_modes)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
-            Modes.forEachIndexed { index, (mode, title) ->
+            Modes.forEachIndexed { index, [mode, title] ->
                 SegmentedButton(
                     selected = state.mode == mode,
                     onClick = { onEvent(AiPromptEditIntent.ModePicked(mode)) },
@@ -670,7 +670,7 @@ private fun DefaultPrompt(state: AiPromptEditState, onEvent: (AiPromptEditIntent
                 modifier = Modifier.weight(1f),
             )
             if (state.showChangedBanner) {
-                val (container, content) = amber()
+                val [container, content] = amber()
                 Chip(stringResource(Res.string.ai_prompt_default_updated), container, content)
             }
             Icon(if (state.defaultOpen) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = scheme.onSurfaceVariant)
