@@ -495,8 +495,10 @@ private fun MemberDetails(
         MemberAvatar(member, isSelf, 52.dp)
         Column(Modifier.weight(1f)) {
             Text(member.fullName, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val handle = listOf(member.username.takeIf { it.isNotBlank() }?.let { "@$it" }, member.email.takeIf { it.isNotBlank() })
-                .filterNotNull().joinToString(" · ")
+            val handle = listOfNotNull(
+                member.username.takeIf { it.isNotBlank() }?.let { "@$it" },
+                member.email.takeIf { it.isNotBlank() },
+            ).joinToString(" · ")
             if (handle.isNotBlank()) {
                 Text(
                     handle,
