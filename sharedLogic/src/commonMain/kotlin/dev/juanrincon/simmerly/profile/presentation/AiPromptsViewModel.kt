@@ -39,7 +39,7 @@ class AiPromptsViewModel(
 
     private fun observe() = intent {
         combine(group.observePrompts(), group.observe()) { prompts, details -> prompts to details?.name.orEmpty() }
-            .collect { (prompts, name) -> reduce { state.copy(prompts = prompts, groupName = name) } }
+            .collect { [prompts, name] -> reduce { state.copy(prompts = prompts, groupName = name) } }
     }
 
     private fun refresh() = intent {
