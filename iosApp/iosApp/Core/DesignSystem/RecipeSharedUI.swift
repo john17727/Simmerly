@@ -291,7 +291,7 @@ struct CategoryTagChip: View {
 /// Port of HeroCategoryTagChips: the first category, the first tag and "+N" for the rest (the
 /// first two tags when there is no category). The whole group is one button.
 struct HeroCategoryTagChips: View {
-    let categories: [Shared.Category]
+    let categories: [Category]
     let tags: [Tag]
     let onTap: () -> Void
 
@@ -325,7 +325,7 @@ struct HeroCategoryTagChips: View {
 
 /// Port of CategoriesAndTags: labelled rows of chips, for the wide summary.
 struct CategoriesAndTagsRows: View {
-    let categories: [Shared.Category]
+    let categories: [Category]
     let tags: [Tag]
 
     var body: some View {

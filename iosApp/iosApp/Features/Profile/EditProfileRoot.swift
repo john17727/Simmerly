@@ -23,7 +23,7 @@ final class EditProfileModel {
         // reappears (e.g. back from the photo picker), which must not wipe what's typed.
         if !opened {
             opened = true
-            send(EditProfileIntentOpened.shared)
+            send(EditProfileIntent.Opened.shared)
         }
         await observeFlow(vm.stateFlow) { [weak self] newState in self?.state = newState }
     }

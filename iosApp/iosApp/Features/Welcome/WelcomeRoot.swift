@@ -34,18 +34,21 @@ final class WelcomeModel {
             onSideEffect: { [weak self] effect in
                 guard let self else { return }
                 snackbar = nil
-                switch onEnum(of: effect) {
-                case .loginFailed(let failed):
+                switch effect.sealedType() {
+                case .loginFailed(let failedBox):
+                    let failed = failedBox.value
                     loginFailedMessage = failed.message.localized
-                case .openAuthorization(let open):
+                case .openAuthorization(let openBox):
+                    let open = openBox.value
                     if let url = URL(string: open.url) {
                         authorization = AuthorizationRequest(url: url)
                     }
-                case .ssoFailed(let failed):
+                case .ssoFailed(let failedBox):
+                    let failed = failedBox.value
                     snackbar = SnackbarMessage(
                         text: failed.message.localized,
                         actionLabel: String(localized: "Try again"),
-                        action: { [weak self] in self?.send(WelcomeIntentOnSsoClicked.shared) }
+                        action: { [weak self] in self?.send(WelcomeIntent.OnSsoClicked.shared) }
                     )
                 }
             }
@@ -73,15 +76,15 @@ struct WelcomeRoot: View {
             state: model.state,
             serverAddress: Binding(
                 get: { model.state.serverAddress },
-                set: { model.send(WelcomeIntentOnServerAddressChanged(value: $0)) }
+                set: { model.send(WelcomeIntent.OnServerAddressChanged(value: $0)) }
             ),
             username: Binding(
                 get: { model.state.username },
-                set: { model.send(WelcomeIntentOnUsernameChanged(value: $0)) }
+                set: { model.send(WelcomeIntent.OnUsernameChanged(value: $0)) }
             ),
             password: Binding(
                 get: { model.state.password },
-                set: { model.send(WelcomeIntentOnPasswordChanged(value: $0)) }
+                set: { model.send(WelcomeIntent.OnPasswordChanged(value: $0)) }
             ),
             send: model.send
         )
@@ -110,9 +113,9 @@ struct WelcomeRoot: View {
                 using: request.url,
                 callbackURLScheme: Self.callbackScheme
             )
-            intent = WelcomeIntentOnSsoRedirect(url: callback.absoluteString)
+            intent = WelcomeIntent.OnSsoRedirect(url: callback.absoluteString)
         } catch {
-            intent = WelcomeIntentOnSsoCancelled.shared
+            intent = WelcomeIntent.OnSsoCancelled.shared
         }
         model.send(intent)
         model.authorizationHandled()

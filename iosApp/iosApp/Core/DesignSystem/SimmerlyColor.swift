@@ -66,7 +66,7 @@ enum SimmerlyColor {
     // The accent roles follow the user's accent choice (Appearance), like ColorScheme.withAccent.
     @MainActor private static var accent: AccentPalette? {
         let accent = AppSettings.shared.accent
-        return accent == .coral ? nil : accent.palette
+        return accent == .Coral ? nil : accent.palette
     }
 
     @MainActor static var primary: Color {

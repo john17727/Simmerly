@@ -46,12 +46,12 @@ struct ProfileView: View {
                     ProfileHero(
                         account: account,
                         canEdit: state.isOnline,
-                        onChangePhoto: { onIntent(ProfileIntentOnEditProfileClicked.shared) },
+                        onChangePhoto: { onIntent(ProfileIntent.OnEditProfileClicked.shared) },
                         topPadding: statusBar + 24
                     )
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
                 } else {
-                    ProfileTitle(loading: state.status == .loading)
+                    ProfileTitle(loading: state.status == .Loading)
                         .padding(.horizontal, 16)
                         .padding(.top, statusBar + 12)
                 }

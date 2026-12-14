@@ -1,3 +1,4 @@
+import AndroidxLifecycleLifecycleViewmodel
 import Shared
 
 // Kotlin types that Swift's strict concurrency checking can't judge, declared Sendable here and
@@ -9,5 +10,9 @@ import Shared
 // model may hand its ViewModel to a Kotlin suspend call. Subclasses inherit the conformance, so
 // this covers every ViewModel. The background services object is used the same way from the
 // background tasks in AppDelegate.
-extension Lifecycle_viewmodelViewModel: @retroactive @unchecked Sendable {}
+extension ExportedKotlinPackages.androidx.lifecycle.ViewModel: @retroactive @unchecked Sendable {}
 extension IosBackgroundServices: @retroactive @unchecked Sendable {}
+
+// Kotlin enums arrive as plain Swift enums without payloads, but Swift export doesn't mark them
+// Sendable. The ones used in static or cross-actor state are declared here.
+extension RecipeTab: @retroactive @unchecked Sendable {}

@@ -122,7 +122,7 @@ struct RecipeDetailsView: View {
         .sheet(isPresented: $showRateSheet) {
             RateRecipeSheet(
                 recipeTitle: recipe.title.localized,
-                currentRating: recipe.rating?.doubleValue,
+                currentRating: recipe.rating,
                 onSave: onSetRating
             )
         }
@@ -143,7 +143,7 @@ struct RecipeDetailsView: View {
                     }
 
                     overview
-                        .recipeSection(.overview, in: scrollSpace)
+                        .recipeSection(.Overview, in: scrollSpace)
 
                     Section {
                         // Deliberately an eager VStack: only the pinned header needs the
@@ -158,23 +158,23 @@ struct RecipeDetailsView: View {
                                 onRemoveServing: onRemoveServing,
                                 onAddToList: onAddToList
                             )
-                            .recipeSection(.ingredients, in: scrollSpace)
+                            .recipeSection(.Ingredients, in: scrollSpace)
 
                             InstructionsSection(
                                 instructions: recipe.instructions,
                                 ingredients: recipe.ingredients,
                                 imagesOnSide: isWide
                             )
-                            .recipeSection(.instructions, in: scrollSpace)
+                            .recipeSection(.Instructions, in: scrollSpace)
 
                             if !recipe.notes.isEmpty {
                                 NotesSection(notes: recipe.notes, columns: isWide ? 2 : 1)
-                                    .recipeSection(.notes, in: scrollSpace)
+                                    .recipeSection(.Notes, in: scrollSpace)
                             }
 
                             if recipe.settings.showNutrition {
                                 NutritionSection(nutrition: recipe.nutrition, tileColumns: isWide ? 4 : 2)
-                                    .recipeSection(.nutrition, in: scrollSpace)
+                                    .recipeSection(.Nutrition, in: scrollSpace)
                             }
                         }
                         .frame(maxWidth: isWide ? wideContentMaxWidth : .infinity)
@@ -252,11 +252,11 @@ struct RecipeDetailsView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 FlowLayout(spacing: 12) {
-                    RatingPill(rating: recipe.rating?.doubleValue) { showRateSheet = true }
+                    RatingPill(rating: recipe.rating) { showRateSheet = true }
                     RecipeTimesInline(totalTime: recipe.totalTime, prepTime: recipe.prepTime, cookTime: recipe.performTime)
                         .frame(minHeight: 44)
                 }
-                if let description = recipe.description_?.localized, !description.isEmpty {
+                if let description = recipe.descriptionText?.localized, !description.isEmpty {
                     ExpandableText(text: description)
                 }
             }
@@ -273,8 +273,8 @@ struct RecipeDetailsView: View {
                 .frame(minHeight: 240)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 12) {
-                RatingInput(rating: recipe.rating?.doubleValue) { onSetRating($0) }
-                if let description = recipe.description_?.localized, !description.isEmpty {
+                RatingInput(rating: recipe.rating) { onSetRating($0) }
+                if let description = recipe.descriptionText?.localized, !description.isEmpty {
                     Text(description)
                         .font(SimmerlyFont.bodyLarge)
                 }
@@ -295,7 +295,7 @@ struct RecipeDetailsView: View {
     /// tab wins once the content bottoms out, and Overview is the fallback.
     private var selectedTab: RecipeTab {
         let tabs = state.mobileTabs
-        guard let firstTab = tabs.first else { return .overview }
+        guard let firstTab = tabs.first else { return .Overview }
         if let pendingTab, tabs.contains(pendingTab) { return pendingTab }
         if isAtBottom, let lastTab = tabs.last { return lastTab }
 
@@ -427,14 +427,14 @@ private struct RecipeDetailsSkeleton: View {
 
 @MainActor private let previewRecipe = RecipeDetailUi(
     id: "1",
-    title: UiTextDynamic(text: "Spaghetti Carbonara"),
+    title: UiText.Dynamic(text: "Spaghetti Carbonara"),
     image: "",
-    description: UiTextDynamic(
+    descriptionText: UiText.Dynamic(
         text:
             "A classic Roman pasta dish made with eggs, Pecorino Romano, guanciale, and black pepper. "
             + "Rich, creamy, and deeply satisfying without a drop of cream."
     ),
-    rating: KotlinDouble(value: 4.8),
+    rating: 4.8,
     totalTime: "30 min",
     prepTime: "10 min",
     performTime: "20 min",
@@ -442,6 +442,7 @@ private struct RecipeDetailsSkeleton: View {
     favorite: false,
     link: nil,
     tags: [Tag(id: "1", groupId: "", name: "Pasta")],
+    categories: [],
     ingredients: [
         IngredientUi(
             referenceId: "ingredient-1",
@@ -449,7 +450,9 @@ private struct RecipeDetailsSkeleton: View {
             display: "200g spaghetti",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: nil,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-2",
@@ -457,7 +460,9 @@ private struct RecipeDetailsSkeleton: View {
             display: "100g guanciale",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: nil,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-3",
@@ -465,7 +470,9 @@ private struct RecipeDetailsSkeleton: View {
             display: "2 large eggs",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: nil,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-4",
@@ -473,7 +480,9 @@ private struct RecipeDetailsSkeleton: View {
             display: "50g Pecorino Romano",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: nil,
+            scaled: false
         ),
     ],
     instructions: [
@@ -485,6 +494,7 @@ private struct RecipeDetailsSkeleton: View {
                 "Bring a large pot of salted water to a boil. Cook spaghetti according to package "
                 + "instructions until al dente. Reserve 1 cup of pasta water before draining.",
             images: [],
+            hasOwnSummary: false,
             ingredientIds: ["ingredient-1"]
         ),
         InstructionUi(
@@ -496,6 +506,7 @@ private struct RecipeDetailsSkeleton: View {
                 + "guanciale, then stir in egg mixture, adding pasta water gradually to achieve a "
                 + "creamy consistency.",
             images: [],
+            hasOwnSummary: false,
             ingredientIds: ["ingredient-2", "ingredient-3", "ingredient-4"]
         ),
     ],
@@ -521,8 +532,9 @@ private struct RecipeDetailsSkeleton: View {
         landscapeView: false,
         disableComments: false,
         locked: false
+    ),
+    baseServings: 2.0
     )
-)
 
 @MainActor private let previewState = RecipeDetailsState(
     loading: false,
@@ -530,8 +542,8 @@ private struct RecipeDetailsSkeleton: View {
     isPullRefreshing: false,
     recipe: previewRecipe,
     error: nil,
-    mobileTabs: [.overview, .ingredients, .instructions],
-    mode: .readOnly,
+    mobileTabs: [.Overview, .Ingredients, .Instructions],
+    mode: .READ_ONLY,
     showSettings: false,
     baseServings: 2.0,
     addToList: nil,
@@ -565,10 +577,10 @@ private struct RecipeDetailsSkeleton: View {
                 loading: true,
                 isRefreshing: false,
                 isPullRefreshing: false,
-                recipe: RecipeDetailUi.companion.emptyRecipe,
+                recipe: RecipeDetailUi.Companion.shared.emptyRecipe,
                 error: nil,
                 mobileTabs: [],
-                mode: .readOnly,
+                mode: .READ_ONLY,
                 showSettings: false,
                 baseServings: 0.0,
                 addToList: nil,

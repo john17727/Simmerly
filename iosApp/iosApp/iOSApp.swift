@@ -7,7 +7,7 @@ struct iOSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        doInitKoinIos()
+        di.initKoinIos()
     }
 
     var body: some Scene {

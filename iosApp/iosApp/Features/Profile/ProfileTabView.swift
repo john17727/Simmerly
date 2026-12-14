@@ -9,7 +9,7 @@ struct ProfileTabView: View {
     @Environment(\.openURL) private var openURL
     @State private var model = ProfileModel()
     @State private var path: [ProfileRow] = []
-    @State private var selectedSection: ProfileSection? = .device
+    @State private var selectedSection: ProfileSection? = .Device
     /// Invite opens over the profile, as a sheet, rather than being pushed like the other rows.
     @State private var showInvite = false
 
@@ -25,13 +25,13 @@ struct ProfileTabView: View {
         .onChange(of: model.rowToOpen) { _, row in
             guard let row else { return }
             model.rowToOpen = nil
-            if row == .invite {
+            if row == .Invite {
                 showInvite = true
                 return
             }
             // Replace whatever is open rather than stacking on it.
             path = [row]
-            if row != .editProfile && row != .invite { selectedSection = row.section }
+            if row != .EditProfile && row != .Invite { selectedSection = row.section }
         }
         .onChange(of: model.webToOpen) { _, webPath in
             guard let webPath else { return }
@@ -46,10 +46,10 @@ struct ProfileTabView: View {
             "Sign out?",
             isPresented: Binding(
                 get: { model.state.confirmSignOut },
-                set: { if !$0 { model.send(ProfileIntentOnSignOutDismissed.shared) } }
+                set: { if !$0 { model.send(ProfileIntent.OnSignOutDismissed.shared) } }
             )
         ) {
-            Button("Sign out", role: .destructive) { model.send(ProfileIntentOnSignOutConfirmed.shared) }
+            Button("Sign out", role: .destructive) { model.send(ProfileIntent.OnSignOutConfirmed.shared) }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("You’ll need to sign in again. Anything saved on this device for this account is removed.")
@@ -175,13 +175,13 @@ private struct ProfileListPane: View {
                     ProfileHero(
                         account: account,
                         canEdit: state.isOnline,
-                        onChangePhoto: { onIntent(ProfileIntentOnEditProfileClicked.shared) },
+                        onChangePhoto: { onIntent(ProfileIntent.OnEditProfileClicked.shared) },
                         fadeTo: fill
                     )
                     .clipShape(RoundedRectangle(cornerRadius: 24))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heroHeight = $0 }
                 } else {
-                    ProfileTitle(loading: state.status == .loading)
+                    ProfileTitle(loading: state.status == .Loading)
                 }
                 ProfileSummary(state: state, onIntent: onIntent)
                 Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
@@ -220,17 +220,17 @@ struct ProfileSubScreen: View {
 
     var body: some View {
         switch row {
-        case .appearance:
+        case .Appearance:
             AppearanceRoot()
-        case .amounts:
+        case .Amounts:
             AmountsRoot()
-        case .startScreen:
+        case .StartScreen:
             StartScreenRoot()
-        case .editProfile:
+        case .EditProfile:
             EditProfileRoot()
-        case .reminders:
+        case .Reminders:
             RemindersRoot()
-        case .offlineRecipes:
+        case .OfflineRecipes:
             OfflineRecipesRoot()
         default:
             ComingSoonView()

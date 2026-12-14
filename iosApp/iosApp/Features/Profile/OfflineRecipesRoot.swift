@@ -32,7 +32,7 @@ final class OfflineRecipesModel {
 
     /// The snackbar went away: by Undo, or on its own, which is when the removal happens.
     func snackbarDismissed() {
-        if !undone && state.removingAll { send(OfflineRecipesIntentRemoveAllCommitted.shared) }
+        if !undone && state.removingAll { send(OfflineRecipesIntent.RemoveAllCommitted.shared) }
         undone = false
     }
 
@@ -46,7 +46,7 @@ final class OfflineRecipesModel {
                 actionLabel: String(localized: "Undo"),
                 action: { [weak self] in
                     self?.undone = true
-                    self?.send(OfflineRecipesIntentRemoveAllUndone.shared)
+                    self?.send(OfflineRecipesIntent.RemoveAllUndone.shared)
                 }
             )
         }

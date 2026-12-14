@@ -34,11 +34,11 @@ struct RecipeSearchRoot: View {
             state: model.state,
             searchQuery: Binding(
                 get: { model.state.searchQuery },
-                set: { model.send(RecipeSearchIntentOnQueryChanged(query: $0)) }
+                set: { model.send(RecipeSearchIntent.OnQueryChanged(query: $0)) }
             ),
-            onSubmit: { model.send(RecipeSearchIntentOnQuerySubmitted(query: model.state.searchQuery)) },
+            onSubmit: { model.send(RecipeSearchIntent.OnQuerySubmitted(query: model.state.searchQuery)) },
             onRecipeTapped: { recipeId in
-                model.send(RecipeSearchIntentOnRecipeViewed(recipeId: recipeId))
+                model.send(RecipeSearchIntent.OnRecipeViewed(recipeId: recipeId))
                 onRecipeTapped(recipeId)
             }
         )

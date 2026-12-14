@@ -21,13 +21,13 @@ struct ShoppingListsView: View {
                     .textInputAutocapitalization(.sentences)
                 Button(dialogConfirmLabel) { confirmNameDialog() }
                     .disabled(nameDraft.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("Cancel", role: .cancel) { onEvent(ShoppingListsIntentOnDialogDismissed.shared) }
+                Button("Cancel", role: .cancel) { onEvent(ShoppingListsIntent.OnDialogDismissed.shared) }
             }
             // Seeds the name field each time a create or rename dialog opens.
             .onChange(of: nameDialogSeed) { _, seed in nameDraft = seed ?? "" }
             .alert(deleteTitle, isPresented: deleteDialogPresented) {
-                Button("Delete", role: .destructive) { onEvent(ShoppingListsIntentOnDeleteConfirmed.shared) }
-                Button("Cancel", role: .cancel) { onEvent(ShoppingListsIntentOnDialogDismissed.shared) }
+                Button("Delete", role: .destructive) { onEvent(ShoppingListsIntent.OnDeleteConfirmed.shared) }
+                Button("Cancel", role: .cancel) { onEvent(ShoppingListsIntent.OnDialogDismissed.shared) }
             } message: {
                 Text("The list and all of its items will be removed for everyone in your household.")
             }
@@ -42,7 +42,7 @@ struct ShoppingListsView: View {
                     ContentUnavailableView {
                         Label(error.localized, systemImage: "cart")
                     } actions: {
-                        Button("Try again") { onEvent(ShoppingListsIntentOnRefresh.shared) }
+                        Button("Try again") { onEvent(ShoppingListsIntent.OnRefresh.shared) }
                     }
                     .padding(.top, 48)
                 } else if state.allLists == nil {
@@ -57,9 +57,9 @@ struct ShoppingListsView: View {
                         ForEach(state.lists, id: \.id) { list in
                             ShoppingListCard(
                                 list: list,
-                                onTap: { onEvent(ShoppingListsIntentOnListClicked(listId: list.id)) },
-                                onRename: { onEvent(ShoppingListsIntentOnRenameClicked(listId: list.id)) },
-                                onDelete: { onEvent(ShoppingListsIntentOnDeleteClicked(listId: list.id)) }
+                                onTap: { onEvent(ShoppingListsIntent.OnListClicked(listId: list.id)) },
+                                onRename: { onEvent(ShoppingListsIntent.OnRenameClicked(listId: list.id)) },
+                                onDelete: { onEvent(ShoppingListsIntent.OnDeleteClicked(listId: list.id)) }
                             )
                         }
                     }
@@ -73,13 +73,13 @@ struct ShoppingListsView: View {
 
     private var filterChips: some View {
         HStack(spacing: 8) {
-            ForEach([ListFilter.mine, ListFilter.household], id: \.self) { filter in
+            ForEach([ListFilter.Mine, ListFilter.Household], id: \.self) { filter in
                 FilterChipButton(
-                    title: filter == .mine ? "Mine" : "Household",
+                    title: filter == .Mine ? "Mine" : "Household",
                     isSelected: state.filter == filter,
                     action: {
                         if state.filter != filter { AppHaptics.tick() }
-                        onEvent(ShoppingListsIntentOnFilterSelected(filter: filter))
+                        onEvent(ShoppingListsIntent.OnFilterSelected(filter: filter))
                     }
                 )
             }
@@ -93,7 +93,7 @@ struct ShoppingListsView: View {
         if !state.query.trimmingCharacters(in: .whitespaces).isEmpty {
             return "No lists match “\(state.query.trimmingCharacters(in: .whitespaces))”"
         }
-        return state.filter == .mine ? "You have no shopping lists yet" : "Your household has no shopping lists yet"
+        return state.filter == .Mine ? "You have no shopping lists yet" : "Your household has no shopping lists yet"
     }
 
     private var emptyDescription: Text? {
@@ -103,14 +103,14 @@ struct ShoppingListsView: View {
     // MARK: - Dialogs
 
     private var dialogTitle: String {
-        switch onEnum(of: state.dialog) {
+        switch state.dialog.sealedType() {
         case .rename: return "Rename list"
         default: return "New list"
         }
     }
 
     private var dialogConfirmLabel: String {
-        switch onEnum(of: state.dialog) {
+        switch state.dialog.sealedType() {
         case .rename: return "Save"
         default: return "Create"
         }
@@ -118,9 +118,9 @@ struct ShoppingListsView: View {
 
     /// The name field's starting text while a create or rename dialog is open, `nil` otherwise.
     private var nameDialogSeed: String? {
-        switch onEnum(of: state.dialog) {
+        switch state.dialog.sealedType() {
         case .create: return ""
-        case .rename(let rename): return rename.currentName
+        case .rename(let renameBox): let rename = renameBox.value; return rename.currentName
         default: return nil
         }
     }
@@ -128,13 +128,13 @@ struct ShoppingListsView: View {
     private var nameDialogPresented: Binding<Bool> {
         Binding(
             get: {
-                switch onEnum(of: state.dialog) {
+                switch state.dialog.sealedType() {
                 case .create, .rename: return true
                 default: return false
                 }
             },
             set: { isPresented in
-                if !isPresented { onEvent(ShoppingListsIntentOnDialogDismissed.shared) }
+                if !isPresented { onEvent(ShoppingListsIntent.OnDialogDismissed.shared) }
             }
         )
     }
@@ -142,17 +142,18 @@ struct ShoppingListsView: View {
     private var deleteDialogPresented: Binding<Bool> {
         Binding(
             get: {
-                if case .confirmDelete = onEnum(of: state.dialog) { return true }
+                if case .confirmDelete = state.dialog.sealedType() { return true }
                 return false
             },
             set: { isPresented in
-                if !isPresented { onEvent(ShoppingListsIntentOnDialogDismissed.shared) }
+                if !isPresented { onEvent(ShoppingListsIntent.OnDialogDismissed.shared) }
             }
         )
     }
 
     private var deleteTitle: String {
-        if case .confirmDelete(let dialog) = onEnum(of: state.dialog) {
+        if case .confirmDelete(let dialogBox) = state.dialog.sealedType() {
+            let dialog = dialogBox.value
             return "Delete “\(dialog.name.localized)”?"
         }
         return ""
@@ -160,9 +161,9 @@ struct ShoppingListsView: View {
 
     private func confirmNameDialog() {
         let name = nameDraft
-        switch onEnum(of: state.dialog) {
-        case .rename: onEvent(ShoppingListsIntentOnRenameConfirmed(name: name))
-        default: onEvent(ShoppingListsIntentOnCreateConfirmed(name: name))
+        switch state.dialog.sealedType() {
+        case .rename: onEvent(ShoppingListsIntent.OnRenameConfirmed(name: name))
+        default: onEvent(ShoppingListsIntent.OnCreateConfirmed(name: name))
         }
     }
 }
@@ -204,30 +205,30 @@ struct FilterChipButton: View {
 // MARK: - Previews
 
 @MainActor private let previewLists: [ShoppingListCardUi] = {
-    func text(_ value: String) -> UiText { UiTextDynamic(text: value) }
+    func text(_ value: String) -> UiText { UiText.Dynamic(text: value) }
     let recipe = RecipeThumbUi(recipeId: "r1", name: text("Beef and broccoli"), imageUrl: "")
     return [
         ShoppingListCardUi(
             id: "1", name: text("Tonight's dinner"), ownerId: "u", itemCount: 11, checkedCount: 1,
-            progress: 1 / 11, footer: ListCardFooterUiOneRecipe(recipe: recipe, itemCount: 11, quantity: 1)
+            progress: 1 / 11, footer: ListCardFooterUi.OneRecipe(recipe: recipe, itemCount: 11, quantity: 1)
         ),
         ShoppingListCardUi(
             id: "2", name: text("Week of Oct 26"), ownerId: "u", itemCount: 34, checkedCount: 0,
             progress: 0,
-            footer: ListCardFooterUiSeveralRecipes(
+            footer: ListCardFooterUi.SeveralRecipes(
                 recipes: [recipe, recipe, recipe], recipeCount: 4,
                 recipeNames: ["Beef and broccoli", "Shakshuka", "Pad see ew", "Miso salmon"].map(text)
             )
         ),
         ShoppingListCardUi(
             id: "3", name: text("Costco run"), ownerId: "u", itemCount: 9, checkedCount: 6, progress: 6 / 9,
-            footer: ListCardFooterUiAddedByHand(
+            footer: ListCardFooterUi.AddedByHand(
                 itemNames: ["Paper towels", "olive oil", "coffee beans"].map(text), itemCount: 9
             )
         ),
         ShoppingListCardUi(
             id: "4", name: text("Sunday brunch"), ownerId: "u", itemCount: 15, checkedCount: 3, progress: 0.2,
-            footer: ListCardFooterUiRecipesAndExtras(
+            footer: ListCardFooterUi.RecipesAndExtras(
                 recipes: [recipe, recipe], recipeCount: 2,
                 recipeNames: ["Shakshuka", "Lemon ricotta pancakes"].map(text),
                 fromRecipesCount: 10, byHandCount: 5
@@ -240,12 +241,12 @@ private func previewState(lists: [ShoppingListCardUi]?) -> ShoppingListsState {
     ShoppingListsState(
         allLists: lists,
         currentUserId: "u",
-        filter: .mine,
+        filter: .Mine,
         isSearching: false,
         query: "",
         isLoading: false,
         error: nil,
-        dialog: ListDialogNone.shared,
+        dialog: ListDialog.None.shared,
         lists: lists ?? []
     )
 }

@@ -27,16 +27,18 @@ final class ShoppingListDetailModel {
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
                 guard let self else { return }
-                switch onEnum(of: effect) {
+                switch effect.sealedType() {
                 case .navigateBack:
                     didNavigateBack = true
-                case .showMessage(let message):
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     snackbar = SnackbarMessage(text: message.message.localized)
-                case .showCheckedAll(let checkedAll):
+                case .showCheckedAll(let checkedAllBox):
+                    let checkedAll = checkedAllBox.value
                     snackbar = SnackbarMessage(
                         text: checkedAll.count == 1 ? "1 item checked" : "\(checkedAll.count) items checked",
                         actionLabel: "Undo",
-                        action: { [weak self] in self?.send(ShoppingListDetailIntentOnUndoCheckAllClicked.shared) }
+                        action: { [weak self] in self?.send(ShoppingListDetailIntent.OnUndoCheckAllClicked.shared) }
                     )
                 }
             }
@@ -45,16 +47,16 @@ final class ShoppingListDetailModel {
 
     func send(_ intent: ShoppingListDetailIntent) {
         // As in ShoppingListDetailParts.kt: a tick-style buzz for (un)checking, a confirm for Check all.
-        if let checked = intent as? ShoppingListDetailIntentOnItemCheckedChanged {
+        if let checked = intent as? ShoppingListDetailIntent.OnItemCheckedChanged {
             AppHaptics.toggle(checked.checked)
-        } else if intent is ShoppingListDetailIntentOnCheckAllClicked {
+        } else if intent is ShoppingListDetailIntent.OnCheckAllClicked {
             AppHaptics.confirm()
         }
         vm.onEvent(event: intent)
     }
 
     func refresh() async {
-        // SKIE bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
+        // Swift export bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
         // view model itself, so there is nothing more to do here.
         try? await vm.refreshAndAwait()
     }
@@ -101,7 +103,7 @@ struct ShoppingListDetailRoot: View {
                             suggestions: model.state.addSuggestions,
                             query: model.state.addSuggestionQuery,
                             highlightedId: model.state.addHighlightedId,
-                            onPicked: { model.send(ShoppingListDetailIntentOnAddSuggestionPicked(food: $0)) }
+                            onPicked: { model.send(ShoppingListDetailIntent.OnAddSuggestionPicked(food: $0)) }
                         )
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
@@ -109,11 +111,11 @@ struct ShoppingListDetailRoot: View {
                     AddItemBar(
                         text: Binding(
                             get: { model.state.addText },
-                            set: { model.send(ShoppingListDetailIntentOnAddTextChanged(text: $0)) }
+                            set: { model.send(ShoppingListDetailIntent.OnAddTextChanged(text: $0)) }
                         ),
                         isAdding: model.state.isAdding,
                         focused: $addFieldFocused,
-                        onSubmit: { model.send(ShoppingListDetailIntentOnAddItemSubmitted.shared) }
+                        onSubmit: { model.send(ShoppingListDetailIntent.OnAddItemSubmitted.shared) }
                     )
                     .onAppear { addFieldFocused = true }
                 }
@@ -129,7 +131,7 @@ struct ShoppingListDetailRoot: View {
             isPresented: Binding(
                 get: { model.state.editor != nil },
                 set: { isPresented in
-                    if !isPresented { model.send(ShoppingListDetailIntentOnEditorDismissed.shared) }
+                    if !isPresented { model.send(ShoppingListDetailIntent.OnEditorDismissed.shared) }
                 }
             )
         ) {
@@ -148,8 +150,8 @@ struct ShoppingListDetailRoot: View {
         accessory.addItem = AddItemAccessoryContent(
             text: model.state.addText,
             isAdding: model.state.isAdding,
-            onTextChanged: { [model] in model.send(ShoppingListDetailIntentOnAddTextChanged(text: $0)) },
-            onSubmit: { [model] in model.send(ShoppingListDetailIntentOnAddItemSubmitted.shared) }
+            onTextChanged: { [model] in model.send(ShoppingListDetailIntent.OnAddTextChanged(text: $0)) },
+            onSubmit: { [model] in model.send(ShoppingListDetailIntent.OnAddItemSubmitted.shared) }
         )
     }
 }

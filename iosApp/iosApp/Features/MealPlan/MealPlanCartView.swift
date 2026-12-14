@@ -20,7 +20,7 @@ struct MealPlanCartView: View {
                     if state.includedEntries.count > 1 {
                         Section {
                             Toggle("Combine into one list", isOn: Binding(
-                                get: { state.combine }, set: { onEvent(MealPlanCartIntentSetCombine(combine: $0)) }
+                                get: { state.combine }, set: { onEvent(MealPlanCartIntent.SetCombine(combine: $0)) }
                             ))
                         } footer: {
                             Text("Merges matching ingredients across recipes.")
@@ -36,7 +36,7 @@ struct MealPlanCartView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onClose) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(state.selectedCount > 0 ? "Add \(state.selectedCount)" : "Add") {
-                        onEvent(MealPlanCartIntentConfirm.shared)
+                        onEvent(MealPlanCartIntent.Confirm.shared)
                     }
                     .disabled(!state.canAdd)
                 }
@@ -50,10 +50,10 @@ struct MealPlanCartView: View {
     private var scopeSection: some View {
         Section {
             Picker("Scope", selection: Binding(
-                get: { state.scope }, set: { onEvent(MealPlanCartIntentSetScope(scope: $0)) }
+                get: { state.scope }, set: { onEvent(MealPlanCartIntent.SetScope(scope: $0)) }
             ).tickOnChange()) {
-                Text(PlanDay.dayTitle(PlanDay.epochDay(state.date))).tag(CartScope.day)
-                Text("This week").tag(CartScope.week)
+                Text(PlanDay.dayTitle(PlanDay.epochDay(state.date))).tag(CartScope.Day)
+                Text("This week").tag(CartScope.Week)
             }
             .pickerStyle(.segmented)
             .listRowBackground(Color.clear)
@@ -69,7 +69,7 @@ struct MealPlanCartView: View {
             ForEach(state.candidates, id: \.entry.id) { candidate in
                 Button {
                     AppHaptics.toggle(!candidate.included)
-                    onEvent(MealPlanCartIntentToggleEntry(entryId: candidate.entry.id))
+                    onEvent(MealPlanCartIntent.ToggleEntry(entryId: candidate.entry.id))
                 } label: {
                     HStack(spacing: 12) {
                         SimmerlyCheckbox(checked: candidate.included)
@@ -105,13 +105,13 @@ struct MealPlanCartView: View {
             Section {
                 if index == 0 {
                     Button(state.allSelected ? "Deselect all" : "Select all") {
-                        onEvent(MealPlanCartIntentToggleAll.shared)
+                        onEvent(MealPlanCartIntent.ToggleAll.shared)
                     }
                 }
                 ForEach(group.rows, id: \.key) { row in
                     Button {
                         AppHaptics.toggle(!row.selected)
-                        onEvent(MealPlanCartIntentToggleRow(key: row.key))
+                        onEvent(MealPlanCartIntent.ToggleRow(key: row.key))
                     } label: {
                         HStack(spacing: 12) {
                             SimmerlyCheckbox(checked: row.selected)
@@ -133,8 +133,8 @@ struct MealPlanCartView: View {
 
     private func rowText(_ row: CartRow) -> String {
         var parts: [String] = []
-        if let quantity = row.quantity?.doubleValue, quantity > 0 {
-            parts.append(AmountFormatterKt.formatAmount(
+        if let quantity = row.quantity, quantity > 0 {
+            parts.append(ExportedKotlinPackages.dev.juanrincon.simmerly.core.utils.formatAmount(
                 quantity: quantity, unit: row.unit, format: AppSettings.shared.amountFormat, scaled: row.scaled
             ))
         }
@@ -146,14 +146,14 @@ struct MealPlanCartView: View {
     private var listSection: some View {
         Section {
             Picker("Lists", selection: Binding(
-                get: { state.filter }, set: { onEvent(MealPlanCartIntentSetFilter(filter: $0)) }
+                get: { state.filter }, set: { onEvent(MealPlanCartIntent.SetFilter(filter: $0)) }
             ).tickOnChange()) {
-                Text("Mine").tag(ListFilter.mine)
-                Text("Household").tag(ListFilter.household)
+                Text("Mine").tag(ListFilter.Mine)
+                Text("Household").tag(ListFilter.Household)
             }
             .pickerStyle(.segmented)
             Button {
-                onEvent(MealPlanCartIntentSelectNewList.shared)
+                onEvent(MealPlanCartIntent.SelectNewList.shared)
             } label: {
                 HStack {
                     Label("New list", systemImage: "plus").foregroundStyle(SimmerlyColor.onSurface)
@@ -163,14 +163,14 @@ struct MealPlanCartView: View {
             }
             if state.creatingNew {
                 TextField("List name", text: Binding(
-                    get: { state.newListName }, set: { onEvent(MealPlanCartIntentSetNewListName(name: $0)) }
+                    get: { state.newListName }, set: { onEvent(MealPlanCartIntent.SetNewListName(name: $0)) }
                 ))
                 .textInputAutocapitalization(.sentences)
             }
             if let lists = state.lists {
                 ForEach(lists, id: \.id) { list in
                     Button {
-                        onEvent(MealPlanCartIntentSelectList(listId: list.id))
+                        onEvent(MealPlanCartIntent.SelectList(listId: list.id))
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -195,7 +195,7 @@ struct MealPlanCartView: View {
 
     private func isTarget(_ list: AddToListRowUi) -> Bool {
         guard let target = state.target else { return false }
-        if case .existing(let existing) = onEnum(of: target) { return existing.id == list.id }
+        if case .existing(let existing) = target.sealedType() { return existing.value.id == list.id }
         return false
     }
 }

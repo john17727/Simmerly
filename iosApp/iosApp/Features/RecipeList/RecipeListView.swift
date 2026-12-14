@@ -65,22 +65,26 @@ struct RecipeListView: View {
         name: "Recipe 1",
         image: "",
         tags: [],
+        categories: [],
         rating: 4.5,
         totalTime: "1 hr 20 min",
         prepTime: "20 min",
         performTime: "1 hr",
-        description: "Recip1 is delicious"
+        description: "Recip1 is delicious",
+        isFavorite: false
     ),
     RecipeSummary(
         id: "2",
         name: "Recipe 2",
         image: "",
         tags: [],
+        categories: [],
         rating: 5.0,
         totalTime: "1 hr 20 min",
         prepTime: "20 min",
         performTime: "1 hr",
-        description: "Recip1 is delicious"
+        description: "Recip1 is delicious",
+        isFavorite: false
     ),
 ]
 

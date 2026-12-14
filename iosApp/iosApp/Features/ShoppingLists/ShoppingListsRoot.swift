@@ -26,10 +26,12 @@ final class ShoppingListsModel {
             onState: { [weak self] newState in self?.state = newState },
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
-                switch onEnum(of: effect) {
-                case .openList(let open):
+                switch effect.sealedType() {
+                case .openList(let openBox):
+                    let open = openBox.value
                     self?.listToOpen = open.listId
-                case .showMessage(let message):
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     self?.snackbar = SnackbarMessage(text: message.message.localized)
                 }
             }
@@ -41,7 +43,7 @@ final class ShoppingListsModel {
     }
 
     func refresh() async {
-        // SKIE bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
+        // Swift export bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
         // view model itself, so there is nothing more to do here.
         try? await vm.refreshAndAwait()
     }
@@ -77,7 +79,7 @@ struct ShoppingListsRoot: View {
                     SearchEditingBar(
                         query: Binding(
                             get: { model.state.query },
-                            set: { model.send(ShoppingListsIntentOnQueryChanged(query: $0)) }
+                            set: { model.send(ShoppingListsIntent.OnQueryChanged(query: $0)) }
                         ),
                         focused: $searchFocused
                     )
@@ -97,8 +99,8 @@ struct ShoppingListsRoot: View {
     private func publishAccessory() {
         accessory.shoppingLists = ShoppingListsAccessoryContent(
             query: model.state.query,
-            onQueryChanged: { [model] in model.send(ShoppingListsIntentOnQueryChanged(query: $0)) },
-            onNewList: { [model] in model.send(ShoppingListsIntentOnNewListClicked.shared) }
+            onQueryChanged: { [model] in model.send(ShoppingListsIntent.OnQueryChanged(query: $0)) },
+            onNewList: { [model] in model.send(ShoppingListsIntent.OnNewListClicked.shared) }
         )
     }
 }

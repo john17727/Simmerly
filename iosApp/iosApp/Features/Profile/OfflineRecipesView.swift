@@ -22,7 +22,7 @@ struct OfflineRecipesView: View {
                 if !state.shown.isEmpty {
                     SavedSection(state: state, onIntent: onIntent)
                     Button(role: .destructive) {
-                        onIntent(OfflineRecipesIntentRemoveAll.shared)
+                        onIntent(OfflineRecipesIntent.RemoveAll.shared)
                     } label: {
                         Label("Remove offline copies", systemImage: "trash")
                             .font(SimmerlyFont.labelLarge)
@@ -44,7 +44,7 @@ struct OfflineRecipesView: View {
         .navigationDestination(
             isPresented: Binding(
                 get: { state.showingAll },
-                set: { if !$0 { onIntent(OfflineRecipesIntentSeeAllClosed.shared) } }
+                set: { if !$0 { onIntent(OfflineRecipesIntent.SeeAllClosed.shared) } }
             )
         ) {
             SavedRecipesView(state: state, onIntent: onIntent)
@@ -53,31 +53,31 @@ struct OfflineRecipesView: View {
             confirmTitle,
             isPresented: Binding(
                 get: { state.confirmingAll },
-                set: { if !$0 { onIntent(OfflineRecipesIntentDownloadAllDismissed.shared) } }
+                set: { if !$0 { onIntent(OfflineRecipesIntent.DownloadAllDismissed.shared) } }
             )
         ) {
-            Button("Download") { onIntent(OfflineRecipesIntentDownloadAllConfirmed.shared) }
-            Button("Cancel", role: .cancel) { onIntent(OfflineRecipesIntentDownloadAllDismissed.shared) }
+            Button("Download") { onIntent(OfflineRecipesIntent.DownloadAllConfirmed.shared) }
+            Button("Cancel", role: .cancel) { onIntent(OfflineRecipesIntent.DownloadAllDismissed.shared) }
         } message: {
             Text(confirmBody)
         }
     }
 
     private var confirmTitle: String {
-        guard let count = state.allCount?.intValue else { return String(localized: "Download all recipes?") }
+        guard let count = state.allCount else { return String(localized: "Download all recipes?") }
         return count == 1 ? String(localized: "Download 1 recipe?") : String(localized: "Download all \(count) recipes?")
     }
 
     private var confirmBody: String {
         let photos = state.settings.photos
         let word = switch photos {
-        case .full: String(localized: "full-size")
-        case .smaller: String(localized: "smaller")
+        case .Full: String(localized: "full-size")
+        case .Smaller: String(localized: "smaller")
         default: String(localized: "no")
         }
         var body: String
-        if let count = state.allCount?.int32Value {
-            let size = FormatBytesKt.formatBytes(bytes: state.estimate.bytesFor(count: count, photos: photos))
+        if let count = state.allCount {
+            let size = ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: state.estimate.bytesFor(count: count, photos: photos))
             body = String(localized: "That’s about \(size) with \(word) photos, an estimate until it’s done. New recipes on your server download too.")
         } else {
             body = String(localized: "Every recipe on your server downloads, with \(word) photos. New recipes download too.")
@@ -107,9 +107,9 @@ struct SavedRecipesView: View {
                     SettingsCard {
                         ForEach(Array(state.shown.enumerated()), id: \.element.id) { index, recipe in
                             if index > 0 { RowDivider() }
-                            SavedRecipeRow(recipe: recipe, thumbnail: 56, photosOff: state.settings.photos == OfflinePhotos.none) {
+                            SavedRecipeRow(recipe: recipe, thumbnail: 56, photosOff: state.settings.photos == OfflinePhotos.None) {
                                 Button {
-                                    onIntent(OfflineRecipesIntentRemoveOne(recipeId: recipe.id))
+                                    onIntent(OfflineRecipesIntent.RemoveOne(recipeId: recipe.id))
                                 } label: {
                                     Image(systemName: "trash")
                                         .font(.system(size: 17))
@@ -156,9 +156,9 @@ private struct DeviceFullBanner: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if state.settings.photos == .full {
+            if state.settings.photos == .Full {
                 TonalButton(title: String(localized: "Use smaller photos")) {
-                    onIntent(OfflineRecipesIntentUseSmallerPhotos.shared)
+                    onIntent(OfflineRecipesIntent.UseSmallerPhotos.shared)
                 }
             }
         }
@@ -202,7 +202,7 @@ private struct StorageCard: View {
                     spinning: state.syncing,
                     enabled: state.canSyncNow
                 ) {
-                    onIntent(OfflineRecipesIntentSyncNow.shared)
+                    onIntent(OfflineRecipesIntent.SyncNow.shared)
                 }
             }
         }
@@ -286,7 +286,7 @@ private struct KeepSection: View {
 
     var body: some View {
         let allSub: String = {
-            guard let all = state.allCount?.int32Value else { return String(localized: "Every recipe on your server") }
+            guard let all = state.allCount else { return String(localized: "Every recipe on your server") }
             let size = bytes(state.estimate.bytesFor(count: all, photos: state.settings.photos))
             return all == 1 ? String(localized: "1 recipe · about \(size)") : String(localized: "\(all) recipes · about \(size)")
         }()
@@ -294,9 +294,9 @@ private struct KeepSection: View {
         RadioSection(
             heading: String(localized: "Keep on this device"),
             options: [
-                RadioOption(value: OfflineKeep.all, label: String(localized: "All recipes"), sub: allSub, icon: "book"),
+                RadioOption(value: OfflineKeep.All, label: String(localized: "All recipes"), sub: allSub, icon: "book"),
                 RadioOption(
-                    value: OfflineKeep.plannedAndFavorites,
+                    value: OfflineKeep.PlannedAndFavorites,
                     label: String(localized: "Planned and favorites"),
                     sub: planned == 1
                         ? String(localized: "This week, next week and favorites · 1 recipe")
@@ -304,14 +304,14 @@ private struct KeepSection: View {
                     icon: "calendar"
                 ),
                 RadioOption(
-                    value: OfflineKeep.onlyOpened,
+                    value: OfflineKeep.OnlyOpened,
                     label: String(localized: "Only what I open"),
                     sub: String(localized: "Recipes you’ve opened stay for a while, then clear out"),
                     icon: "cloud"
                 ),
             ],
             selected: state.keep,
-            onSelect: { onIntent(OfflineRecipesIntentKeepPicked(keep: $0)) },
+            onSelect: { onIntent(OfflineRecipesIntent.KeepPicked(keep: $0)) },
             footnote: String(localized: "Your meal plan and shopping lists are always kept offline. They’re small.")
         )
     }
@@ -329,12 +329,12 @@ private struct PhotosSection: View {
                     "Photos",
                     selection: Binding(
                         get: { state.settings.photos },
-                        set: { onIntent(OfflineRecipesIntentPhotosPicked(photos: $0)) }
+                        set: { onIntent(OfflineRecipesIntent.PhotosPicked(photos: $0)) }
                     ).tickOnChange()
                 ) {
-                    Text("Full").tag(OfflinePhotos.full)
-                    Text("Smaller").tag(OfflinePhotos.smaller)
-                    Text("None").tag(OfflinePhotos.none)
+                    Text("Full").tag(OfflinePhotos.Full)
+                    Text("Smaller").tag(OfflinePhotos.Smaller)
+                    Text("None").tag(OfflinePhotos.None)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -347,7 +347,7 @@ private struct PhotosSection: View {
                         subtitle: String(localized: "Recipes and photos wait for Wi-Fi. Opening a recipe still loads it."),
                         isOn: Binding(
                             get: { state.settings.wifiOnly },
-                            set: { onIntent(OfflineRecipesIntentWifiOnlyChanged(value: $0)) }
+                            set: { onIntent(OfflineRecipesIntent.WifiOnlyChanged(value: $0)) }
                         )
                     )
                 }
@@ -357,8 +357,8 @@ private struct PhotosSection: View {
 
     private var photosNote: String {
         switch state.settings.photos {
-        case .full: String(localized: "Same quality as your server. Best for step photos.")
-        case .smaller: String(localized: "Sized for this screen. About a third of the space.")
+        case .Full: String(localized: "Same quality as your server. Best for step photos.")
+        case .Smaller: String(localized: "Sized for this screen. About a third of the space.")
         default: String(localized: "Text only. Photos load when you’re online.")
         }
     }
@@ -378,7 +378,7 @@ private struct SavedSection: View {
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("See all \(state.shown.count)") { onIntent(OfflineRecipesIntentSeeAllOpened.shared) }
+                Button("See all \(state.shown.count)") { onIntent(OfflineRecipesIntent.SeeAllOpened.shared) }
                     .font(SimmerlyFont.labelLarge)
                     .foregroundStyle(SimmerlyColor.primary)
                     .frame(minHeight: 44)
@@ -387,7 +387,7 @@ private struct SavedSection: View {
             SettingsCard {
                 ForEach(Array(state.shown.prefix(savedPreviewRows).enumerated()), id: \.element.id) { index, recipe in
                     if index > 0 { RowDivider() }
-                    SavedRecipeRow(recipe: recipe, thumbnail: 48, photosOff: state.settings.photos == OfflinePhotos.none) {
+                    SavedRecipeRow(recipe: recipe, thumbnail: 48, photosOff: state.settings.photos == OfflinePhotos.None) {
                         RowStatusIcon(status: recipe.status)
                     }
                 }
@@ -403,7 +403,7 @@ private struct SavedRecipeRow<Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        let dimmed = recipe.status != .saved
+        let dimmed = recipe.status != .Saved
         let meta = rowMeta(recipe, photosOff: photosOff)
         HStack(spacing: 12) {
             RemoteImage(url: recipe.image, targetSize: CGSize(width: thumbnail, height: thumbnail)) {
@@ -435,11 +435,11 @@ private struct RowStatusIcon: View {
 
     var body: some View {
         switch status {
-        case .downloading:
+        case .Downloading:
             ProgressView().controlSize(.small).accessibilityLabel("Downloading")
-        case .failed:
+        case .Failed:
             icon("exclamationmark.circle.fill", SimmerlyColor.error, String(localized: "Download failed"))
-        case .queued:
+        case .Queued:
             icon("clock", SimmerlyColor.onSurfaceVariant, String(localized: "Waiting to download"))
         default:
             icon("checkmark.circle", SimmerlyColor.tertiary, String(localized: "Saved"))
@@ -457,7 +457,7 @@ private struct RowStatusIcon: View {
 
 // MARK: - Wording
 
-private func bytes(_ value: Int64) -> String { FormatBytesKt.formatBytes(bytes: value) }
+private func bytes(_ value: Int64) -> String { ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: value) }
 
 private func savedSummary(_ state: OfflineRecipesState) -> String {
     let count = state.shown.count
@@ -478,7 +478,8 @@ private func countLabel(_ state: OfflineRecipesState) -> String {
 
 /// The line under the count, and whether it reports a problem.
 private func statusLine(_ state: OfflineRecipesState) -> (text: String, isError: Bool) {
-    if case .syncing(let syncing) = onEnum(of: state.status) {
+    if case .syncing(let syncingBox) = state.status.sealedType() {
+        let syncing = syncingBox.value
         if syncing.total > 0 { return (String(localized: "Downloading \(syncing.done + 1) of \(syncing.total)…"), false) }
         return (String(localized: "Downloading changes…"), false)
     }
@@ -487,7 +488,7 @@ private func statusLine(_ state: OfflineRecipesState) -> (text: String, isError:
     if failed > 0 {
         return (failed == 1 ? String(localized: "1 recipe couldn’t download") : String(localized: "\(failed) recipes couldn’t download"), true)
     }
-    if state.keep == .onlyOpened && state.shown.isEmpty { return (String(localized: "Recipes load when you open them"), false) }
+    if state.keep == .OnlyOpened && state.shown.isEmpty { return (String(localized: "Recipes load when you open them"), false) }
     if let synced = state.lastSynced {
         return (String(localized: "Last synced \(ProfileTime.moment(synced.date))"), false)
     }
@@ -495,11 +496,11 @@ private func statusLine(_ state: OfflineRecipesState) -> (text: String, isError:
 }
 
 private func rowMeta(_ recipe: OfflineRecipe, photosOff: Bool) -> (text: String, isError: Bool) {
-    if recipe.deviceFull && recipe.status != .saved { return (String(localized: "Stopped, device is full"), true) }
+    if recipe.deviceFull && recipe.status != .Saved { return (String(localized: "Stopped, device is full"), true) }
     switch recipe.status {
-    case .failed: return (String(localized: "Couldn’t download. Sync now to try again."), true)
-    case .downloading: return (String(localized: "Downloading…"), false)
-    case .queued: return (String(localized: "Waiting to download"), false)
+    case .Failed: return (String(localized: "Couldn’t download. Sync now to try again."), true)
+    case .Downloading: return (String(localized: "Downloading…"), false)
+    case .Queued: return (String(localized: "Waiting to download"), false)
     default: break
     }
     if recipe.photoBytes == 0 && !photosOff {

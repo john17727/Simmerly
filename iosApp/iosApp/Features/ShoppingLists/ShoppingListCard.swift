@@ -59,10 +59,11 @@ struct ShoppingListCard: View {
 
     @ViewBuilder
     private var footer: some View {
-        switch onEnum(of: list.footer) {
+        switch list.footer.sealedType() {
         case .empty:
             EmptyView()
-        case .oneRecipe(let one):
+        case .oneRecipe(let oneBox):
+            let one = oneBox.value
             FooterDivider()
             FooterRow(
                 title: one.recipe.name.localized,
@@ -79,7 +80,8 @@ struct ShoppingListCard: View {
                     .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityLabel("Quantity \(one.quantity)")
             }
-        case .severalRecipes(let several):
+        case .severalRecipes(let severalBox):
+            let several = severalBox.value
             FooterDivider()
             FooterRow(
                 title: "\(several.recipeCount) recipes",
@@ -87,7 +89,8 @@ struct ShoppingListCard: View {
             ) {
                 AvatarStack(recipes: several.recipes, recipeCount: Int(several.recipeCount))
             }
-        case .addedByHand(let byHand):
+        case .addedByHand(let byHandBox):
+            let byHand = byHandBox.value
             FooterDivider()
             FooterRow(title: "Added by hand", subtitle: handAddedPreview(byHand)) {
                 Image(systemName: "square.and.pencil")
@@ -96,7 +99,8 @@ struct ShoppingListCard: View {
                     .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityHidden(true)
             }
-        case .recipesAndExtras(let mixed):
+        case .recipesAndExtras(let mixedBox):
+            let mixed = mixedBox.value
             FooterDivider()
             VStack(alignment: .leading, spacing: 12) {
                 FooterRow(
@@ -125,7 +129,7 @@ struct ShoppingListCard: View {
         }
     }
 
-    private func handAddedPreview(_ byHand: ListCardFooterUiAddedByHand) -> String {
+    private func handAddedPreview(_ byHand: ListCardFooterUi.AddedByHand) -> String {
         var text = byHand.itemNames.map(\.localized).joined(separator: ", ")
         let more = Int(byHand.itemCount) - byHand.itemNames.count
         if more > 0 { text += ", +\(more)" }

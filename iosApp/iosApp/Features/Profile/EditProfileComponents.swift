@@ -169,9 +169,10 @@ extension EditProfileState {
 extension SignInMethod {
     /// Who manages the account's username, email and password, as the managed-elsewhere notes name it.
     var providerLabel: String {
-        switch onEnum(of: self) {
+        switch self.sealedType() {
         case .mealie: return ""
-        case .oidc(let oidc):
+        case .oidc(let oidcBox):
+            let oidc = oidcBox.value
             return oidc.provider.isEmpty ? String(localized: "single sign-on") : String(localized: "\(oidc.provider) (OIDC)")
         case .ldap: return String(localized: "LDAP")
         case .reverseProxy: return String(localized: "your sign-in proxy")

@@ -15,9 +15,9 @@ struct AppearanceView: View {
 
                 group("Theme") {
                     Picker("Theme", selection: Binding(get: { settings.themeMode }, set: model.selectTheme).tickOnChange()) {
-                        Label("System", systemImage: "circle.lefthalf.filled").tag(ThemeMode.system)
-                        Label("Light", systemImage: "sun.max").tag(ThemeMode.light)
-                        Label("Dark", systemImage: "moon").tag(ThemeMode.dark)
+                        Label("System", systemImage: "circle.lefthalf.filled").tag(ThemeMode.System)
+                        Label("Light", systemImage: "sun.max").tag(ThemeMode.Light)
+                        Label("Dark", systemImage: "moon").tag(ThemeMode.Dark)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -75,9 +75,9 @@ struct AppearanceView: View {
 
     private func themeNote(_ mode: ThemeMode) -> String {
         switch mode {
-        case .system: return String(localized: "Follows your device.")
-        case .light: return String(localized: "Always light, even at night.")
-        case .dark: return String(localized: "Always dark, even during the day.")
+        case .System: return String(localized: "Follows your device.")
+        case .Light: return String(localized: "Always light, even at night.")
+        case .Dark: return String(localized: "Always dark, even during the day.")
         }
     }
 }
@@ -126,7 +126,7 @@ private struct TextSizeSlider: View {
                 Text("A").font(.system(size: 13)).foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 Slider(
                     value: Binding(
-                        get: { Double(selected.ordinal) },
+                        get: { Double(sizes.firstIndex(of: selected) ?? 0) },
                         set: {
                             let size = sizes[min(max(Int($0.rounded()), 0), sizes.count - 1)]
                             if size != selected { AppHaptics.tick() }
@@ -146,13 +146,11 @@ private struct TextSizeSlider: View {
     }
 
     private func label(_ size: RecipeTextSize) -> String {
-        // Matched by position (Small, Default, Large, Extra large) because the Kotlin name `Default`
-        // is renamed by the Swift export.
-        switch size.ordinal {
-        case 0: return String(localized: "Small")
-        case 1: return String(localized: "Default")
-        case 2: return String(localized: "Large")
-        default: return String(localized: "Extra large")
+        switch size {
+        case .Small: return String(localized: "Small")
+        case .Default: return String(localized: "Default")
+        case .Large: return String(localized: "Large")
+        case .ExtraLarge: return String(localized: "Extra large")
         }
     }
 }

@@ -18,7 +18,7 @@ struct EditItemSheet: View {
                         "Quantity",
                         text: Binding(
                             get: { editor.quantity },
-                            set: { onEvent(ShoppingListDetailIntentOnEditorQuantityChanged(quantity: $0)) }
+                            set: { onEvent(ShoppingListDetailIntent.OnEditorQuantityChanged(quantity: $0)) }
                         )
                     )
                     .keyboardType(.decimalPad)
@@ -26,7 +26,7 @@ struct EditItemSheet: View {
                         "Unit",
                         selection: Binding(
                             get: { editor.unitId },
-                            set: { onEvent(ShoppingListDetailIntentOnEditorUnitSelected(unitId: $0)) }
+                            set: { onEvent(ShoppingListDetailIntent.OnEditorUnitSelected(unitId: $0)) }
                         )
                     ) {
                         Text("No unit").tag(String?.none)
@@ -40,13 +40,13 @@ struct EditItemSheet: View {
                         "Search foods",
                         text: Binding(
                             get: { editor.foodQuery },
-                            set: { onEvent(ShoppingListDetailIntentOnEditorFoodQueryChanged(query: $0)) }
+                            set: { onEvent(ShoppingListDetailIntent.OnEditorFoodQueryChanged(query: $0)) }
                         )
                     )
                     .textInputAutocapitalization(.never)
                     ForEach(foodSuggestions, id: \.id) { food in
                         Button {
-                            onEvent(ShoppingListDetailIntentOnEditorFoodSelected(food: food))
+                            onEvent(ShoppingListDetailIntent.OnEditorFoodSelected(food: food))
                         } label: {
                             HStack {
                                 Text(food.name.localized).foregroundStyle(SimmerlyColor.onSurface)
@@ -67,14 +67,14 @@ struct EditItemSheet: View {
                         editor.food == nil ? "Item" : "Note",
                         text: Binding(
                             get: { editor.note },
-                            set: { onEvent(ShoppingListDetailIntentOnEditorNoteChanged(note: $0)) }
+                            set: { onEvent(ShoppingListDetailIntent.OnEditorNoteChanged(note: $0)) }
                         )
                     )
                     .textInputAutocapitalization(.sentences)
                 }
                 Section {
                     Button("Delete item", role: .destructive) {
-                        onEvent(ShoppingListDetailIntentOnEditorDeleteClicked.shared)
+                        onEvent(ShoppingListDetailIntent.OnEditorDeleteClicked.shared)
                     }
                 }
             }
@@ -82,13 +82,13 @@ struct EditItemSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { onEvent(ShoppingListDetailIntentOnEditorDismissed.shared) }
+                    Button("Cancel") { onEvent(ShoppingListDetailIntent.OnEditorDismissed.shared) }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if editor.isSaving {
                         ProgressView()
                     } else {
-                        Button("Save") { onEvent(ShoppingListDetailIntentOnEditorSaveClicked.shared) }
+                        Button("Save") { onEvent(ShoppingListDetailIntent.OnEditorSaveClicked.shared) }
                             .disabled(editor.food == nil && editor.note.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
@@ -104,10 +104,10 @@ struct EditItemSheet: View {
     EditItemSheet(
         editor: ItemEditorUi(
             itemId: "1", quantity: "2", unitId: "cup", foodQuery: "milk",
-            food: FoodOptionUi(id: "milk", name: UiTextDynamic(text: "milk"), aisle: UiTextDynamic(text: "Dairy")),
+            food: FoodOptionUi(id: "milk", name: UiText.Dynamic(text: "milk"), aisle: UiText.Dynamic(text: "Dairy")),
             note: "oat", isSaving: false
         ),
-        units: [UnitOptionUi(id: "cup", name: UiTextDynamic(text: "cup"))],
+        units: [UnitOptionUi(id: "cup", name: UiText.Dynamic(text: "cup"))],
         foodSuggestions: [],
         onEvent: { _ in }
     )

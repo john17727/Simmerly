@@ -27,9 +27,9 @@ final class ProfileModel {
             onState: { [weak self] newState in self?.state = newState },
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
-                switch onEnum(of: effect) {
-                case .openRow(let open): self?.rowToOpen = open.row
-                case .openWeb(let open): self?.webToOpen = open.path
+                switch effect.sealedType() {
+                case .openRow(let openBox): let open = openBox.value; self?.rowToOpen = open.row
+                case .openWeb(let openBox): let open = openBox.value; self?.webToOpen = open.path
                 }
             }
         )

@@ -10,15 +10,15 @@ enum PlanDay {
         return calendar
     }()
 
-    static func epochDay(_ date: Kotlinx_datetimeLocalDate) -> Int {
+    static func epochDay(_ date: LocalDate) -> Int {
         Int(MealPlanIos.shared.epochDay(date: date))
     }
 
-    static func kotlin(_ epochDay: Int) -> Kotlinx_datetimeLocalDate {
+    static func kotlin(_ epochDay: Int) -> LocalDate {
         MealPlanIos.shared.date(epochDay: Int32(epochDay))
     }
 
-    static func firstDay(_ day: Kotlinx_datetimeDayOfWeek) -> Int {
+    static func firstDay(_ day: DayOfWeek) -> Int {
         Int(MealPlanIos.shared.isoDay(day: day))
     }
 
@@ -110,25 +110,25 @@ enum PlanDay {
 extension MealType {
     var label: String {
         switch self {
-        case .breakfast: String(localized: "Breakfast")
-        case .lunch: String(localized: "Lunch")
-        case .dinner: String(localized: "Dinner")
-        case .side: String(localized: "Side")
-        case .snack: String(localized: "Snack")
-        case .drink: String(localized: "Drink")
-        case .dessert: String(localized: "Dessert")
+        case .Breakfast: String(localized: "Breakfast")
+        case .Lunch: String(localized: "Lunch")
+        case .Dinner: String(localized: "Dinner")
+        case .Side: String(localized: "Side")
+        case .Snack: String(localized: "Snack")
+        case .Drink: String(localized: "Drink")
+        case .Dessert: String(localized: "Dessert")
         }
     }
 
     var systemImage: String {
         switch self {
-        case .breakfast: "sunrise"
-        case .lunch: "sun.max"
-        case .dinner: "moon.stars"
-        case .side: "leaf"
-        case .snack: "popcorn"
-        case .drink: "cup.and.saucer"
-        case .dessert: "birthday.cake"
+        case .Breakfast: "sunrise"
+        case .Lunch: "sun.max"
+        case .Dinner: "moon.stars"
+        case .Side: "leaf"
+        case .Snack: "popcorn"
+        case .Drink: "cup.and.saucer"
+        case .Dessert: "birthday.cake"
         }
     }
 }

@@ -31,7 +31,7 @@ struct TimelineEditView: View {
                     .accessibilityLabel("Close without saving")
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { onEvent(TimelineEditIntentSave.shared) }
+                Button("Save") { onEvent(TimelineEditIntent.Save.shared) }
                     .disabled(!state.canSave)
                     .tint(SimmerlyColor.primary)
             }
@@ -40,12 +40,12 @@ struct TimelineEditView: View {
             "Delete this entry?",
             isPresented: Binding(
                 get: { state.showDeleteConfirm },
-                set: { if !$0 { onEvent(TimelineEditIntentDeleteDismissed.shared) } }
+                set: { if !$0 { onEvent(TimelineEditIntent.DeleteDismissed.shared) } }
             ),
             titleVisibility: .visible
         ) {
             Button("Delete entry", role: .destructive) {
-                onEvent(TimelineEditIntentDeleteConfirmed.shared)
+                onEvent(TimelineEditIntent.DeleteConfirmed.shared)
             }
         } message: {
             Text("This can't be undone.")
@@ -75,7 +75,7 @@ struct TimelineEditView: View {
                         "",
                         text: Binding(
                             get: { state.subject },
-                            set: { onEvent(TimelineEditIntentSubjectChanged(text: $0)) }
+                            set: { onEvent(TimelineEditIntent.SubjectChanged(text: $0)) }
                         )
                     )
                     .font(SimmerlyFont.bodyLarge)
@@ -88,7 +88,7 @@ struct TimelineEditView: View {
                         TextEditor(
                             text: Binding(
                                 get: { state.message },
-                                set: { onEvent(TimelineEditIntentMessageChanged(text: $0)) }
+                                set: { onEvent(TimelineEditIntent.MessageChanged(text: $0)) }
                             )
                         )
                         .font(SimmerlyFont.bodyLarge)
@@ -111,7 +111,7 @@ struct TimelineEditView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Divider().overlay(SimmerlyColor.outlineVariant)
                     Button(role: .destructive) {
-                        onEvent(TimelineEditIntentDeleteClicked.shared)
+                        onEvent(TimelineEditIntent.DeleteClicked.shared)
                     } label: {
                         Label("Delete entry", systemImage: "trash")
                             .font(SimmerlyFont.labelLarge)
@@ -158,7 +158,7 @@ struct TimelineEditView: View {
                         Button {
                             photoItem = nil
                             pickedPreview = nil
-                            onEvent(TimelineEditIntentRemovePhoto.shared)
+                            onEvent(TimelineEditIntent.RemovePhoto.shared)
                         } label: {
                             Label("Remove photo", systemImage: "trash")
                                 .font(SimmerlyFont.labelLarge)
@@ -216,7 +216,7 @@ struct TimelineEditView: View {
               let jpeg = image.jpegData(compressionQuality: 0.85)
         else { return }
         pickedPreview = image
-        onEvent(TimelineEditIntentPhotoPicked(image: IosPickedImage.shared.from(data: jpeg, extension: "jpg")))
+        onEvent(TimelineEditIntent.PhotoPicked(image: IosPickedImage.shared.from(data: jpeg as NSData, extension: "jpg")))
     }
 }
 

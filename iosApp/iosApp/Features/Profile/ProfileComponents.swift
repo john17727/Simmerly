@@ -34,15 +34,15 @@ struct SectionBody: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if section == .server && state.showUpdate {
+            if section == .Server && state.showUpdate {
                 UpdateBanner(
                     latest: trimmedVersion(state.server?.latestVersion),
                     current: trimmedVersion(state.server?.version),
-                    onDismiss: { onIntent(ProfileIntentOnUpdateDismissed.shared) },
+                    onDismiss: { onIntent(ProfileIntent.OnUpdateDismissed.shared) },
                     onWhatsNew: onWhatsNew
                 )
             }
-            if state.status == .loading && state.account == nil && (section == .household || section == .group) {
+            if state.status == .Loading && state.account == nil && (section == .Household || section == .Group) {
                 SettingsRowsSkeleton(count: min(rows.count, 4))
             } else {
                 SettingsRows(rows: rows, state: state, onIntent: onIntent)
@@ -67,7 +67,7 @@ struct SettingsRows: View {
                         subtitle: row.subtitle(state),
                         isOn: Binding(
                             get: { isOn(row) },
-                            set: { onIntent(ProfileIntentOnSettingToggled(row: row, value: $0)) }
+                            set: { onIntent(ProfileIntent.OnSettingToggled(row: row, value: $0)) }
                         )
                     )
                 } else {
@@ -76,13 +76,13 @@ struct SettingsRows: View {
                         title: row.title(state),
                         subtitle: row.subtitle(state),
                         value: row.value,
-                        badge: row == .serverStatus && state.showUpdate
+                        badge: row == .ServerStatus && state.showUpdate
                             ? trimmedVersion(state.server?.latestVersion) : nil,
-                        trailing: row.webPath != nil ? "arrow.up.right.square" : (row == .signOut ? nil : "chevron.right"),
-                        danger: row == .signOut,
+                        trailing: row.webPath != nil ? "arrow.up.right.square" : (row == .SignOut ? nil : "chevron.right"),
+                        danger: row == .SignOut,
                         // Household and group rows need the server, so they dim while offline.
                         enabled: !row.needsServer || state.isOnline,
-                        action: { onIntent(ProfileIntentOnRowClicked(row: row)) }
+                        action: { onIntent(ProfileIntent.OnRowClicked(row: row)) }
                     )
                 }
             }
@@ -91,9 +91,9 @@ struct SettingsRows: View {
 
     private func isOn(_ row: ProfileRow) -> Bool {
         switch row {
-        case .keepScreenOn: return state.settings.keepScreenOn
-        case .checkedToBottom: return state.settings.checkedToBottom
-        case .haptics: return state.settings.haptics
+        case .KeepScreenOn: return state.settings.keepScreenOn
+        case .CheckedToBottom: return state.settings.checkedToBottom
+        case .Haptics: return state.settings.haptics
         default: return false
         }
     }
@@ -533,7 +533,7 @@ struct SectionListItem: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if section == .server && state.showUpdate {
+                if section == .Server && state.showUpdate {
                     UpdateBadge(text: trimmedVersion(state.server?.latestVersion))
                 }
                 Image(systemName: "chevron.right")
@@ -564,28 +564,28 @@ struct ProfileSummary: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            if state.status == .offline {
+            if state.status == .Offline {
                 OfflineBanner(
                     syncedAt: state.server?.lastSyncedAt.map { ProfileTime.moment($0.date) },
-                    onRetry: { onIntent(ProfileIntentOnRefresh.shared) }
+                    onRetry: { onIntent(ProfileIntent.OnRefresh.shared) }
                 )
             }
-            if state.status == .loading && state.account == nil {
+            if state.status == .Loading && state.account == nil {
                 ProfileHeaderSkeleton()
             }
-            if state.status == .error {
+            if state.status == .Error {
                 ProfileErrorCard(
                     detail: [state.errorDetail, state.server?.host]
                         .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
-                    onRetry: { onIntent(ProfileIntentOnRefresh.shared) }
+                    onRetry: { onIntent(ProfileIntent.OnRefresh.shared) }
                 )
             }
             if state.heroAccount != nil {
                 AccountActions(
                     showInvite: state.permissions.canInvite,
                     enabled: state.isOnline,
-                    onEdit: { onIntent(ProfileIntentOnEditProfileClicked.shared) },
-                    onInvite: { onIntent(ProfileIntentOnInviteClicked.shared) }
+                    onEdit: { onIntent(ProfileIntent.OnEditProfileClicked.shared) },
+                    onInvite: { onIntent(ProfileIntent.OnInviteClicked.shared) }
                 )
                 if let stats = state.stats { StatTiles(stats: stats) }
             }

@@ -24,18 +24,18 @@ final class RemindersModel {
     }
 
     func setMealEnabled(_ on: Bool) { askIfNeeded(on); vm.onMealEnabledChanged(value: on) }
-    func setMealTime(_ time: Kotlinx_datetimeLocalTime) { vm.onMealTimeChanged(value: time) }
+    func setMealTime(_ time: LocalTime) { vm.onMealTimeChanged(value: time) }
     func selectMeal(_ meal: MealType) { vm.onMealTypeSelected(value: meal) }
     func setNudge(_ on: Bool) { vm.onNudgeChanged(value: on) }
     func setCookEnabled(_ on: Bool) { askIfNeeded(on); vm.onCookEnabledChanged(value: on) }
-    func setReadyBy(_ time: Kotlinx_datetimeLocalTime) { vm.onReadyByChanged(value: time) }
+    func setReadyBy(_ time: LocalTime) { vm.onReadyByChanged(value: time) }
     func setPlanEnabled(_ on: Bool) { askIfNeeded(on); vm.onPlanEnabledChanged(value: on) }
-    func selectPlanDay(_ day: Kotlinx_datetimeDayOfWeek) { vm.onPlanDaySelected(value: day) }
-    func setPlanTime(_ time: Kotlinx_datetimeLocalTime) { vm.onPlanTimeChanged(value: time) }
+    func selectPlanDay(_ day: DayOfWeek) { vm.onPlanDaySelected(value: day) }
+    func setPlanTime(_ time: LocalTime) { vm.onPlanTimeChanged(value: time) }
 
     /// The banner's button: the system prompt if it's never been shown, else Settings.
     func fixNotifications() {
-        if state.notifications == .notAsked {
+        if state.notifications == .NotAsked {
             requestPermission()
         } else {
             vm.onOpenSystemSettings()
@@ -47,7 +47,7 @@ final class RemindersModel {
 
     /// Turning a reminder on is the moment to ask; a "no" leaves it on and shows the banner.
     private func askIfNeeded(_ on: Bool) {
-        if on && state.notifications == .notAsked { requestPermission() }
+        if on && state.notifications == .NotAsked { requestPermission() }
     }
 
     private func requestPermission() {

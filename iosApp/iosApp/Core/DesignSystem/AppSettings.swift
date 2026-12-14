@@ -11,15 +11,15 @@ import Shared
 final class AppSettings {
     static let shared = AppSettings()
 
-    var themeMode: ThemeMode = .system
+    var themeMode: ThemeMode = .System
     var pureBlack = false
-    var accent: AccentColor = .coral
+    var accent: AccentColor = .Coral
     var recipeTextScale: CGFloat = 1
     var keepScreenOn = true
     var checkedToBottom = true
     var haptics = true
     /// How amounts are written (the Amounts setting); read when ingredient quantities are drawn.
-    var amountFormat = AmountFormat()
+    var amountFormat = AmountFormat(numbers: .Fractions, units: .Short, roundWhenScaled: true)
 
     func apply(_ settings: DeviceSettings) {
         themeMode = settings.themeMode
@@ -34,9 +34,9 @@ final class AppSettings {
 
     var colorScheme: ColorScheme? {
         switch themeMode {
-        case .system: return nil
-        case .light: return .light
-        case .dark: return .dark
+        case .System: return nil
+        case .Light: return .light
+        case .Dark: return .dark
         }
     }
 }
@@ -51,21 +51,21 @@ struct AccentPalette {
 extension AccentColor {
     var palette: AccentPalette {
         switch self {
-        case .coral: return AccentPalette(primary: SimmerlyPalette.coral400, container: SimmerlyPalette.coral100, onContainer: SimmerlyPalette.coral900)
-        case .sage: return AccentPalette(primary: Color(hex: 0x5E9E74), container: Color(hex: 0xD4E8DA), onContainer: Color(hex: 0x1C3D2A))
-        case .ocean: return AccentPalette(primary: Color(hex: 0x3D7EA6), container: Color(hex: 0xCFE4F2), onContainer: Color(hex: 0x0B3550))
-        case .plum: return AccentPalette(primary: Color(hex: 0x9B5C8F), container: Color(hex: 0xF1D9EC), onContainer: Color(hex: 0x4A1D43))
-        case .saffron: return AccentPalette(primary: Color(hex: 0xD99A1E), container: Color(hex: 0xFBE8C0), onContainer: Color(hex: 0x5A3B00))
+        case .Coral: return AccentPalette(primary: SimmerlyPalette.coral400, container: SimmerlyPalette.coral100, onContainer: SimmerlyPalette.coral900)
+        case .Sage: return AccentPalette(primary: Color(hex: 0x5E9E74), container: Color(hex: 0xD4E8DA), onContainer: Color(hex: 0x1C3D2A))
+        case .Ocean: return AccentPalette(primary: Color(hex: 0x3D7EA6), container: Color(hex: 0xCFE4F2), onContainer: Color(hex: 0x0B3550))
+        case .Plum: return AccentPalette(primary: Color(hex: 0x9B5C8F), container: Color(hex: 0xF1D9EC), onContainer: Color(hex: 0x4A1D43))
+        case .Saffron: return AccentPalette(primary: Color(hex: 0xD99A1E), container: Color(hex: 0xFBE8C0), onContainer: Color(hex: 0x5A3B00))
         }
     }
 
     var label: String {
         switch self {
-        case .coral: return String(localized: "Coral")
-        case .sage: return String(localized: "Sage")
-        case .ocean: return String(localized: "Ocean")
-        case .plum: return String(localized: "Plum")
-        case .saffron: return String(localized: "Saffron")
+        case .Coral: return String(localized: "Coral")
+        case .Sage: return String(localized: "Sage")
+        case .Ocean: return String(localized: "Ocean")
+        case .Plum: return String(localized: "Plum")
+        case .Saffron: return String(localized: "Saffron")
         }
     }
 }

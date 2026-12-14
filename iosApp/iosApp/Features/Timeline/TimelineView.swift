@@ -19,7 +19,7 @@ struct TimelineView: View {
                 } description: {
                     Text(String(localized: "timeline_load_failed"))
                 } actions: {
-                    Button("Try again") { onEvent(TimelineIntentRefresh.shared) }
+                    Button("Try again") { onEvent(TimelineIntent.Refresh.shared) }
                 }
             } else {
                 content
@@ -33,12 +33,12 @@ struct TimelineView: View {
             "Delete this entry?",
             isPresented: Binding(
                 get: { state.pendingDeleteId != nil },
-                set: { if !$0 { onEvent(TimelineIntentDeleteDismissed.shared) } }
+                set: { if !$0 { onEvent(TimelineIntent.DeleteDismissed.shared) } }
             ),
             titleVisibility: .visible
         ) {
             Button("Delete entry", role: .destructive) {
-                onEvent(TimelineIntentDeleteConfirmed.shared)
+                onEvent(TimelineIntent.DeleteConfirmed.shared)
             }
         } message: {
             Text("This can't be undone.")
@@ -69,10 +69,10 @@ struct TimelineView: View {
                                 event: event,
                                 isLast: index == events.count - 1,
                                 onEdit: { onEdit(event.id) },
-                                onDelete: { onEvent(TimelineIntentDeleteClicked(eventId: event.id)) }
+                                onDelete: { onEvent(TimelineIntent.DeleteClicked(eventId: event.id)) }
                             )
                             .onAppear {
-                                if event.id == events.last?.id { onEvent(TimelineIntentLoadMore.shared) }
+                                if event.id == events.last?.id { onEvent(TimelineIntent.LoadMore.shared) }
                             }
                         }
                     }
@@ -110,11 +110,11 @@ struct TimelineView: View {
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach([TimelineEventType.comment, .info, .system], id: \.self) { type in
+                ForEach([TimelineEventType.Comment, .Info, .System], id: \.self) { type in
                     let selected = state.visibleTypes.contains(type)
                     Button {
                         AppHaptics.toggle(!selected)
-                        onEvent(TimelineIntentToggleType(type: type))
+                        onEvent(TimelineIntent.ToggleType(type: type))
                     } label: {
                         HStack(spacing: 8) {
                             if selected {
@@ -151,7 +151,7 @@ struct TimelineView: View {
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             Spacer()
             Button {
-                onEvent(TimelineIntentToggleSort.shared)
+                onEvent(TimelineIntent.ToggleSort.shared)
             } label: {
                 Label(
                     state.newestFirst ? "Newest first" : "Oldest first",
@@ -172,33 +172,33 @@ struct TimelineView: View {
 extension TimelineEventType {
     var title: String {
         switch self {
-        case .info: return "Info"
-        case .comment: return "Comment"
-        case .system: return "System"
+        case .Info: return "Info"
+        case .Comment: return "Comment"
+        case .System: return "System"
         }
     }
 
     var symbol: String {
         switch self {
-        case .info: return "info.circle"
-        case .comment: return "fork.knife"
-        case .system: return "gearshape"
+        case .Info: return "info.circle"
+        case .Comment: return "fork.knife"
+        case .System: return "gearshape"
         }
     }
 
     @MainActor var dotBackground: Color {
         switch self {
-        case .info: return SimmerlyColor.tertiaryContainer
-        case .comment: return SimmerlyColor.primaryContainer
-        case .system: return SimmerlyColor.surfaceContainer
+        case .Info: return SimmerlyColor.tertiaryContainer
+        case .Comment: return SimmerlyColor.primaryContainer
+        case .System: return SimmerlyColor.surfaceContainer
         }
     }
 
     @MainActor var dotForeground: Color {
         switch self {
-        case .info: return SimmerlyColor.onTertiaryContainer
-        case .comment: return SimmerlyColor.onPrimaryContainer
-        case .system: return SimmerlyColor.onSurfaceVariant
+        case .Info: return SimmerlyColor.onTertiaryContainer
+        case .Comment: return SimmerlyColor.onPrimaryContainer
+        case .System: return SimmerlyColor.onSurfaceVariant
         }
     }
 }
@@ -233,7 +233,7 @@ private struct TimelineRow: View {
                     .padding(.vertical, 4)
                     .frame(maxHeight: .infinity)
             }
-            if event.type == .system {
+            if event.type == .System {
                 compact
             } else {
                 card

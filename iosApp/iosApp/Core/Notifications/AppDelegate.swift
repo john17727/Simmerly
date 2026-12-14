@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// The daily offline recipes sync; it asks for the next one itself.
     private static func handleOfflineSync(_ task: BGProcessingTask) {
         let work = Task {
-            let synced = (try? await IosBackgroundServices.shared.syncOfflineRecipes())?.boolValue ?? false
+            let synced = (try? await IosBackgroundServices.shared.syncOfflineRecipes()) ?? false
             task.setTaskCompleted(success: synced)
         }
         // Sendable, so not main-actor: the system may call it from any queue.
@@ -127,7 +127,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// next refresh while any reminder is on.
     private static func handleRefresh(_ task: BGAppRefreshTask) {
         let work = Task {
-            let fetched = (try? await IosBackgroundServices.shared.refreshForReminders())?.boolValue ?? false
+            let fetched = (try? await IosBackgroundServices.shared.refreshForReminders()) ?? false
             task.setTaskCompleted(success: fetched)
         }
         // Sendable, so not main-actor: the system may call it from any queue.

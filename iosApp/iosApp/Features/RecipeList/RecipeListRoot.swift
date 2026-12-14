@@ -13,8 +13,8 @@ final class RecipeListModel {
     init() {
         vm = SimmerlyViewModels.shared.recipeList()
         recipes = vm.pagedRecipes.value
-        isLoadingMore = vm.isLoadingMore.value.boolValue
-        endReached = vm.endReached.value.boolValue
+        isLoadingMore = vm.isLoadingMore.value
+        endReached = vm.endReached.value
     }
 
     isolated deinit {
@@ -26,8 +26,8 @@ final class RecipeListModel {
         let loadingFlow = vm.isLoadingMore
         let endFlow = vm.endReached
         let onRecipes: ([RecipeSummary]) -> Void = { [weak self] in self?.recipes = $0 }
-        let onLoading: (KotlinBoolean) -> Void = { [weak self] in self?.isLoadingMore = $0.boolValue }
-        let onEnd: (KotlinBoolean) -> Void = { [weak self] in self?.endReached = $0.boolValue }
+        let onLoading: (Bool) -> Void = { [weak self] in self?.isLoadingMore = $0 }
+        let onEnd: (Bool) -> Void = { [weak self] in self?.endReached = $0 }
         // Like `observe(state:sideEffects:)`: the extra flows in tasks of their own on the main
         // actor, cancelled with this one.
         let loading = Task { await observeFlow(loadingFlow, onEach: onLoading) }
@@ -43,16 +43,16 @@ final class RecipeListModel {
     }
 
     func loadNextPage() {
-        vm.onEvent(event: RecipeListIntentOnLoadMore.shared)
+        vm.onEvent(event: RecipeListIntent.OnLoadMore.shared)
     }
 
     func toggleFavorite(_ recipe: RecipeSummary, favorite: Bool) {
-        vm.onEvent(event: RecipeListIntentOnFavoriteToggled(recipeId: recipe.id, favorite: favorite))
+        vm.onEvent(event: RecipeListIntent.OnFavoriteToggled(recipeId: recipe.id, favorite: favorite))
     }
 
     func refresh() async {
         // Cached recipes stay on screen; a failed refresh just says so, like Android's snackbar.
-        let succeeded = (try? await vm.refreshAndAwait())?.boolValue ?? false
+        let succeeded = (try? await vm.refreshAndAwait()) ?? false
         if !succeeded { snackbar = SnackbarMessage(text: String(localized: "Couldn't refresh recipes")) }
     }
 }
