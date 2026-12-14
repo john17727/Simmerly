@@ -436,7 +436,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
     }
 }
 
-/** Locked (SSO) fields read as filled grey rather than faded out. */
+/** Locked (SSO) fields read as filled gray rather than faded out. */
 @Composable
 private fun lockedFieldColors() = OutlinedTextFieldDefaults.colors(
     disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -743,7 +743,7 @@ private fun PermissionsSection(permissions: List<AccountPermission>) {
 /** A read-only chip; the design draws these like selected filter chips, but they don't toggle. */
 @Composable
 private fun PermissionChip(permission: AccountPermission) {
-    val (icon, label) = when (permission) {
+    val [icon, label] = when (permission) {
         AccountPermission.Admin -> Icons.Rounded.AdminPanelSettings to Res.string.edit_profile_permission_admin
         AccountPermission.Invite -> Icons.Rounded.PersonAdd to Res.string.edit_profile_permission_invite
         AccountPermission.ManageHousehold -> Icons.Rounded.Home to Res.string.edit_profile_permission_household

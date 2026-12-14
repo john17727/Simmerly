@@ -98,8 +98,8 @@ fun RemindersScreen(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         RemindersContent(
-            viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            viewModel,
         )
     }
 }
@@ -107,8 +107,8 @@ fun RemindersScreen(
 /** The Reminders setting without a header, so the two-pane layout can supply its own. */
 @Composable
 fun RemindersContent(
-    viewModel: RemindersViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
+    viewModel: RemindersViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
     LifecycleResumeEffect(viewModel) {
@@ -306,7 +306,7 @@ private fun NotificationPreview(
 ) {
     val scheme = MaterialTheme.colorScheme
     val preview = state.preview
-    val (sampleTitle, sampleBody) = reminders.meal.meal.sample()
+    val [sampleTitle, sampleBody] = reminders.meal.meal.sample()
     val title = preview?.title ?: stringResource(sampleTitle)
     val body = preview?.body ?: stringResource(sampleBody)
     val previewLabel = stringResource(Res.string.reminders_preview_label)
