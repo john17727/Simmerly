@@ -137,7 +137,7 @@ class GroupSettingsViewModel(
 
     private fun observe() = intent {
         combine(group.observe(), profile.observeUser()) { details, user -> details to user }
-            .collect { (details, user) ->
+            .collect { [details, user] ->
                 reduce {
                     state.copy(
                         loaded = details != null,

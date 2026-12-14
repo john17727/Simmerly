@@ -645,7 +645,7 @@ private fun RolePickerContent(
             modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp),
         )
         Column(Modifier.selectableGroup()) {
-            options.forEach { (id, label) ->
+            options.forEach { [id, label] ->
                 val selected = id == current
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -204,7 +204,7 @@ private fun AiProviderDraft.toDto() = AiProviderWriteDto(
     baseUrl = baseUrl?.trim()?.takeIf { it.isNotEmpty() },
     model = model.trim(),
     timeout = timeout,
-    requestHeaders = headers.mapValues { (_, value) -> value ?: REDACTED },
-    requestParams = params.mapValues { (_, value) -> value ?: REDACTED },
+    requestHeaders = headers.mapValues { [_, value] -> value ?: REDACTED },
+    requestParams = params.mapValues { [_, value] -> value ?: REDACTED },
     apiKey = apiKey.trim(),
 )
