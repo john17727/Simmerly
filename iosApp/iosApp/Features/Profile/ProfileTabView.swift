@@ -235,6 +235,8 @@ struct ProfileSubScreen: View {
             OfflineRecipesRoot()
         case .HouseholdSettings:
             HouseholdSettingsRoot()
+        case .GroupSettings:
+            GroupSettingsRoot()
         case .Members:
             // Invite and the Mealie website open the way they do from the Profile rows.
             MembersRoot(

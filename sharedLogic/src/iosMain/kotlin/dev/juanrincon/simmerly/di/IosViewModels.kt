@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModelStore
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
 import dev.juanrincon.simmerly.profile.presentation.EditProfileViewModel
+import dev.juanrincon.simmerly.profile.presentation.AiPromptEditViewModel
+import dev.juanrincon.simmerly.profile.presentation.AiPromptsViewModel
+import dev.juanrincon.simmerly.profile.presentation.GroupSettingsViewModel
 import dev.juanrincon.simmerly.profile.presentation.HouseholdSettingsViewModel
 import dev.juanrincon.simmerly.profile.presentation.InviteViewModel
 import dev.juanrincon.simmerly.profile.presentation.MembersViewModel
@@ -87,6 +90,12 @@ object SimmerlyViewModels {
     fun householdSettings(): HouseholdSettingsViewModel = track(simmerlyKoin.koin.get())
 
     fun members(): MembersViewModel = track(simmerlyKoin.koin.get())
+
+    fun groupSettings(): GroupSettingsViewModel = track(simmerlyKoin.koin.get())
+
+    fun aiPrompts(): AiPromptsViewModel = track(simmerlyKoin.koin.get())
+
+    fun aiPromptEdit(): AiPromptEditViewModel = track(simmerlyKoin.koin.get())
 
     fun reminders(): RemindersViewModel = track(simmerlyKoin.koin.get())
 

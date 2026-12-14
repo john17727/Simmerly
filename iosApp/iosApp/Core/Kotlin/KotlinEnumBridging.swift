@@ -67,3 +67,13 @@ extension TimelineState {
     /// `visibleTypes`, which crashes when read.
     var visibleTypeSet: Set<TimelineEventType> { Set(kotlinEnums(visibleTypeOrdinals)) }
 }
+
+extension ProviderEditor {
+    /// `errors`, which crashes when read.
+    var errorSet: Set<ProviderField> { Set(kotlinEnums(errorOrdinals)) }
+}
+
+extension AiSettings {
+    /// `rolesOf(id)`, which crashes when read.
+    func roles(of id: String) -> [AiRole] { kotlinEnums(roleOrdinalsOf(id: id)) }
+}
