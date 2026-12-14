@@ -6,7 +6,7 @@ import androidx.room3.Upsert
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.NoteEntity
 
 @Dao
-interface NoteDao {
+internal interface NoteDao {
 
     @Upsert
     suspend fun upsertAll(notes: List<NoteEntity>)

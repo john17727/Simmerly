@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-class DefaultSessionDataStore(private val preferences: DataStore<Preferences>) : SessionDataStore {
+internal class DefaultSessionDataStore(private val preferences: DataStore<Preferences>) : SessionDataStore {
     override suspend fun setServerAddress(address: String) {
         preferences.edit { store -> store[stringPreferencesKey(SERVER_ADDRESS_KEY)] = address }
     }

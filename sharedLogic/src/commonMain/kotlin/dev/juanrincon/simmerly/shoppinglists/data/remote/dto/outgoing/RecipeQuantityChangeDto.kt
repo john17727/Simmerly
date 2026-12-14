@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.shoppinglists.data.remote.dto.outgoing
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RecipeIncrementDto(
+internal data class RecipeIncrementDto(
     val recipeIncrementQuantity: Double,
     /** Only these of the recipe's ingredients are added; left out (the default isn't encoded) for all. */
     val recipeIngredients: List<RecipeIngredientDto>? = null,
@@ -11,7 +11,7 @@ data class RecipeIncrementDto(
 
 /** A recipe ingredient as Mealie expects it back; its food and unit need only their ids and names. */
 @Serializable
-data class RecipeIngredientDto(
+internal data class RecipeIngredientDto(
     val quantity: Double?,
     val unit: RecipeIngredientUnitDto?,
     val food: RecipeIngredientFoodDto?,
@@ -23,7 +23,7 @@ data class RecipeIngredientDto(
 )
 
 @Serializable
-data class RecipeIngredientFoodDto(
+internal data class RecipeIngredientFoodDto(
     val id: String,
     val name: String,
     val pluralName: String?,
@@ -31,7 +31,7 @@ data class RecipeIngredientFoodDto(
 )
 
 @Serializable
-data class RecipeIngredientUnitDto(
+internal data class RecipeIngredientUnitDto(
     val id: String,
     val name: String,
     val pluralName: String?,
@@ -42,4 +42,4 @@ data class RecipeIngredientUnitDto(
 )
 
 @Serializable
-data class RecipeDecrementDto(val recipeDecrementQuantity: Double)
+internal data class RecipeDecrementDto(val recipeDecrementQuantity: Double)

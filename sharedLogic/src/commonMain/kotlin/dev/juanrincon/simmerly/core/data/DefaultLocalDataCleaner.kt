@@ -4,7 +4,7 @@ import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.domain.LocalDataCleaner
 import dev.juanrincon.simmerly.core.domain.ResettableCache
 
-class DefaultLocalDataCleaner(
+internal class DefaultLocalDataCleaner(
     private val database: SimmerlyDatabase,
     private val caches: List<ResettableCache>,
 ) : LocalDataCleaner {

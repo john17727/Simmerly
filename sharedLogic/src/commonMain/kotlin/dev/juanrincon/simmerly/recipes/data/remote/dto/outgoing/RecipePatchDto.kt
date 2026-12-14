@@ -13,7 +13,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.ToolDto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RecipePatchDto(
+internal data class RecipePatchDto(
     val id: String? = null,
     val userId: String? = null,
     val householdId: String? = null,

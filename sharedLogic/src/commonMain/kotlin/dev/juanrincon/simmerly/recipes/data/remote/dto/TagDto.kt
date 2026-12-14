@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.recipes.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TagDto(
+internal data class TagDto(
     val id: String,
     val groupId: String,
     val name: String,

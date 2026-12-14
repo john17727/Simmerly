@@ -17,7 +17,7 @@ import kotlin.time.Instant
  * [LastScreen] in the shared preferences DataStore. Ids from another server or account never open
  * anything: the start screen checks them against the cache, which sign-out wipes.
  */
-class DataStoreLaunchMemory(
+internal class DataStoreLaunchMemory(
     private val store: DataStore<Preferences>,
     private val clock: Clock = Clock.System,
 ) : LaunchMemory {

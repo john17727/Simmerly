@@ -2,7 +2,7 @@ package dev.juanrincon.simmerly.recipes.data.local.recipe.entity
 
 import androidx.room3.ColumnInfo
 
-data class SettingsEntity(
+internal data class SettingsEntity(
     val public: Boolean?,
     @ColumnInfo(name = "show_nutrition") val showNutrition: Boolean?,
     @ColumnInfo(name = "show_assets") val showAssets: Boolean?,

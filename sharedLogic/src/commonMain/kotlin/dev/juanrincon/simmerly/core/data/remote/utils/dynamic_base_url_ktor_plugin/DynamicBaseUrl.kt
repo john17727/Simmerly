@@ -7,7 +7,7 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.takeFrom
 
-class BaseUrlConfig {
+internal class BaseUrlConfig {
     // Synchronous provider; plugin itself does no I/O
     var provider: BaseUrlProvider? = null
 
@@ -114,7 +114,7 @@ class BaseUrlConfig {
  *  - Use the `DynamicBaseUrl` plugin in your Ktor `HttpClient` configuration.
  *  - Configure its behavior using the [BaseUrlConfig] block.
  */
-val DynamicBaseUrl: ClientPlugin<BaseUrlConfig> =
+internal val DynamicBaseUrl: ClientPlugin<BaseUrlConfig> =
     createClientPlugin("DynamicBaseUrl", ::BaseUrlConfig) {
         val provider = pluginConfig.provider
         val shouldRewrite = pluginConfig.shouldRewrite

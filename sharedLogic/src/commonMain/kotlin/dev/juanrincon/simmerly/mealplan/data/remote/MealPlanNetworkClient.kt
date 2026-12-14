@@ -18,7 +18,7 @@ import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import kotlinx.datetime.LocalDate
 
-class MealPlanNetworkClient(private val client: HttpClient) {
+internal class MealPlanNetworkClient(private val client: HttpClient) {
 
     /** Entries overlapping [start]..[end]; [includeWeekEntries] also returns whole-week entries. */
     suspend fun getEntries(

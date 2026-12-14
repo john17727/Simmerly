@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** Body of `PUT /api/recipes/timeline/events/{id}`. Mealie only lets these fields change. */
 @Serializable
-data class TimelineEventUpdateDto(
+internal data class TimelineEventUpdateDto(
     val subject: String,
     val eventMessage: String? = null,
     val image: String? = null,
@@ -12,7 +12,7 @@ data class TimelineEventUpdateDto(
 
 /** `UserSummary` from `GET /api/households/members`; the timeline only carries a `userId`. */
 @Serializable
-data class MemberDto(
+internal data class MemberDto(
     val id: String,
     val username: String,
     val fullName: String = "",

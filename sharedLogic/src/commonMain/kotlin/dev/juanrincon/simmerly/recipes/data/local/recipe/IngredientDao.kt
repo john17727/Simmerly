@@ -6,7 +6,7 @@ import androidx.room3.Upsert
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.IngredientEntity
 
 @Dao
-interface IngredientDao {
+internal interface IngredientDao {
 
     @Upsert
     suspend fun upsertAll(ingredients: List<IngredientEntity>)

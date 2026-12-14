@@ -7,7 +7,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePrefer
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface UserRecipePreferenceDao {
+internal interface UserRecipePreferenceDao {
     @Upsert
     suspend fun upsertAll(preferences: List<UserRecipePreferenceEntity>)
 

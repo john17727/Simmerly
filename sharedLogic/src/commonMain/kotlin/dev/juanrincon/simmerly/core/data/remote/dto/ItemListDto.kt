@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ItemListDto<T>(
+internal data class ItemListDto<T>(
     val page: Int,
     @SerialName("per_page")
     val perPage: Int,

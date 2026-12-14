@@ -30,7 +30,7 @@ import kotlinx.coroutines.sync.withLock
 private const val PAGE_SIZE = 32
 
 /** Offline-first timeline: Room is the source of truth, the network fills it (see PR #29). */
-class DefaultTimelineRepository(
+internal class DefaultTimelineRepository(
     private val networkClient: TimelineNetworkClient,
     private val timelineDao: TimelineEventDao,
     private val recipeDao: RecipeDao,

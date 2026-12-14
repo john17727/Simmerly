@@ -7,7 +7,7 @@ import platform.Foundation.NSUserDomainMask
 
 /** Application Support: kept, backed up by default, and never shown in the Files app. */
 @OptIn(ExperimentalForeignApi::class)
-fun iosOfflinePhotoDirectory(): String {
+internal fun iosOfflinePhotoDirectory(): String {
     val base = NSFileManager.defaultManager.URLForDirectory(
         directory = NSApplicationSupportDirectory,
         inDomain = NSUserDomainMask,

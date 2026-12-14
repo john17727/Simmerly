@@ -4,7 +4,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 @Entity(tableName = "recently_viewed")
-data class RecentlyViewedEntity(
+internal data class RecentlyViewedEntity(
     @PrimaryKey val recipeId: String,
     val viewedAt: Long
 )

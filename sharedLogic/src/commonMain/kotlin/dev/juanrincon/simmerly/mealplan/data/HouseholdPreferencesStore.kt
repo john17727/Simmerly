@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DayOfWeek
 
 /** Caches the household's `firstDayOfWeek` so the week strip is right offline. */
-class HouseholdPreferencesStore(private val preferences: DataStore<Preferences>) {
+internal class HouseholdPreferencesStore(private val preferences: DataStore<Preferences>) {
     private val key = intPreferencesKey("household_first_day_of_week")
 
     fun observeFirstDayOfWeek(): Flow<DayOfWeek> =

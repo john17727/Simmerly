@@ -26,7 +26,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-class DefaultOfflineSource(
+internal class DefaultOfflineSource(
     private val networkClient: RecipeNetworkClient,
     private val recipes: SimmerlyRecipeRepository,
     private val mealPlan: MealPlanRepository,

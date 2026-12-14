@@ -4,10 +4,10 @@ import io.ktor.http.Url
 import io.ktor.util.AttributeKey
 
 // Prefer typed Url override
-val BaseUrlOverrideUrl = AttributeKey<Url>("BaseUrlOverrideUrl")
+internal val BaseUrlOverrideUrl = AttributeKey<Url>("BaseUrlOverrideUrl")
 
 // Keep string override for convenience (parsed safely)
-val BaseUrlOverride = AttributeKey<String>("BaseUrlOverride")
+internal val BaseUrlOverride = AttributeKey<String>("BaseUrlOverride")
 
 // Per-call opt-out
-val SkipDynamicBaseUrl = AttributeKey<Boolean>("SkipDynamicBaseUrl")
+internal val SkipDynamicBaseUrl = AttributeKey<Boolean>("SkipDynamicBaseUrl")

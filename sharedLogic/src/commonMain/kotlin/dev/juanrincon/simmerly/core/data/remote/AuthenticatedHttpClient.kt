@@ -21,7 +21,7 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-fun createAuthenticatedHttpClient(
+internal fun createAuthenticatedHttpClient(
     engine: HttpClientEngine,
     sessionDatastore: SessionDataStore,
     /** Runs after the session is cleared because the server rejected the token refresh. */

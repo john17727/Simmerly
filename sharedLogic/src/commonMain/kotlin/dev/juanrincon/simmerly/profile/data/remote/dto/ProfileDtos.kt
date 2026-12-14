@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.profile.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class HouseholdStatisticsDto(
+internal data class HouseholdStatisticsDto(
     val totalRecipes: Int,
     val totalCategories: Int,
     val totalTags: Int,
@@ -11,22 +11,22 @@ data class HouseholdStatisticsDto(
 )
 
 @Serializable
-data class AppInfoDto(
+internal data class AppInfoDto(
     val version: String,
     // Blank when the server has no single sign-on, or leaves the name unset.
     val oidcProviderName: String = "",
 )
 
 @Serializable
-data class ChangePasswordDto(val currentPassword: String, val newPassword: String)
+internal data class ChangePasswordDto(val currentPassword: String, val newPassword: String)
 
 @Serializable
-data class CreateTokenDto(val name: String)
+internal data class CreateTokenDto(val name: String)
 
 /** The only response that carries the token itself. */
 @Serializable
-data class CreatedTokenDto(val id: Int, val name: String, val token: String)
+internal data class CreatedTokenDto(val id: Int, val name: String, val token: String)
 
 /** `GET /api/admin/about`; admin only. */
 @Serializable
-data class AdminAboutDto(val version: String, val versionLatest: String)
+internal data class AdminAboutDto(val version: String, val versionLatest: String)

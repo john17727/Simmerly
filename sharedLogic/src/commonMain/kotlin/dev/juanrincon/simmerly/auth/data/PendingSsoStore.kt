@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
 
 /** A single sign-on that has sent the user to the browser and not yet heard back. */
 @Serializable
-data class PendingSso(
+internal data class PendingSso(
     val server: ServerInfo,
     val redirectUri: String,
     val codeVerifier: String,
@@ -19,13 +19,13 @@ data class PendingSso(
     val nonce: String,
 )
 
-interface PendingSsoStore {
+internal interface PendingSsoStore {
     suspend fun get(): PendingSso?
     suspend fun set(pending: PendingSso)
     suspend fun clear()
 }
 
-class DataStorePendingSsoStore(private val preferences: DataStore<Preferences>) : PendingSsoStore {
+internal class DataStorePendingSsoStore(private val preferences: DataStore<Preferences>) : PendingSsoStore {
     private val key = stringPreferencesKey("pending_sso")
 
     override suspend fun get(): PendingSso? = preferences.data.first()[key]?.let { stored ->

@@ -16,7 +16,7 @@ import dev.juanrincon.simmerly.profile.domain.InviteSetup
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import kotlinx.coroutines.flow.first
 
-class DefaultInviteRepository(
+internal class DefaultInviteRepository(
     private val client: InviteNetworkClient,
     private val profileRepository: ProfileRepository,
     private val sessionDataStore: SessionDataStore,

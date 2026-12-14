@@ -22,7 +22,7 @@ import io.ktor.http.contentType
 import kotlinx.serialization.json.JsonObject
 
 /** The signed-in user's own account: details, password, photo and API tokens. */
-class AccountNetworkClient(private val client: HttpClient) {
+internal class AccountNetworkClient(private val client: HttpClient) {
 
     /**
      * `GET /api/users/self` as raw JSON. Saving details sends the whole user back (Mealie's update

@@ -14,7 +14,7 @@ import kotlin.time.Instant
     tableName = "timeline_events",
     indices = [Index("recipe_id")],
 )
-data class TimelineEventEntity(
+internal data class TimelineEventEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "recipe_id") val recipeId: String,
     @ColumnInfo(name = "user_id") val userId: String,
@@ -25,7 +25,7 @@ data class TimelineEventEntity(
     val timestamp: Instant,
 )
 
-data class TimelineEventWithUser(
+internal data class TimelineEventWithUser(
     @Embedded val event: TimelineEventEntity,
     @Relation(parentColumns = ["user_id"], entityColumns = ["id"])
     val user: UserEntity?,

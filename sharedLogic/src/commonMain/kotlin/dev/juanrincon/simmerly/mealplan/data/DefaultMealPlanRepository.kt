@@ -25,7 +25,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
 /** Offline-first meal plan: Room is the source of truth, the network fills it (as the timeline). */
-class DefaultMealPlanRepository(
+internal class DefaultMealPlanRepository(
     private val networkClient: MealPlanNetworkClient,
     private val dao: MealPlanEntryDao,
     private val sessionDataStore: SessionDataStore,

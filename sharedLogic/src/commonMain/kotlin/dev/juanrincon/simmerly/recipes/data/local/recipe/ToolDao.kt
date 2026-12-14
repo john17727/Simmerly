@@ -5,7 +5,7 @@ import androidx.room3.Upsert
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.ToolEntity
 
 @Dao
-interface ToolDao {
+internal interface ToolDao {
     @Upsert
     suspend fun upsertAll(tools: List<ToolEntity>)
 

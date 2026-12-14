@@ -22,7 +22,7 @@ import kotlin.time.Clock
  * `RemoteMediator` (Android/desktop) and the repository's manual paging (iOS) go through it, so
  * the two can't drift apart.
  */
-class RecipeListSyncer(
+internal class RecipeListSyncer(
     private val networkClient: RecipeNetworkClient,
     private val database: SimmerlyDatabase,
     private val freshness: Freshness,

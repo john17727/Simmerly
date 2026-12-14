@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** A recipe added to a list, with how many times it was added ([recipeQuantity]). */
 @Serializable
-data class ShoppingListRecipeRefDto(
+internal data class ShoppingListRecipeRefDto(
     val id: String,
     val shoppingListId: String,
     val recipeId: String,
@@ -14,7 +14,7 @@ data class ShoppingListRecipeRefDto(
 
 /** The few fields of Mealie's `RecipeSummary` a shopping list needs. */
 @Serializable
-data class ShoppingRecipeSummaryDto(
+internal data class ShoppingRecipeSummaryDto(
     val id: String? = null,
     val name: String? = null,
     val slug: String = "",

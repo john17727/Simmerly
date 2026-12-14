@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** The sign-in part of `GET /api/app/about`. */
 @Serializable
-data class AppAboutDto(
+internal data class AppAboutDto(
     val version: String,
     val enableOidc: Boolean = false,
     val oidcProviderName: String = "",
@@ -14,7 +14,7 @@ data class AppAboutDto(
 
 /** `GET /api/auth/oauth/native/config`. */
 @Serializable
-data class OidcNativeConfigDto(
+internal data class OidcNativeConfigDto(
     @SerialName("authorization_endpoint")
     val authorizationEndpoint: String,
     @SerialName("client_id")
@@ -24,7 +24,7 @@ data class OidcNativeConfigDto(
 
 /** Body of `POST /api/auth/oauth/native/token`. */
 @Serializable
-data class OidcNativeTokenRequestDto(
+internal data class OidcNativeTokenRequestDto(
     val code: String,
     @SerialName("code_verifier")
     val codeVerifier: String,

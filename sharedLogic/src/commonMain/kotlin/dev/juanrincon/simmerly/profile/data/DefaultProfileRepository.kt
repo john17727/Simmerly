@@ -38,7 +38,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Instant
 
-class DefaultProfileRepository(
+internal class DefaultProfileRepository(
     private val userDao: UserDao,
     private val snapshotDao: ProfileSnapshotDao,
     private val accountDao: AccountDao,

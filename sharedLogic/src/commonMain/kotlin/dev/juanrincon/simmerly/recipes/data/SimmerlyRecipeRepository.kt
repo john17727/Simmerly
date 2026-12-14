@@ -53,7 +53,7 @@ import kotlin.concurrent.Volatile
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class SimmerlyRecipeRepository(
+internal class SimmerlyRecipeRepository(
     private val networkClient: RecipeNetworkClient,
     private val database: SimmerlyDatabase,
     private val sessionDataStore: SessionDataStore,

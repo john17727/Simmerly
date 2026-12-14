@@ -7,7 +7,7 @@ import dev.juanrincon.simmerly.shoppinglists.data.remote.ShoppingListNetworkClie
 import dev.juanrincon.simmerly.shoppinglists.domain.ShoppingListRepository
 import org.koin.dsl.module
 
-val shoppingListDataModule = module {
+internal val shoppingListDataModule = module {
     single<ShoppingListNetworkClient> { ShoppingListNetworkClient(get(qualifier = AuthClient)) }
     single { ShoppingListStore(get(), get()) }
     single<ShoppingListRepository> { DefaultShoppingListRepository(get(), get(), get(), get()) }

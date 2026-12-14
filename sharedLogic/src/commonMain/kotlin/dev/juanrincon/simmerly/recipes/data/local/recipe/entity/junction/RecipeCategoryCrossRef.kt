@@ -24,7 +24,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
         )
     ]
 )
-data class RecipeCategoryCrossRef(
+internal data class RecipeCategoryCrossRef(
     @ColumnInfo(name = "recipe_id", index = true) val recipeId: String,
     @ColumnInfo(name = "category_id", index = true) val categoryId: String
 )

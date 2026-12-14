@@ -5,7 +5,7 @@ import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.encodedPath
 
-enum class PathMode { Append, Replace, KeepRequestOnly }
+internal enum class PathMode { Append, Replace, KeepRequestOnly }
 
 /**
  * Rebase [original] onto [base], preserving the original query parameters and fragment.
@@ -14,7 +14,7 @@ enum class PathMode { Append, Replace, KeepRequestOnly }
  * - Query & fragment are kept from [original].
  * - Optionally preserve WS/WSS protocol ([protocolOverride]) if the original was a websocket.
  */
-fun rebaseUrlPreservingQueryAndFragment(
+internal fun rebaseUrlPreservingQueryAndFragment(
     original: URLBuilder,
     base: Url,
     pathMode: PathMode = PathMode.Append,

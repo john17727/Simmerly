@@ -16,7 +16,7 @@ import arrow.core.Either
  * because only it knows what "before" is. [rollback] runs only for a failed request: an exception
  * from [apply], [remote] or [onSuccess] propagates untouched.
  */
-suspend fun <L, R, E> optimistic(
+internal suspend fun <L, R, E> optimistic(
     apply: suspend () -> Unit,
     remote: suspend () -> Either<L, R>,
     rollback: suspend () -> Unit,

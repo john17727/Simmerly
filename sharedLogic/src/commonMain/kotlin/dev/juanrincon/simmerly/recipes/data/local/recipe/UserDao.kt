@@ -8,7 +8,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface UserDao {
+internal interface UserDao {
 
     @Upsert
     suspend fun upsertAll(users: List<UserEntity>)

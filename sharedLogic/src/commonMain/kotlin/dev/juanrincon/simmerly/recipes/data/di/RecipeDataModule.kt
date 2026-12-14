@@ -8,7 +8,7 @@ import dev.juanrincon.simmerly.core.domain.ResettableCache
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
-val recipeDataModule = module {
+internal val recipeDataModule = module {
     single<RecipeNetworkClient> { RecipeNetworkClient(get(qualifier = AuthClient)) }
     single { SimmerlyRecipeRepository(get(), get(), get(), get(), get()) } binds arrayOf(
         RecipeRepository::class,

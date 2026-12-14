@@ -4,7 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
 
-class BaseUrlHolder(private val block: suspend () -> String?) {
+internal class BaseUrlHolder(private val block: suspend () -> String?) {
 
     @Volatile
     private var value: String? = null

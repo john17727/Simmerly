@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.CommentWithRelati
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface CommentDao {
+internal interface CommentDao {
 
     @Upsert
     suspend fun upsertAll(comments: List<CommentEntity>)

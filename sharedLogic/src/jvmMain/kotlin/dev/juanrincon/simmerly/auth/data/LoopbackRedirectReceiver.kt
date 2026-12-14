@@ -22,7 +22,7 @@ import kotlin.time.TimeSource
  * Desktop has no URL scheme to be called back on, so it listens on the loopback interface for the
  * one request the browser makes after signing in (RFC 8252 §7.3).
  */
-class LoopbackRedirectReceiver(private val timeout: Duration = 5.minutes) : OAuthRedirectReceiver {
+internal class LoopbackRedirectReceiver(private val timeout: Duration = 5.minutes) : OAuthRedirectReceiver {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val channel = Channel<String?>(Channel.CONFLATED)
 

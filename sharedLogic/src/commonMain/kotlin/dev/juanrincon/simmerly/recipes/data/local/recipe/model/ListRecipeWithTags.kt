@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.TagEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeCategoryCrossRef
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
 
-data class ListRecipeWithTags(
+internal data class ListRecipeWithTags(
     @Embedded
     val recipe: RecipeEntity,
 

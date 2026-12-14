@@ -11,7 +11,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithR
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface RecipeDao {
+internal interface RecipeDao {
 
     @Transaction
     @Query("SELECT * FROM recipes ORDER BY created_at DESC")

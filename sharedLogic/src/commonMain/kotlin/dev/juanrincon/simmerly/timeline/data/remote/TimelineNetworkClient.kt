@@ -19,7 +19,7 @@ import io.ktor.client.request.setBody
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 
-class TimelineNetworkClient(private val client: HttpClient) {
+internal class TimelineNetworkClient(private val client: HttpClient) {
 
     /** Same filter Mealie's web UI uses: this recipe, informational/comment/system events. */
     suspend fun getEvents(

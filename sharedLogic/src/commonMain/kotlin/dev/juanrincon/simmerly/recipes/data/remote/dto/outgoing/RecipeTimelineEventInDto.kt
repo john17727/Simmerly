@@ -22,7 +22,7 @@ import kotlinx.serialization.Serializable
  *   writes; otherwise the entry would silently record whenever its HTTP call happened to land.
  */
 @Serializable
-data class RecipeTimelineEventInDto(
+internal data class RecipeTimelineEventInDto(
     val recipeId: String,
     val userId: String? = null,
     val subject: String,

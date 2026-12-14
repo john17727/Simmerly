@@ -5,7 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 @Entity(tableName = "notes")
-data class NoteEntity(
+internal data class NoteEntity(
     @PrimaryKey(autoGenerate = true) val id: Int,
     val title: String,
     val text: String,

@@ -37,7 +37,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.Unit
 import dev.juanrincon.simmerly.recipes.domain.model.User
 import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
 
-fun RecipeEntity.toDomain(host: String?): RecipeSummary = RecipeSummary(
+internal fun RecipeEntity.toDomain(host: String?): RecipeSummary = RecipeSummary(
     id = id,
     name = name,
     image = createRecipeImageUrl(host, id, RecipeImageSize.Thumbnail),
@@ -49,7 +49,7 @@ fun RecipeEntity.toDomain(host: String?): RecipeSummary = RecipeSummary(
     description = description
 )
 
-fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = false): RecipeSummary =
+internal fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = false): RecipeSummary =
     RecipeSummary(
         id = recipe.id,
         name = recipe.name,
@@ -71,7 +71,7 @@ fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = false): Rec
  * haven't rated still shows the aggregate, but rating it in Cook Mode updates what's shown here
  * immediately, with no refetch.
  */
-fun RecipeDetailWithRelations.toDomain(
+internal fun RecipeDetailWithRelations.toDomain(
     host: String?,
     isFavorite: Boolean = false,
     userRating: Double? = null
@@ -110,25 +110,25 @@ fun RecipeDetailWithRelations.toDomain(
         isFavorite = isFavorite,
     )
 
-fun CategoryEntity.toDomain(): Category = Category(
+internal fun CategoryEntity.toDomain(): Category = Category(
     id = id,
     groupId = groupId,
     name = name
 )
 
-fun TagEntity.toDomain(): Tag = Tag(
+internal fun TagEntity.toDomain(): Tag = Tag(
     id = id,
     groupId = groupId,
     name = name
 )
 
-fun ToolEntity.toDomain(): Tool = Tool(
+internal fun ToolEntity.toDomain(): Tool = Tool(
     id = id,
     groupId = groupId,
     name = name
 )
 
-fun IngredientWithRelations.toDomain(): Ingredient = Ingredient(
+internal fun IngredientWithRelations.toDomain(): Ingredient = Ingredient(
     quantity = ingredient.quantity,
     unit = unit?.toDomain(),
     food = food?.toDomain(),
@@ -139,7 +139,7 @@ fun IngredientWithRelations.toDomain(): Ingredient = Ingredient(
     referenceId = ingredient.id
 )
 
-fun UnitEntity.toDomain(): Unit = Unit(
+internal fun UnitEntity.toDomain(): Unit = Unit(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -152,7 +152,7 @@ fun UnitEntity.toDomain(): Unit = Unit(
     updatedAt = updatedAt
 )
 
-fun FoodEntity.toDomain(): Food = Food(
+internal fun FoodEntity.toDomain(): Food = Food(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -162,7 +162,7 @@ fun FoodEntity.toDomain(): Food = Food(
     updatedAt = updatedAt
 )
 
-fun InstructionWithRelations.toDomain(host: String?): Instruction {
+internal fun InstructionWithRelations.toDomain(host: String?): Instruction {
     val (text, images) = extractImages(instruction.text, host)
     return Instruction(
         id = instruction.id,
@@ -174,7 +174,7 @@ fun InstructionWithRelations.toDomain(host: String?): Instruction {
     )
 }
 
-fun NutritionEntity.toDomain(): Nutrition = Nutrition(
+internal fun NutritionEntity.toDomain(): Nutrition = Nutrition(
     calories = calories,
     carbohydrateContent = carbohydrates,
     cholesterolContent = cholesterol,
@@ -188,7 +188,7 @@ fun NutritionEntity.toDomain(): Nutrition = Nutrition(
     unsaturatedFatContent = unsaturatedFat
 )
 
-fun SettingsEntity.toDomain(): Settings = Settings(
+internal fun SettingsEntity.toDomain(): Settings = Settings(
     public = public ?: true,
     showNutrition = showNutrition ?: false,
     showAssets = showAssets ?: false,
@@ -197,13 +197,13 @@ fun SettingsEntity.toDomain(): Settings = Settings(
     locked = locked ?: false
 )
 
-fun NoteEntity.toDomain(): Note = Note(
+internal fun NoteEntity.toDomain(): Note = Note(
     id = id,
     title = title,
     text = text
 )
 
-fun CommentWithRelations.toDomain(host: String?): Comment = Comment(
+internal fun CommentWithRelations.toDomain(host: String?): Comment = Comment(
     text = comment.text,
     id = comment.id,
     createdAt = comment.createdAt,
@@ -212,7 +212,7 @@ fun CommentWithRelations.toDomain(host: String?): Comment = Comment(
 )
 
 /** [cacheKey] is only known for the signed-in user; it makes a new photo replace a cached old one. */
-fun UserEntity.toDomain(host: String?, cacheKey: String? = null): User = User(
+internal fun UserEntity.toDomain(host: String?, cacheKey: String? = null): User = User(
     id = id,
     username = username,
     admin = admin,
@@ -230,7 +230,7 @@ fun UserEntity.toDomain(host: String?, cacheKey: String? = null): User = User(
     ),
 )
 
-fun RecipeDetail.toEntityWithRelations(): RecipeDetailWithRelations = RecipeDetailWithRelations(
+internal fun RecipeDetail.toEntityWithRelations(): RecipeDetailWithRelations = RecipeDetailWithRelations(
     recipe = this.toEntity(),
     categories = categories.map { it.toEntity() },
     tags = tags.map { it.toEntity() },
@@ -241,7 +241,7 @@ fun RecipeDetail.toEntityWithRelations(): RecipeDetailWithRelations = RecipeDeta
     comments = comments.map { it.toEntityWithRelations(this.id) }
 )
 
-fun RecipeDetail.toEntity(): RecipeEntity = RecipeEntity(
+internal fun RecipeDetail.toEntity(): RecipeEntity = RecipeEntity(
     id = id,
     userId = userId,
     householdId = householdId,
@@ -267,7 +267,7 @@ fun RecipeDetail.toEntity(): RecipeEntity = RecipeEntity(
     settings = settings.toEntity()
 )
 
-fun Nutrition.toEntity(): NutritionEntity = NutritionEntity(
+internal fun Nutrition.toEntity(): NutritionEntity = NutritionEntity(
     calories = calories,
     carbohydrates = carbohydrateContent,
     cholesterol = cholesterolContent,
@@ -281,7 +281,7 @@ fun Nutrition.toEntity(): NutritionEntity = NutritionEntity(
     unsaturatedFat = unsaturatedFatContent
 )
 
-fun Settings.toEntity(): SettingsEntity = SettingsEntity(
+internal fun Settings.toEntity(): SettingsEntity = SettingsEntity(
     public = public,
     showNutrition = showNutrition,
     showAssets = showAssets,
@@ -290,35 +290,35 @@ fun Settings.toEntity(): SettingsEntity = SettingsEntity(
     locked = locked
 )
 
-fun Category.toEntity(): CategoryEntity = CategoryEntity(
+internal fun Category.toEntity(): CategoryEntity = CategoryEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = ""
 )
 
-fun Tag.toEntity(): TagEntity = TagEntity(
+internal fun Tag.toEntity(): TagEntity = TagEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = ""
 )
 
-fun Tool.toEntity(): ToolEntity = ToolEntity(
+internal fun Tool.toEntity(): ToolEntity = ToolEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = ""
 )
 
-fun Ingredient.toEntityWithRelations(recipeId: String): IngredientWithRelations =
+internal fun Ingredient.toEntityWithRelations(recipeId: String): IngredientWithRelations =
     IngredientWithRelations(
         ingredient = this.toEntity(recipeId),
         unit = unit?.toEntity(),
         food = food?.toEntity()
     )
 
-fun Ingredient.toEntity(recipeId: String): IngredientEntity = IngredientEntity(
+internal fun Ingredient.toEntity(recipeId: String): IngredientEntity = IngredientEntity(
     id = referenceId,
     recipeId = recipeId,
     quantity = quantity,
@@ -330,7 +330,7 @@ fun Ingredient.toEntity(recipeId: String): IngredientEntity = IngredientEntity(
     originalText = originalText
 )
 
-fun Unit.toEntity(): UnitEntity = UnitEntity(
+internal fun Unit.toEntity(): UnitEntity = UnitEntity(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -343,7 +343,7 @@ fun Unit.toEntity(): UnitEntity = UnitEntity(
     updatedAt = updatedAt
 )
 
-fun Food.toEntity(): FoodEntity = FoodEntity(
+internal fun Food.toEntity(): FoodEntity = FoodEntity(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -353,13 +353,13 @@ fun Food.toEntity(): FoodEntity = FoodEntity(
     updatedAt = updatedAt
 )
 
-fun Instruction.toEntityWithRelations(recipeId: String): InstructionWithRelations =
+internal fun Instruction.toEntityWithRelations(recipeId: String): InstructionWithRelations =
     InstructionWithRelations(
         instruction = this.toEntity(recipeId),
         ingredients = associatedIngredients.map { it.toEntityWithRelations(recipeId) }
     )
 
-fun Instruction.toEntity(recipeId: String): InstructionEntity = InstructionEntity(
+internal fun Instruction.toEntity(recipeId: String): InstructionEntity = InstructionEntity(
     id = id,
     recipeId = recipeId,
     title = title,
@@ -367,19 +367,19 @@ fun Instruction.toEntity(recipeId: String): InstructionEntity = InstructionEntit
     text = text
 )
 
-fun Note.toEntity(recipeId: String): NoteEntity = NoteEntity(
+internal fun Note.toEntity(recipeId: String): NoteEntity = NoteEntity(
     id = id,
     title = title,
     text = text,
     recipeId = recipeId
 )
 
-fun Comment.toEntityWithRelations(recipeId: String): CommentWithRelations = CommentWithRelations(
+internal fun Comment.toEntityWithRelations(recipeId: String): CommentWithRelations = CommentWithRelations(
     comment = this.toEntity(recipeId),
     user = user.toEntity()
 )
 
-fun Comment.toEntity(recipeId: String): CommentEntity = CommentEntity(
+internal fun Comment.toEntity(recipeId: String): CommentEntity = CommentEntity(
     id = id,
     recipeId = recipeId,
     text = text,
@@ -388,14 +388,14 @@ fun Comment.toEntity(recipeId: String): CommentEntity = CommentEntity(
     userId = user.id
 )
 
-fun User.toEntity(): UserEntity = UserEntity(
+internal fun User.toEntity(): UserEntity = UserEntity(
     id = id,
     username = username,
     admin = admin,
     fullName = fullName
 )
 
-fun Settings.toDto(): SettingsDto = SettingsDto(
+internal fun Settings.toDto(): SettingsDto = SettingsDto(
     public = public,
     showNutrition = showNutrition,
     showAssets = showAssets,

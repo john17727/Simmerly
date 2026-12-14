@@ -30,7 +30,7 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Mealie's household shopping list API (`/api/households/shopping/…`), plus the unit and food
  * lookups the item editor needs. */
-class ShoppingListNetworkClient(private val client: HttpClient) {
+internal class ShoppingListNetworkClient(private val client: HttpClient) {
 
     /** A `perPage` of -1 asks Mealie for every list in one page. */
     suspend fun getLists(

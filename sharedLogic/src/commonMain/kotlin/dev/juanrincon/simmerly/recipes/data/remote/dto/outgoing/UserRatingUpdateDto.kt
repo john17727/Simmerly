@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * rating is being changed — `encodeDefaults = false` on the shared `Json` config then omits it
  * from the wire entirely, so a rating write never clobbers the favorite flag. */
 @Serializable
-data class UserRatingUpdateDto(
+internal data class UserRatingUpdateDto(
     val rating: Double?,
     val isFavorite: Boolean? = null
 )

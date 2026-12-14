@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlin.time.Instant
 
 /** The offline copies on this device, as the Offline recipes screen shows and changes them. */
-class OfflineRecipes(
+class OfflineRecipes internal constructor(
     private val settings: SettingsRepository,
     private val dao: OfflineRecipeDao,
     private val metadata: CacheMetadataDao,

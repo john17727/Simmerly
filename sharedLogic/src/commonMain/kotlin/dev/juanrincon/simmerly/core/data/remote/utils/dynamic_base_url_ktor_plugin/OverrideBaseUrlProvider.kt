@@ -12,14 +12,14 @@ import io.ktor.utils.io.KtorDsl
  * @param block A lambda to configure the request-specific base URL.
  */
 
-fun BaseUrlConfig.override(block: OverrideBaseUrlConfig.() -> Unit = { buildUrl = null }) {
+internal fun BaseUrlConfig.override(block: OverrideBaseUrlConfig.() -> Unit = { buildUrl = null }) {
     with(OverrideBaseUrlConfig().apply(block)) {
         this@override.provider = OverrideBaseUrlProvider(buildUrl, buildUrlString)
     }
 }
 
 @KtorDsl
-class OverrideBaseUrlConfig {
+internal class OverrideBaseUrlConfig {
     internal var buildUrl: ((URLBuilder, Url) -> URLBuilder)? = null
     internal var buildUrlString: ((URLBuilder, String) -> URLBuilder)? = null
 
@@ -46,7 +46,7 @@ class OverrideBaseUrlConfig {
     }
 }
 
-class OverrideBaseUrlProvider(
+internal class OverrideBaseUrlProvider(
     private val buildUrl: ((URLBuilder, Url) -> URLBuilder)?,
     private val buildUrlString: ((URLBuilder, String) -> URLBuilder)?
 ) : BaseUrlProvider {

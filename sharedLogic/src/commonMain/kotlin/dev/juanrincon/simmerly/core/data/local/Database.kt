@@ -116,7 +116,7 @@ import kotlinx.coroutines.IO
 )
 @ColumnTypeConverters(Converters::class)
 @ConstructedBy(SimmerlyDatabaseConstructor::class)
-abstract class SimmerlyDatabase : RoomDatabase() {
+internal abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao
 
     abstract fun ingredientDao(): IngredientDao
@@ -169,11 +169,11 @@ abstract class SimmerlyDatabase : RoomDatabase() {
 }
 
 @Suppress("KotlinNoActualForExpect")
-expect object SimmerlyDatabaseConstructor : RoomDatabaseConstructor<SimmerlyDatabase> {
+internal expect object SimmerlyDatabaseConstructor : RoomDatabaseConstructor<SimmerlyDatabase> {
     override fun initialize(): SimmerlyDatabase
 }
 
-fun getRoomDatabase(
+internal fun getRoomDatabase(
     builder: RoomDatabase.Builder<SimmerlyDatabase>
 ): SimmerlyDatabase {
     return builder
@@ -185,8 +185,8 @@ fun getRoomDatabase(
 
 /** 7 -> 8: the cursor row's `createdAt` was written but never read, so the column is dropped. */
 @DeleteColumn(tableName = "recipe_remote_keys", columnName = "createdAt")
-class RemoteKeyCreatedAtDeleted : AutoMigrationSpec
+internal class RemoteKeyCreatedAtDeleted : AutoMigrationSpec
 
 /** 8 -> 9: Mealie 3.31 dropped `cookTime` from the recipe API (values moved to `performTime`). */
 @DeleteColumn(tableName = "recipes", columnName = "cook_time")
-class RecipeCookTimeDeleted : AutoMigrationSpec
+internal class RecipeCookTimeDeleted : AutoMigrationSpec

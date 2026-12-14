@@ -10,7 +10,7 @@ import dev.juanrincon.simmerly.timeline.domain.TimelineRepository
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
-val timelineDataModule = module {
+internal val timelineDataModule = module {
     single<TimelineNetworkClient> { TimelineNetworkClient(get(qualifier = AuthClient)) }
     single<TimelineEventDao> { get<SimmerlyDatabase>().timelineEventDao() }
     single { DefaultTimelineRepository(get(), get(), get(), get(), get(), get(), get()) } binds arrayOf(

@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * `FoodDto`, whose non-null timestamps don't hold for every food this API returns.
  */
 @Serializable
-data class ShoppingFoodDto(
+internal data class ShoppingFoodDto(
     val id: String,
     val name: String,
     val pluralName: String? = null,

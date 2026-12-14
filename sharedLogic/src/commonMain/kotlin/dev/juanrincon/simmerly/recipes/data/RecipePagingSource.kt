@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.mappers.toDomain
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import kotlinx.coroutines.flow.first
 
-class RecipePagingSource(
+internal class RecipePagingSource(
     private val recipeDao: RecipeDao,
     private val preferenceDao: UserRecipePreferenceDao,
     private val sessionDataStore: SessionDataStore,

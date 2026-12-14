@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.recipes.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CommentDto(
+internal data class CommentDto(
     val recipeId: String,
     val text: String,
     val id: String,

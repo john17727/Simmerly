@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CategoryEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeCategoryCrossRef
 
 @Dao
-interface CategoryDao {
+internal interface CategoryDao {
     @Upsert
     suspend fun upsertAll(categories: List<CategoryEntity>)
 

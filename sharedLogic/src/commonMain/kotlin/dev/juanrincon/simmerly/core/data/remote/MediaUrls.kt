@@ -1,7 +1,7 @@
 package dev.juanrincon.simmerly.core.data.remote
 
 /** The image files Mealie serves for each recipe (its `ImageType` enum). */
-enum class RecipeImageSize(val fileName: String) {
+internal enum class RecipeImageSize(val fileName: String) {
     /** The full-size image. For the detail hero. */
     Original("original.webp"),
 
@@ -11,7 +11,7 @@ enum class RecipeImageSize(val fileName: String) {
 }
 
 /** The URL of a recipe's image on [host], or an empty string while the host is unknown. */
-fun recipeImageUrl(
+internal fun recipeImageUrl(
     host: String?,
     recipeId: String,
     size: RecipeImageSize = RecipeImageSize.Original,
@@ -21,13 +21,13 @@ fun recipeImageUrl(
 }
 
 /** The image files Mealie serves for a timeline event photo. */
-enum class TimelineImageSize(val fileName: String) {
+internal enum class TimelineImageSize(val fileName: String) {
     Original("original.webp"),
     Thumbnail("min-original.webp"),
 }
 
 /** The URL of a timeline event's photo on [host], or an empty string while the host is unknown. */
-fun timelineImageUrl(
+internal fun timelineImageUrl(
     host: String?,
     recipeId: String,
     eventId: String,

@@ -12,7 +12,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 
-class AuxiliaryNetworkClient(private val client: HttpClient) {
+internal class AuxiliaryNetworkClient(private val client: HttpClient) {
 
     suspend fun getTags(): Either<DataError.NetworkError<Unit>, ItemListDto<TagDto>> =
         arrowNetworkHandler {

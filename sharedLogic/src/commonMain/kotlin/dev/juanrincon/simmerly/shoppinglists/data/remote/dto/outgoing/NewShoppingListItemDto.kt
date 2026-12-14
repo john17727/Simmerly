@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * so a `null` is sent explicitly rather than dropped.
  */
 @Serializable
-data class NewShoppingListItemDto(
+internal data class NewShoppingListItemDto(
     val shoppingListId: String,
     val note: String,
     val quantity: Double,

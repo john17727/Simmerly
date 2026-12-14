@@ -6,7 +6,7 @@ import androidx.room3.PrimaryKey
 import kotlin.time.Instant
 
 @Entity(tableName = "comments")
-data class CommentEntity(
+internal data class CommentEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "recipe_id") val recipeId: String,
     val text: String,

@@ -8,7 +8,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /** Identifies a cached dataset in `cache_metadata`. */
-object CacheKeys {
+internal object CacheKeys {
     const val RECIPE_LIST = "recipe_list"
     const val REFERENCE_TAGS = "reference_data:tags"
     const val REFERENCE_CATEGORIES = "reference_data:categories"
@@ -23,7 +23,7 @@ object CacheKeys {
 }
 
 /** How long a synced dataset counts as fresh. Tuned here, in one place. */
-object CacheTtl {
+internal object CacheTtl {
     val RECIPE_LIST = 15.minutes
     val REFERENCE_DATA = 24.hours
     val RECIPE_DETAIL = 5.minutes
@@ -37,7 +37,7 @@ object CacheTtl {
  * older than its TTL. Pull-to-refresh and other explicit refreshes skip [isStale] and go straight
  * to the network, then call [markSynced].
  */
-class Freshness(
+internal class Freshness(
     private val dao: CacheMetadataDao,
     private val clock: Clock = Clock.System,
 ) {

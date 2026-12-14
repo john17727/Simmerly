@@ -22,7 +22,7 @@ import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingListItem
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingUnit
 
-fun ShoppingListDto.toDomain(host: String?): ShoppingList = ShoppingList(
+internal fun ShoppingListDto.toDomain(host: String?): ShoppingList = ShoppingList(
     id = id,
     name = name.orEmpty(),
     userId = userId,
@@ -39,7 +39,7 @@ fun ShoppingListDto.toDomain(host: String?): ShoppingList = ShoppingList(
     labelOrder = labelSettings.sortedBy { it.position }.map { it.labelId },
 )
 
-fun ShoppingListItemDto.toDomain(): ShoppingListItem = ShoppingListItem(
+internal fun ShoppingListItemDto.toDomain(): ShoppingListItem = ShoppingListItem(
     id = id,
     listId = shoppingListId,
     quantity = quantity,
@@ -62,7 +62,7 @@ fun ShoppingListItemDto.toDomain(): ShoppingListItem = ShoppingListItem(
     },
 )
 
-fun ShoppingUnitDto.toDomain(): ShoppingUnit = ShoppingUnit(
+internal fun ShoppingUnitDto.toDomain(): ShoppingUnit = ShoppingUnit(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -70,7 +70,7 @@ fun ShoppingUnitDto.toDomain(): ShoppingUnit = ShoppingUnit(
     useAbbreviation = useAbbreviation,
 )
 
-fun ShoppingFoodDto.toDomain(): ShoppingFood = ShoppingFood(
+internal fun ShoppingFoodDto.toDomain(): ShoppingFood = ShoppingFood(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -78,7 +78,7 @@ fun ShoppingFoodDto.toDomain(): ShoppingFood = ShoppingFood(
     labelName = label?.name,
 )
 
-fun ParsedIngredientDto.toDomain(): ParsedIngredient = with(ingredient) {
+internal fun ParsedIngredientDto.toDomain(): ParsedIngredient = with(ingredient) {
     ParsedIngredient(
         quantity = quantity,
         unit = unit?.id?.let { id ->
@@ -105,13 +105,13 @@ fun ParsedIngredientDto.toDomain(): ParsedIngredient = with(ingredient) {
     )
 }
 
-fun LabelDto.toDomain(): ShoppingLabel = ShoppingLabel(id = id, name = name, color = color)
+internal fun LabelDto.toDomain(): ShoppingLabel = ShoppingLabel(id = id, name = name, color = color)
 
 /**
  * The full update body for [this] item. [display] is sent empty when the item's food, unit,
  * quantity or note changed, so the server formats it afresh instead of keeping stale text.
  */
-fun ShoppingListItem.toUpdateDto(display: String = this.display): ShoppingListItemUpdateDto =
+internal fun ShoppingListItem.toUpdateDto(display: String = this.display): ShoppingListItemUpdateDto =
     ShoppingListItemUpdateDto(
         id = id,
         shoppingListId = listId,
@@ -135,7 +135,7 @@ fun ShoppingListItem.toUpdateDto(display: String = this.display): ShoppingListIt
         },
     )
 
-fun Ingredient.toDto(): RecipeIngredientDto = RecipeIngredientDto(
+internal fun Ingredient.toDto(): RecipeIngredientDto = RecipeIngredientDto(
     quantity = quantity,
     unit = unit?.let {
         RecipeIngredientUnitDto(

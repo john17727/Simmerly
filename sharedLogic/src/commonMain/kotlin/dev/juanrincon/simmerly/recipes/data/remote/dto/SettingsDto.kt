@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.recipes.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class SettingsDto(
+internal data class SettingsDto(
     val public: Boolean,
     val showNutrition: Boolean,
     val showAssets: Boolean,

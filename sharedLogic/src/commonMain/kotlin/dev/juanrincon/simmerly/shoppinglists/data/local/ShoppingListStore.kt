@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.map
  * is a few dozen rows at most), each in one transaction, so observers never see a half-written
  * list.
  */
-class ShoppingListStore(
+internal class ShoppingListStore(
     private val database: SimmerlyDatabase,
     private val freshness: Freshness,
 ) {

@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** Ties a list item back to the recipe that contributed it, and how much of it that recipe needs. */
 @Serializable
-data class ShoppingListItemRecipeRefDto(
+internal data class ShoppingListItemRecipeRefDto(
     val id: String,
     val shoppingListItemId: String,
     val recipeId: String,

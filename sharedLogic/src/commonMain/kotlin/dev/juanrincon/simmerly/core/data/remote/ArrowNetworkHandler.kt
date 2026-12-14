@@ -12,7 +12,8 @@ import io.ktor.serialization.ContentConvertException
 import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.serialization.SerializationException
 
-expect fun <E> mapPlatformException(e: Exception): DataError.NetworkError<E>
+@PublishedApi
+internal expect fun <E> mapPlatformException(e: Exception): DataError.NetworkError<E>
 
 /**
  * Runs [call], maps transport-level exceptions and non-2xx statuses onto [DataError.NetworkError],
@@ -49,7 +50,7 @@ internal suspend inline fun <reified E> Raise<DataError.NetworkError<E>>.execute
  * Decoding happens after [executeRequest], so its failures are mapped here — Ktor wraps them in
  * [ContentConvertException] rather than throwing a bare [SerializationException].
  */
-suspend inline fun <reified E, reified D> arrowNetworkHandler(call: () -> HttpResponse): Either<DataError.NetworkError<E>, D> =
+internal suspend inline fun <reified E, reified D> arrowNetworkHandler(call: () -> HttpResponse): Either<DataError.NetworkError<E>, D> =
     either {
         val response = executeRequest<E>(call)
         try {
@@ -66,5 +67,5 @@ suspend inline fun <reified E, reified D> arrowNetworkHandler(call: () -> HttpRe
  * a 2xx status is the only signal. Never calls `response.body<Unit>()`, so it can't fail on a
  * response that turns out to carry real content despite a spec (or assumption) saying otherwise.
  */
-suspend inline fun <reified E> arrowNetworkHandlerNoContent(call: () -> HttpResponse): Either<DataError.NetworkError<E>, Unit> =
+internal suspend inline fun <reified E> arrowNetworkHandlerNoContent(call: () -> HttpResponse): Either<DataError.NetworkError<E>, Unit> =
     either { executeRequest<E>(call) }
