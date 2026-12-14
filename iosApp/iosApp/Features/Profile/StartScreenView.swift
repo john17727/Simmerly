@@ -7,7 +7,7 @@ struct StartScreenView: View {
     let model: StartScreenModel
 
     /// Two cards a row, in the order of the tab bar where they have a tab.
-    private let options: [StartScreen] = [.mealPlan, .recipes, .shoppingList, .lastScreen]
+    private let options: [StartScreen] = [.MealPlan, .Recipes, .ShoppingList, .LastScreen]
 
     var body: some View {
         let settings = model.settings
@@ -52,32 +52,32 @@ struct StartScreenView: View {
     @ViewBuilder
     private func details(for start: StartScreen, settings: DeviceSettings) -> some View {
         switch start {
-        case .mealPlan:
+        case .MealPlan:
             RadioSection(
                 heading: String(localized: "Open the meal plan on"),
                 options: [
-                    RadioOption(value: MealPlanStart.today, label: String(localized: "Today"), sub: String(localized: "Jump straight to today’s meals")),
-                    RadioOption(value: MealPlanStart.nextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After 8 PM, skips ahead to tomorrow’s first meal")),
+                    RadioOption(value: MealPlanStart.Today, label: String(localized: "Today"), sub: String(localized: "Jump straight to today’s meals")),
+                    RadioOption(value: MealPlanStart.NextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After 8 PM, skips ahead to tomorrow’s first meal")),
                 ],
                 selected: settings.mealPlanStart,
                 onSelect: model.selectMealPlanStart
             )
-        case .shoppingList:
+        case .ShoppingList:
             RadioSection(
                 heading: String(localized: "Open shopping to"),
                 options: [
                     RadioOption(
-                        value: ShoppingStart.recentList,
+                        value: ShoppingStart.RecentList,
                         label: String(localized: "Most recent list"),
                         sub: model.recentListName.map { String(localized: "The last list you opened on this device, \($0) right now") }
                             ?? String(localized: "The last list you opened on this device")
                     ),
-                    RadioOption(value: ShoppingStart.allLists, label: String(localized: "All lists"), sub: String(localized: "Pick a list each time")),
+                    RadioOption(value: ShoppingStart.AllLists, label: String(localized: "All lists"), sub: String(localized: "Pick a list each time")),
                 ],
                 selected: settings.shoppingStart,
                 onSelect: model.selectShoppingStart
             )
-        case .lastScreen:
+        case .LastScreen:
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "info.circle")
                     .font(.system(size: 14))
@@ -94,10 +94,10 @@ struct StartScreenView: View {
 
     private func sketchTitle(_ option: StartScreen, settings: DeviceSettings) -> String {
         switch option {
-        case .shoppingList:
-            if settings.shoppingStart == .recentList, let name = model.recentListName { return name }
+        case .ShoppingList:
+            if settings.shoppingStart == .RecentList, let name = model.recentListName { return name }
             return option.label
-        case .lastScreen:
+        case .LastScreen:
             return String(localized: "Last screen")
         default:
             return option.label
@@ -108,18 +108,18 @@ struct StartScreenView: View {
 private extension StartScreen {
     var label: String {
         switch self {
-        case .mealPlan: return String(localized: "Meal plan")
-        case .recipes: return String(localized: "Recipes")
-        case .shoppingList: return String(localized: "Shopping list")
+        case .MealPlan: return String(localized: "Meal plan")
+        case .Recipes: return String(localized: "Recipes")
+        case .ShoppingList: return String(localized: "Shopping list")
         default: return String(localized: "Where I left off")
         }
     }
 
     var sub: String {
         switch self {
-        case .mealPlan: return String(localized: "What’s cooking this week")
-        case .recipes: return String(localized: "Browse and search")
-        case .shoppingList: return String(localized: "Ready at the store")
+        case .MealPlan: return String(localized: "What’s cooking this week")
+        case .Recipes: return String(localized: "Browse and search")
+        case .ShoppingList: return String(localized: "Ready at the store")
         default: return String(localized: "Reopen the last screen")
         }
     }
@@ -225,34 +225,34 @@ private struct ScreenSketch: View {
 
     private var thumbColors: [Color] {
         switch option {
-        case .shoppingList: return [SimmerlyColor.primary, SimmerlyColor.outlineVariant, SimmerlyColor.outlineVariant]
-        case .lastScreen: return Array(repeating: SimmerlyColor.surfaceContainerHigh, count: 3)
+        case .ShoppingList: return [SimmerlyColor.primary, SimmerlyColor.outlineVariant, SimmerlyColor.outlineVariant]
+        case .LastScreen: return Array(repeating: SimmerlyColor.surfaceContainerHigh, count: 3)
         default: return [SimmerlyColor.primaryContainer, SimmerlyColor.secondaryContainer, SimmerlyColor.surfaceContainerHigh]
         }
     }
 
     private var thumbWidth: CGFloat {
         switch option {
-        case .recipes: return 56
-        case .shoppingList: return 10
+        case .Recipes: return 56
+        case .ShoppingList: return 10
         default: return 30
         }
     }
 
     private var lineWidths: [CGFloat] {
         switch option {
-        case .mealPlan: return [0.7, 0.55, 0.62]
-        case .recipes: return [0.8, 0.6, 0.7]
-        case .shoppingList: return [0.75, 0.58, 0.66]
+        case .MealPlan: return [0.7, 0.55, 0.62]
+        case .Recipes: return [0.8, 0.6, 0.7]
+        case .ShoppingList: return [0.75, 0.58, 0.66]
         default: return [0.65, 0.5, 0.58]
         }
     }
 
     private var activeTab: Int {
         switch option {
-        case .recipes: return 0
-        case .mealPlan: return 1
-        case .shoppingList: return 2
+        case .Recipes: return 0
+        case .MealPlan: return 1
+        case .ShoppingList: return 2
         default: return -1
         }
     }

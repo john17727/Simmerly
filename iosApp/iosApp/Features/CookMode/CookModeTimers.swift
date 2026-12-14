@@ -64,7 +64,7 @@ private struct TimerChip: View {
     let nowMillis: Int64
     let onClick: () -> Void
 
-    private var isDetected: Bool { timer.origin == .detected }
+    private var isDetected: Bool { timer.origin == .DETECTED }
     private var ringColor: Color { isDetected ? SimmerlyColor.primary : SimmerlyColor.tertiary }
     private var borderColor: Color { isDetected ? SimmerlyColor.primaryContainer : SimmerlyColor.outlineVariant }
     private var containerColor: Color {
@@ -169,12 +169,12 @@ private struct TimerListEntry: View {
     let onCancel: () -> Void
 
     private var finished: Bool { timer.isFinished(nowMillis: nowMillis) }
-    private var ringColor: Color { timer.origin == .detected ? SimmerlyColor.primary : SimmerlyColor.tertiary }
+    private var ringColor: Color { timer.origin == .DETECTED ? SimmerlyColor.primary : SimmerlyColor.tertiary }
     // The design system has no inverse-surface role, unlike Compose's Material 3 scheme — primary/
     // onPrimary stands in for the finished row's high-contrast flip.
     private var containerColor: Color {
         if finished { return SimmerlyColor.primary }
-        if timer.origin == .detected && !timer.isPaused { return SimmerlyColor.primary.opacity(0.08) }
+        if timer.origin == .DETECTED && !timer.isPaused { return SimmerlyColor.primary.opacity(0.08) }
         return SimmerlyColor.surfaceContainer
     }
     private var contentColor: Color { finished ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface }
@@ -256,11 +256,11 @@ struct NewTimerSheet: View {
             DurationWheelRow(
                 minutes: Binding(
                     get: { Int(draft.minutes) },
-                    set: { onDraftChange(draft.doCopy(minutes: Int32($0), seconds: draft.seconds, label: draft.label)) }
+                    set: { onDraftChange(draft.copy(minutes: Int32($0), seconds: draft.seconds, label: draft.label)) }
                 ),
                 seconds: Binding(
                     get: { Int(draft.seconds) },
-                    set: { onDraftChange(draft.doCopy(minutes: draft.minutes, seconds: Int32($0), label: draft.label)) }
+                    set: { onDraftChange(draft.copy(minutes: draft.minutes, seconds: Int32($0), label: draft.label)) }
                 )
             )
             .frame(height: 180)
@@ -269,7 +269,7 @@ struct NewTimerSheet: View {
                 "Name",
                 text: Binding(
                     get: { draft.label },
-                    set: { onDraftChange(draft.doCopy(minutes: draft.minutes, seconds: draft.seconds, label: $0)) }
+                    set: { onDraftChange(draft.copy(minutes: draft.minutes, seconds: draft.seconds, label: $0)) }
                 )
             )
             .textFieldStyle(.roundedBorder)
@@ -282,7 +282,7 @@ struct NewTimerSheet: View {
                 PresetChipRow(presets: presets) { preset in
                     let totalSeconds = preset.durationMillis / 1000
                     onDraftChange(
-                        draft.doCopy(
+                        draft.copy(
                             minutes: Int32(totalSeconds / 60),
                             seconds: Int32(totalSeconds % 60),
                             label: draft.label

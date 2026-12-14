@@ -2,7 +2,7 @@ import SwiftUI
 import Shared
 
 /// Mirrors recipes/presentation/cookmode/CookDoneView.kt (design frame 07). Tapping Done fires
-/// `CookModeIntentFinishCooking`, which records last-made and a "Cooked" timeline event
+/// `CookModeIntent.FinishCooking`, which records last-made and a "Cooked" timeline event
 /// (the note as its message) unconditionally, and the star rating only if the cook actually
 /// tapped one — see the ViewModel for why.
 struct CookDoneView: View {
@@ -13,8 +13,8 @@ struct CookDoneView: View {
     private var stepCount: Int { state.steps.count }
 
     private var elapsedMinutes: Int64 {
-        guard let started = state.cookingStartedAtMillis?.int64Value else { return 0 }
-        let finished = state.cookingFinishedAtMillis?.int64Value ?? state.nowMillis
+        guard let started = state.cookingStartedAtMillis else { return 0 }
+        let finished = state.cookingFinishedAtMillis ?? state.nowMillis
         return max((finished - started) / 60_000, 1)
     }
 
@@ -51,7 +51,7 @@ struct CookDoneView: View {
 
                     HStack(spacing: 4) {
                         ForEach(1...5, id: \.self) { star in
-                            Button(action: { onEvent(CookModeIntentSetRating(rating: Int32(star))) }) {
+                            Button(action: { onEvent(CookModeIntent.SetRating(rating: Int32(star))) }) {
                                 Image(systemName: star <= Int(state.rating) ? "star.fill" : "star")
                                     .font(.system(size: 28))
                                     .foregroundStyle(SimmerlyColor.primary)
@@ -67,7 +67,7 @@ struct CookDoneView: View {
                             "Leave a note for next time",
                             text: Binding(
                                 get: { state.noteDraft },
-                                set: { onEvent(CookModeIntentUpdateNote(text: $0)) }
+                                set: { onEvent(CookModeIntent.UpdateNote(text: $0)) }
                             )
                         )
                     }
@@ -79,7 +79,7 @@ struct CookDoneView: View {
 
             VStack(spacing: 20) {
                 Button {
-                    onEvent(CookModeIntentFinishCooking.shared)
+                    onEvent(CookModeIntent.FinishCooking.shared)
                     onExit()
                 } label: {
                     Text("Done")

@@ -21,7 +21,7 @@ final class InviteModel {
     func activate() async {
         if !opened {
             opened = true
-            send(InviteIntentOpened.shared)
+            send(InviteIntent.Opened.shared)
         }
         await observeFlow(vm.stateFlow) { [weak self] newState in self?.state = newState }
     }

@@ -23,8 +23,9 @@ final class TimelineModel {
             onState: { [weak self] newState in self?.state = newState },
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
-                switch onEnum(of: effect) {
-                case .showMessage(let message):
+                switch effect.sealedType() {
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     self?.snackbar = SnackbarMessage(text: message.message.localized)
                 }
             }

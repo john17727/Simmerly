@@ -33,7 +33,7 @@ struct MealPlanAddView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onClose) }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saveLabel) { onEvent(MealPlanAddIntentSave.shared) }
+                    Button(saveLabel) { onEvent(MealPlanAddIntent.Save.shared) }
                         .disabled(!state.canSave)
                 }
             }
@@ -77,10 +77,10 @@ struct MealPlanAddView: View {
                 Section {
                     Picker("What", selection: Binding(
                         get: { state.tab },
-                        set: { onEvent(MealPlanAddIntentSetTab(tab: $0)) }
+                        set: { onEvent(MealPlanAddIntent.SetTab(tab: $0)) }
                     ).tickOnChange()) {
-                        Text("Recipe").tag(AddTab.recipe)
-                        Text("Note").tag(AddTab.note)
+                        Text("Recipe").tag(AddTab.Recipe)
+                        Text("Note").tag(AddTab.Note)
                     }
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
@@ -88,8 +88,8 @@ struct MealPlanAddView: View {
                 }
             }
             switch state.tab {
-            case .recipe: recipeSections
-            case .note: noteSections
+            case .Recipe: recipeSections
+            case .Note: noteSections
             }
         }
     }
@@ -111,12 +111,12 @@ struct MealPlanAddView: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 TextField("Search recipes", text: Binding(
-                    get: { state.query }, set: { onEvent(MealPlanAddIntentSetQuery(query: $0)) }
+                    get: { state.query }, set: { onEvent(MealPlanAddIntent.SetQuery(query: $0)) }
                 ))
                 .submitLabel(.search)
                 if !state.query.isEmpty {
                     Button {
-                        onEvent(MealPlanAddIntentSetQuery(query: ""))
+                        onEvent(MealPlanAddIntent.SetQuery(query: ""))
                     } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
@@ -133,7 +133,7 @@ struct MealPlanAddView: View {
                         let on = state.selectedFilterIds.contains(filter.id)
                         Button {
                             AppHaptics.toggle(!on)
-                            onEvent(MealPlanAddIntentToggleFilter(id: filter.id))
+                            onEvent(MealPlanAddIntent.ToggleFilter(id: filter.id))
                         } label: {
                             Label(filter.name, systemImage: on ? "checkmark" : (filter.isTag ? "tag" : "square.grid.2x2"))
                                 .font(SimmerlyFont.labelLarge)
@@ -162,8 +162,8 @@ struct MealPlanAddView: View {
                 VStack(spacing: 8) {
                     Label("No recipes match", systemImage: "magnifyingglass").foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     Button("Add it as a note instead") {
-                        onEvent(MealPlanAddIntentSetNoteTitle(title: state.query))
-                        onEvent(MealPlanAddIntentSetTab(tab: .note))
+                        onEvent(MealPlanAddIntent.SetNoteTitle(title: state.query))
+                        onEvent(MealPlanAddIntent.SetTab(tab: .Note))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -172,14 +172,14 @@ struct MealPlanAddView: View {
                 recipeRow(item)
             }
         }
-        if state.selectedRecipeId != nil, let servings = state.servings?.doubleValue {
+        if state.selectedRecipeId != nil, let servings = state.servings {
             Section { servingsStepper(servings) }
         }
     }
 
     private var rulesChip: some View {
         Button {
-            onEvent(MealPlanAddIntentSetRulesEnabled(enabled: !state.rulesEnabled))
+            onEvent(MealPlanAddIntent.SetRulesEnabled(enabled: !state.rulesEnabled))
         } label: {
             Label("Planner rules", systemImage: state.rulesEnabled ? "checkmark" : "slider.horizontal.3")
                 .font(SimmerlyFont.labelLarge)
@@ -194,7 +194,7 @@ struct MealPlanAddView: View {
     private func recipeRow(_ item: PickerRecipe) -> some View {
         let selected = state.selectedRecipeId == item.recipe.id
         return Button {
-            onEvent(MealPlanAddIntentSelectRecipe(recipeId: item.recipe.id))
+            onEvent(MealPlanAddIntent.SelectRecipe(recipeId: item.recipe.id))
         } label: {
             HStack(spacing: 12) {
                 RemoteImage(
@@ -225,10 +225,10 @@ struct MealPlanAddView: View {
     private func metaText(_ item: PickerRecipe) -> String {
         var parts: [String] = []
         if let time = item.recipe.totalTime, !time.isEmpty { parts.append(time) }
-        switch onEnum(of: item.meta) {
+        switch item.meta.sealedType() {
         case .notPlanned: parts.append(String(localized: "Not planned yet"))
         case .thisWeek: parts.append(String(localized: "Planned this week"))
-        case .on(let on): parts.append(String(localized: "Planned \(PlanDay.monthDay(PlanDay.epochDay(on.date)))"))
+        case .on(let onBox): let on = onBox.value; parts.append(String(localized: "Planned \(PlanDay.monthDay(PlanDay.epochDay(on.date)))"))
         }
         return parts.joined(separator: " · ")
     }
@@ -237,7 +237,7 @@ struct MealPlanAddView: View {
         Stepper(
             value: Binding(
                 get: { servings },
-                set: { onEvent(MealPlanAddIntentChangeServings(delta: Int32($0 > servings ? 1 : -1))) }
+                set: { onEvent(MealPlanAddIntent.ChangeServings(delta: Int32($0 > servings ? 1 : -1))) }
             ),
             in: 1...99
         ) {
@@ -256,10 +256,10 @@ struct MealPlanAddView: View {
     private var noteSections: some View {
         Section {
             TextField("Leftovers, eating out…", text: Binding(
-                get: { state.noteTitle }, set: { onEvent(MealPlanAddIntentSetNoteTitle(title: $0)) }
+                get: { state.noteTitle }, set: { onEvent(MealPlanAddIntent.SetNoteTitle(title: $0)) }
             ))
             TextField("Anything to remember", text: Binding(
-                get: { state.noteText }, set: { onEvent(MealPlanAddIntentSetNoteText(text: $0)) }
+                get: { state.noteText }, set: { onEvent(MealPlanAddIntent.SetNoteText(text: $0)) }
             ), axis: .vertical)
             .lineLimit(3...6)
         } header: {
@@ -277,10 +277,10 @@ struct MealPlanAddView: View {
                 MonthGridView(
                     selected: day, today: today, firstDay: firstDay, plannedDays: plannedDays,
                     wholeWeek: state.wholeWeek,
-                    onSelect: { onEvent(MealPlanAddIntentSetDate(date: PlanDay.kotlin($0))) }
+                    onSelect: { onEvent(MealPlanAddIntent.SetDate(date: PlanDay.kotlin($0))) }
                 )
                 Toggle(isOn: Binding(
-                    get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntentSetWholeWeek(wholeWeek: $0)) }
+                    get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntent.SetWholeWeek(wholeWeek: $0)) }
                 ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
@@ -294,7 +294,7 @@ struct MealPlanAddView: View {
                         ForEach(MealType.allCases, id: \.self) { type in
                             let on = type == state.type
                             Button {
-                                onEvent(MealPlanAddIntentSetType(type: type))
+                                onEvent(MealPlanAddIntent.SetType(type: type))
                             } label: {
                                 Label(type.label, systemImage: on ? "checkmark" : type.systemImage)
                                     .font(SimmerlyFont.labelLarge)
@@ -315,7 +315,7 @@ struct MealPlanAddView: View {
                         .foregroundStyle(SimmerlyColor.error)
                 }
             }
-            if let servings = state.servings?.doubleValue {
+            if let servings = state.servings {
                 Section { servingsStepper(servings) }
             }
             Section {
@@ -337,12 +337,12 @@ struct MealPlanAddView: View {
                 MonthGridView(
                     selected: day, today: today, firstDay: firstDay, plannedDays: plannedDays,
                     wholeWeek: state.wholeWeek,
-                    onSelect: { onEvent(MealPlanAddIntentSetDate(date: PlanDay.kotlin($0))) }
+                    onSelect: { onEvent(MealPlanAddIntent.SetDate(date: PlanDay.kotlin($0))) }
                 )
             }
             Section {
                 Toggle(isOn: Binding(
-                    get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntentSetWholeWeek(wholeWeek: $0)) }
+                    get: { state.wholeWeek }, set: { onEvent(MealPlanAddIntent.SetWholeWeek(wholeWeek: $0)) }
                 ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
@@ -358,7 +358,7 @@ struct MealPlanAddView: View {
     private var typeScreen: some View {
         List(MealType.allCases, id: \.self) { type in
             Button {
-                onEvent(MealPlanAddIntentSetType(type: type))
+                onEvent(MealPlanAddIntent.SetType(type: type))
                 showType = false
             } label: {
                 HStack {

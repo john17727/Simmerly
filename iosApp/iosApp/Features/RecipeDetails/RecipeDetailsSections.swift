@@ -423,7 +423,7 @@ struct RecipeSettingsSheet: View {
                 isOn: Binding(
                     get: { settings.`public` },
                     set: {
-                        onSettingChanged(settings.doCopy(
+                        onSettingChanged(settings.copy(
                             public: $0,
                             showNutrition: settings.showNutrition,
                             showAssets: settings.showAssets,
@@ -439,7 +439,7 @@ struct RecipeSettingsSheet: View {
                 isOn: Binding(
                     get: { settings.showNutrition },
                     set: {
-                        onSettingChanged(settings.doCopy(
+                        onSettingChanged(settings.copy(
                             public: settings.`public`,
                             showNutrition: $0,
                             showAssets: settings.showAssets,
@@ -455,7 +455,7 @@ struct RecipeSettingsSheet: View {
                 isOn: Binding(
                     get: { settings.disableComments },
                     set: {
-                        onSettingChanged(settings.doCopy(
+                        onSettingChanged(settings.copy(
                             public: settings.`public`,
                             showNutrition: settings.showNutrition,
                             showAssets: settings.showAssets,
@@ -471,7 +471,7 @@ struct RecipeSettingsSheet: View {
                 isOn: Binding(
                     get: { settings.locked },
                     set: {
-                        onSettingChanged(settings.doCopy(
+                        onSettingChanged(settings.copy(
                             public: settings.`public`,
                             showNutrition: settings.showNutrition,
                             showAssets: settings.showAssets,

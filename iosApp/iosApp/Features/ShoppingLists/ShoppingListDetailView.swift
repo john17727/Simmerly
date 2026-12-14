@@ -27,15 +27,15 @@ struct ShoppingListDetailView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button("Rename", systemImage: "pencil") { onEvent(ShoppingListDetailIntentOnRenameClicked.shared) }
+                        Button("Rename", systemImage: "pencil") { onEvent(ShoppingListDetailIntent.OnRenameClicked.shared) }
                         // With "Move checked items to the bottom" off there's no checked card to hold this.
                         if !state.checkedToBottom && state.checkedCount > 0 {
                             Button("Delete checked items", systemImage: "checklist.checked") {
-                                onEvent(ShoppingListDetailIntentOnDeleteCheckedClicked.shared)
+                                onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked.shared)
                             }
                         }
                         Button("Delete list", systemImage: "trash", role: .destructive) {
-                            onEvent(ShoppingListDetailIntentOnDeleteListClicked.shared)
+                            onEvent(ShoppingListDetailIntent.OnDeleteListClicked.shared)
                         }
                     } label: {
                         Image(systemName: "ellipsis")
@@ -47,17 +47,17 @@ struct ShoppingListDetailView: View {
             .alert("Rename list", isPresented: renamePresented) {
                 TextField("List name", text: $renameDraft)
                     .textInputAutocapitalization(.sentences)
-                Button("Save") { onEvent(ShoppingListDetailIntentOnRenameConfirmed(name: renameDraft)) }
+                Button("Save") { onEvent(ShoppingListDetailIntent.OnRenameConfirmed(name: renameDraft)) }
                     .disabled(renameDraft.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button("Cancel", role: .cancel) { onEvent(ShoppingListDetailIntentOnDialogDismissed.shared) }
+                Button("Cancel", role: .cancel) { onEvent(ShoppingListDetailIntent.OnDialogDismissed.shared) }
             }
             .onChange(of: renameSeed) { _, seed in renameDraft = seed ?? "" }
             .alert(
                 "Delete “\(state.name?.localized ?? "")”?",
                 isPresented: deletePresented
             ) {
-                Button("Delete", role: .destructive) { onEvent(ShoppingListDetailIntentOnDeleteListConfirmed.shared) }
-                Button("Cancel", role: .cancel) { onEvent(ShoppingListDetailIntentOnDialogDismissed.shared) }
+                Button("Delete", role: .destructive) { onEvent(ShoppingListDetailIntent.OnDeleteListConfirmed.shared) }
+                Button("Cancel", role: .cancel) { onEvent(ShoppingListDetailIntent.OnDialogDismissed.shared) }
             } message: {
                 Text("The list and all of its items will be removed for everyone in your household.")
             }
@@ -72,7 +72,7 @@ struct ShoppingListDetailView: View {
             ContentUnavailableView {
                 Label(error.localized, systemImage: "cart")
             } actions: {
-                Button("Try again") { onEvent(ShoppingListDetailIntentOnRefresh.shared) }
+                Button("Try again") { onEvent(ShoppingListDetailIntent.OnRefresh.shared) }
             }
         } else {
             list
@@ -172,11 +172,11 @@ struct ShoppingListDetailView: View {
             "Group items by",
             selection: Binding(
                 get: { state.grouping },
-                set: { onEvent(ShoppingListDetailIntentOnGroupingSelected(grouping: $0)) }
+                set: { onEvent(ShoppingListDetailIntent.OnGroupingSelected(grouping: $0)) }
             ).tickOnChange()
         ) {
-            Text("By aisle").tag(ItemGrouping.byAisle)
-            Text("By recipe").tag(ItemGrouping.byRecipe)
+            Text("By aisle").tag(ItemGrouping.ByAisle)
+            Text("By recipe").tag(ItemGrouping.ByRecipe)
         }
         .pickerStyle(.segmented)
         .padding(.horizontal, 16)
@@ -187,24 +187,24 @@ struct ShoppingListDetailView: View {
     // MARK: - Dialogs
 
     private var renameSeed: String? {
-        if case .rename(let rename) = onEnum(of: state.dialog) { return rename.currentName }
+        if case .rename(let rename) = state.dialog.sealedType() { return rename.value.currentName }
         return nil
     }
 
     private var renamePresented: Binding<Bool> {
         Binding(
             get: { renameSeed != nil },
-            set: { if !$0 { onEvent(ShoppingListDetailIntentOnDialogDismissed.shared) } }
+            set: { if !$0 { onEvent(ShoppingListDetailIntent.OnDialogDismissed.shared) } }
         )
     }
 
     private var deletePresented: Binding<Bool> {
         Binding(
             get: {
-                if case .confirmDelete = onEnum(of: state.dialog) { return true }
+                if case .confirmDelete = state.dialog.sealedType() { return true }
                 return false
             },
-            set: { if !$0 { onEvent(ShoppingListDetailIntentOnDialogDismissed.shared) } }
+            set: { if !$0 { onEvent(ShoppingListDetailIntent.OnDialogDismissed.shared) } }
         )
     }
 }
@@ -242,10 +242,10 @@ private struct LinkedRecipesCard: View {
                         quantity: Int(recipe.quantity),
                         recipeName: recipe.name.localized,
                         onDecrease: {
-                            onEvent(ShoppingListDetailIntentOnRecipeQuantityChanged(recipeId: recipe.recipeId, delta: -1))
+                            onEvent(ShoppingListDetailIntent.OnRecipeQuantityChanged(recipeId: recipe.recipeId, delta: -1))
                         },
                         onIncrease: {
-                            onEvent(ShoppingListDetailIntentOnRecipeQuantityChanged(recipeId: recipe.recipeId, delta: 1))
+                            onEvent(ShoppingListDetailIntent.OnRecipeQuantityChanged(recipeId: recipe.recipeId, delta: 1))
                         }
                     )
                 }
@@ -317,13 +317,13 @@ private struct SectionsControl: View {
             // Only shown while there are unchecked items, so it never needs a disabled state.
             if showCheckAll {
                 Button {
-                    onEvent(ShoppingListDetailIntentOnCheckAllClicked.shared)
+                    onEvent(ShoppingListDetailIntent.OnCheckAllClicked.shared)
                 } label: {
                     Label("Check all", systemImage: "checkmark.circle")
                 }
             }
             Button {
-                onEvent(ShoppingListDetailIntentOnToggleAllSectionsClicked.shared)
+                onEvent(ShoppingListDetailIntent.OnToggleAllSectionsClicked.shared)
             } label: {
                 Label(
                     anyExpanded ? "Collapse all" : "Expand all",
@@ -343,8 +343,8 @@ private struct SectionsControl: View {
 
     private var countLabel: String {
         switch grouping {
-        case .byAisle: return sectionCount == 1 ? "1 aisle" : "\(sectionCount) aisles"
-        case .byRecipe: return sectionCount == 1 ? "1 section" : "\(sectionCount) sections"
+        case .ByAisle: return sectionCount == 1 ? "1 aisle" : "\(sectionCount) aisles"
+        case .ByRecipe: return sectionCount == 1 ? "1 section" : "\(sectionCount) sections"
         }
     }
 }
@@ -371,7 +371,7 @@ private struct ItemSection: View {
         VStack(alignment: .leading, spacing: 0) {
             // The whole header row toggles the section, so the target is far larger than the icon.
             Button {
-                onEvent(ShoppingListDetailIntentOnSectionToggled(sectionKey: section.key))
+                onEvent(ShoppingListDetailIntent.OnSectionToggled(sectionKey: section.key))
             } label: {
                 HStack(spacing: 8) {
                     Text(title)
@@ -397,8 +397,8 @@ private struct ItemSection: View {
                     Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
                     ItemRow(
                         item: item,
-                        onToggle: { onEvent(ShoppingListDetailIntentOnItemCheckedChanged(itemId: item.id, checked: true)) },
-                        onEdit: { onEvent(ShoppingListDetailIntentOnEditItemClicked(itemId: item.id)) }
+                        onToggle: { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: true)) },
+                        onEdit: { onEvent(ShoppingListDetailIntent.OnEditItemClicked(itemId: item.id)) }
                     )
                 }
             }
@@ -410,9 +410,9 @@ private struct ItemSection: View {
 
     private var title: String {
         switch section.kind {
-        case .aisle, .recipe: return section.title.localized
-        case .noAisle: return "No aisle"
-        case .addedByHand: return "Added by hand"
+        case .Aisle, .Recipe: return section.title.localized
+        case .NoAisle: return "No aisle"
+        case .AddedByHand: return "Added by hand"
         }
     }
 }
@@ -505,19 +505,19 @@ private struct CheckedCard: View {
                     .font(SimmerlyFont.titleSmall)
                     .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("Uncheck all") { onEvent(ShoppingListDetailIntentOnUncheckAllClicked.shared) }
+                Button("Uncheck all") { onEvent(ShoppingListDetailIntent.OnUncheckAllClicked.shared) }
                     .font(SimmerlyFont.titleSmall)
                     .foregroundStyle(SimmerlyColor.onPrimaryContainer)
                     .padding(.horizontal, 8)
                     .frame(minHeight: 44)
                 Button {
-                    onEvent(ShoppingListDetailIntentOnDeleteCheckedClicked.shared)
+                    onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked.shared)
                 } label: {
                     Image(systemName: "trash").frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Delete checked items")
                 Button {
-                    onEvent(ShoppingListDetailIntentOnCheckedExpandedToggled.shared)
+                    onEvent(ShoppingListDetailIntent.OnCheckedExpandedToggled.shared)
                 } label: {
                     Image(systemName: expanded ? "chevron.up" : "chevron.down").frame(width: 44, height: 44)
                 }
@@ -536,7 +536,7 @@ private struct CheckedCard: View {
                             Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
                         }
                         Button {
-                            onEvent(ShoppingListDetailIntentOnItemCheckedChanged(itemId: item.id, checked: false))
+                            onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: false))
                         } label: {
                             HStack(alignment: .top, spacing: 16) {
                                 SimmerlyCheckbox(checked: true).padding(.top, 1)
@@ -595,7 +595,7 @@ private struct ScrollToTopButton: View {
 
 // MARK: - Previews
 
-private func text(_ value: String) -> UiText { UiTextDynamic(text: value) }
+private func text(_ value: String) -> UiText { UiText.Dynamic(text: value) }
 
 private func previewItem(
     _ id: String, _ quantity: String, _ name: String,
@@ -620,14 +620,14 @@ private func previewState(collapsed: Set<String> = [], empty: Bool = false) -> S
             LinkedRecipeUi(recipeId: "r1", name: text("Shakshuka"), imageUrl: "", quantity: 1, itemCount: 6),
             LinkedRecipeUi(recipeId: "r2", name: text("Lemon ricotta pancakes"), imageUrl: "", quantity: 2, itemCount: 5),
         ],
-        grouping: .byAisle,
+        grouping: .ByAisle,
         sections: empty ? [] : [
-            ItemSectionUi(key: "produce", kind: .aisle, title: text("Produce"), items: [
+            ItemSectionUi(key: "produce", kind: .Aisle, title: text("Produce"), items: [
                 previewItem("1", "1", "yellow onion", note: "diced", from: "Shakshuka"),
                 previewItem("2", "4", "lemons", note: "zested and juiced", from: "Lemon ricotta pancakes ×2"),
                 previewItem("3", "1 pint", "strawberries"),
             ]),
-            ItemSectionUi(key: "none", kind: .noAisle, title: text(""), items: [
+            ItemSectionUi(key: "none", kind: .NoAisle, title: text(""), items: [
                 previewItem("4", "2 tsp", "baking powder"),
             ]),
         ],
@@ -643,7 +643,7 @@ private func previewState(collapsed: Set<String> = [], empty: Bool = false) -> S
         editor: nil,
         units: [],
         foodSuggestions: [],
-        dialog: DetailDialogNone.shared
+        dialog: DetailDialog.None.shared
     )
 }
 

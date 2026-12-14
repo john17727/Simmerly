@@ -84,7 +84,7 @@ Multiplatform plugin, and Xcode 26 on a Mac for iOS.
 ```
 
 For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the
-`Shared` Kotlin framework for you.
+`Shared` Swift module from the Kotlin code for you.
 
 ## Project structure
 
@@ -115,8 +115,8 @@ For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xc
   [Kotlinx DateTime](https://github.com/Kotlin/kotlinx-datetime)
 - [Arrow](https://arrow-kt.io/) for typed error handling (`Either`, `raise`) and parallel work
   (`parZip`)
-- [SKIE](https://skie.touchlab.co/) for Swift-friendly Kotlin APIs (flows, sealed classes,
-  suspend functions)
+- [Swift export](https://kotlinlang.org/docs/native-swift-export.html) (Beta) to call the shared
+  Kotlin code from Swift, with native enums, `async` functions and typed flows
 
 ### Android and desktop UI
 

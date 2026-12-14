@@ -20,8 +20,8 @@ struct AmountsView: View {
                         "Numbers",
                         selection: Binding(get: { format.numbers }, set: model.selectNumbers).tickOnChange()
                     ) {
-                        Text("½  Fractions").tag(NumberStyle.fractions)
-                        Text("0.5  Decimals").tag(NumberStyle.decimals)
+                        Text("½  Fractions").tag(NumberStyle.Fractions)
+                        Text("0.5  Decimals").tag(NumberStyle.Decimals)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -30,9 +30,9 @@ struct AmountsView: View {
                 RadioSection(
                     heading: String(localized: "Units"),
                     options: [
-                        RadioOption(value: UnitStyle.short, label: String(localized: "Short"), sub: String(localized: "2 tbsp, ¼ tsp, 1½ lb")),
-                        RadioOption(value: UnitStyle.spelledOut, label: String(localized: "Spelled out"), sub: String(localized: "2 tablespoons, ¼ teaspoon")),
-                        RadioOption(value: UnitStyle.sameAsMealie, label: String(localized: "Same as Mealie"), sub: String(localized: "Follows each unit’s abbreviation setting on your server")),
+                        RadioOption(value: UnitStyle.Short, label: String(localized: "Short"), sub: String(localized: "2 tbsp, ¼ tsp, 1½ lb")),
+                        RadioOption(value: UnitStyle.SpelledOut, label: String(localized: "Spelled out"), sub: String(localized: "2 tablespoons, ¼ teaspoon")),
+                        RadioOption(value: UnitStyle.SameAsMealie, label: String(localized: "Same as Mealie"), sub: String(localized: "Follows each unit’s abbreviation setting on your server")),
                     ],
                     selected: format.units,
                     onSelect: model.selectUnits
@@ -46,7 +46,7 @@ struct AmountsView: View {
                         SwitchRow(
                             icon: "ruler",
                             title: String(localized: "Round to easy measures"),
-                            subtitle: format.numbers == .fractions
+                            subtitle: format.numbers == .Fractions
                                 ? String(localized: "Snaps to ⅛, ¼, ⅓, ½, ⅔, ¾ and friends. Off shows exact 16ths.")
                                 : String(localized: "Two decimal places at most. Off shows up to three."),
                             isOn: Binding(get: { format.roundWhenScaled }, set: model.setRoundWhenScaled)
@@ -117,7 +117,7 @@ private struct AmountsPreview: View {
                 if index > 0 { RowDivider() }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let quantity = line.quantity {
-                        Text(AmountFormatterKt.formatAmount(
+                        Text(ExportedKotlinPackages.dev.juanrincon.simmerly.core.utils.formatAmount(
                             quantity: quantity * scale,
                             unit: line.unit,
                             format: format,

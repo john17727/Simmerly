@@ -34,7 +34,7 @@ final class CookModeModel {
             onState: { [weak self] newState in self?.apply(newState) },
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
-                switch onEnum(of: effect) {
+                switch effect.sealedType() {
                 case .exit:
                     self?.didExit = true
                 case .timerFinished:
@@ -48,10 +48,10 @@ final class CookModeModel {
 
     /// Haptics are added here, once, so buttons and swipes all feel the same (as in CookModeScreen.kt).
     func send(_ intent: CookModeIntent) {
-        if intent is CookModeIntentNextStep || intent is CookModeIntentPreviousStep
-            || intent is CookModeIntentJumpToStep || intent is CookModeIntentBeginSteps
-            || intent is CookModeIntentAddServing || intent is CookModeIntentRemoveServing
-            || intent is CookModeIntentToggleIngredient {
+        if intent is CookModeIntent.NextStep || intent is CookModeIntent.PreviousStep
+            || intent is CookModeIntent.JumpToStep || intent is CookModeIntent.BeginSteps
+            || intent is CookModeIntent.AddServing || intent is CookModeIntent.RemoveServing
+            || intent is CookModeIntent.ToggleIngredient {
             AppHaptics.tick()
         }
         vm.onEvent(event: intent)
@@ -102,17 +102,17 @@ struct CookModeRoot: View {
             isPresented: Binding(
                 get: { model.state.newTimerDraft != nil },
                 set: { isPresented in
-                    if !isPresented { model.send(CookModeIntentDismissNewTimerSheet.shared) }
+                    if !isPresented { model.send(CookModeIntent.DismissNewTimerSheet.shared) }
                 }
             )
         ) {
             if let draft = model.state.newTimerDraft {
                 NewTimerSheet(
                     draft: draft,
-                    presets: TimerPresetKt.toTimerPresets(model.state.steps),
-                    onDraftChange: { model.send(CookModeIntentUpdateTimerDraft(draft: $0)) },
-                    onDismiss: { model.send(CookModeIntentDismissNewTimerSheet.shared) },
-                    onConfirm: { model.send(CookModeIntentConfirmNewTimer.shared) }
+                    presets: ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toTimerPresets(model.state.steps),
+                    onDraftChange: { model.send(CookModeIntent.UpdateTimerDraft(draft: $0)) },
+                    onDismiss: { model.send(CookModeIntent.DismissNewTimerSheet.shared) },
+                    onConfirm: { model.send(CookModeIntent.ConfirmNewTimer.shared) }
                 )
                 .interactiveDismissDisabled(true)
                 .presentationDetents([.large])
@@ -122,18 +122,18 @@ struct CookModeRoot: View {
             isPresented: Binding(
                 get: { model.state.showTimerList },
                 set: { isPresented in
-                    if !isPresented { model.send(CookModeIntentDismissTimerList.shared) }
+                    if !isPresented { model.send(CookModeIntent.DismissTimerList.shared) }
                 }
             )
         ) {
             TimerListSheet(
                 timers: model.state.timers,
                 nowMillis: model.nowMillis,
-                onDismiss: { model.send(CookModeIntentDismissTimerList.shared) },
-                onAddTimer: { model.send(CookModeIntentShowNewTimerSheet.shared) },
-                onPauseTimer: { model.send(CookModeIntentPauseTimer(id: $0)) },
-                onResumeTimer: { model.send(CookModeIntentResumeTimer(id: $0)) },
-                onCancelTimer: { model.send(CookModeIntentCancelTimer(id: $0)) }
+                onDismiss: { model.send(CookModeIntent.DismissTimerList.shared) },
+                onAddTimer: { model.send(CookModeIntent.ShowNewTimerSheet.shared) },
+                onPauseTimer: { model.send(CookModeIntent.PauseTimer(id: $0)) },
+                onResumeTimer: { model.send(CookModeIntent.ResumeTimer(id: $0)) },
+                onCancelTimer: { model.send(CookModeIntent.CancelTimer(id: $0)) }
             )
             .presentationDetents([.medium, .large])
         }
@@ -142,11 +142,11 @@ struct CookModeRoot: View {
     @ViewBuilder
     private var phaseContent: some View {
         switch model.state.phase {
-        case .miseEnPlace:
+        case .MISE_EN_PLACE:
             MiseEnPlaceView(state: model.state, onEvent: model.send, onExit: onExit)
-        case .steps:
+        case .STEPS:
             CookStepView(state: model.state, nowMillis: model.nowMillis, onEvent: model.send, onExit: onExit)
-        case .done:
+        case .DONE:
             CookDoneView(state: model.state, onEvent: model.send, onExit: onExit)
         }
     }

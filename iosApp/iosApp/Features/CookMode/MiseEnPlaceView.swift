@@ -26,7 +26,7 @@ struct MiseEnPlaceView: View {
                         CheckableIngredientRow(
                             ingredient: ingredient,
                             checked: state.checkedIngredientIds.contains(ingredient.referenceId),
-                            onToggle: { onEvent(CookModeIntentToggleIngredient(referenceId: ingredient.referenceId)) }
+                            onToggle: { onEvent(CookModeIntent.ToggleIngredient(referenceId: ingredient.referenceId)) }
                         )
                     }
                     if !recipe.tools.isEmpty {
@@ -49,7 +49,7 @@ struct MiseEnPlaceView: View {
                 Text("Mise en place")
                     .font(SimmerlyFont.headlineSmall)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button("Skip") { onEvent(CookModeIntentSkipMiseEnPlace.shared) }
+                Button("Skip") { onEvent(CookModeIntent.SkipMiseEnPlace.shared) }
             }
             .padding(.horizontal, 24)
             .frame(height: 64)
@@ -66,7 +66,7 @@ struct MiseEnPlaceView: View {
                         ServingStepperButton(
                             systemImage: "minus",
                             enabled: recipe.servings > 1,
-                            action: { onEvent(CookModeIntentRemoveServing.shared) }
+                            action: { onEvent(CookModeIntent.RemoveServing.shared) }
                         )
                         Text(recipe.formattedServings)
                             .font(SimmerlyFont.labelMedium)
@@ -76,7 +76,7 @@ struct MiseEnPlaceView: View {
                         ServingStepperButton(
                             systemImage: "plus",
                             enabled: true,
-                            action: { onEvent(CookModeIntentAddServing.shared) }
+                            action: { onEvent(CookModeIntent.AddServing.shared) }
                         )
                     }
                 } else {
@@ -126,7 +126,7 @@ struct MiseEnPlaceView: View {
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             }
             Button {
-                onEvent(CookModeIntentBeginSteps.shared)
+                onEvent(CookModeIntent.BeginSteps.shared)
             } label: {
                 Text("Start cooking")
                     .frame(maxWidth: .infinity)
@@ -221,12 +221,12 @@ private struct ServingStepperButton: View {
 
 @MainActor private let previewCookRecipe = RecipeDetailUi(
     id: "preview-recipe",
-    title: UiTextDynamic(text: "Spaghetti Carbonara"),
+    title: UiText.Dynamic(text: "Spaghetti Carbonara"),
     image: "",
-    description: UiTextDynamic(
+    descriptionText: UiText.Dynamic(
         text: "A classic Roman pasta dish made with eggs, Pecorino Romano, guanciale, and black pepper."
     ),
-    rating: KotlinDouble(value: 4.8),
+    rating: 4.8,
     totalTime: "30 min",
     prepTime: "10 min",
     performTime: "20 min",
@@ -234,10 +234,11 @@ private struct ServingStepperButton: View {
     favorite: false,
     link: nil,
     tags: [],
+    categories: [],
     ingredients: [
         IngredientUi(
             referenceId: "ingredient-1",
-            quantity: KotlinDouble(value: 200.0),
+            quantity: 200.0,
             display: "200 g Spaghetti",
             food: FoodUi(name: "spaghetti", pluralName: "spaghetti"),
             unit: UnitUi(
@@ -248,31 +249,39 @@ private struct ServingStepperButton: View {
                 pluralAbbreviation: "g",
                 useAbbreviation: true
             ),
-            note: nil
+            note: nil,
+            baseQuantity: 200.0,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-2",
-            quantity: KotlinDouble(value: 100.0),
+            quantity: 100.0,
             display: "100 g Guanciale",
             food: nil,
             unit: nil,
-            note: "pancetta works too"
+            note: "pancetta works too",
+            baseQuantity: 100.0,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-3",
-            quantity: KotlinDouble(value: 2.0),
+            quantity: 2.0,
             display: "2 Large eggs",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: 2.0,
+            scaled: false
         ),
         IngredientUi(
             referenceId: "ingredient-4",
-            quantity: KotlinDouble(value: 50.0),
+            quantity: 50.0,
             display: "50 g Pecorino Romano",
             food: nil,
             unit: nil,
-            note: nil
+            note: nil,
+            baseQuantity: 50.0,
+            scaled: false
         ),
     ],
     instructions: [
@@ -282,6 +291,7 @@ private struct ServingStepperButton: View {
             summary: "Step 1",
             text: "Bring a large pot of salted water to a boil. Cook the spaghetti for 15–17 minutes, until al dente.",
             images: [],
+            hasOwnSummary: false,
             ingredientIds: ["ingredient-1"]
         ),
         InstructionUi(
@@ -290,6 +300,7 @@ private struct ServingStepperButton: View {
             summary: "Step 2",
             text: "Cut the guanciale into short batons. Cook for 8 minutes, until the fat has run clear and the edges are crisp.",
             images: [],
+            hasOwnSummary: false,
             ingredientIds: ["ingredient-2"]
         ),
         InstructionUi(
@@ -298,6 +309,7 @@ private struct ServingStepperButton: View {
             summary: "Step 3",
             text: "Whisk the eggs and grated pecorino into a thick paste. Grind in the pepper.",
             images: [],
+            hasOwnSummary: false,
             ingredientIds: ["ingredient-3", "ingredient-4"]
         ),
     ],
@@ -327,8 +339,9 @@ private struct ServingStepperButton: View {
         landscapeView: false,
         disableComments: false,
         locked: false
-    )
-)
+    ),
+    baseServings: 2.0
+        )
 
 @MainActor private func previewMiseEnPlaceState(checkedAll: Bool = false) -> CookModeState {
     let checked: Set<String> = checkedAll
@@ -338,7 +351,7 @@ private struct ServingStepperButton: View {
         loading: false,
         recipe: previewCookRecipe,
         error: nil,
-        phase: .miseEnPlace,
+        phase: .MISE_EN_PLACE,
         stepIndex: 0,
         checkedIngredientIds: checked,
         timers: [],

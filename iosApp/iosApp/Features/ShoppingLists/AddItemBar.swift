@@ -209,7 +209,7 @@ private struct AddItemBarPreview: View {
 
 #Preview("Suggestions") {
     func food(_ id: String, _ name: String, _ aisle: String?) -> FoodOptionUi {
-        FoodOptionUi(id: id, name: UiTextDynamic(text: name), aisle: aisle.map { UiTextDynamic(text: $0) })
+        FoodOptionUi(id: id, name: UiText.Dynamic(text: name), aisle: aisle.map { UiText.Dynamic(text: $0) })
     }
     return AddItemSuggestions(
         suggestions: [

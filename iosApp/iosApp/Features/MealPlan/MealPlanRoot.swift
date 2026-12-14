@@ -24,10 +24,12 @@ final class MealPlanModel {
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
                 guard let self else { return }
-                switch onEnum(of: effect) {
-                case .showMessage(let message):
+                switch effect.sealedType() {
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     snackbar = SnackbarMessage(text: message.message.localized)
-                case .showUndo(let undo):
+                case .showUndo(let undoBox):
+                    let undo = undoBox.value
                     let intent = undo.undo
                     snackbar = SnackbarMessage(
                         text: undo.message.localized,
@@ -57,8 +59,8 @@ private enum PlanSheet: Identifiable {
     var id: String {
         switch self {
         case .calendar: "calendar"
-        case .add(let day, let type, let entryId): "add-\(day)-\(type.name)-\(entryId ?? -1)"
-        case .cart(let day, let scope, let entryId): "cart-\(day)-\(scope.name)-\(entryId ?? -1)"
+        case .add(let day, let type, let entryId): "add-\(day)-\(type.description)-\(entryId ?? -1)"
+        case .cart(let day, let scope, let entryId): "cart-\(day)-\(scope.description)-\(entryId ?? -1)"
         }
     }
 }
@@ -89,8 +91,8 @@ struct MealPlanRoot: View {
         .task { await model.activate() }
         .onChange(of: request, initial: true) { _, request in
             guard let request else { return }
-            model.send(MealPlanIntentSelectDate(date: PlanDay.kotlin(request.day)))
-            sheet = request.openCart ? .cart(day: request.day, scope: .day, entryId: nil) : nil
+            model.send(MealPlanIntent.SelectDate(date: PlanDay.kotlin(request.day)))
+            sheet = request.openCart ? .cart(day: request.day, scope: .Day, entryId: nil) : nil
             onRequestHandled()
         }
         .sheet(item: $sheet) { sheet in
@@ -102,11 +104,11 @@ struct MealPlanRoot: View {
                     firstDay: PlanDay.firstDay(model.state.firstDay),
                     plannedDays: Set(model.state.plannedDays.map { PlanDay.epochDay($0) }),
                     onSelect: { day in
-                        model.send(MealPlanIntentSelectDate(date: PlanDay.kotlin(day)))
+                        model.send(MealPlanIntent.SelectDate(date: PlanDay.kotlin(day)))
                         self.sheet = nil
                     },
                     onToday: {
-                        model.send(MealPlanIntentGoToToday.shared)
+                        model.send(MealPlanIntent.GoToToday.shared)
                         self.sheet = nil
                     }
                 )
@@ -115,20 +117,20 @@ struct MealPlanRoot: View {
                 MealPlanAddRoot(
                     args: MealPlanIos.shared.addArgs(
                         epochDay: Int32(day), type: type,
-                        entryId: entryId.map { KotlinInt(int: Int32($0)) }, recipeId: nil
+                        entryId: entryId.map { Int32($0) }, recipeId: nil
                     ),
                     onClose: { self.sheet = nil },
                     onSaved: { savedDay in
                         self.sheet = nil
                         if savedDay != PlanDay.epochDay(model.state.selectedDate) {
-                            model.send(MealPlanIntentSelectDate(date: PlanDay.kotlin(savedDay)))
+                            model.send(MealPlanIntent.SelectDate(date: PlanDay.kotlin(savedDay)))
                         }
                     }
                 )
             case .cart(let day, let scope, let entryId):
                 MealPlanCartRoot(
                     args: MealPlanIos.shared.cartArgs(
-                        epochDay: Int32(day), scope: scope, entryId: entryId.map { KotlinInt(int: Int32($0)) }
+                        epochDay: Int32(day), scope: scope, entryId: entryId.map { Int32($0) }
                     ),
                     onClose: { self.sheet = nil },
                     onAdded: { message, listId in

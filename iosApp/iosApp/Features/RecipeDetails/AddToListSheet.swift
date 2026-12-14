@@ -19,26 +19,26 @@ struct AddToListSheet: View {
         NavigationStack {
             Group {
                 switch sheet.step {
-                case .chooseList: chooseList
-                case .newListName: newListName
-                case .pickIngredients: pickIngredients
+                case .ChooseList: chooseList
+                case .NewListName: newListName
+                case .PickIngredients: pickIngredients
                 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if sheet.step == .chooseList {
-                        Button("Cancel") { onEvent(RecipeDetailsIntentDismissAddToList.shared) }
+                    if sheet.step == .ChooseList {
+                        Button("Cancel") { onEvent(RecipeDetailsIntent.DismissAddToList.shared) }
                     } else {
                         Button("Back", systemImage: "chevron.backward") {
-                            onEvent(RecipeDetailsIntentAddToListBack.shared)
+                            onEvent(RecipeDetailsIntent.AddToListBack.shared)
                         }
                     }
                 }
-                if sheet.step == .newListName {
+                if sheet.step == .NewListName {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Next") { onEvent(RecipeDetailsIntentAddToListNameConfirmed.shared) }
+                        Button("Next") { onEvent(RecipeDetailsIntent.AddToListNameConfirmed.shared) }
                             .disabled(sheet.newListName.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
                 }
@@ -48,16 +48,16 @@ struct AddToListSheet: View {
         .interactiveDismissDisabled(sheet.isSubmitting)
         .presentationDetents([.medium, .large], selection: $detent)
         .onChange(of: sheet.step) { _, step in
-            detent = step == .pickIngredients ? .large : .medium
+            detent = step == .PickIngredients ? .large : .medium
         }
         .tint(SimmerlyColor.primary)
     }
 
     private var title: LocalizedStringKey {
         switch sheet.step {
-        case .chooseList: "Add to shopping list"
-        case .newListName: "New list"
-        case .pickIngredients: "Add ingredients"
+        case .ChooseList: "Add to shopping list"
+        case .NewListName: "New list"
+        case .PickIngredients: "Add ingredients"
         }
     }
 
@@ -70,11 +70,11 @@ struct AddToListSheet: View {
                     "Lists",
                     selection: Binding(
                         get: { sheet.filter },
-                        set: { onEvent(RecipeDetailsIntentAddToListFilterChanged(filter: $0)) }
+                        set: { onEvent(RecipeDetailsIntent.AddToListFilterChanged(filter: $0)) }
                     ).tickOnChange()
                 ) {
-                    Text("Mine").tag(ListFilter.mine)
-                    Text("Household").tag(ListFilter.household)
+                    Text("Mine").tag(ListFilter.Mine)
+                    Text("Household").tag(ListFilter.Household)
                 }
                 .pickerStyle(.segmented)
             } footer: {
@@ -83,7 +83,7 @@ struct AddToListSheet: View {
 
             Section {
                 Button {
-                    onEvent(RecipeDetailsIntentAddToListNewListClicked.shared)
+                    onEvent(RecipeDetailsIntent.AddToListNewListClicked.shared)
                 } label: {
                     Label("New list", systemImage: "plus")
                 }
@@ -91,7 +91,7 @@ struct AddToListSheet: View {
                 if let lists = sheet.lists {
                     ForEach(lists, id: \.id) { list in
                         Button {
-                            onEvent(RecipeDetailsIntentAddToListListChosen(listId: list.id))
+                            onEvent(RecipeDetailsIntent.AddToListListChosen(listId: list.id))
                         } label: {
                             listRow(list)
                         }
@@ -133,15 +133,15 @@ struct AddToListSheet: View {
                         "List name",
                         text: Binding(
                             get: { sheet.newListName },
-                            set: { onEvent(RecipeDetailsIntentAddToListNameChanged(name: $0)) }
+                            set: { onEvent(RecipeDetailsIntent.AddToListNameChanged(name: $0)) }
                         )
                     )
                     .textInputAutocapitalization(.sentences)
                     .submitLabel(.next)
-                    .onSubmit { onEvent(RecipeDetailsIntentAddToListNameConfirmed.shared) }
+                    .onSubmit { onEvent(RecipeDetailsIntent.AddToListNameConfirmed.shared) }
                     if !sheet.newListName.isEmpty {
                         Button {
-                            onEvent(RecipeDetailsIntentAddToListNameChanged(name: ""))
+                            onEvent(RecipeDetailsIntent.AddToListNameChanged(name: ""))
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -156,7 +156,7 @@ struct AddToListSheet: View {
 
             Section("Or use") {
                 Button {
-                    onEvent(RecipeDetailsIntentAddToListNameChanged(name: recipeTitle))
+                    onEvent(RecipeDetailsIntent.AddToListNameChanged(name: recipeTitle))
                 } label: {
                     HStack {
                         Label(recipeTitle, systemImage: "fork.knife")
@@ -189,11 +189,11 @@ struct AddToListSheet: View {
                     Spacer()
                     HStack(spacing: 4) {
                         AddToListStepperButton(systemImage: "minus", label: "Fewer servings") {
-                            onEvent(RecipeDetailsIntentAddToListRemoveServing.shared)
+                            onEvent(RecipeDetailsIntent.AddToListRemoveServing.shared)
                         }
                         .disabled(sheet.servings <= 1)
                         AddToListStepperButton(systemImage: "plus", label: "More servings") {
-                            onEvent(RecipeDetailsIntentAddToListAddServing.shared)
+                            onEvent(RecipeDetailsIntent.AddToListAddServing.shared)
                         }
                     }
                 }
@@ -204,11 +204,11 @@ struct AddToListSheet: View {
             Section {
                 ForEach(Array(ingredients.enumerated()), id: \.element.referenceId) { index, ingredient in
                     Button {
-                        AppHaptics.toggle(!sheet.selected.contains(KotlinInt(int: Int32(index))))
-                        onEvent(RecipeDetailsIntentAddToListToggleIngredient(index: Int32(index)))
+                        AppHaptics.toggle(!sheet.selected.contains(Int32(index)))
+                        onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index: Int32(index)))
                     } label: {
                         HStack(spacing: 12) {
-                            SimmerlyCheckbox(checked: sheet.selected.contains(KotlinInt(int: Int32(index))))
+                            SimmerlyCheckbox(checked: sheet.selected.contains(Int32(index)))
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(ingredientText(ingredient))
                                     .font(SimmerlyFont.bodyMedium)
@@ -223,7 +223,7 @@ struct AddToListSheet: View {
                         }
                     }
                     .accessibilityAddTraits(
-                        sheet.selected.contains(KotlinInt(int: Int32(index))) ? .isSelected : []
+                        sheet.selected.contains(Int32(index)) ? .isSelected : []
                     )
                 }
             } header: {
@@ -231,7 +231,7 @@ struct AddToListSheet: View {
                     Text("Ingredients")
                     Spacer()
                     Button(allSelected ? "Clear all" : "Select all") {
-                        onEvent(RecipeDetailsIntentAddToListToggleAll.shared)
+                        onEvent(RecipeDetailsIntent.AddToListToggleAll.shared)
                     }
                     .textCase(nil)
                 }
@@ -239,7 +239,7 @@ struct AddToListSheet: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button {
-                onEvent(RecipeDetailsIntentAddToListConfirm.shared)
+                onEvent(RecipeDetailsIntent.AddToListConfirm.shared)
             } label: {
                 Group {
                     if sheet.isSubmitting {
@@ -276,7 +276,7 @@ struct AddToListSheet: View {
 
     private var confirmLabel: LocalizedStringKey {
         let count = sheet.selected.count
-        let isNew = sheet.target is AddToListTargetNew
+        let isNew = sheet.target is AddToListTarget.New
         switch (count, isNew) {
         case (0, _): return "Select ingredients to add"
         case (1, true): return "Create list with 1 item"

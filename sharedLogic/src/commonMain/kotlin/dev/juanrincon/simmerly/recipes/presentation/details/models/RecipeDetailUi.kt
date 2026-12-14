@@ -7,11 +7,16 @@ import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.recipes.domain.model.Tool
+import kotlin.experimental.ExperimentalObjCName
+import kotlin.native.ObjCName
 
 data class RecipeDetailUi(
     val id: String,
     val title: UiText,
     val image: String,
+    // Swift export drops members named `description` (they clash with NSObject's).
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName(swiftName = "descriptionText")
     val description: UiText?,
     val rating: Double?,
     val totalTime: String?,

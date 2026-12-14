@@ -44,11 +44,11 @@ final class AppStartModel {
     }
 
     func tabChanged(_ tab: AppTab) {
-        let kotlinTab: Shared.AppTab = switch tab {
-        case .recipes: .recipes
-        case .mealPlan: .mealPlan
-        case .shoppingList: .shoppingList
-        case .profile: .profile
+        let kotlinTab: ExportedKotlinPackages.dev.juanrincon.simmerly.settings.domain.AppTab = switch tab {
+        case .recipes: .Recipes
+        case .mealPlan: .MealPlan
+        case .shoppingList: .ShoppingList
+        case .profile: .Profile
         }
         vm.onTabChanged(tab: kotlinTab)
     }
@@ -96,16 +96,19 @@ private struct MainTabs: View {
         var recipe: String?
         var list: String?
         var day: MealPlanRequest?
-        switch onEnum(of: start) {
+        switch start.sealedType() {
         case .recipes: tab = .recipes
-        case .recipe(let destination):
+        case .recipe(let destinationBox):
+            let destination = destinationBox.value
             tab = .recipes
             recipe = destination.recipeId
-        case .mealPlan(let destination):
+        case .mealPlan(let destinationBox):
+            let destination = destinationBox.value
             tab = .mealPlan
             day = MealPlanRequest(day: PlanDay.epochDay(destination.date))
         case .shoppingLists: tab = .shoppingList
-        case .shoppingList(let destination):
+        case .shoppingList(let destinationBox):
+            let destination = destinationBox.value
             tab = .shoppingList
             list = destination.listId
         case .profile: tab = .profile

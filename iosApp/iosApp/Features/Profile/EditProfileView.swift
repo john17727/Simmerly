@@ -21,15 +21,15 @@ struct EditProfileView: View {
                         body: String(localized: "You can look, but changes can’t be saved until you reconnect.")
                     )
                 }
-                if state.detailsError == .noResponse || state.detailsError == .rejected {
+                if state.detailsError == .NoResponse || state.detailsError == .Rejected {
                     Notice(
                         icon: "exclamationmark.circle.fill",
                         title: String(localized: "Couldn’t save your details"),
-                        body: state.detailsError == .noResponse
+                        body: state.detailsError == .NoResponse
                             ? String(localized: "Your Mealie server didn’t respond. Your changes are still here.")
                             : String(localized: "Mealie didn’t accept these details. Your changes are still here."),
                         isError: true,
-                        action: (String(localized: "Try again"), { onEvent(EditProfileIntentSaveDetails.shared) })
+                        action: (String(localized: "Try again"), { onEvent(EditProfileIntent.SaveDetails.shared) })
                     )
                 }
                 PhotoSection(state: state, onEvent: onEvent)
@@ -37,7 +37,7 @@ struct EditProfileView: View {
                 if !state.isManagedElsewhere { PasswordSection(state: state, onEvent: onEvent) }
                 PreferencesSection(state: state, onEvent: onEvent)
                 TokensSection(state: state, onEvent: onEvent)
-                if !state.permissions.isEmpty { PermissionsSection(permissions: state.permissions) }
+                if !state.permissionList.isEmpty { PermissionsSection(permissions: state.permissionList) }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -49,7 +49,7 @@ struct EditProfileView: View {
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: Binding(
             get: { state.tokenDialog != nil },
-            set: { if !$0 { onEvent(EditProfileIntentTokenDialogDismissed.shared) } }
+            set: { if !$0 { onEvent(EditProfileIntent.TokenDialogDismissed.shared) } }
         )) {
             if let dialog = state.tokenDialog {
                 TokenSheet(dialog: dialog, onEvent: onEvent)
@@ -59,11 +59,11 @@ struct EditProfileView: View {
             state.confirmDelete.map { String(localized: "Delete \($0.name) token?") } ?? "",
             isPresented: Binding(
                 get: { state.confirmDelete != nil },
-                set: { if !$0 { onEvent(EditProfileIntentDeleteTokenDismissed.shared) } }
+                set: { if !$0 { onEvent(EditProfileIntent.DeleteTokenDismissed.shared) } }
             )
         ) {
-            Button("Delete", role: .destructive) { onEvent(EditProfileIntentDeleteTokenConfirmed.shared) }
-            Button("Cancel", role: .cancel) { onEvent(EditProfileIntentDeleteTokenDismissed.shared) }
+            Button("Delete", role: .destructive) { onEvent(EditProfileIntent.DeleteTokenConfirmed.shared) }
+            Button("Cancel", role: .cancel) { onEvent(EditProfileIntent.DeleteTokenDismissed.shared) }
         } message: {
             Text("Apps using it will stop working until you give them a new token. This can’t be undone.")
         }
@@ -154,8 +154,8 @@ private struct PhotoSection: View {
               let image = UIImage(data: data),
               let jpeg = image.jpegData(compressionQuality: 0.85)
         else { return }
-        let picked = IosPickedImage.shared.from(data: jpeg, extension: "jpg")
-        onEvent(EditProfileIntentPhotoPicked(bytes: picked.bytes, extension: picked.extension))
+        let picked = IosPickedImage.shared.from(data: jpeg as NSData, extension: "jpg")
+        onEvent(EditProfileIntent.PhotoPicked(bytes: picked.bytes, extension: picked.extension))
     }
 }
 
@@ -177,13 +177,13 @@ private struct DetailsSection: View {
             let nameMissing = state.loaded && state.fullName.trimmingCharacters(in: .whitespaces).isEmpty
             OutlinedInput(
                 label: String(localized: "Full name"),
-                text: Binding(get: { state.fullName }, set: { onEvent(EditProfileIntentFullNameChanged(value: $0)) }),
+                text: Binding(get: { state.fullName }, set: { onEvent(EditProfileIntent.FullNameChanged(value: $0)) }),
                 enabled: state.loaded,
                 error: nameMissing ? String(localized: "Enter your name") : nil,
                 contentType: .name
             )
             let usernameError: String? = {
-                if state.detailsError == .usernameTaken { return String(localized: "That username is taken. Try another.") }
+                if state.detailsError == .UsernameTaken { return String(localized: "That username is taken. Try another.") }
                 if !locked && state.loaded && state.username.trimmingCharacters(in: .whitespaces).isEmpty {
                     return String(localized: "Enter a username")
                 }
@@ -191,7 +191,7 @@ private struct DetailsSection: View {
             }()
             OutlinedInput(
                 label: String(localized: "Username"),
-                text: Binding(get: { state.username }, set: { onEvent(EditProfileIntentUsernameChanged(value: $0)) }),
+                text: Binding(get: { state.username }, set: { onEvent(EditProfileIntent.UsernameChanged(value: $0)) }),
                 prefix: "@",
                 enabled: state.loaded && !locked,
                 locked: locked,
@@ -205,7 +205,7 @@ private struct DetailsSection: View {
                 && !state.fullName.trimmingCharacters(in: .whitespaces).isEmpty
                 && !state.username.trimmingCharacters(in: .whitespaces).isEmpty
             let emailError: String? = {
-                if state.detailsError == .emailTaken { return String(localized: "That email is already used by another account.") }
+                if state.detailsError == .EmailTaken { return String(localized: "That email is already used by another account.") }
                 if emailInvalid || (!locked && state.loaded && emailBlank) {
                     return String(localized: "Enter an email address, like you@example.com")
                 }
@@ -213,7 +213,7 @@ private struct DetailsSection: View {
             }()
             OutlinedInput(
                 label: String(localized: "Email"),
-                text: Binding(get: { state.email }, set: { onEvent(EditProfileIntentEmailChanged(value: $0)) }),
+                text: Binding(get: { state.email }, set: { onEvent(EditProfileIntent.EmailChanged(value: $0)) }),
                 enabled: state.loaded && !locked,
                 locked: locked,
                 error: emailError,
@@ -230,7 +230,7 @@ private struct DetailsSection: View {
                     icon: saved ? "checkmark" : nil,
                     busy: state.savingDetails,
                     enabled: state.canSaveDetails,
-                    action: { onEvent(EditProfileIntentSaveDetails.shared) }
+                    action: { onEvent(EditProfileIntent.SaveDetails.shared) }
                 )
             }
         }
@@ -245,7 +245,7 @@ private struct PasswordSection: View {
         VStack(alignment: .leading, spacing: 8) {
             SectionTitle(text: String(localized: "Password"))
             SettingsCard {
-                Button { onEvent(EditProfileIntentTogglePassword.shared) } label: {
+                Button { onEvent(EditProfileIntent.TogglePassword.shared) } label: {
                     HStack(spacing: 16) {
                         Image(systemName: "lock")
                             .font(.system(size: 20))
@@ -291,12 +291,12 @@ private struct PasswordForm: View {
     let onEvent: (EditProfileIntent) -> Void
 
     var body: some View {
-        let wrongCurrent = state.passwordError == .wrongCurrent
+        let wrongCurrent = state.passwordError == .WrongCurrent
         let confirmTyped = !state.confirmPassword.isEmpty && state.confirmPassword.count >= state.newPassword.count
         VStack(alignment: .leading, spacing: 12) {
             OutlinedInput(
                 label: String(localized: "Current password"),
-                text: Binding(get: { state.currentPassword }, set: { onEvent(EditProfileIntentCurrentPasswordChanged(value: $0)) }),
+                text: Binding(get: { state.currentPassword }, set: { onEvent(EditProfileIntent.CurrentPasswordChanged(value: $0)) }),
                 secure: true,
                 error: wrongCurrent ? String(localized: "Current password is wrong") : nil,
                 contentType: .password,
@@ -304,7 +304,7 @@ private struct PasswordForm: View {
             )
             OutlinedInput(
                 label: String(localized: "New password"),
-                text: Binding(get: { state.newPassword }, set: { onEvent(EditProfileIntentNewPasswordChanged(value: $0)) }),
+                text: Binding(get: { state.newPassword }, set: { onEvent(EditProfileIntent.NewPasswordChanged(value: $0)) }),
                 secure: true,
                 contentType: .newPassword,
                 fill: SimmerlyColor.surface,
@@ -312,7 +312,7 @@ private struct PasswordForm: View {
             )
             OutlinedInput(
                 label: String(localized: "Confirm new password"),
-                text: Binding(get: { state.confirmPassword }, set: { onEvent(EditProfileIntentConfirmPasswordChanged(value: $0)) }),
+                text: Binding(get: { state.confirmPassword }, set: { onEvent(EditProfileIntent.ConfirmPasswordChanged(value: $0)) }),
                 secure: true,
                 isError: confirmTyped && !state.passwordsMatch,
                 contentType: .newPassword,
@@ -325,7 +325,7 @@ private struct PasswordForm: View {
                     }
                 }
             )
-            if state.passwordError == .noResponse {
+            if state.passwordError == .NoResponse {
                 StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Your Mealie server didn’t respond. Try again."), color: SimmerlyColor.error)
             }
             HStack {
@@ -334,7 +334,7 @@ private struct PasswordForm: View {
                     title: String(localized: "Update password"),
                     busy: state.savingPassword,
                     enabled: state.canUpdatePassword,
-                    action: { onEvent(EditProfileIntentUpdatePassword.shared) }
+                    action: { onEvent(EditProfileIntent.UpdatePassword.shared) }
                 )
             }
         }
@@ -395,7 +395,7 @@ private struct PreferencesSection: View {
                     icon: "slider.horizontal.3",
                     title: String(localized: "Show advanced features"),
                     subtitle: String(localized: "Extra recipe fields like nutrition and tools"),
-                    isOn: Binding(get: { state.advanced }, set: { onEvent(EditProfileIntentAdvancedToggled(enabled: $0)) }),
+                    isOn: Binding(get: { state.advanced }, set: { onEvent(EditProfileIntent.AdvancedToggled(enabled: $0)) }),
                     enabled: state.canEdit
                 )
             }
@@ -422,7 +422,7 @@ private struct TokensSection: View {
                 ForEach(Array(state.tokens.enumerated()), id: \.element.id) { index, token in
                     if index > 0 { RowDivider() }
                     TokenRow(token: token, enabled: state.canEdit) {
-                        onEvent(EditProfileIntentDeleteTokenClicked(token: token))
+                        onEvent(EditProfileIntent.DeleteTokenClicked(token: token))
                     }
                 }
             }
@@ -433,7 +433,7 @@ private struct TokensSection: View {
                 title: String(localized: "Create token"),
                 icon: "plus",
                 enabled: state.canEdit,
-                action: { onEvent(EditProfileIntentCreateTokenClicked.shared) }
+                action: { onEvent(EditProfileIntent.CreateTokenClicked.shared) }
             )
             Footnote(text: String(localized: "A new token is shown once. Anyone with it can use your account."))
         }
@@ -500,10 +500,10 @@ private struct PermissionChip: View {
 
     var body: some View {
         let (icon, label): (String, String) = switch permission {
-        case .admin: ("shield.lefthalf.filled", String(localized: "Admin"))
-        case .invite: ("person.badge.plus", String(localized: "Invite people"))
-        case .manageHousehold: ("house", String(localized: "Manage household"))
-        case .manageGroup: ("person.3", String(localized: "Manage group"))
+        case .Admin: ("shield.lefthalf.filled", String(localized: "Admin"))
+        case .Invite: ("person.badge.plus", String(localized: "Invite people"))
+        case .ManageHousehold: ("house", String(localized: "Manage household"))
+        case .ManageGroup: ("person.3", String(localized: "Manage group"))
         default: ("square.grid.2x2", String(localized: "Organize recipes"))
         }
         HStack(spacing: 6) {
@@ -526,14 +526,16 @@ private struct TokenSheet: View {
     let onEvent: (EditProfileIntent) -> Void
 
     var body: some View {
-        let creating = (dialog as? TokenDialogNaming)?.creating == true
+        let creating = (dialog as? TokenDialog.Naming)?.creating == true
         ScrollView {
             Group {
-                switch onEnum(of: dialog) {
-                case .naming(let naming):
+                switch dialog.sealedType() {
+                case .naming(let namingBox):
+                    let naming = namingBox.value
                     NameToken(dialog: naming, onEvent: onEvent)
-                case .created(let created):
-                    RevealToken(dialog: created, onDone: { onEvent(EditProfileIntentTokenDialogDismissed.shared) })
+                case .created(let createdBox):
+                    let created = createdBox.value
+                    RevealToken(dialog: created, onDone: { onEvent(EditProfileIntent.TokenDialogDismissed.shared) })
                 }
             }
             .padding(EdgeInsets(top: 24, leading: 16, bottom: 24, trailing: 16))
@@ -544,12 +546,12 @@ private struct TokenSheet: View {
         .presentationSizing(.form)
         // While Mealie makes the token the sheet stays put, and once it's shown only Done closes
         // it: swiping away would lose the only showing.
-        .interactiveDismissDisabled(creating || dialog is TokenDialogCreated)
+        .interactiveDismissDisabled(creating || dialog is TokenDialog.Created)
     }
 }
 
 private struct NameToken: View {
-    let dialog: TokenDialogNaming
+    let dialog: TokenDialog.Naming
     let onEvent: (EditProfileIntent) -> Void
     @FocusState private var focused: Bool
 
@@ -565,23 +567,23 @@ private struct NameToken: View {
             .padding(.horizontal, 8)
             OutlinedInput(
                 label: String(localized: "Token name"),
-                text: Binding(get: { dialog.name }, set: { onEvent(EditProfileIntentTokenNameChanged(value: $0)) }),
+                text: Binding(get: { dialog.name }, set: { onEvent(EditProfileIntent.TokenNameChanged(value: $0)) }),
                 placeholder: String(localized: "Home Assistant"),
                 enabled: !dialog.creating,
                 error: dialog.failed ? String(localized: "Couldn’t create the token. Try again.") : nil,
                 help: String(localized: "Like the app or device that will use it"),
                 fill: SimmerlyColor.surfaceContainerLow,
-                onSubmit: { if canCreate { onEvent(EditProfileIntentCreateTokenConfirmed.shared) } }
+                onSubmit: { if canCreate { onEvent(EditProfileIntent.CreateTokenConfirmed.shared) } }
             )
             .focused($focused)
             HStack(spacing: 8) {
                 Spacer()
-                Button("Cancel") { onEvent(EditProfileIntentTokenDialogDismissed.shared) }
+                Button("Cancel") { onEvent(EditProfileIntent.TokenDialogDismissed.shared) }
                     .font(SimmerlyFont.labelLarge)
                     .disabled(dialog.creating)
                     .padding(.horizontal, 12)
                 Button {
-                    onEvent(EditProfileIntentCreateTokenConfirmed.shared)
+                    onEvent(EditProfileIntent.CreateTokenConfirmed.shared)
                 } label: {
                     HStack(spacing: 8) {
                         if dialog.creating { ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary) }
@@ -602,7 +604,7 @@ private struct NameToken: View {
 }
 
 private struct RevealToken: View {
-    let dialog: TokenDialogCreated
+    let dialog: TokenDialog.Created
     let onDone: () -> Void
     @State private var copied = false
 

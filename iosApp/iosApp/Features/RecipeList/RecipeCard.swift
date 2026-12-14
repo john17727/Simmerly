@@ -28,7 +28,7 @@ struct RecipeCard: View {
                         .foregroundStyle(SimmerlyColor.onSurface)
                         .multilineTextAlignment(.leading)
 
-                    RecipeLimitedMetaRow(rating: recipe.rating?.doubleValue, totalTime: recipe.totalTime)
+                    RecipeLimitedMetaRow(rating: recipe.rating, totalTime: recipe.totalTime)
 
                     TagRow(tags: recipe.tags)
                 }
@@ -97,11 +97,13 @@ struct RecipeCardSkeleton: View {
         name: "Recipe 1",
         image: "",
         tags: [],
+        categories: [],
         rating: 4.5,
         totalTime: "1 hr 20 min",
         prepTime: "20 min",
         performTime: "1 hr",
-        description: "Recip1 is delicious"
+        description: "Recip1 is delicious",
+        isFavorite: false
     )
 
 #Preview {

@@ -34,16 +34,16 @@ struct CookStepView: View {
                 StepBody(
                     step: step,
                     timers: state.timers,
-                    timerOptionsMillis: state.currentStepTimerOptionsMillis.map { $0.int64Value },
-                    selectedOptionMillis: state.selectedRangeOptionMillis?.int64Value,
+                    timerOptionsMillis: state.currentStepTimerOptionsMillis.map { $0 },
+                    selectedOptionMillis: state.selectedRangeOptionMillis,
                     onStartDetectedTimer: { duration in
-                        onEvent(CookModeIntentStartDetectedTimer(duration: duration, label: step.instruction.summary))
+                        onEvent(CookModeIntent.StartDetectedTimer(duration: duration, label: step.instruction.summary))
                     },
                     onSelectRangeOption: { millis in
-                        onEvent(CookModeIntentKt.selectRangeOptionMillis(millis: millis))
+                        onEvent(ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.selectRangeOptionMillis(millis: millis))
                     },
                     onStartSelectedRangeTimer: {
-                        onEvent(CookModeIntentStartSelectedRangeTimer(label: step.instruction.summary))
+                        onEvent(CookModeIntent.StartSelectedRangeTimer(label: step.instruction.summary))
                     }
                 )
                 .padding(16)
@@ -79,8 +79,8 @@ struct CookStepView: View {
             TimerRail(
                 timers: state.timers,
                 nowMillis: nowMillis,
-                onTimerClick: { _ in onEvent(CookModeIntentShowTimerList.shared) },
-                onAddTimerClick: { onEvent(CookModeIntentShowNewTimerSheet.shared) }
+                onTimerClick: { _ in onEvent(CookModeIntent.ShowTimerList.shared) },
+                onAddTimerClick: { onEvent(CookModeIntent.ShowNewTimerSheet.shared) }
             )
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -90,7 +90,7 @@ struct CookStepView: View {
 
     private func bottomBar(isLastStep: Bool, nextStepName: String?) -> some View {
         HStack(spacing: 12) {
-            Button(action: { onEvent(CookModeIntentPreviousStep.shared) }) {
+            Button(action: { onEvent(CookModeIntent.PreviousStep.shared) }) {
                 Image(systemName: "arrow.left")
             }
             .buttonStyle(.bordered)
@@ -98,7 +98,7 @@ struct CookStepView: View {
             .frame(width: 48)
 
             Button {
-                onEvent(CookModeIntentNextStep.shared)
+                onEvent(CookModeIntent.NextStep.shared)
             } label: {
                 HStack(spacing: 8) {
                     Text(isLastStep ? "Finish" : nextStepName.map { "Next: \($0)" } ?? "Next step")
@@ -146,7 +146,7 @@ private struct StepBody: View {
 
     private var firstDetected: ParsedDuration? { step.detectedDurations.first }
     private var alreadyStarted: Bool {
-        timers.contains { $0.origin == .detected && $0.label == step.instruction.summary }
+        timers.contains { $0.origin == .DETECTED && $0.label == step.instruction.summary }
     }
 
     var body: some View {

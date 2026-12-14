@@ -21,7 +21,7 @@ struct SignInForm: View {
         case serverAddress, username, secret
     }
 
-    private var usesCredentials: Bool { state.effectiveCredentialType == .credentials }
+    private var usesCredentials: Bool { state.effectiveCredentialType == .CREDENTIALS }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -45,12 +45,12 @@ struct SignInForm: View {
     // MARK: Server
 
     private var isUnreachable: Bool {
-        if case .unreachable = onEnum(of: state.server) { return true }
+        if case .unreachable = state.server.sealedType() { return true }
         return false
     }
 
     private var isChecking: Bool {
-        if case .checking = onEnum(of: state.server) { return true }
+        if case .checking = state.server.sealedType() { return true }
         return false
     }
 
@@ -71,7 +71,7 @@ struct SignInForm: View {
                     .submitLabel(state.serverInfo == nil ? .go : .next)
                     .onSubmit {
                         if state.serverInfo == nil {
-                            send(WelcomeIntentOnContinueClicked.shared)
+                            send(WelcomeIntent.OnContinueClicked.shared)
                         } else if state.showCredentialForm {
                             focusedField = usesCredentials ? .username : .secret
                         }
@@ -91,7 +91,7 @@ struct SignInForm: View {
 
     @ViewBuilder
     private var serverStatus: some View {
-        switch onEnum(of: state.server) {
+        switch state.server.sealedType() {
         case .unchecked:
             Text("Your Mealie address, like recipes.example.com")
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -101,7 +101,8 @@ struct SignInForm: View {
         case .unreachable:
             Label("Can't reach Mealie at this address", systemImage: "exclamationmark.circle.fill")
                 .foregroundStyle(SimmerlyColor.error)
-        case .found(let found):
+        case .found(let foundBox):
+            let found = foundBox.value
             Label("Mealie \(found.info.version) found", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(SignInColor.sage)
         }
@@ -109,7 +110,7 @@ struct SignInForm: View {
 
     private var continueButton: some View {
         Button {
-            send(WelcomeIntentOnContinueClicked.shared)
+            send(WelcomeIntent.OnContinueClicked.shared)
         } label: {
             Text(isChecking ? "Checking…" : "Continue")
         }
@@ -122,7 +123,7 @@ struct SignInForm: View {
     private func ssoSection(provider: String) -> some View {
         VStack(spacing: 12) {
             Button {
-                send(WelcomeIntentOnSsoClicked.shared)
+                send(WelcomeIntent.OnSsoClicked.shared)
             } label: {
                 HStack(spacing: 8) {
                     if state.isSigningIn {
@@ -157,7 +158,7 @@ struct SignInForm: View {
                     .accessibilityHidden(true)
 
                     Button {
-                        send(WelcomeIntentOnToggleOtherWays.shared)
+                        send(WelcomeIntent.OnToggleOtherWays.shared)
                     } label: {
                         HStack(spacing: 4) {
                             Text(state.passwordLoginAllowed ? "Use a password or API token" : "Use an API token instead")
@@ -192,8 +193,8 @@ struct SignInForm: View {
         VStack(spacing: 20) {
             if state.passwordLoginAllowed {
                 HStack(spacing: 2) {
-                    segment(.credentials, title: "Credentials", systemImage: "person.fill")
-                    segment(.apiToken, title: "API Token", systemImage: "key.fill")
+                    segment(.CREDENTIALS, title: "Credentials", systemImage: "person.fill")
+                    segment(.API_TOKEN, title: "API Token", systemImage: "key.fill")
                 }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Sign in with")
@@ -219,7 +220,7 @@ struct SignInForm: View {
             .disabled(state.isLoading)
 
             Button {
-                send(WelcomeIntentOnLoginClicked.shared)
+                send(WelcomeIntent.OnLoginClicked.shared)
             } label: {
                 if state.isLoading {
                     ProgressView().tint(SimmerlyColor.onPrimary)
@@ -236,11 +237,11 @@ struct SignInForm: View {
 
     private func segment(_ type: CredentialType, title: LocalizedStringKey, systemImage: String) -> some View {
         let selected = state.effectiveCredentialType == type
-        let leading = type == .credentials
+        let leading = type == .CREDENTIALS
         let outer: CGFloat = 20
         let inner: CGFloat = selected ? 20 : 8
         return Button {
-            send(WelcomeIntentOnCredentialTypeChanged(credentialType: type))
+            send(WelcomeIntent.OnCredentialTypeChanged(credentialType: type))
         } label: {
             Label(title, systemImage: systemImage)
                 .font(SimmerlyFont.titleSmall)
@@ -291,7 +292,7 @@ struct SignInForm: View {
             .textInputAutocapitalization(.never)
             .focused($focusedField, equals: .secret)
             .submitLabel(.go)
-            .onSubmit { send(WelcomeIntentOnLoginClicked.shared) }
+            .onSubmit { send(WelcomeIntent.OnLoginClicked.shared) }
         } trailing: {
             Button {
                 secretVisible.toggle()

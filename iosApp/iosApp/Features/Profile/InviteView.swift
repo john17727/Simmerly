@@ -67,7 +67,7 @@ private struct SetupStep: View {
         if let latest = state.latestOpenInvite {
             VStack(alignment: .leading, spacing: 6) {
                 OpenInvitesRow(count: state.openInvites.count, latest: latest) {
-                    onEvent(InviteIntentOpenExistingClicked.shared)
+                    onEvent(InviteIntent.OpenExistingClicked.shared)
                 }
                 Text("Open invites can't be cancelled. Each one stops working once all its uses are taken.")
                     .font(SimmerlyFont.bodySmall)
@@ -81,7 +81,7 @@ private struct SetupStep: View {
                 icon: "link.badge.plus",
                 busy: state.creating,
                 enabled: !state.creating,
-                action: { onEvent(InviteIntentCreateClicked.shared) }
+                action: { onEvent(InviteIntent.CreateClicked.shared) }
             )
             if state.createFailed {
                 StatusLine(
@@ -107,7 +107,7 @@ private struct HouseholdRow: View {
                         if household.name != state.selectedHouseholdName { AppHaptics.tick() }
                         // The user's own household is sent as "none", which Mealie reads as theirs.
                         let own = household.name == state.ownHouseholdName
-                        onEvent(InviteIntentHouseholdSelected(id: own ? nil : household.id))
+                        onEvent(InviteIntent.HouseholdSelected(id: own ? nil : household.id))
                     } label: {
                         if household.name == state.selectedHouseholdName {
                             Label(householdLabel(household.name), systemImage: "checkmark")
@@ -178,11 +178,11 @@ private struct UsesRow: View {
                 labelMinWidth: 60,
                 onDecrease: {
                     AppHaptics.tick()
-                    onEvent(InviteIntentDecreaseUses.shared)
+                    onEvent(InviteIntent.DecreaseUses.shared)
                 },
                 onIncrease: {
                     AppHaptics.tick()
-                    onEvent(InviteIntentIncreaseUses.shared)
+                    onEvent(InviteIntent.IncreaseUses.shared)
                 }
             )
         }
@@ -320,7 +320,7 @@ private struct EmailSection: View {
     let onEvent: (InviteIntent) -> Void
 
     var body: some View {
-        let failed = state.emailStatus is EmailStatusFailed
+        let failed = state.emailStatus is EmailStatus.Failed
         VStack(alignment: .leading, spacing: 8) {
             Text("Or send it by email")
                 .font(SimmerlyFont.titleSmall)
@@ -328,7 +328,7 @@ private struct EmailSection: View {
             HStack(alignment: .top, spacing: 8) {
                 OutlinedInput(
                     label: String(localized: "Email"),
-                    text: Binding(get: { state.email }, set: { onEvent(InviteIntentEmailChanged(value: $0)) }),
+                    text: Binding(get: { state.email }, set: { onEvent(InviteIntent.EmailChanged(value: $0)) }),
                     placeholder: String(localized: "name@example.com"),
                     enabled: !state.sending,
                     isError: failed,
@@ -336,23 +336,25 @@ private struct EmailSection: View {
                     keyboard: .emailAddress,
                     autocapitalize: false,
                     fill: SimmerlyColor.surface,
-                    onSubmit: { if state.canSendEmail { onEvent(InviteIntentSendEmailClicked.shared) } }
+                    onSubmit: { if state.canSendEmail { onEvent(InviteIntent.SendEmailClicked.shared) } }
                 )
                 OutlinedActionButton(
                     title: String(localized: "Send"),
                     busy: state.sending,
                     enabled: state.canSendEmail,
-                    action: { onEvent(InviteIntentSendEmailClicked.shared) }
+                    action: { onEvent(InviteIntent.SendEmailClicked.shared) }
                 )
                 .frame(minHeight: 56)
                 .padding(.top, 8)
             }
             if let status = state.emailStatus {
-                switch onEnum(of: status) {
-                case .sent(let sent):
+                switch status.sealedType() {
+                case .sent(let sentBox):
+                    let sent = sentBox.value
                     StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Invite sent to \(sent.to)"), color: SimmerlyColor.tertiary)
                         .padding(.horizontal, 4)
-                case .failed(let failure):
+                case .failed(let failureBox):
+                    let failure = failureBox.value
                     let reason = failure.reason?.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
                     StatusLine(
                         icon: "exclamationmark.circle.fill",

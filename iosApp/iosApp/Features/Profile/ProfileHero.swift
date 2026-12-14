@@ -3,7 +3,7 @@ import Shared
 
 extension ProfileState {
     /// The account to put in the hero; none while the first load runs or after it fails.
-    var heroAccount: ProfileAccount? { status == .error ? nil : account }
+    var heroAccount: ProfileAccount? { status == .Error ? nil : account }
 }
 
 /// The pale step of the primary container: the middle of the hero gradient and the collapsed bar.
@@ -150,7 +150,7 @@ private struct HouseholdChip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: ProfileSection.household.icon).font(.system(size: 12))
+            Image(systemName: ProfileSection.Household.icon).font(.system(size: 12))
             Text(name).font(SimmerlyFont.labelMedium).lineLimit(1)
         }
         .padding(.horizontal, 8)

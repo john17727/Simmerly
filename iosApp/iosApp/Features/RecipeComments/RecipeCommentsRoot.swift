@@ -37,9 +37,9 @@ struct RecipeCommentsRoot: View {
             state: model.state,
             commentText: Binding(
                 get: { model.state.commentText },
-                set: { model.send(RecipeCommentsIntentOnCommentTextChanged(text: $0)) }
+                set: { model.send(RecipeCommentsIntent.OnCommentTextChanged(text: $0)) }
             ),
-            onSend: { model.send(RecipeCommentsIntentOnSendCommentClicked.shared) }
+            onSend: { model.send(RecipeCommentsIntent.OnSendCommentClicked.shared) }
         )
         .task { await model.activate() }
     }

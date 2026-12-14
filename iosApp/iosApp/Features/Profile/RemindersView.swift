@@ -4,14 +4,14 @@ import Shared
 /// What the Reminders screen can change, so the view can be shown with any state.
 struct RemindersActions {
     var setMealEnabled: (Bool) -> Void = { _ in }
-    var setMealTime: (Kotlinx_datetimeLocalTime) -> Void = { _ in }
+    var setMealTime: (LocalTime) -> Void = { _ in }
     var selectMeal: (MealType) -> Void = { _ in }
     var setNudge: (Bool) -> Void = { _ in }
     var setCookEnabled: (Bool) -> Void = { _ in }
-    var setReadyBy: (Kotlinx_datetimeLocalTime) -> Void = { _ in }
+    var setReadyBy: (LocalTime) -> Void = { _ in }
     var setPlanEnabled: (Bool) -> Void = { _ in }
-    var selectPlanDay: (Kotlinx_datetimeDayOfWeek) -> Void = { _ in }
-    var setPlanTime: (Kotlinx_datetimeLocalTime) -> Void = { _ in }
+    var selectPlanDay: (DayOfWeek) -> Void = { _ in }
+    var setPlanTime: (LocalTime) -> Void = { _ in }
     var fixNotifications: () -> Void = {}
 }
 
@@ -127,7 +127,7 @@ struct RemindersView: View {
         guard let tonight = state.cookTonight else {
             return String(localized: "Recipes without a total time don’t get this reminder.")
         }
-        let takes = ReminderPlannerKt.formatMinutes(minutes: tonight.minutes)
+        let takes = ExportedKotlinPackages.dev.juanrincon.simmerly.reminders.domain.formatMinutes(minutes: tonight.minutes)
         return String(localized: "Tonight that’s a nudge at \(clock(tonight.at)). \(tonight.recipeName) takes \(takes). Recipes without a total time don’t get this reminder.")
     }
 }
@@ -139,7 +139,7 @@ private struct BlockedBanner: View {
     let onFix: () -> Void
 
     var body: some View {
-        let notAsked = status == .notAsked
+        let notAsked = status == .NotAsked
         VStack(alignment: .trailing, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 IconCircle(icon: "bell.slash", on: true)
@@ -235,9 +235,9 @@ private struct NotificationPreview: View {
 
     private func sampleCopy(_ meal: MealType) -> (title: String, body: String) {
         switch meal {
-        case .breakfast:
+        case .Breakfast:
             (String(localized: "This morning: Lemon ricotta pancakes"), String(localized: "Ready in 25 min. Serves 4."))
-        case .lunch:
+        case .Lunch:
             (String(localized: "Lunch today: Homemade Pizza"), String(localized: "Dough needs 1 h to rise. Serves 2."))
         default:
             (String(localized: "Tonight: Sheet Pan Chicken and Roasted Carrots +1 more"),
@@ -310,8 +310,8 @@ private struct IconCircle: View {
 /// A label with the system's compact time picker, which opens a wheel over the screen.
 private struct TimeRow: View {
     let label: String
-    let time: Kotlinx_datetimeLocalTime
-    let onPick: (Kotlinx_datetimeLocalTime) -> Void
+    let time: LocalTime
+    let onPick: (LocalTime) -> Void
 
     var body: some View {
         HStack(spacing: 8) {
@@ -347,7 +347,7 @@ private struct MealChips: View {
     }
 
     private var chips: some View {
-        ForEach([MealType.breakfast, .lunch, .dinner], id: \.self) { meal in
+        ForEach([MealType.Breakfast, .Lunch, .Dinner], id: \.self) { meal in
             FilterChipButton(title: mealLabel(meal), isSelected: meal == selected) {
                 if meal != selected { AppHaptics.tick() }
                 onSelect(meal)
@@ -357,8 +357,8 @@ private struct MealChips: View {
 
     private func mealLabel(_ meal: MealType) -> String {
         switch meal {
-        case .breakfast: String(localized: "Breakfast")
-        case .lunch: String(localized: "Lunch")
+        case .Breakfast: String(localized: "Breakfast")
+        case .Lunch: String(localized: "Lunch")
         default: String(localized: "Dinner")
         }
     }
@@ -393,9 +393,9 @@ private struct NudgeRow: View {
 
 /// Seven day circles, starting on the household's first day of the week.
 private struct WeekdayRow: View {
-    let firstDay: Kotlinx_datetimeDayOfWeek
-    let selected: Kotlinx_datetimeDayOfWeek
-    let onSelect: (Kotlinx_datetimeDayOfWeek) -> Void
+    let firstDay: DayOfWeek
+    let selected: DayOfWeek
+    let onSelect: (DayOfWeek) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
@@ -435,18 +435,18 @@ private struct Caption: View {
 
 private func mealTitle(_ meal: MealType) -> String {
     switch meal {
-    case .breakfast: String(localized: "What’s for breakfast")
-    case .lunch: String(localized: "What’s for lunch")
+    case .Breakfast: String(localized: "What’s for breakfast")
+    case .Lunch: String(localized: "What’s for lunch")
     default: String(localized: "What’s for dinner")
     }
 }
 
 /// Today at [time] on the device's calendar, for the pickers and the device's own time format.
-private func date(of time: Kotlinx_datetimeLocalTime) -> Date {
+private func date(of time: LocalTime) -> Date {
     Calendar.current.date(bySettingHour: Int(time.hour), minute: Int(time.minute), second: 0, of: Date()) ?? Date()
 }
 
 /// "4:00 PM" or "16:00", as the device is set.
-private func clock(_ time: Kotlinx_datetimeLocalTime) -> String {
+private func clock(_ time: LocalTime) -> String {
     date(of: time).formatted(date: .omitted, time: .shortened)
 }

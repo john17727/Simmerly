@@ -4,7 +4,7 @@ import SwiftUI
 /// Port of CategoriesAndTagsSheet.kt. Chips are display-only for now, as on Android: filtering
 /// the recipe list by one is not designed yet.
 struct CategoriesAndTagsSheet: View {
-    let categories: [Shared.Category]
+    let categories: [Category]
     let tags: [Tag]
     @Environment(\.dismiss) private var dismiss
 

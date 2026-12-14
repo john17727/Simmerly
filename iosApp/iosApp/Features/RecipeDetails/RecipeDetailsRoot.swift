@@ -32,12 +32,14 @@ final class RecipeDetailsModel {
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
                 guard let self else { return }
-                switch onEnum(of: effect) {
-                case .showMessage(let message):
+                switch effect.sealedType() {
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     snackbar = SnackbarMessage(text: message.message.localized)
                 case .recipeDeleted:
                     onDeleted()
-                case .itemsAdded(let added):
+                case .itemsAdded(let addedBox):
+                    let added = addedBox.value
                     let listId = added.listId
                     snackbar = SnackbarMessage(
                         text: added.message.localized,
@@ -54,7 +56,7 @@ final class RecipeDetailsModel {
     }
 
     func refresh() async {
-        // SKIE bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
+        // Swift export bridges a Kotlin suspend function as throwing; a failed refresh is reported by the
         // view model itself, so there is nothing more to do here.
         try? await vm.refreshAndAwait()
     }
@@ -91,16 +93,16 @@ struct RecipeDetailsRoot: View {
     var body: some View {
         RecipeDetailsView(
             state: model.state,
-            onAddServing: { model.send(RecipeDetailsIntentAddServing.shared) },
-            onRemoveServing: { model.send(RecipeDetailsIntentRemoveServing.shared) },
-            onShowSettings: { model.send(RecipeDetailsIntentShowSettings.shared) },
-            onAddToList: { model.send(RecipeDetailsIntentOpenAddToList.shared) },
+            onAddServing: { model.send(RecipeDetailsIntent.AddServing.shared) },
+            onRemoveServing: { model.send(RecipeDetailsIntent.RemoveServing.shared) },
+            onShowSettings: { model.send(RecipeDetailsIntent.ShowSettings.shared) },
+            onAddToList: { model.send(RecipeDetailsIntent.OpenAddToList.shared) },
             onAddToMealPlan: { showMealPlan = true },
-            onDelete: { model.send(RecipeDetailsIntentRequestDelete.shared) },
+            onDelete: { model.send(RecipeDetailsIntent.RequestDelete.shared) },
             onNavigateToComments: { onNavigateToComments(model.state.recipe.id) },
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
-            onToggleFavorite: { model.send(RecipeDetailsIntentToggleFavorite.shared) },
-            onSetRating: { model.send(RecipeDetailsIntentSetRating(rating: $0.map { KotlinDouble(value: $0) })) },
+            onToggleFavorite: { model.send(RecipeDetailsIntent.ToggleFavorite.shared) },
+            onSetRating: { model.send(RecipeDetailsIntent.SetRating(rating: $0.map { $0 })) },
             onRefresh: { await model.refresh() }
         )
         .snackbar($model.snackbar)
@@ -109,13 +111,13 @@ struct RecipeDetailsRoot: View {
             isPresented: Binding(
                 get: { model.state.showDeleteConfirm },
                 set: { isPresented in
-                    if !isPresented { model.send(RecipeDetailsIntentDismissDelete.shared) }
+                    if !isPresented { model.send(RecipeDetailsIntent.DismissDelete.shared) }
                 }
             ),
             titleVisibility: .visible
         ) {
             Button("Delete recipe", role: .destructive) {
-                model.send(RecipeDetailsIntentConfirmDelete.shared)
+                model.send(RecipeDetailsIntent.ConfirmDelete.shared)
             }
         } message: {
             Text("The recipe will be removed for everyone in your household. This can't be undone.")
@@ -125,7 +127,7 @@ struct RecipeDetailsRoot: View {
         .sheet(isPresented: $showMealPlan) {
             MealPlanAddRoot(
                 args: MealPlanIos.shared.addArgs(
-                    epochDay: Int32(PlanDay.localToday()), type: .dinner,
+                    epochDay: Int32(PlanDay.localToday()), type: .Dinner,
                     entryId: nil, recipeId: model.state.recipe.id
                 ),
                 onClose: { showMealPlan = false },
@@ -145,13 +147,13 @@ struct RecipeDetailsRoot: View {
             isPresented: Binding(
                 get: { model.state.showSettings },
                 set: { isPresented in
-                    if !isPresented { model.send(RecipeDetailsIntentDismissSettings.shared) }
+                    if !isPresented { model.send(RecipeDetailsIntent.DismissSettings.shared) }
                 }
             )
         ) {
             RecipeSettingsSheet(
                 settings: model.state.recipe.settings,
-                onSettingChanged: { model.send(RecipeDetailsIntentUpdateSettings(settings: $0)) }
+                onSettingChanged: { model.send(RecipeDetailsIntent.UpdateSettings(settings: $0)) }
             )
             .presentationDetents([.medium])
         }
@@ -159,7 +161,7 @@ struct RecipeDetailsRoot: View {
             isPresented: Binding(
                 get: { model.state.addToList != nil },
                 set: { isPresented in
-                    if !isPresented { model.send(RecipeDetailsIntentDismissAddToList.shared) }
+                    if !isPresented { model.send(RecipeDetailsIntent.DismissAddToList.shared) }
                 }
             )
         ) {

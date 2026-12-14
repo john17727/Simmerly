@@ -31,8 +31,8 @@ struct MealPlanView: View {
                     selected: selected,
                     today: today,
                     plannedDays: Set(state.plannedDays.map { PlanDay.epochDay($0) }),
-                    onSelect: { onEvent(MealPlanIntentSelectDate(date: PlanDay.kotlin($0))) },
-                    onStepWeek: { onEvent(MealPlanIntentStepWeeks(weeks: Int32($0))) }
+                    onSelect: { onEvent(MealPlanIntent.SelectDate(date: PlanDay.kotlin($0))) },
+                    onStepWeek: { onEvent(MealPlanIntent.StepWeeks(weeks: Int32($0))) }
                 )
                 if state.isLoading || state.isRefreshing {
                     ProgressView().progressViewStyle(.linear).tint(SimmerlyColor.primary)
@@ -59,19 +59,19 @@ struct MealPlanView: View {
                 .font(SimmerlyFont.titleMedium)
                 .foregroundStyle(SimmerlyColor.onSurface)
             Spacer()
-            Button("Today") { onEvent(MealPlanIntentGoToToday.shared) }
+            Button("Today") { onEvent(MealPlanIntent.GoToToday.shared) }
                 .buttonStyle(.bordered)
                 .controlSize(.regular)
                 .tint(SimmerlyColor.primary)
             HStack(spacing: 0) {
                 Button("Previous week", systemImage: "chevron.left") {
-                    onEvent(MealPlanIntentStepWeeks(weeks: -1))
+                    onEvent(MealPlanIntent.StepWeeks(weeks: -1))
                 }
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 Button("Next week", systemImage: "chevron.right") {
-                    onEvent(MealPlanIntentStepWeeks(weeks: 1))
+                    onEvent(MealPlanIntent.StepWeeks(weeks: 1))
                 }
                 .labelStyle(.iconOnly)
                 .frame(width: 44, height: 44)
@@ -93,7 +93,7 @@ struct MealPlanView: View {
             } description: {
                 Text("Your Mealie server didn't respond. Check that it's running and reachable, then try again.")
             } actions: {
-                Button("Try again", systemImage: "arrow.clockwise") { onEvent(MealPlanIntentRefresh.shared) }
+                Button("Try again", systemImage: "arrow.clockwise") { onEvent(MealPlanIntent.Refresh.shared) }
                     .buttonStyle(.borderedProminent)
                     .tint(SimmerlyColor.primary)
             }
@@ -111,7 +111,7 @@ struct MealPlanView: View {
                         }
                         if state.canEdit {
                             Button {
-                                onAdd(selected, .side)
+                                onAdd(selected, .Side)
                             } label: {
                                 Label("Side, snack, drink or dessert", systemImage: "plus")
                                     .frame(maxWidth: .infinity)
@@ -144,7 +144,7 @@ struct MealPlanView: View {
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             }
             Spacer(minLength: 0)
-            Button("Retry") { onEvent(MealPlanIntentRefresh.shared) }
+            Button("Retry") { onEvent(MealPlanIntent.Refresh.shared) }
                 .font(SimmerlyFont.labelLarge)
         }
         .padding(12)
@@ -161,12 +161,12 @@ struct MealPlanView: View {
                 : "Reconnect to plan meals.")
         } actions: {
             if state.canEdit {
-                Button("Plan a meal", systemImage: "plus") { onAdd(selected, .dinner) }
+                Button("Plan a meal", systemImage: "plus") { onAdd(selected, .Dinner) }
                     .buttonStyle(.borderedProminent)
                     .tint(SimmerlyColor.primary)
             }
             if !weekDays.contains(today) {
-                Button("Back to this week") { onEvent(MealPlanIntentGoToToday.shared) }
+                Button("Back to this week") { onEvent(MealPlanIntent.GoToToday.shared) }
             }
         }
         .padding(.top, 24)
@@ -187,7 +187,7 @@ struct MealPlanView: View {
                 Spacer()
                 if state.canEdit && !state.weekRecipeEntries.isEmpty {
                     Button("Add this week's recipes to a shopping list", systemImage: "cart.badge.plus") {
-                        onCart(selected, .week, nil)
+                        onCart(selected, .Week, nil)
                     }
                     .labelStyle(.iconOnly)
                 }
@@ -201,7 +201,7 @@ struct MealPlanView: View {
                     cookLabel: isToday ? String(localized: "Cook today") : String(localized: "Cook \(PlanDay.weekdayName(selected))"),
                     onEvent: onEvent,
                     onEdit: { onEdit(entry) },
-                    onCart: { onCart(selected, .day, Int(entry.id)) },
+                    onCart: { onCart(selected, .Day, Int(entry.id)) },
                     onOpenRecipe: onOpenRecipe
                 )
             }
@@ -227,7 +227,7 @@ struct MealPlanView: View {
             Spacer()
             if state.canEdit && !state.dayRecipeEntries.isEmpty {
                 Button("Add this day's recipes to a shopping list", systemImage: "cart.badge.plus") {
-                    onCart(selected, .day, nil)
+                    onCart(selected, .Day, nil)
                 }
                 .labelStyle(.iconOnly)
             }
@@ -258,7 +258,7 @@ struct MealPlanView: View {
                     cookLabel: nil,
                     onEvent: onEvent,
                     onEdit: { onEdit(entry) },
-                    onCart: { onCart(selected, .day, Int(entry.id)) },
+                    onCart: { onCart(selected, .Day, Int(entry.id)) },
                     onOpenRecipe: onOpenRecipe
                 )
             }
@@ -295,7 +295,7 @@ private struct EntryCard: View {
     let onCart: () -> Void
     let onOpenRecipe: (String) -> Void
 
-    private var servings: Double? { entry.servings?.doubleValue }
+    private var servings: Double? { entry.servings }
     private var name: String { entry.recipe?.name ?? entry.title }
 
     var body: some View {
@@ -338,7 +338,7 @@ private struct EntryCard: View {
         HStack(spacing: 8) {
             if canEdit, let cookLabel {
                 Button {
-                    onEvent(MealPlanIntentCookOnSelectedDay(entryId: entry.id))
+                    onEvent(MealPlanIntent.CookOnSelectedDay(entryId: entry.id))
                 } label: {
                     Label(cookLabel, systemImage: "frying.pan")
                         .font(SimmerlyFont.labelLarge)
@@ -419,7 +419,7 @@ private struct EntryCard: View {
             }
             Divider()
             Button("Remove from meal plan", systemImage: "calendar.badge.minus", role: .destructive) {
-                onEvent(MealPlanIntentRemove(entryId: entry.id))
+                onEvent(MealPlanIntent.Remove(entryId: entry.id))
             }
         } label: {
             Image(systemName: "ellipsis")
@@ -435,7 +435,7 @@ private struct EntryCard: View {
     private func stepper(_ servings: Double) -> some View {
         HStack(spacing: 2) {
             stepButton("minus", label: "Fewer servings", enabled: servings > 1) {
-                onEvent(MealPlanIntentChangeServings(entryId: entry.id, delta: -1))
+                onEvent(MealPlanIntent.ChangeServings(entryId: entry.id, delta: -1))
             }
             Text(servingsLabel(servings))
                 .font(SimmerlyFont.labelLarge)
@@ -446,7 +446,7 @@ private struct EntryCard: View {
                 .accessibilityLabel("Servings for \(name)")
                 .accessibilityValue(servingsLabel(servings))
             stepButton("plus", label: "More servings", enabled: true) {
-                onEvent(MealPlanIntentChangeServings(entryId: entry.id, delta: 1))
+                onEvent(MealPlanIntent.ChangeServings(entryId: entry.id, delta: 1))
             }
         }
         .padding(2)

@@ -26,10 +26,12 @@ final class MealPlanAddModel {
             sideEffects: vm.sideEffectFlow,
             onSideEffect: { [weak self] effect in
                 guard let self else { return }
-                switch onEnum(of: effect) {
-                case .showMessage(let message):
+                switch effect.sealedType() {
+                case .showMessage(let messageBox):
+                    let message = messageBox.value
                     snackbar = SnackbarMessage(text: message.message.localized)
-                case .saved(let saved):
+                case .saved(let savedBox):
+                    let saved = savedBox.value
                     onSaved(saved.entry, saved.wasEdit)
                 }
             }

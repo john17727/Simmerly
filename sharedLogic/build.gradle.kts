@@ -1,8 +1,6 @@
-import co.touchlab.skie.configuration.DefaultArgumentInterop
-import co.touchlab.skie.configuration.FlowInterop
-import co.touchlab.skie.configuration.SealedInterop
-import co.touchlab.skie.configuration.SuspendInterop
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
+import org.jetbrains.kotlin.gradle.plugin.mpp.export.SwiftExportVisibility
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -10,7 +8,6 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.skie)
 }
 
 kotlin {
@@ -31,15 +28,29 @@ kotlin {
         }
     }
 
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "Shared"
-            isStatic = true
-            export(libs.androidx.lifecycle.viewmodel)
-            export(libs.orbit.core)
+    iosArm64()
+    iosSimulatorArm64()
+
+    export {
+        @OptIn(ExperimentalSwiftExportDsl::class)
+        swift {
+            moduleName = "Shared"
+            rootPackage = "dev.juanrincon.simmerly"
+            xcodeIntegration {
+                // Library types stay behind sharedLogic's own API. Exporting them in full
+                // breaks the beta translator (Arrow's `operator fun of`, Paging's `import builtin`).
+                listOf(
+                    libs.arrow.core, libs.arrow.fx.coroutines,
+                    libs.ktor.client.core, libs.ktor.client.content.negotiation,
+                    libs.ktor.client.auth, libs.ktor.client.logging,
+                    libs.ktor.serialization.kotlinx.json,
+                    libs.koin.core, libs.koin.core.viewmodel,
+                    libs.androidx.datastore, libs.androidx.datastore.preferences,
+                    libs.androidx.room.runtime, libs.androidx.sqlite.bundled,
+                    libs.androidx.paging.common,
+                    libs.orbit.core, libs.orbit.viewmodel,
+                ).forEach { configure(it) { visibility = SwiftExportVisibility.HIDDEN } }
+            }
         }
     }
 
@@ -129,16 +140,6 @@ kotlin {
     }
 }
 
-skie {
-    features {
-        group {
-            SuspendInterop.Enabled(true)
-            FlowInterop.Enabled(true)
-            SealedInterop.Enabled(true)
-            DefaultArgumentInterop.Enabled(true)
-        }
-    }
-}
 
 dependencies {
     add("kspAndroid", libs.androidx.room.compiler)
