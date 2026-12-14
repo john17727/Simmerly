@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.profile.presentation
 
 import androidx.compose.runtime.Composable
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -39,3 +40,6 @@ fun formatShortDate(instant: Instant): String {
     val month = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
     return "$month ${date.day}, ${date.year}"
 }
+
+/** "Monday". */
+internal fun DayOfWeek.fullName(): String = name.lowercase().replaceFirstChar { it.uppercase() }

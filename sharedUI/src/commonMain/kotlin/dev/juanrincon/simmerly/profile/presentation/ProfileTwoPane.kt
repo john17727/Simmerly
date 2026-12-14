@@ -310,6 +310,9 @@ private fun SubPane(
         ProfileRow.Reminders -> {
             RemindersContent()
         }
+        ProfileRow.HouseholdSettings -> {
+            HouseholdSettingsContent(snackbar = snackbar)
+        }
         else -> {
             ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))
         }

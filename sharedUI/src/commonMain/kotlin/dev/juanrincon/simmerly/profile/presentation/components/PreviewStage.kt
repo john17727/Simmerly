@@ -80,7 +80,7 @@ fun PreviewStage(
 }
 
 /** A CSS `linear-gradient(<angle>deg, from 0%, to <endStop>)`: 0° points up, angles turn clockwise. */
-private fun cssLinearGradient(angleDegrees: Float, from: Color, to: Color, endStop: Float) =
+internal fun cssLinearGradient(angleDegrees: Float, from: Color, to: Color, endStop: Float) =
     object : ShaderBrush() {
         override fun createShader(size: Size): Shader {
             val rad = angleDegrees * PI / 180.0

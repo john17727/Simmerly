@@ -626,7 +626,6 @@ private fun MealType.sample() = when (this) {
     else -> Res.string.reminders_sample_dinner_title to Res.string.reminders_sample_dinner_body
 }
 
-private fun DayOfWeek.fullName(): String = name.lowercase().replaceFirstChar { it.uppercase() }
 
 private fun DayOfWeek.plural(): String = fullName() + "s"
 
