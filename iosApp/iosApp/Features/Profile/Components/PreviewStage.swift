@@ -42,7 +42,7 @@ struct PreviewStage<Content: View>: View {
 
 /// A CSS `linear-gradient(<angle>deg, from 0%, to <endStop>)`: 0° points up, angles turn
 /// clockwise, and the gradient line is sized so its ends touch the box's far corners.
-private struct CSSLinearGradient: View {
+struct CSSLinearGradient: View {
     let angle: Double
     let from: Color
     let to: Color
