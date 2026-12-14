@@ -62,7 +62,7 @@ struct ProfileView: View {
                             SectionHeader(section: entry.section, state: state)
                             SectionBody(
                                 section: entry.section,
-                                rows: entry.rows,
+                                rows: entry.rowList,
                                 state: state,
                                 onIntent: onIntent,
                                 onWhatsNew: onWhatsNew

@@ -37,7 +37,7 @@ struct EditProfileView: View {
                 if !state.isManagedElsewhere { PasswordSection(state: state, onEvent: onEvent) }
                 PreferencesSection(state: state, onEvent: onEvent)
                 TokensSection(state: state, onEvent: onEvent)
-                if !state.permissions.isEmpty { PermissionsSection(permissions: state.permissions) }
+                if !state.permissionList.isEmpty { PermissionsSection(permissions: state.permissionList) }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)

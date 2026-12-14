@@ -114,7 +114,7 @@ private struct ProfileSplitView: View {
                             SectionHeader(section: current.section, state: state, prominent: true)
                             SectionBody(
                                 section: current.section,
-                                rows: current.rows,
+                                rows: current.rowList,
                                 state: state,
                                 onIntent: model.send,
                                 onWhatsNew: { if let url = model.whatsNewURL { openURL(url) } }

@@ -111,7 +111,7 @@ struct TimelineView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach([TimelineEventType.Comment, .Info, .System], id: \.self) { type in
-                    let selected = state.visibleTypes.contains(type)
+                    let selected = state.visibleTypeSet.contains(type)
                     Button {
                         AppHaptics.toggle(!selected)
                         onEvent(TimelineIntent.ToggleType(type: type))

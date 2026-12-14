@@ -212,9 +212,9 @@ struct RecipeDetailsView: View {
 
     @ViewBuilder
     private func tabBar(_ proxy: ScrollViewProxy) -> some View {
-        if !state.mobileTabs.isEmpty {
+        if !state.mobileTabList.isEmpty {
             RecipeSectionTabBar(
-                tabs: state.mobileTabs,
+                tabs: state.mobileTabList,
                 selection: selectedTab,
                 onSelect: { select($0, using: proxy) }
             )
@@ -294,7 +294,7 @@ struct RecipeDetailsView: View {
     /// block in RecipeDetailsCompact.kt: the last section scrolled past the bar wins, the last
     /// tab wins once the content bottoms out, and Overview is the fallback.
     private var selectedTab: RecipeTab {
-        let tabs = state.mobileTabs
+        let tabs = state.mobileTabList
         guard let firstTab = tabs.first else { return .Overview }
         if let pendingTab, tabs.contains(pendingTab) { return pendingTab }
         if isAtBottom, let lastTab = tabs.last { return lastTab }
@@ -317,7 +317,7 @@ struct RecipeDetailsView: View {
     private func select(_ tab: RecipeTab, using proxy: ScrollViewProxy) {
         pendingTab = tab
         withAnimation(.easeInOut(duration: 0.35)) {
-            if tab == state.mobileTabs.first {
+            if tab == state.mobileTabList.first {
                 scrollPosition.scrollTo(edge: .top)
             } else if let top = sectionOffsets[tab] {
                 let offset = contentOffsetY + top - RecipeSectionTabBar.height
