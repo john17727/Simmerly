@@ -109,6 +109,7 @@ import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.profile.domain.ApiToken
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileAvatar
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
+import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
@@ -207,14 +208,14 @@ internal fun EditProfileBody(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(28.dp), modifier = modifier.fillMaxWidth()) {
         if (state.isOffline) {
-            Notice(
+            SettingsNotice(
                 icon = Icons.Rounded.CloudOff,
                 title = stringResource(Res.string.edit_profile_offline_title),
                 body = stringResource(Res.string.edit_profile_offline_body),
             )
         }
         when (state.detailsError) {
-            DetailsError.NoResponse, DetailsError.Rejected -> Notice(
+            DetailsError.NoResponse, DetailsError.Rejected -> SettingsNotice(
                 icon = Icons.Rounded.Error,
                 title = stringResource(Res.string.edit_profile_save_failed_title),
                 body = stringResource(
@@ -341,7 +342,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionTitle(stringResource(Res.string.edit_profile_details))
         if (locked) {
-            Notice(icon = Icons.Rounded.Badge, body = stringResource(Res.string.edit_profile_managed_note, provider))
+            SettingsNotice(icon = Icons.Rounded.Badge, body = stringResource(Res.string.edit_profile_managed_note, provider))
         }
         OutlinedTextField(
             value = state.fullName,
@@ -435,7 +436,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
     }
 }
 
-/** Locked (SSO) fields read as filled grey rather than faded out. */
+/** Locked (SSO) fields read as filled gray rather than faded out. */
 @Composable
 private fun lockedFieldColors() = OutlinedTextFieldDefaults.colors(
     disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -742,7 +743,7 @@ private fun PermissionsSection(permissions: List<AccountPermission>) {
 /** A read-only chip; the design draws these like selected filter chips, but they don't toggle. */
 @Composable
 private fun PermissionChip(permission: AccountPermission) {
-    val (icon, label) = when (permission) {
+    val [icon, label] = when (permission) {
         AccountPermission.Admin -> Icons.Rounded.AdminPanelSettings to Res.string.edit_profile_permission_admin
         AccountPermission.Invite -> Icons.Rounded.PersonAdd to Res.string.edit_profile_permission_invite
         AccountPermission.ManageHousehold -> Icons.Rounded.Home to Res.string.edit_profile_permission_household
@@ -762,43 +763,6 @@ private fun PermissionChip(permission: AccountPermission) {
         ) {
             Icon(icon, null, Modifier.size(18.dp))
             Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-/** A banner card: neutral (offline, SSO note) or error (save failed), with an optional text action. */
-@Composable
-private fun Notice(
-    icon: ImageVector,
-    body: String,
-    title: String? = null,
-    isError: Boolean = false,
-    action: Pair<String, () -> Unit>? = null,
-) {
-    val scheme = MaterialTheme.colorScheme
-    OutlinedSurface(
-        color = if (isError) scheme.errorContainer.copy(alpha = 0.5f) else scheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = if (action != null) 8.dp else 16.dp),
-        ) {
-            Icon(icon, null, Modifier.padding(top = 2.dp).size(20.dp), tint = if (isError) scheme.error else scheme.onSurfaceVariant)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (title != null) {
-                    Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                }
-                Text(
-                    body,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (title != null) scheme.onSurfaceVariant else scheme.onSurface,
-                )
-            }
-            action?.let { (label, onClick) ->
-                TextButton(onClick = onClick) { Text(label, color = if (isError) scheme.error else scheme.primary) }
-            }
         }
     }
 }

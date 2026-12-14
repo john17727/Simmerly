@@ -247,6 +247,9 @@ internal fun ProfileSubScreen(
         ProfileRow.Reminders -> {
             RemindersScreen(onBack = onBack, modifier = modifier)
         }
+        ProfileRow.HouseholdSettings -> {
+            HouseholdSettingsScreen(onBack = onBack, modifier = modifier)
+        }
         ProfileRow.OfflineRecipes -> {
             OfflineRecipesScreen(
                 onBack = onBack,

@@ -477,4 +477,47 @@
     <string name="offline_confirm_download">Download</string>
     <string name="offline_cancel">Cancel</string>
     <string name="offline_row_summary">%1$s · %2$s</string>
+
+    <!-- Household settings -->
+    <string name="household_offline_title">You’re offline</string>
+    <string name="household_offline_body">Showing settings from %1$s. Changes can’t be saved until you reconnect.</string>
+    <string name="household_offline_body_unknown">Showing your saved settings. Changes can’t be saved until you reconnect.</string>
+    <string name="household_view_only_title">View only</string>
+    <string name="household_view_only_body">Only people who can manage the household can change these.</string>
+    <string name="household_members_count">%1$d members</string>
+    <string name="household_members_count_one">1 member</string>
+    <string name="household_hero_sub">%1$s · %2$s</string>
+    <string name="household_rename">Rename household</string>
+    <string name="household_rename_label">Household name</string>
+    <string name="household_rename_save">Save</string>
+    <string name="household_rename_failed">Couldn’t rename the household. Try again.</string>
+    <string name="household_section_meal_plan">Meal plan</string>
+    <string name="household_week_start">Week starts on</string>
+    <string name="household_week_start_sub">Meal plan weeks and “Plan next week”</string>
+    <string name="household_week_sheet_body">For everyone in %1$s. This device’s calendar isn’t changed.</string>
+    <string name="household_section_privacy">Privacy and sharing</string>
+    <string name="household_private">Private household</string>
+    <string name="household_private_on">Nobody outside your group can see %1$s or its recipes</string>
+    <string name="household_private_off">Off: public recipes can be viewed with a link</string>
+    <string name="household_lock_edits">Only %1$s can edit its recipes</string>
+    <string name="household_lock_edits_sub">Other households in your group can view but not change them</string>
+    <string name="household_section_defaults">New recipe defaults</string>
+    <string name="household_public">Public</string>
+    <string name="household_public_sub">Anyone with the link can view it</string>
+    <string name="household_public_locked">Turned off by Private household</string>
+    <string name="household_show_nutrition">Show nutrition</string>
+    <string name="household_show_nutrition_sub">Nutrition facts on the recipe page</string>
+    <string name="household_show_assets">Show attachments</string>
+    <string name="household_show_assets_sub">Files attached to the recipe</string>
+    <string name="household_landscape">Landscape view</string>
+    <string name="household_landscape_sub">Wide layout on the Mealie website</string>
+    <string name="household_disable_comments">Turn off comments</string>
+    <string name="household_disable_comments_sub">Nobody can comment on the recipe</string>
+    <string name="household_defaults_note">Applies to recipes added from now on. Existing recipes keep their own settings.</string>
+    <string name="household_footer">Changes save right away and apply to everyone in %1$s, on every device and on the web.</string>
+    <string name="household_your_household">your household</string>
+    <string name="household_save_failed_on">Couldn’t save. “%1$s” is back to on.</string>
+    <string name="household_save_failed_off">Couldn’t save. “%1$s” is back to off.</string>
+    <string name="household_save_failed_week">Couldn’t save. “Week starts on” is back to %1$s.</string>
+    <string name="household_retry">Retry</string>
 </resources>

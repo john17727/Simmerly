@@ -146,14 +146,14 @@ class ProfileScreenViewModelTest {
         test {
             val state = awaitStateMatching { it.status == ProfileStatus.Ready }
             val rows = state.sections.flatMap { it.rows }
-            assertThat(rows).doesNotContain(ProfileRow.HouseholdSettings)
             assertThat(rows).doesNotContain(ProfileRow.Webhooks)
             assertThat(rows).doesNotContain(ProfileRow.Notifiers)
             assertThat(rows).doesNotContain(ProfileRow.GroupSettings)
             assertThat(rows).doesNotContain(ProfileRow.ManageData)
             assertThat(rows).doesNotContain(ProfileRow.DataMigrations)
-            // Members is visible to everyone.
+            // Members, and Household settings (read-only), are visible to everyone.
             assertThat(rows).contains(ProfileRow.Members)
+            assertThat(rows).contains(ProfileRow.HouseholdSettings)
         }
     }
 

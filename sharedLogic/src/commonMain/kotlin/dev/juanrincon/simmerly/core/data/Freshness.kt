@@ -16,6 +16,7 @@ internal object CacheKeys {
     const val REFERENCE_UNITS = "reference_data:units"
     const val SHOPPING_LISTS = "shopping_lists"
     const val PROFILE = "profile"
+    const val HOUSEHOLD = "household"
     const val OFFLINE_SYNC = "offline_sync"
     fun recipeDetail(id: String) = "recipe_detail:$id"
     fun recipeTimeline(id: String) = "recipe_timeline:$id"
