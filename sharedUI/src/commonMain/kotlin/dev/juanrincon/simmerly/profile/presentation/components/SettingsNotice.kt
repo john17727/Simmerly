@@ -26,11 +26,12 @@ internal fun SettingsNotice(
     title: String? = null,
     isError: Boolean = false,
     action: Pair<String, () -> Unit>? = null,
+    modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
     OutlinedSurface(
         color = if (isError) scheme.errorContainer.copy(alpha = 0.5f) else scheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             verticalAlignment = Alignment.Top,

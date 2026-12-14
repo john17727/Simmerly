@@ -182,8 +182,10 @@ internal fun ProfileSubPane(
     section: ProfileSection?,
     state: ProfileState,
     onBack: () -> Unit,
+    onInvite: () -> Unit = {},
+    onOpenWeb: (String) -> Unit = {},
 ) {
-    SubPane(row, section, state, LocalProfilePaneStyle.current.snackbar, onBack)
+    SubPane(row, section, state, LocalProfilePaneStyle.current.snackbar, onBack, onInvite, onOpenWeb)
 }
 
 /** The hero, account actions and section list, with the compact account bar once the hero scrolls away. */
@@ -284,6 +286,8 @@ private fun SubPane(
     state: ProfileState,
     snackbar: SnackbarHostState,
     onBack: () -> Unit,
+    onInvite: () -> Unit,
+    onOpenWeb: (String) -> Unit,
 ) {
     // Edit profile brings its own header (under "Account") and back handling.
     if (row == ProfileRow.EditProfile) {
@@ -312,6 +316,9 @@ private fun SubPane(
         }
         ProfileRow.HouseholdSettings -> {
             HouseholdSettingsContent(snackbar = snackbar)
+        }
+        ProfileRow.Members -> {
+            MembersContent(snackbar = snackbar, onInvite = onInvite, onOpenWeb = onOpenWeb)
         }
         else -> {
             ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))
