@@ -86,6 +86,10 @@ fun ProfileContent(
     var inviteOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val serverAddress = state.server?.address.orEmpty()
+    val openWeb: (String) -> Unit = { path ->
+        runCatching { uriHandler.openUri(if (path.startsWith("http")) path else serverAddress + path) }
+    }
+    val openInvite = { inviteOpen = true }
 
     LaunchedEffect(sub, twoPane) { onAtRootChanged(sub == null || twoPane) }
     LaunchedEffect(twoPane) {
@@ -115,12 +119,7 @@ fun ProfileContent(
                 } else {
                     openSub(effect.row)
                 }
-                is ProfileSideEffect.OpenWeb -> {
-                    val path = effect.path
-                    runCatching {
-                        uriHandler.openUri(if (path.startsWith("http")) path else serverAddress + path)
-                    }
-                }
+                is ProfileSideEffect.OpenWeb -> openWeb(effect.path)
             }
         }
     }
@@ -181,12 +180,16 @@ fun ProfileContent(
                                 section = selectedSection.takeIf { row != ProfileRow.EditProfile },
                                 state = state,
                                 onBack = closeSub,
+                                onInvite = openInvite,
+                                onOpenWeb = openWeb,
                             )
                         } else {
                             ProfileSubScreen(
                                 row = row,
                                 page = key.page,
                                 onBack = closeSub,
+                                onInvite = openInvite,
+                                onOpenWeb = openWeb,
                                 onOpenPage = { page -> backStack.add(ProfileDestinations.Sub(key.row, page)) },
                             )
                         }
@@ -227,6 +230,8 @@ internal fun ProfileSubScreen(
     modifier: Modifier = Modifier,
     page: String? = null,
     onOpenPage: (String) -> Unit = {},
+    onInvite: () -> Unit = {},
+    onOpenWeb: (String) -> Unit = {},
 ) {
     when (row) {
         ProfileRow.OfflineRecipes if page == OFFLINE_SAVED_PAGE -> {
@@ -249,6 +254,9 @@ internal fun ProfileSubScreen(
         }
         ProfileRow.HouseholdSettings -> {
             HouseholdSettingsScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.Members -> {
+            MembersScreen(onBack = onBack, onInvite = onInvite, onOpenWeb = onOpenWeb, modifier = modifier)
         }
         ProfileRow.OfflineRecipes -> {
             OfflineRecipesScreen(

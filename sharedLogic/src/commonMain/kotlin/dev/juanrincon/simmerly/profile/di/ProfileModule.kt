@@ -4,9 +4,11 @@ import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.di.AuthClient
 import dev.juanrincon.simmerly.profile.data.DefaultHouseholdRepository
 import dev.juanrincon.simmerly.profile.data.DefaultInviteRepository
+import dev.juanrincon.simmerly.profile.data.DefaultMembersRepository
 import dev.juanrincon.simmerly.profile.data.DefaultProfileRepository
 import dev.juanrincon.simmerly.profile.data.local.AccountDao
 import dev.juanrincon.simmerly.profile.data.local.HouseholdDao
+import dev.juanrincon.simmerly.profile.data.local.HouseholdMemberDao
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotDao
 import dev.juanrincon.simmerly.profile.data.remote.AccountNetworkClient
 import dev.juanrincon.simmerly.profile.data.remote.HouseholdNetworkClient
@@ -14,11 +16,13 @@ import dev.juanrincon.simmerly.profile.data.remote.InviteNetworkClient
 import dev.juanrincon.simmerly.profile.data.remote.ProfileNetworkClient
 import dev.juanrincon.simmerly.profile.domain.HouseholdRepository
 import dev.juanrincon.simmerly.profile.domain.InviteRepository
+import dev.juanrincon.simmerly.profile.domain.MembersRepository
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
 import dev.juanrincon.simmerly.profile.presentation.EditProfileViewModel
 import dev.juanrincon.simmerly.profile.presentation.HouseholdSettingsViewModel
 import dev.juanrincon.simmerly.profile.presentation.InviteViewModel
+import dev.juanrincon.simmerly.profile.presentation.MembersViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileScreenViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -31,6 +35,8 @@ val profileModule = module {
     single { HouseholdNetworkClient(get(qualifier = AuthClient)) }
     single<HouseholdDao> { get<SimmerlyDatabase>().householdDao() }
     single<HouseholdRepository> { DefaultHouseholdRepository(get(), get(), get(), get(), get()) }
+    single<HouseholdMemberDao> { get<SimmerlyDatabase>().householdMemberDao() }
+    single<MembersRepository> { DefaultMembersRepository(get(), get(), get(), get(), get()) }
     single<ProfileSnapshotDao> { get<SimmerlyDatabase>().profileSnapshotDao() }
     single<AccountDao> { get<SimmerlyDatabase>().accountDao() }
     single<ProfileRepository> {
@@ -43,4 +49,5 @@ val profileModule = module {
     viewModelOf(::EditProfileViewModel)
     viewModelOf(::InviteViewModel)
     viewModelOf(::HouseholdSettingsViewModel)
+    viewModelOf(::MembersViewModel)
 }

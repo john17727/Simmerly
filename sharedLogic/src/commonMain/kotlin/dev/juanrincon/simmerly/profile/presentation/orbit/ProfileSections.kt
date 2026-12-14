@@ -55,11 +55,12 @@ enum class ProfileRow(
     }
 
     /**
-     * Rows that need the server; disabled while offline. Household settings keeps its own copy and
-     * shows its offline state instead.
+     * Rows that need the server; disabled while offline. Household settings and Members keep their
+     * own copies and show their offline state instead.
      */
     val needsServer: Boolean
-        get() = this != HouseholdSettings && (section == ProfileSection.Household || section == ProfileSection.Group)
+        get() = this != HouseholdSettings && this != Members &&
+            (section == ProfileSection.Household || section == ProfileSection.Group)
 }
 
 private val HEADER_ROWS = setOf(ProfileRow.EditProfile, ProfileRow.Invite)

@@ -50,6 +50,8 @@ import dev.juanrincon.simmerly.profile.data.local.AccountEntity
 import dev.juanrincon.simmerly.profile.data.local.ApiTokenEntity
 import dev.juanrincon.simmerly.profile.data.local.HouseholdDao
 import dev.juanrincon.simmerly.profile.data.local.HouseholdEntity
+import dev.juanrincon.simmerly.profile.data.local.HouseholdMemberDao
+import dev.juanrincon.simmerly.profile.data.local.HouseholdMemberEntity
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotDao
 import dev.juanrincon.simmerly.profile.data.local.ProfileSnapshotEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
@@ -100,8 +102,9 @@ import kotlinx.coroutines.IO
         OfflineRecipeEntity::class,
         OfflineExclusionEntity::class,
         HouseholdEntity::class,
+        HouseholdMemberEntity::class,
     ],
-    version = 17,
+    version = 18,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -116,6 +119,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 15, to = 16),
         AutoMigration(from = 16, to = 17),
+        AutoMigration(from = 17, to = 18),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -172,6 +176,8 @@ internal abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun offlineRecipeDao(): OfflineRecipeDao
 
     abstract fun householdDao(): HouseholdDao
+
+    abstract fun householdMemberDao(): HouseholdMemberDao
 }
 
 @Suppress("KotlinNoActualForExpect")

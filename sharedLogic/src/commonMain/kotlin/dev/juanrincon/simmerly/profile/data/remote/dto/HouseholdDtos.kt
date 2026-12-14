@@ -39,3 +39,27 @@ internal data class HouseholdPreferencesFullDto(
 /** `PUT /api/admin/households/{id}`: renames when [name] differs; preferences are left alone. */
 @Serializable
 internal data class RenameHouseholdDto(val id: String, val groupId: String, val name: String)
+
+/** A member as `GET /api/households/members` reports them (needs "Manage group"). */
+@Serializable
+internal data class HouseholdMemberDto(
+    val id: String,
+    val username: String? = null,
+    val fullName: String? = null,
+    val email: String = "",
+    val admin: Boolean = false,
+    val canInvite: Boolean = false,
+    val canManage: Boolean = false,
+    val canManageHousehold: Boolean = false,
+    val canOrganize: Boolean = false,
+)
+
+/** `PUT /api/households/permissions`: sets all four flags; Mealie refuses the caller's own. */
+@Serializable
+internal data class SetPermissionsDto(
+    val userId: String,
+    val canManageHousehold: Boolean,
+    val canManage: Boolean,
+    val canInvite: Boolean,
+    val canOrganize: Boolean,
+)
