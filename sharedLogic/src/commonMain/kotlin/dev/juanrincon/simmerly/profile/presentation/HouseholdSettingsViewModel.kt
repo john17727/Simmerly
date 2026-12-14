@@ -78,7 +78,7 @@ class HouseholdSettingsViewModel(
 
     private fun observe() = intent {
         combine(household.observe(), profile.observeUser()) { details, user -> details to user }
-            .collect { (details, user) ->
+            .collect { [details, user] ->
                 reduce {
                     state.copy(
                         loaded = details != null,

@@ -48,7 +48,7 @@ internal fun SettingsNotice(
                     color = if (title != null) scheme.onSurfaceVariant else scheme.onSurface,
                 )
             }
-            action?.let { (label, onClick) ->
+            action?.let { [label, onClick] ->
                 TextButton(onClick = onClick) { Text(label, color = if (isError) scheme.error else scheme.primary) }
             }
         }
