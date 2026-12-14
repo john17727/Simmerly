@@ -1,7 +1,9 @@
 package dev.juanrincon.simmerly
 
+import dev.juanrincon.simmerly.profile.domain.AiSettings
 import dev.juanrincon.simmerly.profile.presentation.orbit.EditProfileState
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSectionUi
+import dev.juanrincon.simmerly.profile.presentation.orbit.ProviderEditor
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineState
 
@@ -21,3 +23,7 @@ val EditProfileState.permissionOrdinals: List<Int> get() = permissions.map { it.
 val RecipeDetailsState.mobileTabOrdinals: List<Int> get() = mobileTabs.map { it.ordinal }
 
 val TimelineState.visibleTypeOrdinals: List<Int> get() = visibleTypes.map { it.ordinal }
+
+val ProviderEditor.errorOrdinals: List<Int> get() = errors.map { it.ordinal }
+
+fun AiSettings.roleOrdinalsOf(id: String): List<Int> = rolesOf(id).map { it.ordinal }
