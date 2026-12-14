@@ -11,15 +11,19 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.profile.domain.AiPrompt
+import dev.juanrincon.simmerly.profile.domain.AiPrompts
 import dev.juanrincon.simmerly.profile.domain.AiProvider
 import dev.juanrincon.simmerly.profile.domain.AiProviderDraft
 import dev.juanrincon.simmerly.profile.domain.AiProviderSummary
 import dev.juanrincon.simmerly.profile.domain.AiRole
 import dev.juanrincon.simmerly.profile.domain.AiSettings
 import dev.juanrincon.simmerly.profile.domain.AiTestResult
+import dev.juanrincon.simmerly.profile.domain.GLOBAL_PROMPT
 import dev.juanrincon.simmerly.profile.domain.GroupDetails
 import dev.juanrincon.simmerly.profile.domain.GroupPreferences
 import dev.juanrincon.simmerly.profile.domain.GroupRepository
+import dev.juanrincon.simmerly.profile.domain.PromptMode
 import dev.juanrincon.simmerly.profile.presentation.GroupSettingsViewModel
 import dev.juanrincon.simmerly.profile.presentation.orbit.GroupChange
 import dev.juanrincon.simmerly.profile.presentation.orbit.GroupSettingsIntent
@@ -30,6 +34,9 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.ProviderTest
 import dev.juanrincon.simmerly.recipes.domain.model.User
 import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
 import dev.juanrincon.simmerly.shoppinglists.awaitStateMatching
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -40,9 +47,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.orbitmvi.orbit.test.OrbitScopedTestContextInternal
 import org.orbitmvi.orbit.test.testWithInternalState
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 private typealias GroupCtx =
     OrbitScopedTestContextInternal<GroupSettingsState, GroupSettingsState, Nothing, GroupSettingsViewModel>
@@ -112,6 +116,16 @@ class GroupSettingsViewModelTest {
             val state = awaitStateMatching { it.providerDetails.size == 2 }
             assertThat(state.showProviders).isTrue()
             assertThat(state.providerDetails["openai"]?.model).isEqualTo("gpt-5")
+        }
+    }
+
+    @Test
+    fun managersGetThePromptsSummary() {
+        profile.emitUser(user())
+        test {
+            val state = awaitStateMatching { it.prompts != null }
+            assertThat(state.prompts?.changedCount).isEqualTo(2)
+            assertThat(state.prompts?.globalInstructions).isEqualTo("Always use metric units.")
         }
     }
 
@@ -361,12 +375,66 @@ class FakeGroupRepository : GroupRepository {
         draft: AiProviderDraft,
     ): Either<DataError.NetworkError<Unit>, AiTestResult> = testResult
 
+    /** What Mealie has; refreshPrompts hands it out. */
+    var serverPrompts = Prompts
+    val prompts = MutableStateFlow<AiPrompts?>(null)
+    var promptsError: DataError.NetworkError<Unit>? = null
+    var promptSaveError: DataError.NetworkError<Unit>? = null
+    /** "save name mode content" or "reset name", in order. */
+    val promptCalls = mutableListOf<String>()
+
+    override fun observePrompts(): Flow<AiPrompts?> = prompts
+
+    override suspend fun refreshPrompts(): Either<DataError.NetworkError<Unit>, AiPrompts> =
+        promptsError?.left() ?: serverPrompts.also { prompts.value = it }.right()
+
+    override suspend fun savePrompt(
+        name: String,
+        mode: PromptMode,
+        content: String,
+    ): Either<DataError.NetworkError<Unit>, AiPrompts> {
+        promptCalls += "save $name $mode $content"
+        promptSaveError?.let { return it.left() }
+        serverPrompts = if (name == GLOBAL_PROMPT) {
+            serverPrompts.copy(globalInstructions = content)
+        } else {
+            serverPrompts.copy(
+                prompts = serverPrompts.prompts.map { if (it.name == name) it.copy(mode = mode, content = content) else it },
+            )
+        }
+        return serverPrompts.also { prompts.value = it }.right()
+    }
+
+    override suspend fun resetPrompt(name: String): Either<DataError.NetworkError<Unit>, AiPrompts> {
+        promptCalls += "reset $name"
+        promptSaveError?.let { return it.left() }
+        serverPrompts = if (name == GLOBAL_PROMPT) {
+            serverPrompts.copy(globalInstructions = null)
+        } else {
+            serverPrompts.copy(
+                prompts = serverPrompts.prompts.map {
+                    if (it.name == name) it.copy(mode = null, content = null, defaultChanged = false) else it
+                },
+            )
+        }
+        return serverPrompts.also { prompts.value = it }.right()
+    }
+
     override suspend fun rename(name: String): Either<DataError.NetworkError<Unit>, Unit> {
         flow.value = flow.value?.copy(name = name)
         return Unit.right()
     }
 
     companion object {
+        val Prompts = AiPrompts(
+            globalInstructions = "Always use metric units.",
+            prompts = listOf(
+                AiPrompt("recipes.build-recipe", false, "Turn the source into a recipe.", PromptMode.Override, "Mine.", defaultChanged = true),
+                AiPrompt("recipes.parse-recipe-ingredients", false, "Split each line.", PromptMode.Append, "Cloves are a unit."),
+                AiPrompt("recipes.translate-recipe", false, "Translate it."),
+                AiPrompt("system.compile-source", true, "Copy everything."),
+            ),
+        )
         val Summaries = listOf(AiProviderSummary("openai", "OpenAI"), AiProviderSummary("ollama", "Ollama at home"))
         val Providers = mapOf(
             "openai" to AiProvider("openai", "OpenAI", null, "gpt-5", 300, listOf("OpenAI-Organization"), emptyList()),

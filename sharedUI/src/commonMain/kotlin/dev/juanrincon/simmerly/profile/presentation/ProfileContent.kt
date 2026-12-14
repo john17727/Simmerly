@@ -233,6 +233,7 @@ internal fun ProfileSubScreen(
     onInvite: () -> Unit = {},
     onOpenWeb: (String) -> Unit = {},
 ) {
+    val prompt = page?.let(::promptOfPage)
     when (row) {
         ProfileRow.OfflineRecipes if page == OFFLINE_SAVED_PAGE -> {
             SavedRecipesScreen(onBack = onBack, modifier = modifier)
@@ -258,8 +259,14 @@ internal fun ProfileSubScreen(
         ProfileRow.Members -> {
             MembersScreen(onBack = onBack, onInvite = onInvite, onOpenWeb = onOpenWeb, modifier = modifier)
         }
+        ProfileRow.GroupSettings if page == PROMPTS_PAGE -> {
+            AiPromptsScreen(onBack = onBack, onOpenPrompt = { onOpenPage(promptPage(it)) }, modifier = modifier)
+        }
+        ProfileRow.GroupSettings if prompt != null -> {
+            AiPromptEditScreen(name = prompt, onClose = onBack, modifier = modifier)
+        }
         ProfileRow.GroupSettings -> {
-            GroupSettingsScreen(onBack = onBack, modifier = modifier)
+            GroupSettingsScreen(onBack = onBack, onOpenPrompts = { onOpenPage(PROMPTS_PAGE) }, modifier = modifier)
         }
         ProfileRow.OfflineRecipes -> {
             OfflineRecipesScreen(

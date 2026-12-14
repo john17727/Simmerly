@@ -10,6 +10,9 @@ import dev.juanrincon.simmerly.core.data.local.CacheMetadataDao
 import dev.juanrincon.simmerly.profile.data.local.GroupSettingsDao
 import dev.juanrincon.simmerly.profile.data.local.GroupSettingsEntity
 import dev.juanrincon.simmerly.profile.data.remote.GroupNetworkClient
+import dev.juanrincon.simmerly.profile.data.remote.dto.AiPromptDto
+import dev.juanrincon.simmerly.profile.data.remote.dto.AiPromptUpdateDto
+import dev.juanrincon.simmerly.profile.data.remote.dto.AiPromptsDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderSettingsDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.AiProviderSettingsUpdateDto
@@ -19,6 +22,8 @@ import dev.juanrincon.simmerly.profile.data.remote.dto.GroupPreferencesDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.GroupSelfDto
 import dev.juanrincon.simmerly.profile.data.remote.dto.REDACTED
 import dev.juanrincon.simmerly.profile.data.remote.dto.RenameGroupDto
+import dev.juanrincon.simmerly.profile.domain.AiPrompt
+import dev.juanrincon.simmerly.profile.domain.AiPrompts
 import dev.juanrincon.simmerly.profile.domain.AiProvider
 import dev.juanrincon.simmerly.profile.domain.AiProviderDraft
 import dev.juanrincon.simmerly.profile.domain.AiProviderSummary
@@ -27,9 +32,12 @@ import dev.juanrincon.simmerly.profile.domain.AiTestResult
 import dev.juanrincon.simmerly.profile.domain.GroupDetails
 import dev.juanrincon.simmerly.profile.domain.GroupPreferences
 import dev.juanrincon.simmerly.profile.domain.GroupRepository
+import dev.juanrincon.simmerly.profile.domain.PromptMode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,6 +53,9 @@ internal class DefaultGroupRepository(
 
     // One save at a time, so a failed one rolls back to what the server last accepted.
     private val saving = Mutex()
+
+    // Prompts aren't cached on disk: they're only shown to managers, online.
+    private val prompts = MutableStateFlow<AiPrompts?>(null)
 
     override fun observe(): Flow<GroupDetails?> =
         combine(dao.observe(), cacheMetadataDao.observe(CacheKeys.GROUP)) { entity, metadata ->
@@ -130,6 +141,23 @@ internal class DefaultGroupRepository(
     ): Either<DataError.NetworkError<Unit>, AiTestResult> =
         client.testProvider(id, draft.toDto()).map { AiTestResult(it.success, it.message, it.supportsImages) }
 
+    override fun observePrompts(): Flow<AiPrompts?> = prompts.asStateFlow()
+
+    override suspend fun refreshPrompts(): Either<DataError.NetworkError<Unit>, AiPrompts> =
+        client.prompts().map(::keepPrompts)
+
+    override suspend fun savePrompt(
+        name: String,
+        mode: PromptMode,
+        content: String,
+    ): Either<DataError.NetworkError<Unit>, AiPrompts> =
+        client.savePrompt(name, AiPromptUpdateDto(mode.wire(), content)).map(::keepPrompts)
+
+    override suspend fun resetPrompt(name: String): Either<DataError.NetworkError<Unit>, AiPrompts> =
+        client.resetPrompt(name).map(::keepPrompts)
+
+    private fun keepPrompts(dto: AiPromptsDto): AiPrompts = dto.toDomain().also { prompts.value = it }
+
     override suspend fun rename(name: String): Either<DataError.NetworkError<Unit>, Unit> = saving.withLock {
         val saved = dao.get() ?: return DataError.NetworkError.Unknown.left()
         val trimmed = name.trim()
@@ -208,3 +236,26 @@ private fun AiProviderDraft.toDto() = AiProviderWriteDto(
     requestParams = params.mapValues { [_, value] -> value ?: REDACTED },
     apiKey = apiKey.trim(),
 )
+
+private fun AiPromptsDto.toDomain() = AiPrompts(
+    globalInstructions = globalInstructions?.takeIf { it.isNotBlank() },
+    prompts = prompts.map { it.toDomain() },
+)
+
+private fun AiPromptDto.toDomain() = AiPrompt(
+    name = name,
+    isSystem = isSystem,
+    defaultContent = defaultContent,
+    mode = when (mode) {
+        "append" -> PromptMode.Append
+        "override" -> PromptMode.Override
+        else -> null
+    },
+    content = content,
+    defaultChanged = defaultChanged,
+)
+
+private fun PromptMode.wire() = when (this) {
+    PromptMode.Append -> "append"
+    PromptMode.Override -> "override"
+}
