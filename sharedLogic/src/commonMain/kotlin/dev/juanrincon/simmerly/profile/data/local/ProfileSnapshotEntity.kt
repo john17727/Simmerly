@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
  * be shown offline. A single row (id 0); wiped with the rest of the database on sign-out.
  */
 @Entity(tableName = "profile_snapshot")
-data class ProfileSnapshotEntity(
+internal data class ProfileSnapshotEntity(
     @PrimaryKey val id: Int = 0,
     val recipes: Int,
     val categories: Int,
@@ -25,7 +25,7 @@ data class ProfileSnapshotEntity(
 )
 
 @Dao
-interface ProfileSnapshotDao {
+internal interface ProfileSnapshotDao {
     @Upsert
     suspend fun upsert(snapshot: ProfileSnapshotEntity)
 

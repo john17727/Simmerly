@@ -24,7 +24,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.InstructionEntit
         )
     ]
 )
-data class InstructionIngredientCrossRef(
+internal data class InstructionIngredientCrossRef(
     @ColumnInfo(name = "instruction_id", index = true) val instructionId: String,
     @ColumnInfo(name = "ingredient_id", index = true) val ingredientId: String
 )

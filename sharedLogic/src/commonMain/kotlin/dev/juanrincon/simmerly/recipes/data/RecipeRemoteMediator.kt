@@ -10,7 +10,7 @@ import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 
 @OptIn(ExperimentalPagingApi::class)
-class RecipeRemoteMediator(
+internal class RecipeRemoteMediator(
     private val syncer: RecipeListSyncer,
     private val freshness: Freshness,
     /** Called after a page has been written, so the paging source re-reads the table. */

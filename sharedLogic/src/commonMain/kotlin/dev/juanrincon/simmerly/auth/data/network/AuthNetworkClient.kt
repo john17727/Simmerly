@@ -18,7 +18,7 @@ import io.ktor.http.Parameters
 import io.ktor.http.contentType
 
 /** The calls made before there is a session, so each one names its server. */
-class AuthNetworkClient(private val httpClient: HttpClient) {
+internal class AuthNetworkClient(private val httpClient: HttpClient) {
     suspend fun logIn(
         baseUrl: String,
         username: String,

@@ -2,7 +2,7 @@ package dev.juanrincon.simmerly.recipes.data.local.recipe.entity
 
 import androidx.room3.ColumnInfo
 
-data class NutritionEntity(
+internal data class NutritionEntity(
     val calories: String?,
     val carbohydrates: String?,
     val cholesterol: String?,

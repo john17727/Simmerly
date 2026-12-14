@@ -5,7 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 @Entity(tableName = "tags")
-data class TagEntity(
+internal data class TagEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "group_id") val groupId: String,
     val name: String,

@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalTime
 
 /** Device-only settings in the shared preferences DataStore. Survives sign-out on purpose. */
-class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : SettingsRepository {
+internal class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : SettingsRepository {
 
     private val themeMode = stringPreferencesKey("settings_theme_mode")
     private val pureBlack = booleanPreferencesKey("settings_pure_black")

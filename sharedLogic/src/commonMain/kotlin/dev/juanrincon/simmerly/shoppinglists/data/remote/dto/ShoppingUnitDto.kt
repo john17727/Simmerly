@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** The fields of Mealie's `IngredientUnit` a shopping list uses — see [ShoppingFoodDto]. */
 @Serializable
-data class ShoppingUnitDto(
+internal data class ShoppingUnitDto(
     val id: String,
     val name: String,
     val pluralName: String? = null,

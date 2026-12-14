@@ -10,14 +10,14 @@ import kotlin.time.Instant
 
 /** When a cached dataset was last successfully synced from the server, keyed by [CacheKeys]. */
 @Entity(tableName = "cache_metadata")
-data class CacheMetadataEntity(
+internal data class CacheMetadataEntity(
     @PrimaryKey
     val key: String,
     val lastSyncedAt: Instant,
 )
 
 @Dao
-interface CacheMetadataDao {
+internal interface CacheMetadataDao {
     @Upsert
     suspend fun upsert(entity: CacheMetadataEntity)
 

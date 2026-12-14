@@ -5,7 +5,7 @@ import androidx.room3.Query
 import androidx.room3.Upsert
 
 @Dao
-interface RecipeRemoteKeyDao {
+internal interface RecipeRemoteKeyDao {
 
     @Upsert
     suspend fun upsert(remoteKey: RecipeRemoteKey)

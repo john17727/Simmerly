@@ -11,7 +11,7 @@ import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
-val mealPlanDataModule = module {
+internal val mealPlanDataModule = module {
     single { MealPlanNetworkClient(get(qualifier = AuthClient)) }
     single<MealPlanEntryDao> { get<SimmerlyDatabase>().mealPlanEntryDao() }
     single { HouseholdPreferencesStore(get()) }

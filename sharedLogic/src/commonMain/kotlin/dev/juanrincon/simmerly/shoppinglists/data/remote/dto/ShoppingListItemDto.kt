@@ -4,7 +4,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.LabelDto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ShoppingListItemDto(
+internal data class ShoppingListItemDto(
     val id: String,
     val shoppingListId: String,
     val quantity: Double = 1.0,

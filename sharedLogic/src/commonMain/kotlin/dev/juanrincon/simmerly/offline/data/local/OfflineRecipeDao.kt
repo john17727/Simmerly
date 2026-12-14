@@ -6,7 +6,7 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface OfflineRecipeDao {
+internal interface OfflineRecipeDao {
     /** Every offline row, largest first, with the recipe's name when its row is cached. */
     @Query(
         """

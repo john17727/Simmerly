@@ -11,7 +11,7 @@ import androidx.room3.PrimaryKey
  * refresh clears that table.
  */
 @Entity(tableName = "meal_plan_entries", indices = [Index("date"), Index("recipe_id")])
-data class MealPlanEntryEntity(
+internal data class MealPlanEntryEntity(
     @PrimaryKey val id: Int,
     @ColumnInfo(name = "group_id") val groupId: String,
     @ColumnInfo(name = "user_id") val userId: String,

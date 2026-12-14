@@ -14,7 +14,7 @@ import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-fun createUnauthenticatedHttpClient(
+internal fun createUnauthenticatedHttpClient(
     engine: HttpClientEngine
 ) = HttpClient(engine) {
     install(HttpTimeout) {

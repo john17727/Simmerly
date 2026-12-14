@@ -14,7 +14,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.ToolDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UnitDao
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 
-class DefaultAuxiliaryRepository(
+internal class DefaultAuxiliaryRepository(
     private val networkClient: AuxiliaryNetworkClient,
     private val tagDao: TagDao,
     private val categoryDao: CategoryDao,

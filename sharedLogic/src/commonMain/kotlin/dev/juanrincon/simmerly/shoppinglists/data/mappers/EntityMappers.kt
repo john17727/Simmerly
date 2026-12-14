@@ -33,7 +33,7 @@ private val json = Json { ignoreUnknownKeys = true }
 private val labelOrderSerializer = ListSerializer(String.serializer())
 private val recipeRefsSerializer = ListSerializer(StoredRecipeRef.serializer())
 
-fun ShoppingListWithRelations.toDomain(): ShoppingList = ShoppingList(
+internal fun ShoppingListWithRelations.toDomain(): ShoppingList = ShoppingList(
     id = list.id,
     name = list.name,
     userId = list.userId,
@@ -50,14 +50,14 @@ fun ShoppingListWithRelations.toDomain(): ShoppingList = ShoppingList(
     labelOrder = json.decodeFromString(labelOrderSerializer, list.labelOrder),
 )
 
-fun ShoppingList.toEntity() = ShoppingListEntity(
+internal fun ShoppingList.toEntity() = ShoppingListEntity(
     id = id,
     name = name,
     userId = userId,
     labelOrder = json.encodeToString(labelOrderSerializer, labelOrder),
 )
 
-fun ShoppingList.recipeEntities(): List<ShoppingListRecipeEntity> = recipes.mapIndexed { index, recipe ->
+internal fun ShoppingList.recipeEntities(): List<ShoppingListRecipeEntity> = recipes.mapIndexed { index, recipe ->
     ShoppingListRecipeEntity(
         listId = id,
         recipeId = recipe.recipeId,
@@ -69,7 +69,7 @@ fun ShoppingList.recipeEntities(): List<ShoppingListRecipeEntity> = recipes.mapI
     )
 }
 
-fun ShoppingList.itemEntities(): List<ShoppingListItemEntity> = items.map { it.toEntity() }
+internal fun ShoppingList.itemEntities(): List<ShoppingListItemEntity> = items.map { it.toEntity() }
 
 private fun ShoppingListItemEntity.toDomain() = ShoppingListItem(
     id = id,

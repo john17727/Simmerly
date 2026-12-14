@@ -5,7 +5,7 @@ import androidx.room3.Relation
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CommentEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
 
-data class CommentWithRelations(
+internal data class CommentWithRelations(
     @Embedded
     val comment: CommentEntity,
     @Relation(

@@ -6,10 +6,10 @@ import androidx.room3.Upsert
 import androidx.room3.ColumnInfo
 import kotlinx.coroutines.flow.Flow
 
-data class RecipeDateRow(@ColumnInfo(name = "recipe_id") val recipeId: String, val date: String)
+internal data class RecipeDateRow(@ColumnInfo(name = "recipe_id") val recipeId: String, val date: String)
 
 @Dao
-interface MealPlanEntryDao {
+internal interface MealPlanEntryDao {
 
     @Upsert
     suspend fun upsertAll(entries: List<MealPlanEntryEntity>)

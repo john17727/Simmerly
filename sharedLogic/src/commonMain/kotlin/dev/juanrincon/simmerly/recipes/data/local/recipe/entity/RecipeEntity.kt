@@ -7,7 +7,7 @@ import androidx.room3.PrimaryKey
 import kotlin.time.Instant
 
 @Entity(tableName = "recipes")
-data class RecipeEntity(
+internal data class RecipeEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "user_id") val userId: String,
     @ColumnInfo(name = "household_id") val householdId: String,

@@ -5,7 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 @Entity(tableName = "instructions")
-data class InstructionEntity(
+internal data class InstructionEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "recipe_id") val recipeId: String,
     val title: String,

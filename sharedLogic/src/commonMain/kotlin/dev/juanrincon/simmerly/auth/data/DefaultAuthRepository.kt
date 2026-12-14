@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 
 private const val DEFAULT_PROVIDER_NAME = "single sign-on"
 
-class DefaultAuthRepository(
+internal class DefaultAuthRepository(
     val sessionDatastore: SessionDataStore,
     val networkClient: AuthNetworkClient,
     private val localDataCleaner: LocalDataCleaner,

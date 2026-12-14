@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
  * client (or one with missing timestamps) never fails to decode.
  */
 @Serializable
-data class ShoppingListDto(
+internal data class ShoppingListDto(
     val id: String,
     val name: String? = null,
     val userId: String,

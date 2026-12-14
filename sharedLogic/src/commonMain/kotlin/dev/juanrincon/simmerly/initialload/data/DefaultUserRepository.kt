@@ -13,7 +13,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.UserRecipePreferenceDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePreferenceEntity
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 
-class DefaultUserRepository(
+internal class DefaultUserRepository(
     private val networkClient: UserNetworkClient,
     private val userDao: UserDao,
     private val preferenceDao: UserRecipePreferenceDao,

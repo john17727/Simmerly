@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.recipes.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class IngredientDto(
+internal data class IngredientDto(
     val quantity: Double?,
     val unit: UnitDto?,
     val food: FoodDto?,

@@ -6,7 +6,7 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface RecentSearchQueryDao {
+internal interface RecentSearchQueryDao {
     @Upsert
     suspend fun upsert(entity: RecentSearchQueryEntity)
 

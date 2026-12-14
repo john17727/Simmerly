@@ -14,13 +14,13 @@ import platform.Network.nw_path_status_satisfied
 import platform.darwin.dispatch_get_main_queue
 
 /** The current network as the offline sync cares about it. */
-data class NetworkPath(val connected: Boolean, val unmetered: Boolean)
+internal data class NetworkPath(val connected: Boolean, val unmetered: Boolean)
 
 /**
  * Watches the network for "Download on Wi-Fi only". Unmetered means neither expensive (cellular, a
  * phone's hotspot) nor constrained (Low Data Mode), the closest iOS gets to Android's unmetered.
  */
-object IosNetworkPath {
+internal object IosNetworkPath {
     private val _path = MutableStateFlow(NetworkPath(connected = true, unmetered = false))
     val path: StateFlow<NetworkPath> = _path.asStateFlow()
     private var started = false

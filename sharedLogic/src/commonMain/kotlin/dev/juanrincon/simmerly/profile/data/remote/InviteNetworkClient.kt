@@ -18,7 +18,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
 /** Household invitations: links that let someone make a Mealie account in a household. */
-class InviteNetworkClient(private val client: HttpClient) {
+internal class InviteNetworkClient(private val client: HttpClient) {
 
     /** The household's invite links, used up ones included. */
     suspend fun getInvites(): Either<DataError.NetworkError<Unit>, List<InviteTokenDto>> =

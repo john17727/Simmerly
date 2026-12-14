@@ -8,7 +8,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.UserDto
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 
-class UserNetworkClient(private val client: HttpClient) {
+internal class UserNetworkClient(private val client: HttpClient) {
 
     suspend fun getSelf(): Either<DataError.NetworkError<Unit>, UserDto> = arrowNetworkHandler {
         client.get("/api/users/self")

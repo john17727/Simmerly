@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 
 /** Answers from the local cache only, so working out the start screen never waits on the network. */
-class CachedStartChecks(
+internal class CachedStartChecks(
     private val recipeDao: RecipeDao,
     private val shoppingLists: ShoppingListRepository,
     private val mealPlanDao: MealPlanEntryDao,

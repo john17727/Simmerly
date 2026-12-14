@@ -5,7 +5,7 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
 @Entity(tableName = "tools")
-data class ToolEntity(
+internal data class ToolEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "group_id") val groupId: String,
     val name: String,

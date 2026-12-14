@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * the app has no local timeline table or UI to persist it into yet (the `ViewTimeline` icon on the
  * recipe details bottom bar is still a TODO). */
 @Serializable
-data class RecipeTimelineEventOutDto(
+internal data class RecipeTimelineEventOutDto(
     val id: String,
     val recipeId: String,
     val userId: String,

@@ -10,7 +10,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recent.RecentlyViewedEntity
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-fun aRecipeEntity(
+internal fun aRecipeEntity(
     id: String = "recipe-1",
     name: String = "Test Recipe",
     createdAt: Instant = Clock.System.now(),
@@ -41,7 +41,7 @@ fun aRecipeEntity(
     settings = SettingsEntity.empty()
 )
 
-fun aCommentEntity(
+internal fun aCommentEntity(
     id: String = "comment-1",
     recipeId: String = "recipe-1",
     text: String = "Great recipe!",
@@ -56,7 +56,7 @@ fun aCommentEntity(
     userId = userId
 )
 
-fun aUserEntity(
+internal fun aUserEntity(
     id: String = "user-1",
     username: String = "john",
     fullName: String = "John Doe"
@@ -67,7 +67,7 @@ fun aUserEntity(
     fullName = fullName
 )
 
-fun aRecentSearchQueryEntity(
+internal fun aRecentSearchQueryEntity(
     query: String = "pasta",
     searchedAt: Long = System.currentTimeMillis()
 ) = RecentSearchQueryEntity(
@@ -75,7 +75,7 @@ fun aRecentSearchQueryEntity(
     searchedAt = searchedAt
 )
 
-fun aRecentlyViewedEntity(
+internal fun aRecentlyViewedEntity(
     recipeId: String = "recipe-1",
     viewedAt: Long = System.currentTimeMillis()
 ) = RecentlyViewedEntity(

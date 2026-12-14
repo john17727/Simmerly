@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.initialload.domain.AuxiliaryRepository
 import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import org.koin.dsl.module
 
-val initialLoadDataModule = module {
+internal val initialLoadDataModule = module {
     single<UserNetworkClient> { UserNetworkClient(get(qualifier = AuthClient)) }
     single<AuxiliaryNetworkClient> { AuxiliaryNetworkClient(get(qualifier = AuthClient)) }
     single<UserRepository> { DefaultUserRepository(get(), get(), get(), get(), get()) }

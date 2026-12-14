@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /** The per-list order of a label (an aisle), which sets the order of the list's sections. */
 @Serializable
-data class ShoppingListLabelSettingDto(
+internal data class ShoppingListLabelSettingDto(
     val id: String,
     val shoppingListId: String,
     val labelId: String,

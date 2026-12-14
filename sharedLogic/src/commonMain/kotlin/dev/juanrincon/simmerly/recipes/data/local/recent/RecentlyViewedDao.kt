@@ -8,7 +8,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTag
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface RecentlyViewedDao {
+internal interface RecentlyViewedDao {
     @Upsert
     suspend fun upsert(entity: RecentlyViewedEntity)
 

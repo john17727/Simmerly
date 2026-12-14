@@ -7,7 +7,7 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface TimelineEventDao {
+internal interface TimelineEventDao {
 
     @Upsert
     suspend fun upsertAll(events: List<TimelineEventEntity>)

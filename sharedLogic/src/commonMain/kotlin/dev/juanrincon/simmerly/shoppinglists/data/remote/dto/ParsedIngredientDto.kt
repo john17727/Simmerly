@@ -5,12 +5,12 @@ import kotlinx.serialization.Serializable
 
 /** Mealie's `ParsedIngredient`: free text split into quantity, unit, food and note. */
 @Serializable
-data class ParsedIngredientDto(
+internal data class ParsedIngredientDto(
     val ingredient: ParsedRecipeIngredientDto,
 )
 
 @Serializable
-data class ParsedRecipeIngredientDto(
+internal data class ParsedRecipeIngredientDto(
     val quantity: Double? = null,
     val unit: ParsedUnitDto? = null,
     val food: ParsedFoodDto? = null,
@@ -19,7 +19,7 @@ data class ParsedRecipeIngredientDto(
 
 /** A unit the parser recognised; [id] is only set when it matched one that already exists. */
 @Serializable
-data class ParsedUnitDto(
+internal data class ParsedUnitDto(
     val id: String? = null,
     val name: String,
     val pluralName: String? = null,
@@ -29,7 +29,7 @@ data class ParsedUnitDto(
 
 /** A food the parser recognised; [id] is only set when it matched one that already exists. */
 @Serializable
-data class ParsedFoodDto(
+internal data class ParsedFoodDto(
     val id: String? = null,
     val name: String,
     val pluralName: String? = null,

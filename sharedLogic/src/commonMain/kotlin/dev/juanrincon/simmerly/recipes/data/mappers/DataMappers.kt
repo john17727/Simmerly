@@ -34,7 +34,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.UnitDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UserDto
 import kotlin.time.Instant
 
-fun RecipeSummaryDto.toEntity() = RecipeEntity(
+internal fun RecipeSummaryDto.toEntity() = RecipeEntity(
     id = id,
     userId = userId,
     householdId = householdId,
@@ -60,7 +60,7 @@ fun RecipeSummaryDto.toEntity() = RecipeEntity(
     settings = SettingsEntity.empty()
 )
 
-fun RecipeDetailDto.toEntityWithRelations(): RecipeDetailWithRelations {
+internal fun RecipeDetailDto.toEntityWithRelations(): RecipeDetailWithRelations {
     val ingredients = recipeIngredient.map { it.toEntityWithRelations(this.id) }
     return RecipeDetailWithRelations(
         recipe = this.toEntity(),
@@ -74,7 +74,7 @@ fun RecipeDetailDto.toEntityWithRelations(): RecipeDetailWithRelations {
     )
 }
 
-fun RecipeDetailDto.toEntity() = RecipeEntity(
+internal fun RecipeDetailDto.toEntity() = RecipeEntity(
     id = id,
     userId = userId,
     householdId = householdId,
@@ -100,7 +100,7 @@ fun RecipeDetailDto.toEntity() = RecipeEntity(
     settings = settings.toEntity()
 )
 
-fun NutritionDto.toEntity() = NutritionEntity(
+internal fun NutritionDto.toEntity() = NutritionEntity(
     calories = calories,
     carbohydrates = carbohydrateContent,
     cholesterol = cholesterolContent,
@@ -114,7 +114,7 @@ fun NutritionDto.toEntity() = NutritionEntity(
     unsaturatedFat = unsaturatedFatContent
 )
 
-fun SettingsDto.toEntity() = SettingsEntity(
+internal fun SettingsDto.toEntity() = SettingsEntity(
     public = public,
     showNutrition = showNutrition,
     showAssets = showAssets,
@@ -124,34 +124,34 @@ fun SettingsDto.toEntity() = SettingsEntity(
 )
 
 // TODO: Migrate these to their own mappers once their feature is implemented
-fun CategoryDto.toEntity() = CategoryEntity(
+internal fun CategoryDto.toEntity() = CategoryEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = slug
 )
 
-fun TagDto.toEntity() = TagEntity(
+internal fun TagDto.toEntity() = TagEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = slug
 )
 
-fun ToolDto.toEntity() = ToolEntity(
+internal fun ToolDto.toEntity() = ToolEntity(
     id = id,
     groupId = groupId,
     name = name,
     slug = slug
 )
 
-fun IngredientDto.toEntityWithRelations(recipeId: String) = IngredientWithRelations(
+internal fun IngredientDto.toEntityWithRelations(recipeId: String) = IngredientWithRelations(
     ingredient = this.toEntity(recipeId),
     unit = unit?.toEntity(),
     food = food?.toEntity()
 )
 
-fun IngredientDto.toEntity(recipeId: String) = IngredientEntity(
+internal fun IngredientDto.toEntity(recipeId: String) = IngredientEntity(
     id = referenceId,
     recipeId = recipeId,
     quantity = quantity,
@@ -163,7 +163,7 @@ fun IngredientDto.toEntity(recipeId: String) = IngredientEntity(
     originalText = originalText
 )
 
-fun UnitDto.toEntity() = UnitEntity(
+internal fun UnitDto.toEntity() = UnitEntity(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -176,7 +176,7 @@ fun UnitDto.toEntity() = UnitEntity(
     updatedAt = Instant.parse(updatedAt)
 )
 
-fun FoodDto.toEntity() = FoodEntity(
+internal fun FoodDto.toEntity() = FoodEntity(
     id = id,
     name = name,
     pluralName = pluralName,
@@ -186,7 +186,7 @@ fun FoodDto.toEntity() = FoodEntity(
     updatedAt = Instant.parse(updatedAt)
 )
 
-fun InstructionDto.toEntityWithRelations(
+internal fun InstructionDto.toEntityWithRelations(
     recipeId: String,
     ingredients: List<IngredientWithRelations>
 ): InstructionWithRelations {
@@ -198,7 +198,7 @@ fun InstructionDto.toEntityWithRelations(
     )
 }
 
-fun InstructionDto.toEntity(recipeId: String) = InstructionEntity(
+internal fun InstructionDto.toEntity(recipeId: String) = InstructionEntity(
     id = id,
     recipeId = recipeId,
     title = title,
@@ -206,19 +206,19 @@ fun InstructionDto.toEntity(recipeId: String) = InstructionEntity(
     text = text,
 )
 
-fun NoteDto.toEntity(recipeId: String) = NoteEntity(
+internal fun NoteDto.toEntity(recipeId: String) = NoteEntity(
     id = 0,
     title = title,
     text = text,
     recipeId = recipeId
 )
 
-fun CommentDto.toEntityWithRelations() = CommentWithRelations(
+internal fun CommentDto.toEntityWithRelations() = CommentWithRelations(
     comment = this.toEntity(),
     user = user.toEntity()
 )
 
-fun CommentDto.toEntity() = CommentEntity(
+internal fun CommentDto.toEntity() = CommentEntity(
     id = id,
     recipeId = recipeId,
     text = text,
@@ -227,7 +227,7 @@ fun CommentDto.toEntity() = CommentEntity(
     userId = userId
 )
 
-fun UserDto.toEntity() = UserEntity(
+internal fun UserDto.toEntity() = UserEntity(
     id = id,
     username = username?.takeIf { it.isNotBlank() } ?: email,
     admin = admin,

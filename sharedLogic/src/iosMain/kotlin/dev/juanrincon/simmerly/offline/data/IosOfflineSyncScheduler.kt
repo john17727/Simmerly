@@ -20,7 +20,7 @@ import platform.Foundation.dateWithTimeIntervalSinceNow
  * daily background processing task while anything is kept offline. "Wi-Fi only" waits for an
  * unmetered network, as Android's WorkManager constraint does; "Sync now" takes any network.
  */
-class IosOfflineSyncScheduler(private val sync: OfflineRecipeSync) : OfflineSyncScheduler {
+internal class IosOfflineSyncScheduler(private val sync: OfflineRecipeSync) : OfflineSyncScheduler {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var soon: Job? = null
     private var current = OfflineSettings()

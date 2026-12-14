@@ -16,7 +16,7 @@ import kotlin.time.Instant
  * A single row (id 0); wiped with the rest of the database on sign-out.
  */
 @Entity(tableName = "account")
-data class AccountEntity(
+internal data class AccountEntity(
     @PrimaryKey val id: Int = 0,
     @ColumnInfo(name = "user_id") val userId: String,
     val advanced: Boolean,
@@ -27,14 +27,14 @@ data class AccountEntity(
 
 /** The user's long-lived API tokens, by name and creation date. The token values are never stored. */
 @Entity(tableName = "api_tokens")
-data class ApiTokenEntity(
+internal data class ApiTokenEntity(
     @PrimaryKey val id: Int,
     val name: String,
     @ColumnInfo(name = "created_at") val createdAt: Instant?,
 )
 
 @Dao
-interface AccountDao {
+internal interface AccountDao {
     @Query("SELECT * FROM account WHERE id = 0")
     fun observe(): Flow<AccountEntity?>
 

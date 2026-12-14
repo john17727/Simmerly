@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.recipes.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class UserDto(
+internal data class UserDto(
     val id: String,
     // Null for accounts created through OIDC/LDAP; the app falls back to the email.
     val username: String? = null,
@@ -27,7 +27,7 @@ data class UserDto(
 
 /** A long-lived API token as Mealie lists it; the token itself is only returned once, on creation. */
 @Serializable
-data class ApiTokenDto(
+internal data class ApiTokenDto(
     val id: Int,
     val name: String,
     val createdAt: String? = null,

@@ -9,7 +9,7 @@ import androidx.room3.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface ShoppingListDao {
+internal interface ShoppingListDao {
     @Transaction
     @Query("SELECT * FROM shopping_lists")
     fun observeAll(): Flow<List<ShoppingListWithRelations>>

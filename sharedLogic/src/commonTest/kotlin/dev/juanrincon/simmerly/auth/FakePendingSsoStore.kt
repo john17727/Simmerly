@@ -3,7 +3,7 @@ package dev.juanrincon.simmerly.auth
 import dev.juanrincon.simmerly.auth.data.PendingSso
 import dev.juanrincon.simmerly.auth.data.PendingSsoStore
 
-class FakePendingSsoStore : PendingSsoStore {
+internal class FakePendingSsoStore : PendingSsoStore {
     var pending: PendingSso? = null
 
     override suspend fun get(): PendingSso? = pending

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
  * would then reset them (an omitted `checked` would uncheck the item).
  */
 @Serializable
-data class ShoppingListItemUpdateDto(
+internal data class ShoppingListItemUpdateDto(
     val id: String,
     val shoppingListId: String,
     val quantity: Double,
@@ -24,7 +24,7 @@ data class ShoppingListItemUpdateDto(
 )
 
 @Serializable
-data class ShoppingListItemRecipeRefUpdateDto(
+internal data class ShoppingListItemRecipeRefUpdateDto(
     val id: String,
     val shoppingListItemId: String,
     val recipeId: String,

@@ -31,7 +31,7 @@ import kotlin.time.Instant
  * through the normal recipe cache (Room), so an offline recipe reads exactly like a cached one;
  * photos go to [OfflinePhotoStore]. Runs one at a time.
  */
-class OfflineRecipeSync(
+class OfflineRecipeSync internal constructor(
     private val source: OfflineSource,
     private val dao: OfflineRecipeDao,
     private val photos: OfflinePhotoStore,

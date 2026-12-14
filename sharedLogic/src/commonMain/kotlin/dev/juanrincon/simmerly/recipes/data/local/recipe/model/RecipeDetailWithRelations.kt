@@ -15,7 +15,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeC
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeToolCrossRef
 
-data class RecipeDetailWithRelations(
+internal data class RecipeDetailWithRelations(
     @Embedded
     val recipe: RecipeEntity,
 

@@ -32,7 +32,7 @@ private const val ALL_ITEMS = -1
 /** How many foods the add-item and editor searches show. */
 private const val FOOD_SEARCH_PAGE_SIZE = 50
 
-class DefaultShoppingListRepository(
+internal class DefaultShoppingListRepository(
     private val networkClient: ShoppingListNetworkClient,
     private val sessionDataStore: SessionDataStore,
     private val store: ShoppingListStore,

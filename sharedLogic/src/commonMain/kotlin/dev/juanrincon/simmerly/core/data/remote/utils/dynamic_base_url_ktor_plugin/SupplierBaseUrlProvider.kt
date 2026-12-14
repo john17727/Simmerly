@@ -12,14 +12,14 @@ import io.ktor.utils.io.KtorDsl
  * @param block A lambda that configures the [SupplierBaseUrlConfig].
  */
 
-fun BaseUrlConfig.supplier(block: SupplierBaseUrlConfig.() -> Unit) {
+internal fun BaseUrlConfig.supplier(block: SupplierBaseUrlConfig.() -> Unit) {
     with(SupplierBaseUrlConfig().apply(block)) {
         this@supplier.provider = SupplierBaseUrlProvider(loadBaseUrl, buildUrl, buildUrlString)
     }
 }
 
 @KtorDsl
-class SupplierBaseUrlConfig {
+internal class SupplierBaseUrlConfig {
     internal var loadBaseUrl: suspend () -> String? = { null }
 
     // Prefer typed hook
@@ -60,7 +60,7 @@ class SupplierBaseUrlConfig {
     }
 }
 
-class SupplierBaseUrlProvider(
+internal class SupplierBaseUrlProvider(
     loadBaseUrl: suspend () -> String?,
     private val buildUrl: ((URLBuilder, Url) -> URLBuilder)?,
     private val buildUrlString: ((URLBuilder, String) -> URLBuilder)?

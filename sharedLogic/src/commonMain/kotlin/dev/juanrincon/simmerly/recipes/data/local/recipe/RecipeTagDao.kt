@@ -7,7 +7,7 @@ import androidx.room3.Query
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
 
 @Dao
-interface RecipeTagDao {
+internal interface RecipeTagDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(crossRefs: List<RecipeTagCrossRef>)
 

@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  * unit, so a create can come back under [updatedItems] rather than [createdItems].
  */
 @Serializable
-data class ShoppingListItemsCollectionDto(
+internal data class ShoppingListItemsCollectionDto(
     val createdItems: List<ShoppingListItemDto> = emptyList(),
     val updatedItems: List<ShoppingListItemDto> = emptyList(),
     val deletedItems: List<ShoppingListItemDto> = emptyList(),

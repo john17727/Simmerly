@@ -6,7 +6,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.FoodEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.IngredientEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UnitEntity
 
-data class IngredientWithRelations(
+internal data class IngredientWithRelations(
     @Embedded
     val ingredient: IngredientEntity,
 

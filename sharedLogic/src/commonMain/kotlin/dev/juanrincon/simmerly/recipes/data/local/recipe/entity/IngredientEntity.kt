@@ -28,7 +28,7 @@ import androidx.room3.PrimaryKey
         )
     ]
 )
-data class IngredientEntity(
+internal data class IngredientEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "recipe_id", index = true) val recipeId: String,
     val quantity: Double?,

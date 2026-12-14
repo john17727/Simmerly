@@ -9,7 +9,7 @@ import dev.juanrincon.simmerly.profile.data.remote.dto.HouseholdStatisticsDto
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 
-class ProfileNetworkClient(private val client: HttpClient) {
+internal class ProfileNetworkClient(private val client: HttpClient) {
 
     suspend fun getStatistics(): Either<DataError.NetworkError<Unit>, HouseholdStatisticsDto> =
         arrowNetworkHandler { client.get("/api/households/statistics") }

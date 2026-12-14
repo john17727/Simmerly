@@ -6,7 +6,7 @@ import androidx.room3.PrimaryKey
 import kotlin.time.Instant
 
 @Entity(tableName = "foods")
-data class FoodEntity(
+internal data class FoodEntity(
     @PrimaryKey val id: String,
     val name: String,
     @ColumnInfo(name = "plural_name") val pluralName: String?,

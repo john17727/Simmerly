@@ -8,7 +8,7 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Relation
 
 @Entity(tableName = "shopping_lists")
-data class ShoppingListEntity(
+internal data class ShoppingListEntity(
     @PrimaryKey val id: String,
     val name: String,
     @ColumnInfo(name = "user_id") val userId: String,
@@ -28,7 +28,7 @@ data class ShoppingListEntity(
         )
     ]
 )
-data class ShoppingListRecipeEntity(
+internal data class ShoppingListRecipeEntity(
     @ColumnInfo(name = "list_id", index = true) val listId: String,
     @ColumnInfo(name = "recipe_id") val recipeId: String,
     /** The recipe's index in the list's own order, which the server doesn't otherwise expose. */
@@ -50,7 +50,7 @@ data class ShoppingListRecipeEntity(
         )
     ]
 )
-data class ShoppingListItemEntity(
+internal data class ShoppingListItemEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "list_id", index = true) val listId: String,
     val quantity: Double,
@@ -66,7 +66,7 @@ data class ShoppingListItemEntity(
     @ColumnInfo(name = "recipe_refs") val recipeRefs: String,
 )
 
-data class ShoppingUnitColumns(
+internal data class ShoppingUnitColumns(
     val id: String,
     val name: String,
     @ColumnInfo(name = "plural_name") val pluralName: String?,
@@ -74,7 +74,7 @@ data class ShoppingUnitColumns(
     @ColumnInfo(name = "use_abbreviation") val useAbbreviation: Boolean,
 )
 
-data class ShoppingFoodColumns(
+internal data class ShoppingFoodColumns(
     val id: String,
     val name: String,
     @ColumnInfo(name = "plural_name") val pluralName: String?,
@@ -82,13 +82,13 @@ data class ShoppingFoodColumns(
     @ColumnInfo(name = "label_name") val labelName: String?,
 )
 
-data class ShoppingLabelColumns(
+internal data class ShoppingLabelColumns(
     val id: String,
     val name: String,
     val color: String,
 )
 
-data class ShoppingListWithRelations(
+internal data class ShoppingListWithRelations(
     @Embedded val list: ShoppingListEntity,
     @Relation(parentColumns = ["id"], entityColumns = ["list_id"])
     val items: List<ShoppingListItemEntity>,

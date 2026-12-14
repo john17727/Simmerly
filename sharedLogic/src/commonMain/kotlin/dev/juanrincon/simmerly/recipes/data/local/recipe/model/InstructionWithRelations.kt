@@ -7,7 +7,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.IngredientEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.InstructionEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.InstructionIngredientCrossRef
 
-data class InstructionWithRelations(
+internal data class InstructionWithRelations(
     @Embedded
     val instruction: InstructionEntity,
 

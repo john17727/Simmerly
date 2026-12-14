@@ -4,7 +4,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class PlanEntryOutDto(
+internal data class PlanEntryOutDto(
     val id: Int,
     val groupId: String,
     val userId: String,
@@ -23,7 +23,7 @@ data class PlanEntryOutDto(
 
 /** Body of POST (create) and, with [id]/[groupId]/[userId], of PUT (Mealie needs the full body). */
 @Serializable
-data class PlanEntryInDto(
+internal data class PlanEntryInDto(
     val date: String,
     // No defaults on purpose: the shared Json omits default values (encodeDefaults = false), and a
     // PUT must send endDate/recipeId as null to clear them.
@@ -39,7 +39,7 @@ data class PlanEntryInDto(
 )
 
 @Serializable
-data class PlanRuleDto(
+internal data class PlanRuleDto(
     val id: String,
     val day: String,
     val entryType: String,
@@ -47,4 +47,4 @@ data class PlanRuleDto(
 )
 
 @Serializable
-data class HouseholdPreferencesDto(val firstDayOfWeek: Int = 0)
+internal data class HouseholdPreferencesDto(val firstDayOfWeek: Int = 0)

@@ -12,7 +12,7 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 
 /** The device ran out of space while writing an offline file. */
-class DeviceFullException(cause: Throwable) : IOException("Device is full", cause)
+internal class DeviceFullException(cause: Throwable) : IOException("Device is full", cause)
 
 /**
  * Offline recipe photos, one file per recipe (`<directory>/<recipeId>.webp`). Kept apart from the

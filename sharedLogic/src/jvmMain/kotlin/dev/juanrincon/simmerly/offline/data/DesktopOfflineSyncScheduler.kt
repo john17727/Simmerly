@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.hours
  * Desktop can't run anything while the app is closed, so it syncs in-process: once when the
  * setting changes or the app starts, then daily while it stays open. Every network counts as Wi-Fi.
  */
-class DesktopOfflineSyncScheduler(private val sync: OfflineRecipeSync) : OfflineSyncScheduler {
+internal class DesktopOfflineSyncScheduler(private val sync: OfflineRecipeSync) : OfflineSyncScheduler {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loop: Job? = null
 

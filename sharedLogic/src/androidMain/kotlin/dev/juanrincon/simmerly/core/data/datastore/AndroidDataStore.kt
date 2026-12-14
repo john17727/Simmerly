@@ -6,6 +6,6 @@ import androidx.datastore.preferences.core.Preferences
 import app.tracktion.core.data.datastore.createDataStore
 import app.tracktion.core.data.datastore.dataStoreFileName
 
-fun createAndroidDataStore(context: Context): DataStore<Preferences> = createDataStore(
+internal fun createAndroidDataStore(context: Context): DataStore<Preferences> = createDataStore(
     producePath = { context.filesDir.resolve(dataStoreFileName).absolutePath }
 )

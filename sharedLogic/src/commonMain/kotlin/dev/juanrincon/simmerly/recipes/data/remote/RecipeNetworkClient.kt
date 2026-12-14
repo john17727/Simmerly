@@ -24,7 +24,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import kotlin.time.Instant
 
-class RecipeNetworkClient(private val client: HttpClient) {
+internal class RecipeNetworkClient(private val client: HttpClient) {
     suspend fun getRecipes(
         next: String?,
         requireTags: Boolean = false
