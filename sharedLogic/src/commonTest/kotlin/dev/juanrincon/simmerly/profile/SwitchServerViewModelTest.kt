@@ -13,7 +13,6 @@ import dev.juanrincon.simmerly.auth.domain.LoginError
 import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import dev.juanrincon.simmerly.offline.domain.OfflineFootprint
-import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import dev.juanrincon.simmerly.profile.presentation.SWITCH_CHECK_DELAY_MILLIS
 import dev.juanrincon.simmerly.profile.presentation.SwitchServerViewModel
 import dev.juanrincon.simmerly.profile.presentation.orbit.SwitchPhase
@@ -37,6 +36,7 @@ import org.orbitmvi.orbit.test.testWithInternalState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 private typealias SwitchCtx = OrbitScopedTestContextInternal<
     SwitchServerState, SwitchServerState, SwitchServerSideEffect, SwitchServerViewModel>
@@ -64,7 +64,7 @@ class SwitchServerViewModelTest {
             authRepository = auth,
             session = session,
             profile = profile,
-            offlineUsage = OfflineUsage { OfflineFootprint(18, 42_000_000) },
+            offlineUsage = { OfflineFootprint(18, 42_000_000) },
             serverSwitch = serverSwitch,
         )
     }
@@ -105,7 +105,7 @@ class SwitchServerViewModelTest {
         type("recipes.rincon.dev")
         assertThat(auth.checkedAddresses.isEmpty()).isTrue()
 
-        scope.advanceTimeBy(SWITCH_CHECK_DELAY_MILLIS + 1)
+        scope.advanceTimeBy((SWITCH_CHECK_DELAY_MILLIS + 1).milliseconds)
         val found = awaitStateMatching { it.phase is SwitchPhase.Found }
 
         assertThat(auth.checkedAddresses).isEqualTo(mutableListOf("https://recipes.rincon.dev"))
@@ -137,7 +137,7 @@ class SwitchServerViewModelTest {
     fun anAnswerForAnOlderAddressIsIgnored() = test {
         type("recipes.rincon.de")
         type("recipes.rincon.dev")
-        scope.advanceTimeBy(SWITCH_CHECK_DELAY_MILLIS + 1)
+        scope.advanceTimeBy((SWITCH_CHECK_DELAY_MILLIS + 1).milliseconds)
         awaitStateMatching { it.phase is SwitchPhase.Found }
 
         assertThat(auth.checkedAddresses).isEqualTo(mutableListOf("https://recipes.rincon.dev"))

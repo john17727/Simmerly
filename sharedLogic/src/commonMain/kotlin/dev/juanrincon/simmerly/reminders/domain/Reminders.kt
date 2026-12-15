@@ -51,7 +51,7 @@ class Reminders(
             session.observeSignedIn(),
         ) { reminders, entries, signedIn -> Triple(reminders, entries, signedIn) }
             .debounce(DEBOUNCE)
-            .onEach { (reminders, entries, signedIn) -> apply(reminders, entries, signedIn) }
+            .onEach { [reminders, entries, signedIn] -> apply(reminders, entries, signedIn) }
             .launchIn(scope)
     }
 

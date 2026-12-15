@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How long typing pauses before the address is checked. */
 internal const val SWITCH_CHECK_DELAY_MILLIS = 700L
@@ -76,7 +77,7 @@ class SwitchServerViewModel(
     }
 
     private fun check(typed: String, after: Long) = intent {
-        delay(after)
+        delay(after.milliseconds)
         val address = normalizeServerAddress(typed)
         val current = session.getServerAddress()
         val phase = if (current != null && isSameServer(address, current)) {

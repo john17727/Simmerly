@@ -2,7 +2,6 @@ package dev.juanrincon.simmerly.profile
 
 import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.offline.domain.OfflineFootprint
-import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import app.tracktion.core.domain.util.DataError
 import assertk.assertThat
 import assertk.assertions.contains
@@ -55,7 +54,7 @@ class ProfileScreenViewModelTest {
         repo = FakeProfileRepository()
         settings = FakeSettingsRepository()
         auth = FakeAuthRepository()
-        viewModel = ProfileScreenViewModel(repo, settings, auth, OfflineUsage { offlineFootprint })
+        viewModel = ProfileScreenViewModel(repo, settings, auth) { offlineFootprint }
     }
 
     private var offlineFootprint = OfflineFootprint(0, 0)

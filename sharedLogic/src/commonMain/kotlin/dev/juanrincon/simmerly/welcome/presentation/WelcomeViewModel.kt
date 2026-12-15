@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How long a closed browser waits for a callback that is already on its way. */
 private const val CANCEL_GRACE_MILLIS = 500L
@@ -89,7 +90,7 @@ class WelcomeViewModel(
             is WelcomeIntent.OnSsoRedirect -> finishSso(event.url)
 
             WelcomeIntent.OnSsoCancelled -> intent {
-                delay(CANCEL_GRACE_MILLIS)
+                delay(CANCEL_GRACE_MILLIS.milliseconds)
                 if (state.sso != SsoStatus.AwaitingBrowser) return@intent
                 // The pending request is kept: if the browser was only left, not closed, its
                 // callback can still finish the sign-in.

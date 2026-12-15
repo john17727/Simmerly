@@ -45,7 +45,7 @@ class OfflineRecipes internal constructor(
             settings.observe().map { it.offline }.distinctUntilChanged(),
             session.observeSignedIn(),
         ) { offline, signedIn -> offline to signedIn }
-            .onEach { (offline, signedIn) -> scheduler.apply(offline, signedIn) }
+            .onEach { [offline, signedIn] -> scheduler.apply(offline, signedIn) }
             .launchIn(scope)
     }
 

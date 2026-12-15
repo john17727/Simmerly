@@ -80,8 +80,8 @@ fun App(
 
 @Composable
 fun SimmerlyApp(
+    modifier: Modifier = Modifier,
     viewModel: AuthNavigationViewModel = koinViewModel(),
-    modifier: Modifier = Modifier
 ) {
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {

@@ -52,7 +52,7 @@ class SsoSignInTest {
     ): DefaultAuthRepository {
         val engine = MockEngine { request ->
             requests += request
-            val (body, status) = when (request.url.encodedPath) {
+            val [body, status] = when (request.url.encodedPath) {
                 "/api/app/about" -> about to aboutStatus
                 "/api/auth/oauth/native/config" -> CONFIG to configStatus
                 else -> TOKEN to tokenStatus
