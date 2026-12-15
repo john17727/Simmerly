@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.profile.presentation
 
+import dev.juanrincon.simmerly.server.presentation.ServerPane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -184,8 +185,9 @@ internal fun ProfileSubPane(
     onBack: () -> Unit,
     onInvite: () -> Unit = {},
     onOpenWeb: (String) -> Unit = {},
+    onSwitchServer: () -> Unit = {},
 ) {
-    SubPane(row, section, state, LocalProfilePaneStyle.current.snackbar, onBack, onInvite, onOpenWeb)
+    SubPane(row, section, state, LocalProfilePaneStyle.current.snackbar, onBack, onInvite, onOpenWeb, onSwitchServer)
 }
 
 /** The hero, account actions and section list, with the compact account bar once the hero scrolls away. */
@@ -288,6 +290,7 @@ private fun SubPane(
     onBack: () -> Unit,
     onInvite: () -> Unit,
     onOpenWeb: (String) -> Unit,
+    onSwitchServer: () -> Unit,
 ) {
     // Edit profile brings its own header (under "Account") and back handling.
     if (row == ProfileRow.EditProfile) {
@@ -298,6 +301,11 @@ private fun SubPane(
     // Offline recipes also brings its own: its saved list opens in this pane, under its own header.
     if (row == ProfileRow.OfflineRecipes) {
         OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
+        return
+    }
+    // So does Server details: Storage and Backups open inside this pane.
+    if (row == ProfileRow.ServerStatus) {
+        ServerPane(breadcrumb = breadcrumb, onBack = onBack, onSwitchServer = onSwitchServer, snackbar = snackbar)
         return
     }
     // So does Group settings: AI prompts and the prompt editor open inside this pane.
