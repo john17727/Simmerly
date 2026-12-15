@@ -165,7 +165,7 @@ class ServerDetailsViewModelTest {
 
             val failed = awaitStateMatching { it.emailTest?.failure != null }
             assertThat(failed.emailTest!!.failure).isEqualTo(EmailTestFailure.Rejected("(535, 'not accepted')"))
-            assertThat(failed.emailTest!!.sending).isFalse()
+            assertThat(failed.emailTest.sending).isFalse()
 
             viewModel.onEvent(ServerDetailsIntent.EmailChanged("juan@example.org"))
             assertThat(awaitStateMatching { it.emailTest?.failure == null }.emailTest).isNotNull()

@@ -247,7 +247,7 @@ internal fun ProfileSubScreen(
     val prompt = page?.let(::promptOfPage)
     when (row) {
         // Storage and Backups: built in the next change.
-        ProfileRow.ServerStatus if page == SERVER_STORAGE_PAGE || page == SERVER_BACKUPS_PAGE -> {
+        ProfileRow.ServerStatus if (page == SERVER_STORAGE_PAGE || page == SERVER_BACKUPS_PAGE) -> {
             SubScreenScaffold(
                 title = stringResource(if (page == SERVER_STORAGE_PAGE) Res.string.server_storage else Res.string.server_backups),
                 onBack = onBack,
