@@ -215,6 +215,15 @@ class DefaultGroupRepositoryTest {
     }
 
     @Test
+    fun signOutForgetsTheGroupsPrompts() = runTest {
+        repository.refreshPrompts()
+
+        repository.reset()
+
+        assertThat(repository.observePrompts().first()).isNull()
+    }
+
+    @Test
     fun savingAndResettingAPromptUseItsName() = runTest {
         repository.savePrompt("recipes.translate-recipe", PromptMode.Append, "British English.")
         val put = requests.last()

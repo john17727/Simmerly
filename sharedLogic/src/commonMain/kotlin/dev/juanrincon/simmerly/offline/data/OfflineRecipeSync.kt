@@ -190,7 +190,7 @@ class OfflineRecipeSync internal constructor(
     }
 
     /** Sign-out: the database is cleared separately; the photo files are ours to delete. */
-    override fun reset() {
+    override suspend fun reset() {
         resetScope.launch { photos.deleteAll() }
     }
 

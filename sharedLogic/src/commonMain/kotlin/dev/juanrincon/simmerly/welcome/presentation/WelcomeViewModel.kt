@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.domain.LoginError
 import dev.juanrincon.simmerly.auth.domain.OAuthRedirectReceiver
+import dev.juanrincon.simmerly.auth.domain.ServerInfo
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import dev.juanrincon.simmerly.auth.domain.SsoError
+import dev.juanrincon.simmerly.auth.domain.normalizeServerAddress
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
@@ -28,10 +31,11 @@ private const val CANCEL_GRACE_MILLIS = 500L
 class WelcomeViewModel(
     private val authRepository: AuthRepository,
     private val redirectReceiver: OAuthRedirectReceiver,
+    private val serverSwitch: ServerSwitch,
 ) : OrbitContainerHost<WelcomeState, WelcomeState, WelcomeSideEffect>, ViewModel() {
 
     override val container: OrbitContainer<WelcomeState, WelcomeState, WelcomeSideEffect> =
-        orbitContainer(initialState = WelcomeState())
+        orbitContainer(initialState = initialState(serverSwitch.pending.value))
 
     // Concrete, non-generic accessors for Swift: container.stateFlow/sideEffectFlow are typed
     // through OrbitContainer's own generic parameters, which Kotlin/Native's Objective-C exporter
@@ -56,7 +60,7 @@ class WelcomeViewModel(
 
             is WelcomeIntent.OnServerAddressChanged -> intent {
                 // A text field reports its text again when it is rebuilt, after a fold say.
-                if (event.value == state.serverAddress) return@intent
+                if (event.value == state.serverAddress || !state.isAddressEditable) return@intent
                 reduce {
                     state.copy(
                         serverAddress = event.value,
@@ -93,6 +97,14 @@ class WelcomeViewModel(
             }
 
             WelcomeIntent.OnLoginClicked -> logIn()
+
+            // Right away rather than queued: the screen is leaving.
+            WelcomeIntent.OnSwitchClosed -> {
+                val state = container.stateFlow.value
+                if (!state.switching || state.isLoading || state.sso == SsoStatus.Exchanging) return
+                redirectReceiver.stop()
+                serverSwitch.cancel()
+            }
         }
     }
 
@@ -100,7 +112,7 @@ class WelcomeViewModel(
         if (!state.isContinueEnabled || state.serverInfo != null) return@intent
         val typed = state.serverAddress
         reduce { state.copy(server = ServerStatus.Checking) }
-        val status = authRepository.checkServer(normalized(typed)).fold(
+        val status = authRepository.checkServer(normalizeServerAddress(typed)).fold(
             ifLeft = { ServerStatus.Unreachable },
             ifRight = { ServerStatus.Found(it) },
         )
@@ -192,12 +204,14 @@ class WelcomeViewModel(
         )
     }
 
-    private fun normalized(address: String): String {
-        val trimmed = address.trim().trimEnd('/')
-        return if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            trimmed
+    private fun initialState(switchTo: ServerInfo?): WelcomeState =
+        if (switchTo == null) {
+            WelcomeState()
         } else {
-            "https://$trimmed"
+            WelcomeState(
+                serverAddress = switchTo.address.removePrefix("https://"),
+                server = ServerStatus.Found(switchTo),
+                switching = true,
+            )
         }
-    }
 }

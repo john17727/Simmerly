@@ -7,8 +7,10 @@ import dev.juanrincon.simmerly.auth.data.network.dto.AuthTokenResponse
 import dev.juanrincon.simmerly.auth.data.network.dto.OidcNativeConfigDto
 import dev.juanrincon.simmerly.auth.data.network.dto.OidcNativeTokenRequestDto
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandler
+import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandlerNoContent
 import dev.juanrincon.simmerly.core.data.remote.utils.dynamic_base_url_ktor_plugin.BaseUrlOverride
 import io.ktor.client.HttpClient
+import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -56,6 +58,27 @@ internal class AuthNetworkClient(private val httpClient: HttpClient) {
                 attributes.put(BaseUrlOverride, baseUrl)
                 contentType(ContentType.Application.Json)
                 setBody(request)
+            }
+        }
+
+    /**
+     * Whether [token] signs in to the server at [baseUrl]. The token goes on this one request only:
+     * this client carries no session, so a token for one server never reaches another.
+     */
+    suspend fun checkToken(baseUrl: String, token: String): Either<DataError.NetworkError<Unit>, Unit> =
+        arrowNetworkHandlerNoContent {
+            httpClient.get("/api/users/self") {
+                attributes.put(BaseUrlOverride, baseUrl)
+                bearerAuth(token)
+            }
+        }
+
+    /** Tells the server at [baseUrl] that [token]'s session is over. */
+    suspend fun logOut(baseUrl: String, token: String): Either<DataError.NetworkError<Unit>, Unit> =
+        arrowNetworkHandlerNoContent {
+            httpClient.post("/api/auth/logout") {
+                attributes.put(BaseUrlOverride, baseUrl)
+                bearerAuth(token)
             }
         }
 }

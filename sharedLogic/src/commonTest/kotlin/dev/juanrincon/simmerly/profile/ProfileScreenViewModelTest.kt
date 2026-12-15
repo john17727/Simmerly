@@ -1,5 +1,8 @@
 package dev.juanrincon.simmerly.profile
 
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
+import dev.juanrincon.simmerly.offline.domain.OfflineFootprint
+import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import app.tracktion.core.domain.util.DataError
 import assertk.assertThat
 import assertk.assertions.contains
@@ -52,8 +55,10 @@ class ProfileScreenViewModelTest {
         repo = FakeProfileRepository()
         settings = FakeSettingsRepository()
         auth = FakeAuthRepository()
-        viewModel = ProfileScreenViewModel(repo, settings, auth)
+        viewModel = ProfileScreenViewModel(repo, settings, auth, OfflineUsage { offlineFootprint })
     }
+
+    private var offlineFootprint = OfflineFootprint(0, 0)
 
     @AfterTest
     fun tearDown() {
@@ -290,7 +295,46 @@ class ProfileScreenViewModelTest {
             viewModel.onEvent(ProfileIntent.OnRowClicked(ProfileRow.SignOut))
             awaitStateMatching { it.confirmSignOut }
             viewModel.onEvent(ProfileIntent.OnSignOutConfirmed)
-            awaitStateMatching { !it.confirmSignOut }
+            // The dialog stays, busy, until the session ends and navigation leaves the profile.
+            awaitStateMatching { it.signOut?.busy == true }
+            assertThat(auth.logoutCallCount).isEqualTo(1)
+        }
+    }
+
+    @Test
+    fun signOutDialogSaysWhatLeavesThisDevice() {
+        cached()
+        offlineFootprint = OfflineFootprint(count = 18, bytes = 42_000_000)
+        auth.method = LoginMethod.ApiToken
+        test {
+            awaitStateMatching { it.status == ProfileStatus.Ready }
+            viewModel.onEvent(ProfileIntent.OnRowClicked(ProfileRow.SignOut))
+            val dialog = awaitStateMatching { it.signOut != null }.signOut!!
+
+            assertThat(dialog.offlineCount).isEqualTo(18)
+            assertThat(dialog.offlineBytes).isEqualTo(42_000_000L)
+            assertThat(dialog.apiToken).isEqualTo(true)
+            assertThat(dialog.offline).isEqualTo(false)
+            assertThat(dialog.busy).isEqualTo(false)
+        }
+    }
+
+    @Test
+    fun aBusySignOutCannotBeDismissed() {
+        cached()
+        auth.shouldDelayLogout = true
+        test {
+            awaitStateMatching { it.status == ProfileStatus.Ready }
+            viewModel.onEvent(ProfileIntent.OnRowClicked(ProfileRow.SignOut))
+            awaitStateMatching { it.confirmSignOut }
+            viewModel.onEvent(ProfileIntent.OnSignOutConfirmed)
+            awaitStateMatching { it.signOut?.busy == true }
+
+            viewModel.onEvent(ProfileIntent.OnSignOutDismissed)
+            viewModel.onEvent(ProfileIntent.OnSignOutConfirmed)
+            auth.releaseLogout()
+
+            assertThat(viewModel.container.stateFlow.value.signOut?.busy).isEqualTo(true)
             assertThat(auth.logoutCallCount).isEqualTo(1)
         }
     }

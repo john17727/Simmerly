@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.juanrincon.simmerly.core.domain.ResettableCache
 import dev.juanrincon.simmerly.settings.domain.AppTab
 import dev.juanrincon.simmerly.settings.domain.LastScreen
 import dev.juanrincon.simmerly.settings.domain.LaunchMemory
@@ -15,12 +16,13 @@ import kotlin.time.Instant
 
 /**
  * [LastScreen] in the shared preferences DataStore. Ids from another server or account never open
- * anything: the start screen checks them against the cache, which sign-out wipes.
+ * anything: the start screen checks them against the cache, which sign-out wipes. Sign-out forgets
+ * them too ([reset]), so the next account starts from its own start screen.
  */
 internal class DataStoreLaunchMemory(
     private val store: DataStore<Preferences>,
     private val clock: Clock = Clock.System,
-) : LaunchMemory {
+) : LaunchMemory, ResettableCache {
 
     private val tab = stringPreferencesKey("launch_tab")
     private val recipe = stringPreferencesKey("launch_recipe_id")
@@ -49,6 +51,10 @@ internal class DataStoreLaunchMemory(
     }
 
     override suspend fun touch() = edit { }
+
+    override suspend fun reset() {
+        store.edit { p -> listOf(tab, recipe, openList, recentList, at).forEach { p.remove(it) } }
+    }
 
     /** Every change also stamps the time, so "more than a day ago" counts from the last activity. */
     private suspend fun edit(block: (MutablePreferences) -> Unit) {

@@ -90,7 +90,7 @@ internal class SimmerlyRecipeRepository(
         get() = pagingCache.list
 
     /** Drops the cached pages (e.g. on logout) so the next [recipeList] starts from a fresh pager. */
-    override fun reset() {
+    override suspend fun reset() {
         val old = pagingCache
         pagingCache = PagingCache()
         activePagingSource = null

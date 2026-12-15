@@ -5,13 +5,14 @@ import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.raise.ensureNotNull
-import arrow.core.right
 import dev.juanrincon.simmerly.auth.data.network.AuthNetworkClient
 import dev.juanrincon.simmerly.auth.data.network.dto.OidcNativeTokenRequestDto
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.domain.AuthState
 import dev.juanrincon.simmerly.auth.domain.LoginError
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.ServerInfo
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import dev.juanrincon.simmerly.auth.domain.SsoError
 import dev.juanrincon.simmerly.auth.domain.SsoProvider
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
@@ -19,14 +20,22 @@ import dev.juanrincon.simmerly.core.domain.LocalDataCleaner
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 
 private const val DEFAULT_PROVIDER_NAME = "single sign-on"
+
+/** How long sign-out waits for the server before going ahead without it. */
+private val LOGOUT_TIMEOUT = 3.seconds
 
 internal class DefaultAuthRepository(
     val sessionDatastore: SessionDataStore,
     val networkClient: AuthNetworkClient,
     private val localDataCleaner: LocalDataCleaner,
     private val pendingSsoStore: PendingSsoStore,
+    private val serverSwitch: ServerSwitch,
 ) : AuthRepository {
     override fun observeAuthState(): Flow<AuthState> = sessionDatastore.isAuthenticated()
 
@@ -51,13 +60,26 @@ internal class DefaultAuthRepository(
                     else -> LoginError.UnknownError
                 }
             }.bind()
-        startSession(serverAddress, response.token, response.expiresIn)
+        startSession(serverAddress, response.token, LoginMethod.Password, response.expiresIn)
     }
 
-    override suspend fun login(serverAddress: String, apiKey: String): Either<LoginError, Unit> {
-        // TODO: Validate API key by getting user data, potentially get auxiliary data from the server
-        startSession(serverAddress, apiKey)
-        return Unit.right()
+    override suspend fun login(serverAddress: String, apiKey: String): Either<LoginError, Unit> = either {
+        // Checked first, so a mistyped token doesn't sign in only to fail on the first screen —
+        // and doesn't end the session it would replace when switching servers.
+        networkClient.checkToken(serverAddress, apiKey).mapLeft { error ->
+            when (error) {
+                DataError.NetworkError.Unauthorized -> LoginError.InvalidCredentials
+
+                DataError.NetworkError.ServerError,
+                DataError.NetworkError.NoInternet -> LoginError.NetworkError
+
+                DataError.NetworkError.RequestTimeout,
+                DataError.NetworkError.UnresolvedAddress -> LoginError.UnresolvedAddress
+
+                else -> LoginError.UnknownError
+            }
+        }.bind()
+        startSession(serverAddress, apiKey, LoginMethod.ApiToken)
     }
 
     override suspend fun checkServer(address: String): Either<LoginError, ServerInfo> = either {
@@ -90,6 +112,7 @@ internal class DefaultAuthRepository(
             codeVerifier = randomUrlSafeString(),
             state = randomUrlSafeString(),
             nonce = randomUrlSafeString(),
+            switching = serverSwitch.pending.value != null,
         )
         pendingSsoStore.set(pending)
         return URLBuilder(provider.authorizationEndpoint).apply {
@@ -126,25 +149,68 @@ internal class DefaultAuthRepository(
                 nonce = pending.nonce,
             ),
         ).mapLeft { SsoError.Failed }.bind()
-        startSession(pending.server.address, response.token, response.expiresIn)
+        startSession(
+            serverAddress = pending.server.address,
+            token = response.token,
+            method = LoginMethod.Sso,
+            expiresIn = response.expiresIn,
+            switching = pending.switching,
+        )
     }
+
+    override suspend fun resumeSwitch() {
+        // The process can die while the browser has the user; the sign-in screen has to come back
+        // for the server they are switching to, so its callback can finish the switch.
+        val pending = pendingSsoStore.get() ?: return
+        if (pending.switching && serverSwitch.pending.value == null) serverSwitch.begin(pending.server)
+    }
+
+    override suspend fun loginMethod(): LoginMethod? = sessionDatastore.getLoginMethod()
 
     /**
      * Whatever is cached belongs to whoever was signed in before — possibly another account, or
      * another server — and a session can end without [logout] having run (a token that could not
      * be refreshed because the connection dropped, say). So every new session starts empty, and
      * the data is cleared before the session is stored, so nothing signed-in ever sees it.
+     *
+     * A sign-in made to switch servers ([switching]) replaces a session that is still live: that
+     * one is ended on its server first, and the new session is written in one go, so the app never
+     * looks signed out on the way.
      */
-    private suspend fun startSession(serverAddress: String, token: String, expiresIn: Long? = null) {
+    private suspend fun startSession(
+        serverAddress: String,
+        token: String,
+        method: LoginMethod,
+        expiresIn: Long? = null,
+        switching: Boolean = serverSwitch.pending.value != null,
+    ) {
+        if (switching) endServerSession()
         localDataCleaner.clearAll()
         pendingSsoStore.clear()
-        sessionDatastore.setServerAddress(serverAddress)
-        sessionDatastore.setToken(token, refreshAtFor(expiresIn))
+        sessionDatastore.startSession(serverAddress, token, refreshAtFor(expiresIn), method)
+        if (switching) serverSwitch.finish()
     }
 
     override suspend fun logout() {
+        serverSwitch.cancel()
+        endServerSession()
         // Session first, so the UI leaves the signed-in screens before their data disappears.
         sessionDatastore.clear()
         localDataCleaner.clearAll()
+    }
+
+    /**
+     * Tells the server this session is over, as far as it can be told: best effort, and briefly,
+     * so a server that is down never keeps anyone signed in. An API token is left alone — it isn't
+     * a session, and only deleting it (in Edit profile) stops it working.
+     */
+    private suspend fun endServerSession() {
+        if (sessionDatastore.getLoginMethod() == LoginMethod.ApiToken) return
+        val address = sessionDatastore.getServerAddress() ?: return
+        val token = sessionDatastore.getToken()?.takeIf { it.isNotBlank() } ?: return
+        // Timed on a real clock: the call itself runs on the network's threads.
+        withContext(Dispatchers.Default) {
+            withTimeoutOrNull(LOGOUT_TIMEOUT) { networkClient.logOut(address, token) }
+        }
     }
 }

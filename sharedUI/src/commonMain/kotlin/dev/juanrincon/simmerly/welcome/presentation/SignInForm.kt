@@ -173,6 +173,8 @@ private fun ServerAddressField(
         supportingText = { ServerStatusText(state) },
         isError = unreachable,
         enabled = !state.isLoading && !state.isSigningIn,
+        // Switch server already found this server; signing in here is only for it.
+        readOnly = !state.isAddressEditable,
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(
             imeAction = if (state.serverInfo == null) ImeAction.Go else ImeAction.Next,

@@ -156,9 +156,42 @@
     <string name="profile_error_detail">%1$s · %2$s</string>
     <string name="profile_household_chip_default">Household</string>
     <string name="profile_admin">Admin</string>
-    <string name="profile_sign_out_title">Sign out?</string>
-    <string name="profile_sign_out_body">You’ll need to sign in again. Anything saved on this device for this account is removed.</string>
+    <string name="profile_sign_out_title">Sign out of %1$s?</string>
+    <string name="profile_sign_out_title_plain">Sign out?</string>
+    <plurals name="profile_sign_out_body_offline">
+        <item quantity="one">You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including %1$d offline recipe (%2$s).</item>
+        <item quantity="other">You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including %1$d offline recipes (%2$s).</item>
+    </plurals>
+    <string name="profile_sign_out_body">You’ll need to sign in again. Simmerly removes what it saved on this device for your account.</string>
+    <string name="profile_sign_out_keeps">Device settings like appearance and reminders stay. Nothing on the server changes.</string>
+    <plurals name="profile_sign_out_offline_note">
+        <item quantity="one">You’re offline. You’ll need a connection to sign back in, and the %1$d offline recipe won’t be on this device until then.</item>
+        <item quantity="other">You’re offline. You’ll need a connection to sign back in, and the %1$d offline recipes won’t be on this device until then.</item>
+    </plurals>
+    <string name="profile_sign_out_offline_note_plain">You’re offline. You’ll need a connection to sign back in.</string>
+    <string name="profile_sign_out_token_note">You signed in with an API token. It keeps working on the server until you delete it in Edit profile.</string>
+    <string name="profile_sign_out_open_edit_profile">Edit profile</string>
     <string name="profile_sign_out_confirm">Sign out</string>
+    <string name="profile_signing_out">Signing out…</string>
+    <string name="switch_server_title">Switch server</string>
+    <string name="switch_server_close">Close, stay on %1$s</string>
+    <string name="switch_server_signed_in_now">Signed in now</string>
+    <string name="switch_server_account">%1$s · %2$s household</string>
+    <string name="switch_server_heading">Which server next?</string>
+    <string name="switch_server_intro">Simmerly uses one Mealie server at a time. You stay signed in to %1$s until you’ve signed in to the new one.</string>
+    <string name="switch_server_same">You’re already signed in to this server</string>
+    <string name="switch_server_note">When you switch, recipes and lists saved on this device for %1$s are removed. Device settings like appearance and reminders stay.</string>
+    <string name="switch_server_continue">Continue</string>
+    <string name="switch_server_checking">Checking…</string>
+    <string name="switch_server_confirm_title">Switch to %1$s?</string>
+    <string name="switch_server_confirm_body">Once you sign in there, Simmerly signs you out of %1$s and removes what it saved on this device for it:</string>
+    <plurals name="switch_server_confirm_offline">
+        <item quantity="one">%1$d offline recipe, %2$s</item>
+        <item quantity="other">%1$d offline recipes, %2$s</item>
+    </plurals>
+    <string name="switch_server_confirm_cached">Cached lists, meal plans and profile</string>
+    <string name="switch_server_confirm_footer">Nothing on either server changes. You can switch back any time.</string>
+    <string name="switch_server_go_to_sign_in">Go to sign in</string>
     <string name="profile_cancel">Cancel</string>
     <string name="profile_coming_soon_title">%1$s</string>
     <string name="profile_coming_soon_body">This screen isn’t ready yet. It will open here when it’s designed.</string>
@@ -287,6 +320,7 @@
     <string name="welcome_start_hint">Start with the address of your Mealie server.</string>
     <string name="welcome_connected_hint">Connected to %1$s.</string>
     <string name="welcome_server_address">Server Address</string>
+    <string name="welcome_switch_close">Close, stay on the current server</string>
     <string name="welcome_server_helper">Your Mealie address, like recipes.example.com</string>
     <string name="welcome_server_checking">Looking for Mealie…</string>
     <string name="welcome_server_found">Mealie %1$s found</string>

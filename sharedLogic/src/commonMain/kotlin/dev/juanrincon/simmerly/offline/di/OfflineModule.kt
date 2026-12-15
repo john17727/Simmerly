@@ -7,6 +7,7 @@ import dev.juanrincon.simmerly.offline.data.DefaultOfflineSource
 import dev.juanrincon.simmerly.offline.data.OfflineRecipeSync
 import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeDao
 import dev.juanrincon.simmerly.offline.domain.OfflineRecipes
+import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import dev.juanrincon.simmerly.offline.domain.OfflineSource
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncState
 import org.koin.dsl.bind
@@ -21,5 +22,5 @@ val offlineModule = module {
         DefaultOfflineSource(get(), get(), get(), get(), get(), get(qualifier = AuthClient))
     }
     single { OfflineRecipeSync(get(), get(), get(), get(), get(), get()) } bind ResettableCache::class
-    single { OfflineRecipes(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { OfflineRecipes(get(), get(), get(), get(), get(), get(), get(), get()) } bind OfflineUsage::class
 }

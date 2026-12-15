@@ -24,6 +24,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.AfterTest
@@ -70,7 +71,7 @@ class SimmerlyRecipeRepositoryDetailsTest {
 
     @AfterTest
     fun tearDown() {
-        repository.reset()
+        runBlocking { repository.reset() }
         db.close()
     }
 

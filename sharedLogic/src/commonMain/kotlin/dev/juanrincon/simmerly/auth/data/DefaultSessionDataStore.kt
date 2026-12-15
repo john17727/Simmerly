@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juanrincon.simmerly.auth.domain.AuthState
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -34,6 +35,21 @@ internal class DefaultSessionDataStore(private val preferences: DataStore<Prefer
     override suspend fun getTokenRefreshAt(): Long? =
         preferences.data.first()[longPreferencesKey(TOKEN_REFRESH_AT_KEY)]
 
+    override suspend fun startSession(address: String, token: String, refreshAt: Long?, method: LoginMethod) {
+        preferences.edit { store ->
+            store[stringPreferencesKey(SERVER_ADDRESS_KEY)] = address
+            store[stringPreferencesKey(TOKEN_KEY)] = token
+            val key = longPreferencesKey(TOKEN_REFRESH_AT_KEY)
+            if (refreshAt == null) store.remove(key) else store[key] = refreshAt
+            store[stringPreferencesKey(LOGIN_METHOD_KEY)] = method.name
+            store.remove(stringPreferencesKey(USER_ID_KEY))
+        }
+    }
+
+    override suspend fun getLoginMethod(): LoginMethod? =
+        preferences.data.first()[stringPreferencesKey(LOGIN_METHOD_KEY)]
+            ?.let { stored -> LoginMethod.entries.firstOrNull { it.name == stored } }
+
     override suspend fun getUserId(): String? =
         preferences.data.first()[stringPreferencesKey(USER_ID_KEY)]
 
@@ -54,6 +70,7 @@ internal class DefaultSessionDataStore(private val preferences: DataStore<Prefer
             store[stringPreferencesKey(TOKEN_KEY)] = ""
             store.remove(stringPreferencesKey(USER_ID_KEY))
             store.remove(longPreferencesKey(TOKEN_REFRESH_AT_KEY))
+            store.remove(stringPreferencesKey(LOGIN_METHOD_KEY))
         }
     }
 
@@ -66,5 +83,6 @@ internal class DefaultSessionDataStore(private val preferences: DataStore<Prefer
         const val TOKEN_REFRESH_AT_KEY = "token_refresh_at"
         const val SERVER_ADDRESS_KEY = "server_address"
         const val USER_ID_KEY = "user_id"
+        const val LOGIN_METHOD_KEY = "login_method"
     }
 }

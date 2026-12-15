@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.offline.domain
 
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
+import dev.juanrincon.simmerly.auth.domain.observeSignedIn
 import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.local.CacheMetadataDao
 import dev.juanrincon.simmerly.core.data.remote.RecipeImageSize
@@ -15,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -34,14 +36,14 @@ class OfflineRecipes internal constructor(
     private val scheduler: OfflineSyncScheduler,
     state: OfflineSyncState,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-) {
+) : OfflineUsage {
     val status: StateFlow<OfflineSyncStatus> = state.status
 
     /** Keeps background syncs in step with the setting and the sign-in, for as long as [scope] lives. */
     fun start(scope: CoroutineScope) {
         combine(
             settings.observe().map { it.offline }.distinctUntilChanged(),
-            session.observeServerAddress().map { it != null }.distinctUntilChanged(),
+            session.observeSignedIn(),
         ) { offline, signedIn -> offline to signedIn }
             .onEach { (offline, signedIn) -> scheduler.apply(offline, signedIn) }
             .launchIn(scope)
@@ -63,6 +65,11 @@ class OfflineRecipes internal constructor(
                 )
             }
         }
+
+    override suspend fun footprint(): OfflineFootprint {
+        val saved = observeSaved().first().filter { it.status == OfflineRecipeStatus.Saved }
+        return OfflineFootprint(saved.size, saved.sumOf { it.totalBytes })
+    }
 
     fun observeLastSynced(): Flow<Instant?> =
         metadata.observe(CacheKeys.OFFLINE_SYNC).map { it?.lastSyncedAt }

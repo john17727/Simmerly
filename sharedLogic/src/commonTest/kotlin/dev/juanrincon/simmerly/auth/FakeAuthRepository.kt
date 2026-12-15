@@ -5,6 +5,7 @@ import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.domain.AuthState
 import dev.juanrincon.simmerly.auth.domain.LoginError
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.ServerInfo
 import dev.juanrincon.simmerly.auth.domain.SsoError
 import dev.juanrincon.simmerly.auth.domain.SsoProvider
@@ -95,8 +96,24 @@ class FakeAuthRepository : AuthRepository {
         checkGate.trySend(Unit)
     }
 
+    var resumeSwitchCallCount = 0
+    var method: LoginMethod? = null
+    var shouldDelayLogout: Boolean = false
+    private val logoutGate = Channel<Unit>(capacity = 1)
+
+    override suspend fun resumeSwitch() {
+        resumeSwitchCallCount++
+    }
+
+    override suspend fun loginMethod(): LoginMethod? = method
+
     override suspend fun logout() {
         logoutCallCount++
+        if (shouldDelayLogout) logoutGate.receive()
+    }
+
+    fun releaseLogout() {
+        logoutGate.trySend(Unit)
     }
 
     fun releaseLogin() {

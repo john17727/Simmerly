@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.juanrincon.simmerly.auth.domain.ServerInfo
+import dev.juanrincon.simmerly.core.domain.ResettableCache
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -17,6 +18,8 @@ internal data class PendingSso(
     val codeVerifier: String,
     val state: String,
     val nonce: String,
+    /** Started from Switch server, so finishing it replaces the session that is still signed in. */
+    val switching: Boolean = false,
 )
 
 internal interface PendingSsoStore {
@@ -25,7 +28,9 @@ internal interface PendingSsoStore {
     suspend fun clear()
 }
 
-internal class DataStorePendingSsoStore(private val preferences: DataStore<Preferences>) : PendingSsoStore {
+internal class DataStorePendingSsoStore(
+    private val preferences: DataStore<Preferences>,
+) : PendingSsoStore, ResettableCache {
     private val key = stringPreferencesKey("pending_sso")
 
     override suspend fun get(): PendingSso? = preferences.data.first()[key]?.let { stored ->
@@ -39,4 +44,7 @@ internal class DataStorePendingSsoStore(private val preferences: DataStore<Prefe
     override suspend fun clear() {
         preferences.edit { it.remove(key) }
     }
+
+    /** Sign-out: a sign-on left waiting in the browser must not finish into a signed-out app. */
+    override suspend fun reset() = clear()
 }

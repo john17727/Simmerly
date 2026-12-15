@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.profile.di
 
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.di.AuthClient
+import dev.juanrincon.simmerly.core.domain.ResettableCache
 import dev.juanrincon.simmerly.profile.data.DefaultGroupRepository
 import dev.juanrincon.simmerly.profile.data.DefaultHouseholdRepository
 import dev.juanrincon.simmerly.profile.data.DefaultInviteRepository
@@ -31,8 +32,10 @@ import dev.juanrincon.simmerly.profile.presentation.HouseholdSettingsViewModel
 import dev.juanrincon.simmerly.profile.presentation.InviteViewModel
 import dev.juanrincon.simmerly.profile.presentation.MembersViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileScreenViewModel
+import dev.juanrincon.simmerly.profile.presentation.SwitchServerViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 val profileModule = module {
@@ -44,7 +47,10 @@ val profileModule = module {
     single<HouseholdRepository> { DefaultHouseholdRepository(get(), get(), get(), get(), get()) }
     single { GroupNetworkClient(get(qualifier = AuthClient)) }
     single<GroupSettingsDao> { get<SimmerlyDatabase>().groupSettingsDao() }
-    single<GroupRepository> { DefaultGroupRepository(get(), get(), get(), get()) }
+    single { DefaultGroupRepository(get(), get(), get(), get()) } binds arrayOf(
+        GroupRepository::class,
+        ResettableCache::class,
+    )
     single<HouseholdMemberDao> { get<SimmerlyDatabase>().householdMemberDao() }
     single<MembersRepository> { DefaultMembersRepository(get(), get(), get(), get(), get()) }
     single<ProfileSnapshotDao> { get<SimmerlyDatabase>().profileSnapshotDao() }
@@ -55,6 +61,7 @@ val profileModule = module {
     single<InviteRepository> { DefaultInviteRepository(get(), get(), get()) }
     viewModelOf(::ProfileViewModel)
     viewModelOf(::ProfileScreenViewModel)
+    viewModelOf(::SwitchServerViewModel)
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::EditProfileViewModel)
     viewModelOf(::InviteViewModel)

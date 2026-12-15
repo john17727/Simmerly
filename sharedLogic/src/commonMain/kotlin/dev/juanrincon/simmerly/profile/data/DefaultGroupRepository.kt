@@ -36,6 +36,7 @@ import dev.juanrincon.simmerly.profile.domain.PromptMode
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import dev.juanrincon.simmerly.core.domain.ResettableCache
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -49,13 +50,18 @@ internal class DefaultGroupRepository(
     private val cacheMetadataDao: CacheMetadataDao,
     private val client: GroupNetworkClient,
     private val freshness: Freshness,
-) : GroupRepository {
+) : GroupRepository, ResettableCache {
 
     // One save at a time, so a failed one rolls back to what the server last accepted.
     private val saving = Mutex()
 
     // Prompts aren't cached on disk: they're only shown to managers, online.
     private val prompts = MutableStateFlow<AiPrompts?>(null)
+
+    /** Sign-out: the next account must not see this group's prompts. */
+    override suspend fun reset() {
+        prompts.value = null
+    }
 
     override fun observe(): Flow<GroupDetails?> =
         combine(dao.observe(), cacheMetadataDao.observe(CacheKeys.GROUP)) { entity, metadata ->
