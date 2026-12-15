@@ -14,6 +14,11 @@ data class WelcomeState(
     val username: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
+    /**
+     * Opened by Switch server over the signed-in app: the server is already chosen and checked, and
+     * the screen can be closed to stay where you are.
+     */
+    val switching: Boolean = false,
 ) {
     val serverInfo: ServerInfo? get() = (server as? ServerStatus.Found)?.info
 
@@ -29,6 +34,9 @@ data class WelcomeState(
 
     val isContinueEnabled: Boolean
         get() = serverAddress.isNotBlank() && server != ServerStatus.Checking
+
+    /** The address can't be edited while switching: Switch server already checked it. */
+    val isAddressEditable: Boolean get() = !switching
 
     val showCredentialForm: Boolean
         get() = serverInfo != null && (ssoProviderName == null || (otherWaysExpanded && !isSigningIn))

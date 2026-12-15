@@ -10,6 +10,7 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import arrow.core.Either
 import arrow.core.raise.either
+import arrow.core.raise.ensure
 import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.core.data.CacheKeys
@@ -90,7 +91,7 @@ internal class SimmerlyRecipeRepository(
         get() = pagingCache.list
 
     /** Drops the cached pages (e.g. on logout) so the next [recipeList] starts from a fresh pager. */
-    override fun reset() {
+    override suspend fun reset() {
         val old = pagingCache
         pagingCache = PagingCache()
         activePagingSource = null
@@ -405,9 +406,7 @@ internal class SimmerlyRecipeRepository(
         // Both writes are always attempted regardless of the other's outcome — only the combined
         // result is reported, since CookModeViewModel already treats "the recipe was made" as one
         // operation rather than two independent ones.
-        if (lastMadeResult.isLeft() || timelineResult.isLeft()) {
-            raise(RecipesError.UpdateError)
-        }
+        ensure(!(lastMadeResult.isLeft() || timelineResult.isLeft())) { RecipesError.UpdateError }
     }
 
     override fun observeRecentlyViewed(): Flow<List<RecipeSummary>> =

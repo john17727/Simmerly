@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.welcome
 
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import arrow.core.left
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -46,7 +47,7 @@ class WelcomeViewModelTest {
         Dispatchers.setMain(testDispatcher)
         repo = FakeAuthRepository()
         receiver = AppSchemeRedirectReceiver()
-        viewModel = WelcomeViewModel(repo, receiver)
+        viewModel = WelcomeViewModel(repo, receiver, ServerSwitch())
     }
 
     @AfterTest
@@ -66,6 +67,45 @@ class WelcomeViewModelTest {
         assertThat(state.isLoading).isFalse()
         assertThat(state.isLoginButtonEnabled).isFalse()
         assertThat(state.server).isEqualTo(ServerStatus.Unchecked)
+    }
+
+    // endregion
+
+    // region Switching servers
+
+    @Test
+    fun openedBySwitchServerStartsWithTheCheckedServerLocked() = runTest {
+        val switch = ServerSwitch().apply { begin(aServerInfo("https://new.example.com")) }
+        val vm = WelcomeViewModel(repo, receiver, switch)
+        val state = vm.container.stateFlow.value
+
+        assertThat(state.switching).isTrue()
+        assertThat(state.serverAddress).isEqualTo("new.example.com")
+        assertThat(state.serverInfo?.address).isEqualTo("https://new.example.com")
+
+        vm.onEvent(WelcomeIntent.OnServerAddressChanged("other.example.com"))
+        assertThat(vm.container.stateFlow.value.serverAddress).isEqualTo("new.example.com")
+    }
+
+    @Test
+    fun closingTheSwitchSignInCancelsTheSwitch() = runTest {
+        val switch = ServerSwitch().apply { begin(aServerInfo()) }
+        val vm = WelcomeViewModel(repo, receiver, switch)
+
+        vm.onEvent(WelcomeIntent.OnSwitchClosed)
+
+        assertThat(switch.pending.value == null).isTrue()
+    }
+
+    @Test
+    fun closeDoesNothingOnTheOrdinarySignIn() = runTest {
+        val switch = ServerSwitch()
+        val vm = WelcomeViewModel(repo, receiver, switch)
+        switch.begin(aServerInfo())
+
+        vm.onEvent(WelcomeIntent.OnSwitchClosed)
+
+        assertThat(switch.pending.value == null).isFalse()
     }
 
     // endregion

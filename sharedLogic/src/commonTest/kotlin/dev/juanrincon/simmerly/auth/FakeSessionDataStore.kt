@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.auth
 
 import dev.juanrincon.simmerly.auth.domain.AuthState
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,17 @@ class FakeSessionDataStore : SessionDataStore {
         authStateFlow.value = AuthState.Authenticated
     }
 
+    var loginMethod: LoginMethod? = null
+
+    override suspend fun startSession(address: String, token: String, refreshAt: Long?, method: LoginMethod) {
+        setServerAddress(address)
+        userId = null
+        loginMethod = method
+        setToken(token, refreshAt)
+    }
+
+    override suspend fun getLoginMethod(): LoginMethod? = loginMethod
+
     override fun isAuthenticated(): Flow<AuthState> = authStateFlow
 
     override suspend fun getUserId(): String? = userId
@@ -47,6 +59,7 @@ class FakeSessionDataStore : SessionDataStore {
         token = null
         refreshAt = null
         userId = null
+        loginMethod = null
         serverAddressFlow.value = null
         authStateFlow.value = AuthState.Unauthenticated
     }

@@ -3,6 +3,8 @@ package dev.juanrincon.simmerly.profile.presentation
 import androidx.lifecycle.ViewModel
 import app.tracktion.core.domain.util.DataError
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
+import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.profile.domain.ProfileSnapshot
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileAccount
@@ -13,6 +15,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSideEffect
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileState
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileStatus
 import dev.juanrincon.simmerly.profile.presentation.orbit.ServerInfo
+import dev.juanrincon.simmerly.profile.presentation.orbit.SignOutUi
 import dev.juanrincon.simmerly.recipes.domain.model.User
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +28,7 @@ class ProfileScreenViewModel(
     private val repository: ProfileRepository,
     private val settings: SettingsRepository,
     private val authRepository: AuthRepository,
+    private val offlineUsage: OfflineUsage,
 ) : OrbitContainerHost<ProfileState, ProfileState, ProfileSideEffect>, ViewModel() {
 
     override val container: OrbitContainer<ProfileState, ProfileState, ProfileSideEffect> =
@@ -45,7 +49,18 @@ class ProfileScreenViewModel(
 
             is ProfileIntent.OnRowClicked -> intent {
                 when {
-                    event.row == ProfileRow.SignOut -> reduce { state.copy(confirmSignOut = true) }
+                    event.row == ProfileRow.SignOut -> {
+                        val saved = offlineUsage.footprint()
+                        val signOut = SignOutUi(
+                            host = state.server?.host.orEmpty(),
+                            offlineCount = saved.count,
+                            offlineBytes = saved.bytes,
+                            offline = state.status == ProfileStatus.Offline ||
+                                state.status == ProfileStatus.Error,
+                            apiToken = authRepository.loginMethod() == LoginMethod.ApiToken,
+                        )
+                        reduce { state.copy(signOut = signOut) }
+                    }
                     event.row.kind == ProfileRowKind.Web ->
                         postSideEffect(ProfileSideEffect.OpenWeb(event.row.webPath.orEmpty()))
                     else -> postSideEffect(ProfileSideEffect.OpenRow(event.row))
@@ -66,6 +81,8 @@ class ProfileScreenViewModel(
             }
 
             ProfileIntent.OnEditProfileClicked -> intent {
+                // The API-token note in the Sign out dialog links here too.
+                if (state.signOut?.busy == false) reduce { state.copy(signOut = null) }
                 postSideEffect(ProfileSideEffect.OpenRow(ProfileRow.EditProfile))
             }
 
@@ -73,10 +90,15 @@ class ProfileScreenViewModel(
                 postSideEffect(ProfileSideEffect.OpenRow(ProfileRow.Invite))
             }
 
-            ProfileIntent.OnSignOutDismissed -> intent { reduce { state.copy(confirmSignOut = false) } }
+            ProfileIntent.OnSignOutDismissed -> intent {
+                // Too late once the server has been asked to end the session.
+                if (state.signOut?.busy == false) reduce { state.copy(signOut = null) }
+            }
 
             ProfileIntent.OnSignOutConfirmed -> intent {
-                reduce { state.copy(confirmSignOut = false) }
+                val signOut = state.signOut ?: return@intent
+                if (signOut.busy) return@intent
+                reduce { state.copy(signOut = signOut.copy(busy = true)) }
                 // The auth state flips to signed-out and navigation returns to Login.
                 authRepository.logout()
             }

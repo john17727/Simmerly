@@ -44,7 +44,7 @@ internal class DefaultTimelineRepository(
     private val nextPage = mutableMapOf<String, Int?>()
     private val pageLock = Mutex()
 
-    override fun reset() {
+    override suspend fun reset() {
         nextPage.clear()
     }
 

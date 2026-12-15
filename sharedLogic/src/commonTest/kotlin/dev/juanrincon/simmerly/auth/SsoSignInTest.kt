@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.auth
 
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import arrow.core.left
 import assertk.assertThat
 import assertk.assertions.contains
@@ -51,7 +52,7 @@ class SsoSignInTest {
     ): DefaultAuthRepository {
         val engine = MockEngine { request ->
             requests += request
-            val (body, status) = when (request.url.encodedPath) {
+            val [body, status] = when (request.url.encodedPath) {
                 "/api/app/about" -> about to aboutStatus
                 "/api/auth/oauth/native/config" -> CONFIG to configStatus
                 else -> TOKEN to tokenStatus
@@ -61,7 +62,7 @@ class SsoSignInTest {
         val client = HttpClient(engine) {
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
-        return DefaultAuthRepository(session, AuthNetworkClient(client), cleaner, pending)
+        return DefaultAuthRepository(session, AuthNetworkClient(client), cleaner, pending, ServerSwitch())
     }
 
     private suspend fun DefaultAuthRepository.begin(): Url =
@@ -97,6 +98,34 @@ class SsoSignInTest {
         val result = repository(aboutStatus = HttpStatusCode.NotFound).checkServer(ADDRESS)
 
         assertThat(result).isEqualTo(LoginError.UnresolvedAddress.left())
+    }
+
+    @Test
+    fun aSignOnStartedToSwitchServersComesBackAfterTheProcessDies() = runTest {
+        val switch = ServerSwitch()
+        val server = repository().checkServer(ADDRESS).getOrNull()!!
+        switch.begin(server)
+        DefaultAuthRepository(session, AuthNetworkClient(HttpClient(MockEngine { respond("") })), cleaner, pending, switch)
+            .beginSso(server, REDIRECT)
+        assertThat(pending.pending!!.switching).isTrue()
+
+        // A new process: nothing in memory, the pending sign-on on disk.
+        val restarted = ServerSwitch()
+        DefaultAuthRepository(session, AuthNetworkClient(HttpClient(MockEngine { respond("") })), cleaner, pending, restarted)
+            .resumeSwitch()
+
+        assertThat(restarted.pending.value).isEqualTo(server)
+    }
+
+    @Test
+    fun anOrdinarySignOnDoesNotResumeASwitch() = runTest {
+        val repo = repository()
+        repo.begin()
+        val switch = ServerSwitch()
+        DefaultAuthRepository(session, AuthNetworkClient(HttpClient(MockEngine { respond("") })), cleaner, pending, switch)
+            .resumeSwitch()
+
+        assertThat(switch.pending.value).isNull()
     }
 
     @Test

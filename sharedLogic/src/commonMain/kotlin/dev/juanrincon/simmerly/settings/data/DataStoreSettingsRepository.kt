@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.juanrincon.simmerly.core.domain.ResettableCache
 import dev.juanrincon.simmerly.settings.domain.AccentColor
 import dev.juanrincon.simmerly.settings.domain.CookReminder
 import dev.juanrincon.simmerly.settings.domain.MealReminder
@@ -29,8 +30,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalTime
 
-/** Device-only settings in the shared preferences DataStore. Survives sign-out on purpose. */
-internal class DataStoreSettingsRepository(private val store: DataStore<Preferences>) : SettingsRepository {
+/**
+ * Device-only settings in the shared preferences DataStore. Survives sign-out on purpose, except
+ * for what describes the server ([reset]).
+ */
+internal class DataStoreSettingsRepository(
+    private val store: DataStore<Preferences>,
+) : SettingsRepository, ResettableCache {
 
     private val themeMode = stringPreferencesKey("settings_theme_mode")
     private val pureBlack = booleanPreferencesKey("settings_pure_black")
@@ -106,6 +112,11 @@ internal class DataStoreSettingsRepository(private val store: DataStore<Preferen
             ),
         )
     }.distinctUntilChanged()
+
+    /** Sign-out and switching servers: a dismissed update belongs to the server it was offered by. */
+    override suspend fun reset() {
+        store.edit { it.remove(dismissedUpdate) }
+    }
 
     override suspend fun setThemeMode(value: ThemeMode) = set(themeMode, value.name)
     override suspend fun setPureBlack(value: Boolean) = set(pureBlack, value)

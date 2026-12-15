@@ -1,9 +1,12 @@
 package dev.juanrincon.simmerly.navigation.auth
 
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import dev.juanrincon.simmerly.auth.FakeAuthRepository
+import dev.juanrincon.simmerly.auth.aServerInfo
 import dev.juanrincon.simmerly.auth.domain.AuthState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,7 +41,7 @@ class AuthNavigationViewModelTest {
     @Test
     fun unauthenticatedStateMapsToLoginDestination() = runTest {
         repo.emitAuthState(AuthState.Unauthenticated)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.Login)
         }
@@ -47,7 +50,7 @@ class AuthNavigationViewModelTest {
     @Test
     fun authenticatedStateMapsToInitialLoadDestination() = runTest {
         repo.emitAuthState(AuthState.Authenticated)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.InitialLoad)
         }
@@ -56,7 +59,7 @@ class AuthNavigationViewModelTest {
     @Test
     fun loadingStateMapsToSplashDestination() = runTest {
         repo.emitAuthState(AuthState.Loading)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.Splash)
         }
@@ -69,7 +72,7 @@ class AuthNavigationViewModelTest {
     @Test
     fun transitionsFromLoginToInitialLoadWhenAuthenticated() = runTest {
         repo.emitAuthState(AuthState.Unauthenticated)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.Login)
             repo.emitAuthState(AuthState.Authenticated)
@@ -80,7 +83,7 @@ class AuthNavigationViewModelTest {
     @Test
     fun transitionsFromSplashToLoginWhenUnauthenticated() = runTest {
         repo.emitAuthState(AuthState.Loading)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.Splash)
             repo.emitAuthState(AuthState.Unauthenticated)
@@ -91,12 +94,53 @@ class AuthNavigationViewModelTest {
     @Test
     fun transitionsFromInitialLoadToLoginOnLogout() = runTest {
         repo.emitAuthState(AuthState.Authenticated)
-        viewModel = AuthNavigationViewModel(repo)
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
         viewModel.isAuthenticated.test {
             assertThat(awaitItem()).isEqualTo(AuthRoute.InitialLoad)
             repo.emitAuthState(AuthState.Unauthenticated)
             assertThat(awaitItem()).isEqualTo(AuthRoute.Login)
         }
+    }
+
+    // endregion
+
+    // region Switching servers
+
+    @Test
+    fun aSwitchOpensSignInOverTheAppAndClosingItCancels() = runTest {
+        repo.emitAuthState(AuthState.Authenticated)
+        val switch = ServerSwitch()
+        viewModel = AuthNavigationViewModel(repo, switch)
+        viewModel.sessionReplaced.test {
+            switch.begin(aServerInfo("https://new.example.com"))
+            assertThat(viewModel.switchTarget.value).isEqualTo(aServerInfo("https://new.example.com"))
+            assertThat(viewModel.isAuthenticated.value).isEqualTo(AuthRoute.InitialLoad)
+
+            viewModel.cancelSwitch()
+            assertThat(viewModel.switchTarget.value).isNull()
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun aFinishedSwitchStartsTheSessionOverOnce() = runTest {
+        repo.emitAuthState(AuthState.Authenticated)
+        val switch = ServerSwitch()
+        viewModel = AuthNavigationViewModel(repo, switch)
+        switch.begin(aServerInfo())
+        switch.finish()
+
+        viewModel.sessionReplaced.test {
+            assertThat(awaitItem()).isEqualTo(Unit)
+            expectNoEvents()
+        }
+        assertThat(viewModel.switchTarget.value).isNull()
+    }
+
+    @Test
+    fun startingUpResumesASwitchLeftInTheBrowser() = runTest {
+        viewModel = AuthNavigationViewModel(repo, ServerSwitch())
+        assertThat(repo.resumeSwitchCallCount).isEqualTo(1)
     }
 
     // endregion

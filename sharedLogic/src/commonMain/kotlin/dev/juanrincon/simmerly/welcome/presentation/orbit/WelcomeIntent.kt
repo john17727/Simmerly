@@ -14,4 +14,7 @@ sealed interface WelcomeIntent {
     /** The browser was closed without coming back. */
     data object OnSsoCancelled : WelcomeIntent
     data object OnLoginClicked : WelcomeIntent
+
+    /** Closes the sign-in opened by Switch server, staying on the current server. */
+    data object OnSwitchClosed : WelcomeIntent
 }

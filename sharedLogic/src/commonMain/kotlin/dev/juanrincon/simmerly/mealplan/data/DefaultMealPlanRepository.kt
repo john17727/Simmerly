@@ -35,7 +35,7 @@ internal class DefaultMealPlanRepository(
 
     private var cachedRules: List<PlanRule>? = null
 
-    override fun reset() {
+    override suspend fun reset() {
         cachedRules = null
     }
 

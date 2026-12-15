@@ -1,6 +1,8 @@
 package dev.juanrincon.simmerly.reminders.domain
 
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
+import dev.juanrincon.simmerly.auth.domain.isSignedIn
+import dev.juanrincon.simmerly.auth.domain.observeSignedIn
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.settings.domain.ReminderSettings
@@ -46,10 +48,10 @@ class Reminders(
         combine(
             settings.observe().map { it.reminders }.distinctUntilChanged(),
             mealPlan.observeCached(today, ReminderPlanner.horizon(today).endInclusive),
-            session.observeServerAddress().map { it != null }.distinctUntilChanged(),
+            session.observeSignedIn(),
         ) { reminders, entries, signedIn -> Triple(reminders, entries, signedIn) }
             .debounce(DEBOUNCE)
-            .onEach { (reminders, entries, signedIn) -> apply(reminders, entries, signedIn) }
+            .onEach { [reminders, entries, signedIn] -> apply(reminders, entries, signedIn) }
             .launchIn(scope)
     }
 
@@ -59,13 +61,13 @@ class Reminders(
         apply(
             reminders = settings.observe().first().reminders,
             entries = cachedEntries(today),
-            signedIn = session.getServerAddress() != null,
+            signedIn = session.isSignedIn(),
         )
     }
 
     /** The notification [kind] shows now, or null when it shouldn't show (e.g. a quiet empty day). */
     suspend fun content(kind: ReminderKind, formatTime: (LocalTime) -> String = ::formatClock): ReminderContent? {
-        if (session.getServerAddress() == null) return null
+        if (!session.isSignedIn()) return null
         val reminders = settings.observe().first().reminders
         val now = clock.now()
         val today = now.toLocalDateTime(zone()).date
@@ -86,7 +88,7 @@ class Reminders(
 
     /** Re-downloads the coming days of the plan; the background sync calls this. */
     suspend fun refreshPlan(): Boolean {
-        if (session.getServerAddress() == null) return true
+        if (!session.isSignedIn()) return true
         val today = today()
         return mealPlan.refresh(today, ReminderPlanner.horizon(today).endInclusive).isRight()
     }

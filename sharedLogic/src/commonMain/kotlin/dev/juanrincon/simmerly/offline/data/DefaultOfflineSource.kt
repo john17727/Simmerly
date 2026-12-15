@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
+import dev.juanrincon.simmerly.auth.domain.isSignedIn
 import dev.juanrincon.simmerly.core.data.remote.RecipeImageSize
 import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
@@ -36,7 +37,7 @@ internal class DefaultOfflineSource(
     private val clock: Clock = Clock.System,
 ) : OfflineSource {
 
-    override suspend fun signedIn(): Boolean = session.getServerAddress() != null && session.getToken() != null
+    override suspend fun signedIn(): Boolean = session.isSignedIn()
 
     override suspend fun serverRecipes(): Either<Unit, List<ServerRecipe>> {
         val all = mutableListOf<ServerRecipe>()

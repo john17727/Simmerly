@@ -3,10 +3,8 @@ package dev.juanrincon.simmerly.profile.presentation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -84,6 +82,8 @@ fun ProfileContent(
     }
     val closeSub: () -> Unit = { if (backStack.size > 1) backStack.removeLastOrNull() }
     var inviteOpen by rememberSaveable { mutableStateOf(false) }
+    // Switch server is a dialog on two panes; a phone gives it the whole screen as a sub-screen.
+    var switchOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val serverAddress = state.server?.address.orEmpty()
     val openWeb: (String) -> Unit = { path ->
@@ -105,19 +105,27 @@ fun ProfileContent(
                 val at = backStack.indexOfFirst { it is ProfileDestinations.Sub }
                 backStack.add(at, ProfileDestinations.Section(open.section.name))
             }
+            // Switch server is a dialog here, not a pane.
+            if (backStack.removeAll { it is ProfileDestinations.Sub && it.row == ProfileRow.SwitchServer.name }) {
+                switchOpen = true
+            }
         } else {
             // A phone shows every section in one column.
             backStack.removeAll { it is ProfileDestinations.Section }
+            if (switchOpen) {
+                switchOpen = false
+                openSub(ProfileRow.SwitchServer)
+            }
         }
     }
-    LaunchedEffect(viewModel, serverAddress) {
+    LaunchedEffect(viewModel, serverAddress, twoPane) {
         viewModel.sideEffectFlow.collect { effect ->
             when (effect) {
                 // Invite opens over the profile (a sheet or dialog) rather than as a sub-screen.
-                is ProfileSideEffect.OpenRow -> if (effect.row == ProfileRow.Invite) {
-                    inviteOpen = true
-                } else {
-                    openSub(effect.row)
+                is ProfileSideEffect.OpenRow -> when {
+                    effect.row == ProfileRow.Invite -> inviteOpen = true
+                    effect.row == ProfileRow.SwitchServer && twoPane -> switchOpen = true
+                    else -> openSub(effect.row)
                 }
                 is ProfileSideEffect.OpenWeb -> openWeb(effect.path)
             }
@@ -203,21 +211,16 @@ fun ProfileContent(
         InviteModal(asSheet = !twoPane, onDismiss = { inviteOpen = false })
     }
 
-    if (state.confirmSignOut) {
-        AlertDialog(
-            onDismissRequest = { onIntent(ProfileIntent.OnSignOutDismissed) },
-            title = { Text(stringResource(Res.string.profile_sign_out_title)) },
-            text = { Text(stringResource(Res.string.profile_sign_out_body)) },
-            confirmButton = {
-                TextButton(onClick = { onIntent(ProfileIntent.OnSignOutConfirmed) }) {
-                    Text(stringResource(Res.string.profile_sign_out_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { onIntent(ProfileIntent.OnSignOutDismissed) }) {
-                    Text(stringResource(Res.string.profile_cancel))
-                }
-            },
+    if (switchOpen) {
+        SwitchServerScreen(asDialog = true, onClose = { switchOpen = false })
+    }
+
+    state.signOut?.let { signOut ->
+        SignOutDialog(
+            signOut = signOut,
+            onConfirm = { onIntent(ProfileIntent.OnSignOutConfirmed) },
+            onDismiss = { onIntent(ProfileIntent.OnSignOutDismissed) },
+            onEditProfile = if (twoPane) ({ onIntent(ProfileIntent.OnEditProfileClicked) }) else null,
         )
     }
 }
@@ -240,6 +243,9 @@ internal fun ProfileSubScreen(
         }
         ProfileRow.Appearance -> {
             AppearanceScreen(onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.SwitchServer -> {
+            SwitchServerScreen(asDialog = false, onClose = onBack, modifier = modifier)
         }
         ProfileRow.EditProfile -> {
             EditProfileScreen(onBack = onBack, modifier = modifier)

@@ -10,6 +10,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isSameInstanceAs
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.auth.data.network.AuthNetworkClient
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.core.aRecipeEntity
@@ -21,6 +22,10 @@ import dev.juanrincon.simmerly.offline.domain.NoOpOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.shoppinglists.domain.ShoppingListRepository
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.runTest
 import org.koin.core.KoinApplication
 import org.koin.dsl.koinApplication
@@ -62,9 +67,16 @@ class KoinGraphTest {
 
     private lateinit var app: KoinApplication
 
+    /** Sign-in checks an API token with its server; this one accepts any. */
+    private val acceptingServer = module {
+        factory {
+            AuthNetworkClient(HttpClient(MockEngine { respond("{}", HttpStatusCode.OK) }))
+        }
+    }
+
     @BeforeTest
     fun setUp() {
-        app = koinApplication { modules(appModules(testPlatformModule)) }
+        app = koinApplication { modules(appModules(testPlatformModule) + acceptingServer) }
     }
 
     @AfterTest

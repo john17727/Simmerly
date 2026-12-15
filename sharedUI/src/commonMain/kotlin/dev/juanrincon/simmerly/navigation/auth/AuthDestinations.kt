@@ -17,6 +17,10 @@ sealed interface AuthDestinations : NavKey {
 
     @Serializable
     data object InitialLoad : AuthDestinations
+
+    /** Sign-in for Switch server, over the signed-in app. */
+    @Serializable
+    data object SwitchSignIn : AuthDestinations
 }
 
 fun AuthRoute.toDestination(): AuthDestinations = when (this) {

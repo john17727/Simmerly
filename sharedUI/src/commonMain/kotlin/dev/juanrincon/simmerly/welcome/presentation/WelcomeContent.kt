@@ -1,6 +1,15 @@
 package dev.juanrincon.simmerly.welcome.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -9,16 +18,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
 import dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeIntent
 import dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeSideEffect
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.welcome_switch_close
 import simmerly.shared.generated.resources.welcome_try_again
 
 @Composable
@@ -56,10 +69,23 @@ fun WelcomeContent(
         }
     }
 
-    WelcomeScreen(
-        state = state,
-        onEvent = viewModel::onEvent,
-        snackbarHostState = snackbarHostState,
-        modifier = modifier.fillMaxSize()
-    )
+    // Opened by Switch server over the signed-in app: closing it goes back there untouched.
+    BackHandler(enabled = state.switching) { viewModel.onEvent(WelcomeIntent.OnSwitchClosed) }
+    Box(modifier.fillMaxSize()) {
+        WelcomeScreen(
+            state = state,
+            onEvent = viewModel::onEvent,
+            snackbarHostState = snackbarHostState,
+            modifier = Modifier.fillMaxSize()
+        )
+        if (state.switching) {
+            IconButton(
+                onClick = { viewModel.onEvent(WelcomeIntent.OnSwitchClosed) },
+                enabled = !state.isLoading && state.sso != SsoStatus.Exchanging,
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(4.dp),
+            ) {
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.welcome_switch_close))
+            }
+        }
+    }
 }

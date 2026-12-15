@@ -51,7 +51,7 @@ class DefaultLocalDataCleanerTest {
 
     private class CountingCache : ResettableCache {
         var resetCount = 0
-        override fun reset() {
+        override suspend fun reset() {
             resetCount++
         }
     }

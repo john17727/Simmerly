@@ -17,6 +17,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
+import dev.juanrincon.simmerly.core.data.ImageCaches
 import dev.juanrincon.simmerly.core.presentation.LocalKeepScreenOnEnabled
 import dev.juanrincon.simmerly.core.presentation.images.OfflineImageMapper
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
@@ -41,12 +42,20 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App(
     settingsRepository: SettingsRepository = koinInject(),
     offlinePhotos: OfflinePhotoStore = koinInject(),
+    imageCaches: ImageCaches = koinInject(),
 ) {
     // Recipe photos saved for offline use are served from disk; everything else as before.
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
             .components { add(OfflineImageMapper(offlinePhotos)) }
             .build()
+            .also { loader ->
+                // Sign-out empties these with the rest of the account's data.
+                imageCaches.register {
+                    loader.memoryCache?.clear()
+                    loader.diskCache?.clear()
+                }
+            }
     }
     LaunchedEffect(offlinePhotos) { offlinePhotos.load() }
     val settings by settingsRepository.observe().collectAsState(initial = DeviceSettings())
@@ -71,8 +80,8 @@ fun App(
 
 @Composable
 fun SimmerlyApp(
+    modifier: Modifier = Modifier,
     viewModel: AuthNavigationViewModel = koinViewModel(),
-    modifier: Modifier = Modifier
 ) {
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {
@@ -85,12 +94,14 @@ fun SimmerlyApp(
                         AuthDestinations.InitialLoad::class,
                         AuthDestinations.InitialLoad.serializer()
                     )
+                    subclass(AuthDestinations.SwitchSignIn::class, AuthDestinations.SwitchSignIn.serializer())
                 }
             }
         },
         AuthDestinations.Splash
     )
     val authenticationState by viewModel.isAuthenticated.collectAsState()
+    val switchTarget by viewModel.switchTarget.collectAsState()
 
     LaunchedEffect(authenticationState) {
         val target = authenticationState.toDestination()
@@ -99,11 +110,30 @@ fun SimmerlyApp(
         // back stack restored. InitialLoad hands over to App once the load finishes, and
         // InitialLoadViewModel won't signal again after surviving a recreation, so resetting an
         // already-restored App stack back to InitialLoad would leave it stuck there.
+        val signedInApp = current is AuthDestinations.App || current is AuthDestinations.SwitchSignIn
         val alreadyThere = current == target ||
-                (authenticationState == AuthRoute.InitialLoad && current is AuthDestinations.App)
+                (authenticationState == AuthRoute.InitialLoad && signedInApp)
         if (alreadyThere) return@LaunchedEffect
         backStack.clear()
         backStack.add(target)
+    }
+    // Switch server: the new server's sign-in opens over the app, which stays signed in to the old
+    // one until that sign-in succeeds. Closing it (or a sign-out meanwhile) just drops it again.
+    LaunchedEffect(switchTarget, authenticationState) {
+        val open = backStack.lastOrNull() == AuthDestinations.SwitchSignIn
+        val wanted = switchTarget != null && authenticationState == AuthRoute.InitialLoad
+        when {
+            wanted && !open -> backStack.add(AuthDestinations.SwitchSignIn)
+            !wanted && open -> backStack.removeLastOrNull()
+        }
+    }
+    // A finished switch keeps the session signed in, so the route above doesn't change: start
+    // over from InitialLoad here, with the new server's data.
+    LaunchedEffect(viewModel) {
+        viewModel.sessionReplaced.collect {
+            backStack.clear()
+            backStack.add(AuthDestinations.InitialLoad)
+        }
     }
     NavDisplay(
         backStack = backStack,
@@ -145,6 +175,12 @@ fun SimmerlyApp(
                                 }
                             }
                         )
+                    }
+                }
+
+                is AuthDestinations.SwitchSignIn -> {
+                    NavEntry(key) {
+                        WelcomeContent()
                     }
                 }
 

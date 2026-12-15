@@ -94,7 +94,7 @@ class OfflineRecipeSync internal constructor(
             if (existing[w.id] == null) dao.upsert(OfflineRecipeEntity(w.id, OfflineRecipeStatus.Queued.name))
         }
 
-        for ((index, w) in work.withIndex()) {
+        for ([index, w] in work.withIndex()) {
             state.set(OfflineSyncStatus.Syncing(done = index, total = work.size))
             val stopped = download(w, existing[w.id], setting.photos)
             if (stopped) break
@@ -190,7 +190,7 @@ class OfflineRecipeSync internal constructor(
     }
 
     /** Sign-out: the database is cleared separately; the photo files are ours to delete. */
-    override fun reset() {
+    override suspend fun reset() {
         resetScope.launch { photos.deleteAll() }
     }
 

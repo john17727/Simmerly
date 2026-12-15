@@ -26,6 +26,20 @@ data class ServerInfo(
     val lastSyncedAt: Instant?,
 )
 
+/** The Sign out dialog: what leaves this device, and why signing back in may be harder. */
+data class SignOutUi(
+    val host: String,
+    /** Recipes saved for offline use, which go with the rest of the account's data. */
+    val offlineCount: Int,
+    val offlineBytes: Long,
+    /** No connection now, so signing back in has to wait. */
+    val offline: Boolean,
+    /** Signed in with an API token, which keeps working on the server after sign-out. */
+    val apiToken: Boolean,
+    /** Waiting for the server to end the session. */
+    val busy: Boolean = false,
+)
+
 data class ProfileState(
     val status: ProfileStatus = ProfileStatus.Loading,
     val account: ProfileAccount? = null,
@@ -35,8 +49,11 @@ data class ProfileState(
     val settings: DeviceSettings = DeviceSettings(),
     /** Short description of why the profile could not load, e.g. "Error 503". */
     val errorDetail: String? = null,
-    val confirmSignOut: Boolean = false,
+    /** The Sign out dialog, while it is open. */
+    val signOut: SignOutUi? = null,
 ) {
+    val confirmSignOut: Boolean get() = signOut != null
+
     /** Server-backed rows work only while the last refresh succeeded. */
     val isOnline: Boolean get() = status == ProfileStatus.Ready
 

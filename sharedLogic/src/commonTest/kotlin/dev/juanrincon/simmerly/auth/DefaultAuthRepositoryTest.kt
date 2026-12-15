@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.auth
 
+import dev.juanrincon.simmerly.auth.domain.ServerSwitch
 import app.cash.turbine.test
 import arrow.core.Either
 import assertk.assertThat
@@ -66,7 +67,7 @@ class DefaultAuthRepositoryTest {
                 json(Json { ignoreUnknownKeys = true })
             }
         }
-        return DefaultAuthRepository(sessionDataStore, AuthNetworkClient(httpClient), localDataCleaner, FakePendingSsoStore())
+        return DefaultAuthRepository(sessionDataStore, AuthNetworkClient(httpClient), localDataCleaner, FakePendingSsoStore(), ServerSwitch())
     }
 
     // region login clears the previous session's data
