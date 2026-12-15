@@ -101,7 +101,6 @@ import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
-import dev.juanrincon.simmerly.profile.presentation.ComingSoon
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
@@ -283,21 +282,30 @@ fun ServerPane(
     onSwitchServer: () -> Unit,
     snackbar: SnackbarHostState,
 ) {
-    var page by rememberSaveable { mutableStateOf<String?>(null) }
-    when (page) {
+    // Storage can lead on to Backups, so the pages stack: "storage/backups".
+    var pages by rememberSaveable { mutableStateOf("") }
+    val stack = pages.split('/').filter { it.isNotEmpty() }
+    val open: (String) -> Unit = { pages = (stack + it).joinToString("/") }
+    when (val page = stack.lastOrNull()) {
         SERVER_STORAGE_PAGE, SERVER_BACKUPS_PAGE -> {
-            val close = { page = null }
+            val close = { pages = stack.dropLast(1).joinToString("/") }
             BackHandler(onBack = close)
             SubScreenHeader(
-                breadcrumb = stringResource(Res.string.server_title),
+                breadcrumb = stringResource(
+                    if (stack.size > 1) Res.string.server_storage else Res.string.server_title
+                ),
                 title = stringResource(if (page == SERVER_STORAGE_PAGE) Res.string.server_storage else Res.string.server_backups),
                 onBack = close,
             )
-            ComingSoon(Modifier.fillMaxWidth())
+            if (page == SERVER_STORAGE_PAGE) {
+                ServerStorageContent(snackbar = snackbar, onOpenBackups = { open(SERVER_BACKUPS_PAGE) })
+            } else {
+                ServerBackupsContent(snackbar = snackbar, pane = true)
+            }
         }
         else -> {
             SubScreenHeader(breadcrumb = breadcrumb, title = stringResource(Res.string.server_title), onBack = onBack)
-            ServerDetailsContent(snackbar = snackbar, onSwitchServer = onSwitchServer, onOpenPage = { page = it })
+            ServerDetailsContent(snackbar = snackbar, onSwitchServer = onSwitchServer, onOpenPage = open)
         }
     }
 }

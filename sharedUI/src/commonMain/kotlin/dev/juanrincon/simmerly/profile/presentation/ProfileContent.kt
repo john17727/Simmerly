@@ -2,9 +2,9 @@ package dev.juanrincon.simmerly.profile.presentation
 
 import dev.juanrincon.simmerly.server.presentation.SERVER_BACKUPS_PAGE
 import dev.juanrincon.simmerly.server.presentation.SERVER_STORAGE_PAGE
+import dev.juanrincon.simmerly.server.presentation.ServerBackupsScreen
 import dev.juanrincon.simmerly.server.presentation.ServerDetailsScreen
-import simmerly.shared.generated.resources.server_backups
-import simmerly.shared.generated.resources.server_storage
+import dev.juanrincon.simmerly.server.presentation.ServerStorageScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -246,15 +246,11 @@ internal fun ProfileSubScreen(
 ) {
     val prompt = page?.let(::promptOfPage)
     when (row) {
-        // Storage and Backups: built in the next change.
-        ProfileRow.ServerStatus if (page == SERVER_STORAGE_PAGE || page == SERVER_BACKUPS_PAGE) -> {
-            SubScreenScaffold(
-                title = stringResource(if (page == SERVER_STORAGE_PAGE) Res.string.server_storage else Res.string.server_backups),
-                onBack = onBack,
-                modifier = modifier.fillMaxSize(),
-            ) { padding ->
-                ComingSoon(Modifier.padding(padding).fillMaxSize().padding(16.dp))
-            }
+        ProfileRow.ServerStatus if page == SERVER_STORAGE_PAGE -> {
+            ServerStorageScreen(onBack = onBack, onOpenBackups = { onOpenPage(SERVER_BACKUPS_PAGE) }, modifier = modifier)
+        }
+        ProfileRow.ServerStatus if page == SERVER_BACKUPS_PAGE -> {
+            ServerBackupsScreen(onBack = onBack, modifier = modifier)
         }
         ProfileRow.ServerStatus -> {
             ServerDetailsScreen(onBack = onBack, onSwitchServer = onSwitchServer, onOpenPage = onOpenPage, modifier = modifier)
