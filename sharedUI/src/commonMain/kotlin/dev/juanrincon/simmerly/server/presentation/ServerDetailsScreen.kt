@@ -65,7 +65,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -327,10 +328,14 @@ fun ServerDetailsContent(
 @Composable
 private fun CollectEmailSent(viewModel: ServerDetailsViewModel, snackbar: SnackbarHostState) {
     LaunchedEffect(viewModel) {
+        // Each snackbar runs in its own child of this effect, so a waiting one doesn't hold up the
+        // next side effect.
+        val effectScope = this
         viewModel.sideEffectFlow.collect { effect ->
             when (effect) {
-                is ServerDetailsSideEffect.EmailSent ->
-                    launch { snackbar.showSnackbar(getString(Res.string.server_email_sent, effect.to)) }
+                is ServerDetailsSideEffect.EmailSent -> effectScope.launch {
+                    snackbar.showSnackbar(getString(Res.string.server_email_sent, effect.to))
+                }
             }
         }
     }
@@ -917,7 +922,10 @@ private fun HealthRow(
 private fun EmailTestSheet(test: EmailTest, onEvent: (ServerDetailsIntent) -> Unit) {
     ModalBottomSheet(
         onDismissRequest = { onEvent(ServerDetailsIntent.EmailDismissed) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         EmailTestForm(test, onEvent, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp).navigationBarsPadding())
