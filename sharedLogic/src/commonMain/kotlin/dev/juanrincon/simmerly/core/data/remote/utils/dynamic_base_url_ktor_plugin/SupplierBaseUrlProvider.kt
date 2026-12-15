@@ -61,12 +61,12 @@ internal class SupplierBaseUrlConfig {
 }
 
 internal class SupplierBaseUrlProvider(
-    loadBaseUrl: suspend () -> String?,
+    // Asked on every request, never cached: the address changes under a long-lived client when
+    // someone switches servers, and a stale one would send the new server's token to the old host.
+    private val loadBaseUrl: suspend () -> String?,
     private val buildUrl: ((URLBuilder, Url) -> URLBuilder)?,
     private val buildUrlString: ((URLBuilder, String) -> URLBuilder)?
 ) : BaseUrlProvider {
-
-    private val holder = BaseUrlHolder(loadBaseUrl)
 
     override suspend fun resolveBase(request: HttpRequestBuilder): Url? {
         // Per-request override wins
@@ -75,6 +75,6 @@ internal class SupplierBaseUrlProvider(
             runCatching { Url(s) }.getOrNull()?.let { return it }
         }
         // Fallback to loaded value
-        return holder.loadBaseUrl()?.let { runCatching { Url(it) }.getOrNull() }
+        return loadBaseUrl()?.let { runCatching { Url(it) }.getOrNull() }
     }
 }
