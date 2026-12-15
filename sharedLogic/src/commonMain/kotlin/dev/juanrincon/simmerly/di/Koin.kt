@@ -7,6 +7,7 @@ import dev.juanrincon.simmerly.initialload.data.di.initialLoadDataModule
 import dev.juanrincon.simmerly.initialload.presentation.di.initialLoadPresentationModule
 import dev.juanrincon.simmerly.offline.di.offlineModule
 import dev.juanrincon.simmerly.profile.di.profileModule
+import dev.juanrincon.simmerly.server.di.serverModule
 import dev.juanrincon.simmerly.recipes.data.di.recipeDataModule
 import dev.juanrincon.simmerly.recipes.presentation.di.recipePresentationModule
 import dev.juanrincon.simmerly.reminders.di.remindersModule
@@ -41,6 +42,7 @@ fun appModules(platform: Module = platformModule): List<Module> = listOf(
     initialLoadDataModule,
     initialLoadPresentationModule,
     profileModule,
+    serverModule,
     settingsModule,
     remindersModule,
     offlineModule,
