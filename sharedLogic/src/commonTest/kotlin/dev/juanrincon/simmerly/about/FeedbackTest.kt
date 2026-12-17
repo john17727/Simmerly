@@ -11,9 +11,13 @@ import dev.juanrincon.simmerly.about.domain.FEEDBACK_ISSUES_URL
 import dev.juanrincon.simmerly.about.domain.FeedbackDetails
 import dev.juanrincon.simmerly.about.domain.FeedbackKind
 import dev.juanrincon.simmerly.about.domain.feedbackCopyText
+import dev.juanrincon.simmerly.about.domain.feedbackThemeLine
 import dev.juanrincon.simmerly.about.domain.feedbackTitle
 import dev.juanrincon.simmerly.about.domain.format
 import dev.juanrincon.simmerly.about.domain.githubIssueUrl
+import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import kotlin.test.Test
 
 class FeedbackTest {
@@ -69,5 +73,14 @@ class FeedbackTest {
         assertThat(feedbackCopyText(FeedbackKind.Idea, "Add timers ", details))
             .isEqualTo("[Idea]\n\nAdd timers\n\n---\n" + details.format())
         assertThat(feedbackCopyText(FeedbackKind.Other, "Thanks", null)).isEqualTo("[Other]\n\nThanks")
+    }
+
+    @Test
+    fun themeLineNamesDynamicColorOnlyWhereTheAppOffersIt() {
+        val settings = DeviceSettings(themeMode = ThemeMode.Dark, dynamicColor = true, accent = AccentColor.Coral)
+        assertThat(feedbackThemeLine(settings, dynamicColorOffered = true)).isEqualTo("Dark · Dynamic color")
+        assertThat(feedbackThemeLine(settings, dynamicColorOffered = false)).isEqualTo("Dark · Coral accent")
+        assertThat(feedbackThemeLine(settings.copy(dynamicColor = false), dynamicColorOffered = true))
+            .isEqualTo("Dark · Coral accent")
     }
 }

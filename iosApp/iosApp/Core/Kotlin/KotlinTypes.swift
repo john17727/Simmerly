@@ -234,6 +234,20 @@ typealias WelcomeSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.wel
 typealias WelcomeState = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeState
 typealias WelcomeViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.presentation.WelcomeViewModel
 
+// Send feedback and open-source licenses.
+typealias FeedbackDetails = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.FeedbackDetails
+typealias FeedbackIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.FeedbackIntent
+typealias FeedbackKind = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.FeedbackKind
+typealias FeedbackNotice = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.FeedbackNotice
+typealias FeedbackState = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.FeedbackState
+typealias FeedbackViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.FeedbackViewModel
+typealias LicensesIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.LicensesIntent
+typealias LicensesState = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.LicensesState
+typealias LicensesViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.about.presentation.LicensesViewModel
+typealias OpenSourceProject = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.OpenSourceProject
+typealias ProjectKind = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.ProjectKind
+typealias ProjectLicense = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.ProjectLicense
+
 // Server settings.
 typealias BackupAction = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.BackupAction
 typealias BackupFile = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.BackupFile

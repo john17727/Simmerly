@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.aboutlibraries)
 }
 
 kotlin {
@@ -150,4 +151,45 @@ dependencies {
 
 room3 {
     schemaDirectory("$projectDir/schemas")
+}
+
+/**
+ * What ships on iOS, for the iOS license list. Kotlin/Native resolves klibs through
+ * `iosArm64CompileKlibraries`, which AboutLibraries doesn't read (it only collects
+ * `*CompileClasspath`/`*RuntimeClasspath`), so this mirrors it under a name it does.
+ */
+val iosAppRuntimeClasspath = configurations.create("iosAppRuntimeClasspath") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    val klibs = configurations.getByName("iosArm64CompileKlibraries")
+    setExtendsFrom(klibs.extendsFrom)
+    attributes {
+        klibs.attributes.keySet().forEach { key ->
+            @Suppress("UNCHECKED_CAST")
+            attribute(key as Attribute<Any>, klibs.attributes.getAttribute(key)!!)
+        }
+    }
+}
+
+aboutLibraries {
+    // Only the plugin's own data; no network calls during a build.
+    offlineMode = true
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+        filterVariants.addAll("iosApp")
+        // Swift packages, which Gradle can't see. Keep in step with the Xcode project's Package.resolved.
+        configPath = file("aboutlibraries")
+    }
+    export {
+        outputFile = rootProject.file("iosApp/iosApp/Resources/Licenses/aboutlibraries.json")
+        excludeFields.addAll("funding")
+        prettyPrint = true
+    }
+}
+
+// Regenerate the iOS license list from the current dependencies on every Xcode build; its
+// "Compile Kotlin Framework" phase runs before Xcode copies the app's resources.
+tasks.matching { it.name == "embedSwiftExportForXcode" }.configureEach {
+    dependsOn("exportLibraryDefinitions")
 }

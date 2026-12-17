@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.about.domain.FeedbackDetails
 import dev.juanrincon.simmerly.about.domain.FeedbackKind
 import dev.juanrincon.simmerly.about.domain.feedbackCopyText
+import dev.juanrincon.simmerly.about.domain.feedbackThemeLine
 import dev.juanrincon.simmerly.about.domain.format
 import dev.juanrincon.simmerly.about.domain.githubIssueUrl
 import dev.juanrincon.simmerly.about.presentation.FeedbackIntent
@@ -73,8 +74,6 @@ import dev.juanrincon.simmerly.profile.presentation.components.ConnectedChoice
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
-import dev.juanrincon.simmerly.settings.domain.DeviceSettings
-import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -160,7 +159,7 @@ private fun rememberFeedbackActions(state: FeedbackState, onEvent: (FeedbackInte
         device = platform.device,
         mealieVersion = state.mealieVersion,
         language = platform.language,
-        theme = themeLine(state.settings),
+        theme = feedbackThemeLine(state.settings, dynamicColorOffered = true),
     )
     val uriHandler = LocalUriHandler.current
     val clipboard = LocalClipboard.current
@@ -183,17 +182,6 @@ private fun rememberFeedbackActions(state: FeedbackState, onEvent: (FeedbackInte
             }
         },
     )
-}
-
-/** The theme line of the details, in English like the rest of the report. */
-private fun themeLine(settings: DeviceSettings): String {
-    val mode = when (settings.themeMode) {
-        ThemeMode.System -> "System"
-        ThemeMode.Light -> "Light"
-        ThemeMode.Dark -> "Dark"
-    }
-    val color = if (settings.dynamicColor) "Dynamic color" else "${settings.accent.name} accent"
-    return "$mode · $color"
 }
 
 @Composable

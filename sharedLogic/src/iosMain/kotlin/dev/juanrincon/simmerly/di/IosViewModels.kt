@@ -2,6 +2,8 @@ package dev.juanrincon.simmerly.di
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
+import dev.juanrincon.simmerly.about.presentation.FeedbackViewModel
+import dev.juanrincon.simmerly.about.presentation.LicensesViewModel
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
 import dev.juanrincon.simmerly.profile.presentation.EditProfileViewModel
@@ -108,6 +110,10 @@ object SimmerlyViewModels {
     fun aiPrompts(): AiPromptsViewModel = track(simmerlyKoin.koin.get())
 
     fun aiPromptEdit(): AiPromptEditViewModel = track(simmerlyKoin.koin.get())
+
+    fun feedback(): FeedbackViewModel = track(simmerlyKoin.koin.get())
+
+    fun licenses(): LicensesViewModel = track(simmerlyKoin.koin.get())
 
     fun reminders(): RemindersViewModel = track(simmerlyKoin.koin.get())
 

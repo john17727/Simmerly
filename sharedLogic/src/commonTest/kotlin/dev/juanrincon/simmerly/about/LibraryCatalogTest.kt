@@ -14,6 +14,7 @@ import dev.juanrincon.simmerly.about.domain.BUNDLED_FONTS
 import dev.juanrincon.simmerly.about.domain.filterProjects
 import dev.juanrincon.simmerly.about.domain.licenseFilters
 import dev.juanrincon.simmerly.about.domain.licenseText
+import dev.juanrincon.simmerly.about.domain.materialIconsBundled
 import dev.juanrincon.simmerly.about.domain.projectLicense
 import kotlin.test.Test
 
@@ -81,7 +82,12 @@ class LibraryCatalogTest {
     fun materialIconsAreListedWithTheFontsNotTheLibraries() {
         val compose = projects.first { it.name == "Jetpack Compose" }
         assertThat(compose.version).isEqualTo("1.10.0")
-        assertThat(BUNDLED_FONTS.map { it.name }).contains("Material icons")
+        assertThat(projects.map { it.name }).doesNotContain("Compose Material Icons Extended")
+    }
+
+    @Test
+    fun theFontListOnlyNamesMaterialIconsWhereTheAppBundlesThem() {
+        assertThat("Material icons" in BUNDLED_FONTS.map { it.name }).isEqualTo(materialIconsBundled)
     }
 
     @Test

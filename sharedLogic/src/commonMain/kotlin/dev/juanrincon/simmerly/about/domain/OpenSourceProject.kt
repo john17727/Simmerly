@@ -84,8 +84,25 @@ fun List<OpenSourceProject>.licenseFilters(): List<String> =
         .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
         .map { it.key }
 
-/** The fonts and icons bundled with the app; not Gradle dependencies, so listed here. */
-val BUNDLED_FONTS = listOf(
+/**
+ * Whether the app draws its icons with the bundled Material icons. Android and desktop do; iOS
+ * uses the system's SF Symbols, which aren't open source.
+ */
+internal expect val materialIconsBundled: Boolean
+
+private val MATERIAL_ICONS = OpenSourceProject(
+    id = "font:material-icons",
+    name = "Material icons",
+    author = "Google",
+    version = null,
+    usedFor = "Icons",
+    licenses = listOf(projectLicense("Apache-2.0", null)),
+    website = "https://fonts.google.com/icons",
+    kind = ProjectKind.Font,
+)
+
+/** The fonts and icons bundled with the app on this platform; not Gradle dependencies, so listed here. */
+val BUNDLED_FONTS: List<OpenSourceProject> = listOf(
     OpenSourceProject(
         id = "font:dm-sans",
         name = "DM Sans",
@@ -106,17 +123,7 @@ val BUNDLED_FONTS = listOf(
         website = "https://github.com/googlefonts/dm-fonts",
         kind = ProjectKind.Font,
     ),
-    OpenSourceProject(
-        id = "font:material-icons",
-        name = "Material icons",
-        author = "Google",
-        version = null,
-        usedFor = "Icons",
-        licenses = listOf(projectLicense("Apache-2.0", null)),
-        website = "https://fonts.google.com/icons",
-        kind = ProjectKind.Font,
-    ),
-)
+) + listOfNotNull(MATERIAL_ICONS.takeIf { materialIconsBundled })
 
 fun appProject(version: String): OpenSourceProject = OpenSourceProject(
     id = APP_PROJECT_ID,

@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.about.domain
 
+import dev.juanrincon.simmerly.settings.domain.DeviceSettings
+import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import io.ktor.http.encodeURLParameter
 
 enum class FeedbackKind { Problem, Idea, Other }
@@ -29,6 +31,20 @@ fun FeedbackDetails.format(): String = buildList {
     add("Language: $language")
     add("Theme: $theme")
 }.joinToString("\n")
+
+/**
+ * The theme line of the details, in English like the rest of the report. [dynamicColorOffered]
+ * is false where the app has no dynamic color (iOS), so the setting's default isn't reported.
+ */
+fun feedbackThemeLine(settings: DeviceSettings, dynamicColorOffered: Boolean): String {
+    val mode = when (settings.themeMode) {
+        ThemeMode.System -> "System"
+        ThemeMode.Light -> "Light"
+        ThemeMode.Dark -> "Dark"
+    }
+    val color = if (dynamicColorOffered && settings.dynamicColor) "Dynamic color" else "${settings.accent.name} accent"
+    return "$mode · $color"
+}
 
 const val FEEDBACK_ISSUES_URL = "https://github.com/john17727/Simmerly/issues/new"
 
