@@ -20,7 +20,7 @@ object LibraryCatalog {
         return catalog.libraries
             .filterNot { lib -> EXCLUDED.any { lib.uniqueId.startsWith(it) } }
             .groupBy(::projectKey)
-            .map { (key, libs) -> toProject(key, libs, catalog.licenses) }
+            .map { [key, libs] -> toProject(key, libs, catalog.licenses) }
             .sortedBy { it.name.lowercase() }
     }
 

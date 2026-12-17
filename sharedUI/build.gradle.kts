@@ -128,7 +128,7 @@ compose.resources {
  * They are listed in this configuration only so the license list includes them; nothing resolves it
  * for a build. Keep in step with androidApp/ and desktopApp/ build files.
  */
-val appModulesRuntimeClasspath by configurations.creating {
+val appModulesRuntimeClasspath = configurations.create("appModulesRuntimeClasspath") {
     isCanBeConsumed = false
     isCanBeResolved = true
 }

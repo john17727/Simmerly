@@ -199,7 +199,7 @@ private fun themeLine(settings: DeviceSettings): String {
 @Composable
 private fun FeedbackNotices(notice: FeedbackNotice?, snackbar: SnackbarHostState, onEvent: (FeedbackIntent) -> Unit) {
     LaunchedEffect(notice) {
-        val (message, action) = when (notice) {
+        val [message, action] = when (notice) {
             FeedbackNotice.Opened -> Res.string.feedback_sent to Res.string.feedback_sent_clear
             FeedbackNotice.Copied -> Res.string.feedback_copied to Res.string.feedback_copied_ok
             null -> return@LaunchedEffect

@@ -79,7 +79,6 @@ import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.*
@@ -178,7 +177,6 @@ fun LicensesPane(
 }
 
 /** Hands the bundled catalog and license texts to the ViewModel the first time. */
-@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun LoadLicenses(viewModel: LicensesViewModel) {
     val appVersion = rememberAppVersion()
@@ -418,7 +416,7 @@ private fun ProjectRow(project: OpenSourceProject, onClick: () -> Unit) {
 @Composable
 private fun LicenseTag(short: String, label: String = short) {
     val dark = MaterialTheme.colorScheme.surface.luminanceBelowHalf()
-    val (bg, fg) = when {
+    val [bg, fg] = when {
         short.startsWith("Apache") -> if (dark) Color(0xFF243B2D) to Color(0xFFBFE3CC) else Color(0xFFEDF3EF) to Color(0xFF1C3D2A)
         short == "MIT" -> if (dark) Color(0xFF22324D) to Color(0xFFC4D6F5) else Color(0xFFE7EEFB) to Color(0xFF1D3D73)
         short.startsWith("OFL") -> if (dark) Color(0xFF3D3016) to Color(0xFFF2D9A0) else Color(0xFFFFF3D6) to Color(0xFF5C3D00)
@@ -469,7 +467,7 @@ internal fun LicenseDetailBody(project: OpenSourceProject, text: String?, modifi
                         project.version != null -> add(Res.string.license_version to project.version!!)
                     }
                 }
-                facts.forEachIndexed { index, (label, value) ->
+                facts.forEachIndexed { index, [label, value] ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     FactRow(stringResource(label)) {
                         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)

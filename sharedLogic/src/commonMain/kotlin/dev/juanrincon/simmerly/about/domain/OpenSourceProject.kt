@@ -45,7 +45,7 @@ private val KNOWN_LICENSES = mapOf(
 
 /** Names a license from its SPDX id, falling back to the [name] the library gave. */
 fun projectLicense(spdxId: String?, name: String?): ProjectLicense {
-    KNOWN_LICENSES[spdxId]?.let { (full, short) -> return ProjectLicense(spdxId, full, short) }
+    KNOWN_LICENSES[spdxId]?.let { [full, short] -> return ProjectLicense(spdxId, full, short) }
     val label = name?.takeIf { it.isNotBlank() } ?: spdxId ?: "Unknown"
     return ProjectLicense(spdxId, label, spdxId ?: label)
 }
