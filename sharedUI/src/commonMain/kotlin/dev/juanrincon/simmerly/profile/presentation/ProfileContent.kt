@@ -291,6 +291,15 @@ internal fun ProfileSubScreen(
         ProfileRow.GroupSettings -> {
             GroupSettingsScreen(onBack = onBack, onOpenPrompts = { onOpenPage(PROMPTS_PAGE) }, modifier = modifier)
         }
+        ProfileRow.SendFeedback -> {
+            SendFeedbackScreen(onClose = onBack, modifier = modifier)
+        }
+        ProfileRow.Licenses if page?.startsWith(LICENSE_PAGE_PREFIX) == true -> {
+            LicenseDetailScreen(id = page.removePrefix(LICENSE_PAGE_PREFIX), onBack = onBack, modifier = modifier)
+        }
+        ProfileRow.Licenses -> {
+            LicensesScreen(onBack = onBack, onOpenProject = { onOpenPage(licensePage(it)) }, modifier = modifier)
+        }
         ProfileRow.OfflineRecipes -> {
             OfflineRecipesScreen(
                 onBack = onBack,

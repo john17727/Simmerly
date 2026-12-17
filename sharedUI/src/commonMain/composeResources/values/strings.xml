@@ -1033,4 +1033,57 @@
     <string name="ai_prompt_global_cleared">Instructions cleared.</string>
     <string name="ai_prompt_save_failed">Couldn’t save. Check your connection and try again.</string>
     <string name="ai_prompt_load_failed">Couldn’t load this prompt</string>
+
+    <!-- Send feedback -->
+    <string name="feedback_intro">Simmerly is built by one developer, who reads every message. Bugs, ideas and small annoyances are all welcome.</string>
+    <string name="feedback_kind_heading">What's it about?</string>
+    <string name="feedback_kind_problem">Problem</string>
+    <string name="feedback_kind_idea">Idea</string>
+    <string name="feedback_kind_other">Other</string>
+    <string name="feedback_label_problem">What happened?</string>
+    <string name="feedback_label_idea">What would help?</string>
+    <string name="feedback_label_other">Your message</string>
+    <string name="feedback_placeholder_problem">What you did, what you expected, and what happened instead</string>
+    <string name="feedback_placeholder_idea">What you’d like Simmerly to do, and when you’d use it</string>
+    <string name="feedback_placeholder_other">Anything on your mind</string>
+    <string name="feedback_help_problem">Steps to make it happen again help the most.</string>
+    <string name="feedback_help_idea">Say what you were trying to get done, not only the feature.</string>
+    <string name="feedback_help_other">Praise counts too.</string>
+    <string name="feedback_details">Include app and device details</string>
+    <string name="feedback_details_sub">Helps track down problems faster</string>
+    <string name="feedback_details_preview">See what's included</string>
+    <string name="feedback_details_never">Never your server address, account or recipes.</string>
+    <string name="feedback_copy">Copy</string>
+    <string name="feedback_send">Open GitHub issue</string>
+    <string name="feedback_footnote">Issues are public and need a GitHub account. No account? Copy your message instead.</string>
+    <string name="feedback_sent">Opened on GitHub. Your draft stays here in case you didn’t submit it.</string>
+    <string name="feedback_sent_clear">Clear</string>
+    <string name="feedback_copied">Message and details copied. Paste them wherever you like.</string>
+    <string name="feedback_copied_ok">OK</string>
+    <string name="feedback_close">Close</string>
+
+    <!-- Open-source licenses -->
+    <string name="licenses_app_title">Simmerly %1$s</string>
+    <string name="licenses_app_body">Simmerly is open source, and it's built on the open-source projects below. Thank you to everyone who makes them.</string>
+    <string name="licenses_view_license">View license</string>
+    <string name="licenses_source_code">Source code</string>
+    <string name="licenses_search">Search %1$d projects</string>
+    <string name="licenses_search_label">Search projects</string>
+    <string name="licenses_clear_search">Clear search</string>
+    <string name="licenses_filter_all">All</string>
+    <string name="licenses_libraries">Libraries</string>
+    <string name="licenses_fonts">Fonts and icons</string>
+    <string name="licenses_fonts_sub">Bundled with the app.</string>
+    <string name="licenses_empty_title">No projects match “%1$s”</string>
+    <string name="licenses_empty_body">Search by project or author name, like Ktor or JetBrains.</string>
+    <string name="licenses_back">Back to licenses</string>
+    <string name="license_author">Author</string>
+    <string name="license_version">Version</string>
+    <string name="license_used_for">Used for</string>
+    <string name="license_license">License</string>
+    <string name="license_project_page">Project page</string>
+    <string name="license_text">License text</string>
+    <string name="license_missing_title">License text not included</string>
+    <string name="license_missing_body">This project didn't publish its license text with the library, so it isn't in the app. Its project page has the full license.</string>
+    <string name="license_open_project_page">Open project page</string>
 </resources>

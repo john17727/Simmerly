@@ -5,6 +5,8 @@ import dev.juanrincon.simmerly.core.di.AuthClient
 import dev.juanrincon.simmerly.core.domain.ResettableCache
 import dev.juanrincon.simmerly.profile.data.DefaultGroupRepository
 import dev.juanrincon.simmerly.profile.data.DefaultHouseholdRepository
+import dev.juanrincon.simmerly.about.presentation.FeedbackViewModel
+import dev.juanrincon.simmerly.about.presentation.LicensesViewModel
 import dev.juanrincon.simmerly.profile.data.DefaultInviteRepository
 import dev.juanrincon.simmerly.profile.data.DefaultMembersRepository
 import dev.juanrincon.simmerly.profile.data.DefaultProfileRepository
@@ -70,4 +72,6 @@ val profileModule = module {
     viewModelOf(::GroupSettingsViewModel)
     viewModelOf(::AiPromptsViewModel)
     viewModelOf(::AiPromptEditViewModel)
+    viewModelOf(::FeedbackViewModel)
+    viewModelOf(::LicensesViewModel)
 }
