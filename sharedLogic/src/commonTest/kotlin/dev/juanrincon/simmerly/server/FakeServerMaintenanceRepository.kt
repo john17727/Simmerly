@@ -42,9 +42,6 @@ internal class FakeServerMaintenanceRepository : ServerMaintenanceRepository {
     var uploadError: ServerActionError? = null
     private var made = 0
 
-    /** What a download wrote. */
-    val downloaded = Buffer()
-
     override suspend fun storage(): Either<ServerActionError, StorageReport> {
         calls += "storage"
         storageError?.let { return it.left() }

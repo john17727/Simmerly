@@ -224,7 +224,7 @@ fun ServerBackupsContent(
     }
     val download: (BackupFile) -> Unit = { backup ->
         saving = backup
-        saver.launch(suggestedName = backup.name.removeSuffix(".zip"), extension = "zip")
+        saver.launch(suggestedName = backup.name.removeSuffix(".zip"), defaultExtension = "zip")
     }
     val picker = rememberFilePickerLauncher(type = FileKitType.File(extensions = setOf("zip"))) { file ->
         if (file != null) {

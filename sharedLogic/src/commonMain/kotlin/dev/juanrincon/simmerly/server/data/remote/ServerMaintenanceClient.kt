@@ -26,7 +26,7 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.encodeURLPathPart
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.Buffer
 import kotlinx.io.RawSink
@@ -75,7 +75,7 @@ internal class ServerMaintenanceClient(private val client: HttpClient) {
             val buffer = Buffer()
             sink.use { out ->
                 while (!channel.isClosedForRead) {
-                    channel.readRemaining(CHUNK_BYTES).use { chunk -> buffer.transferFrom(chunk) }
+                    channel.readBuffer(CHUNK_BYTES).use { chunk -> buffer.transferFrom(chunk) }
                     if (buffer.size > 0) out.write(buffer, buffer.size)
                 }
                 out.flush()

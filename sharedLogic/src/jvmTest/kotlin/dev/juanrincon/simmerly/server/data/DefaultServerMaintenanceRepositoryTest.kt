@@ -27,8 +27,7 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.ByteChannel
-import io.ktor.utils.io.readRemaining
-import io.ktor.utils.io.writeFully
+import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
@@ -167,7 +166,7 @@ class DefaultServerMaintenanceRepositoryTest {
         val body = (uploaded!!.body as OutgoingContent.WriteChannelContent).let { content ->
             val channel = ByteChannel(autoFlush = true)
             launch { content.writeTo(channel); channel.flushAndClose() }
-            channel.readRemaining().readString()
+            channel.readBuffer().readString()
         }
         assertThat(body).contains("name=\"archive\"")
         assertThat(body).contains("filename=\"old.zip\"")

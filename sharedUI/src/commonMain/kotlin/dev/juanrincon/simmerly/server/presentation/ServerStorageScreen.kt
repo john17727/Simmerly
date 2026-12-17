@@ -414,12 +414,12 @@ private fun CleanConfirmDialog(target: CleanTarget, state: ServerStorageState, o
 
 private suspend fun cleanedMessage(effect: ServerStorageSideEffect.Cleaned): String {
     val count = effect.count
-    val what = when {
-        effect.target == CleanTarget.Images && count != null ->
+    val what = when (effect.target) {
+        CleanTarget.Images if count != null ->
             getPluralString(Res.plurals.storage_cleaned_images, count, count)
-        effect.target == CleanTarget.RecipeFolders && count != null ->
+        CleanTarget.RecipeFolders if count != null ->
             getPluralString(Res.plurals.storage_cleaned_folders, count, count)
-        effect.target == CleanTarget.Temp -> getString(Res.string.storage_cleaned_temp)
+        CleanTarget.Temp -> getString(Res.string.storage_cleaned_temp)
         else -> getString(Res.string.storage_cleaned_generic)
     }
     val freed = effect.freed?.let { getString(Res.string.storage_freed, formatServerSize(it)) }

@@ -43,7 +43,7 @@ internal suspend inline fun <reified E> Raise<DataError.NetworkError<E>>.execute
  * is returned as is, for callers that need the status and body of a failed request.
  */
 @PublishedApi
-internal suspend inline fun <E> Raise<DataError.NetworkError<E>>.executeTransport(
+internal inline fun <E> Raise<DataError.NetworkError<E>>.executeTransport(
     call: () -> HttpResponse
 ): HttpResponse =
     Either.catch { call() }.mapLeft { e -> raise(mapTransportException(e)) }.bind()
