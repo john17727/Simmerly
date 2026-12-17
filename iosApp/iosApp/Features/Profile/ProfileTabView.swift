@@ -251,6 +251,9 @@ struct ProfileSubScreen: View {
             HouseholdSettingsRoot()
         case .GroupSettings:
             GroupSettingsRoot()
+        case .ServerStatus:
+            // Switch server opens the way it does from its own row.
+            ServerDetailsRoot(onSwitchServer: { model.rowToOpen = .SwitchServer })
         case .SwitchServer:
             PoppingSwitchServer()
         case .Members:
