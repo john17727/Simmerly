@@ -1,3 +1,4 @@
+import Kingfisher
 import SwiftUI
 import Shared
 
@@ -6,10 +7,16 @@ import Shared
 final class RootModel {
     private let vm: AuthNavigationViewModel
     private(set) var route: AuthRoute
+    /// The server whose sign-in is open over the signed-in app, for Switch server.
+    private(set) var switchTarget: ServerInfo?
+    /// Counts finished switches. The session stays signed in across one, so the route doesn't
+    /// change: this is what starts the app over with the new server's data.
+    private(set) var sessionsReplaced = 0
 
     init() {
         vm = SimmerlyViewModels.shared.authNavigation()
         route = vm.isAuthenticated.enumValue
+        switchTarget = vm.switchTarget.value
     }
 
     isolated deinit {
@@ -17,9 +24,41 @@ final class RootModel {
     }
 
     func activate() async {
-        await observeFlow(vm.isAuthenticated) { [weak self] route in
-            self?.route = route
+        let target = Task { [weak self] in
+            guard let flow = self?.vm.switchTarget else { return }
+            await observeFlow(flow) { [weak self] server in self?.switchTarget = server }
         }
+        let replaced = Task { [weak self] in
+            guard let flow = self?.vm.sessionReplaced else { return }
+            await observeFlow(flow) { [weak self] _ in
+                guard let self else { return }
+                Self.clearImages()
+                sessionsReplaced += 1
+            }
+        }
+        await withTaskCancellationHandler {
+            await observeFlow(vm.isAuthenticated) { [weak self] route in
+                guard let self else { return }
+                // Photos from the account that just left shouldn't show for the next one.
+                if route == .Login && self.route != .Login { Self.clearImages() }
+                self.route = route
+            }
+        } onCancel: {
+            target.cancel()
+            replaced.cancel()
+        }
+        target.cancel()
+        replaced.cancel()
+    }
+
+    /// Closes the switch sign-in, leaving the app as it was.
+    func cancelSwitch() {
+        vm.cancelSwitch()
+    }
+
+    private static func clearImages() {
+        KingfisherManager.shared.cache.clearMemoryCache()
+        KingfisherManager.shared.cache.clearDiskCache()
     }
 }
 
@@ -51,11 +90,23 @@ struct RootView: View {
                 MainView()
             }
         }
+        // Switch server: the new server's sign-in opens over the app, which stays signed in to the
+        // old one until that sign-in succeeds. Closing it (or a sign-out meanwhile) drops it again.
+        .fullScreenCover(isPresented: Binding(
+            get: { model.switchTarget != nil && model.route == .InitialLoad },
+            set: { if !$0 { model.cancelSwitch() } }
+        )) {
+            WelcomeRoot()
+        }
         .task { await model.activate() }
         .onChange(of: model.route) { _, newRoute in
             if newRoute != .InitialLoad {
                 initialLoadComplete = false
             }
+        }
+        .onChange(of: model.sessionsReplaced) {
+            // Signed in to the new server: load its data from the start.
+            initialLoadComplete = false
         }
     }
 }

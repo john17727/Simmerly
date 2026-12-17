@@ -12,6 +12,8 @@ struct ProfileTabView: View {
     @State private var selectedSection: ProfileSection? = .Device
     /// Invite opens over the profile, as a sheet, rather than being pushed like the other rows.
     @State private var showInvite = false
+    /// Switch server is a sheet on iPad and a pushed screen on iPhone, as in the Compose layouts.
+    @State private var showSwitchServer = false
 
     var body: some View {
         Group {
@@ -29,6 +31,10 @@ struct ProfileTabView: View {
                 showInvite = true
                 return
             }
+            if row == .SwitchServer && horizontalSizeClass == .regular {
+                showSwitchServer = true
+                return
+            }
             // Replace whatever is open rather than stacking on it.
             path = [row]
             if row != .EditProfile && row != .Invite { selectedSection = row.section }
@@ -42,17 +48,25 @@ struct ProfileTabView: View {
         .sheet(isPresented: $showInvite) {
             InviteRoot(onClose: { showInvite = false })
         }
-        .alert(
-            "Sign out?",
-            isPresented: Binding(
-                get: { model.state.confirmSignOut },
-                set: { if !$0 { model.send(ProfileIntent.OnSignOutDismissed.shared) } }
-            )
-        ) {
-            Button("Sign out", role: .destructive) { model.send(ProfileIntent.OnSignOutConfirmed.shared) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You’ll need to sign in again. Anything saved on this device for this account is removed.")
+        .sheet(isPresented: $showSwitchServer) {
+            SwitchServerRoot(inSheet: true, onClose: { showSwitchServer = false })
+        }
+        .sheet(isPresented: Binding(
+            get: { model.state.confirmSignOut },
+            set: { if !$0 { model.send(ProfileIntent.OnSignOutDismissed.shared) } }
+        )) {
+            if let signOut = model.state.signOut {
+                SignOutSheet(
+                    signOut: signOut,
+                    onConfirm: { model.send(ProfileIntent.OnSignOutConfirmed.shared) },
+                    onDismiss: { model.send(ProfileIntent.OnSignOutDismissed.shared) },
+                    // On iPad the API-token note links to Edit profile, where tokens are deleted.
+                    onEditProfile: horizontalSizeClass == .regular ? {
+                        model.send(ProfileIntent.OnSignOutDismissed.shared)
+                        model.send(ProfileIntent.OnEditProfileClicked.shared)
+                    } : nil
+                )
+            }
         }
     }
 }
@@ -237,6 +251,8 @@ struct ProfileSubScreen: View {
             HouseholdSettingsRoot()
         case .GroupSettings:
             GroupSettingsRoot()
+        case .SwitchServer:
+            PoppingSwitchServer()
         case .Members:
             // Invite and the Mealie website open the way they do from the Profile rows.
             MembersRoot(
@@ -248,6 +264,15 @@ struct ProfileSubScreen: View {
                 .navigationTitle(row.title(state))
                 .navigationBarTitleDisplayMode(.large)
         }
+    }
+}
+
+/// Switch server pushed on a stack: closing it pops back to the profile.
+private struct PoppingSwitchServer: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SwitchServerRoot(onClose: { dismiss() })
     }
 }
 
