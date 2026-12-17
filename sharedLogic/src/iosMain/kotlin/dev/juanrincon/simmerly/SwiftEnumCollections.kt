@@ -5,6 +5,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.EditProfileState
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSectionUi
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProviderEditor
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
+import dev.juanrincon.simmerly.server.presentation.orbit.RestoreFlow
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineState
 
 /*
@@ -27,3 +28,5 @@ val TimelineState.visibleTypeOrdinals: List<Int> get() = visibleTypes.map { it.o
 val ProviderEditor.errorOrdinals: List<Int> get() = errors.map { it.ordinal }
 
 fun AiSettings.roleOrdinalsOf(id: String): List<Int> = rolesOf(id).map { it.ordinal }
+
+val RestoreFlow.Running.stepOrdinals: List<Int> get() = steps.map { it.ordinal }
