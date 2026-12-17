@@ -313,13 +313,16 @@ struct HeroCategoryTagChips: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(
-                "Categories and tags: "
-                    + (shownCategories.map(\.name) + shownTags.map(\.name)).joined(separator: ", ")
-                    + (hidden > 0 ? ", and \(hidden) more" : "")
-            )
+            .accessibilityLabel(Self.label(shownCategories.map(\.name) + shownTags.map(\.name), hidden: hidden))
             .accessibilityHint("Show all categories and tags")
         }
+    }
+
+    // Kept out of `body`: inline, the string concatenation timed out the type checker.
+    private static func label(_ names: [String], hidden: Int) -> String {
+        let shown: String = names.joined(separator: ", ")
+        let more: String = hidden > 0 ? ", and \(hidden) more" : ""
+        return "Categories and tags: " + shown + more
     }
 }
 
