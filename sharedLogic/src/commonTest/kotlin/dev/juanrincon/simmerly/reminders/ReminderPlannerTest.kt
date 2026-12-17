@@ -192,7 +192,7 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun `upcoming words cooking nudges and the next plan reminder, in time order`() {
+    fun `upcoming words cooking nudges and the next plan reminder in time order`() {
         val entries = listOf(entry(1, "Sheet Pan Chicken", totalTime = "40 min"))
         val upcoming = ReminderPlanner.upcoming(
             now = at(9), zone = zone,

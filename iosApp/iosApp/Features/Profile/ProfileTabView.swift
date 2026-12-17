@@ -14,6 +14,9 @@ struct ProfileTabView: View {
     @State private var showInvite = false
     /// Switch server is a sheet on iPad and a pushed screen on iPhone, as in the Compose layouts.
     @State private var showSwitchServer = false
+    /// Send feedback is a sheet on iPhone and pushed in the detail column on iPad, as in the
+    /// Compose layouts (a full-window screen on phones, the pane on tablets).
+    @State private var showFeedback = false
 
     var body: some View {
         Group {
@@ -35,6 +38,10 @@ struct ProfileTabView: View {
                 showSwitchServer = true
                 return
             }
+            if row == .SendFeedback && horizontalSizeClass != .regular {
+                showFeedback = true
+                return
+            }
             // Replace whatever is open rather than stacking on it.
             path = [row]
             if row != .EditProfile && row != .Invite { selectedSection = row.section }
@@ -50,6 +57,9 @@ struct ProfileTabView: View {
         }
         .sheet(isPresented: $showSwitchServer) {
             SwitchServerRoot(inSheet: true, onClose: { showSwitchServer = false })
+        }
+        .sheet(isPresented: $showFeedback) {
+            FeedbackRoot(onClose: { showFeedback = false })
         }
         .sheet(isPresented: Binding(
             get: { model.state.confirmSignOut },
@@ -256,6 +266,10 @@ struct ProfileSubScreen: View {
             ServerDetailsRoot(onSwitchServer: { model.rowToOpen = .SwitchServer })
         case .SwitchServer:
             PoppingSwitchServer()
+        case .SendFeedback:
+            FeedbackRoot()
+        case .Licenses:
+            LicensesRoot()
         case .Members:
             // Invite and the Mealie website open the way they do from the Profile rows.
             MembersRoot(

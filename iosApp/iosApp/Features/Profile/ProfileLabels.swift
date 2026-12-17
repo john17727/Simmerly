@@ -184,6 +184,11 @@ enum AppInfo {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
+    /// The build number, e.g. "42".
+    static var build: String? {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+    }
+
     static var aboutLine: String {
         String(localized: "Simmerly \(version) · Made for Mealie")
     }

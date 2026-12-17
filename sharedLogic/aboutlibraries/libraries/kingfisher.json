@@ -1,0 +1,10 @@
+{
+  "uniqueId": "com.onevcat:Kingfisher",
+  "artifactVersion": "8.17.1",
+  "name": "Kingfisher",
+  "description": "A lightweight, pure-Swift library for downloading and caching images from the web.",
+  "website": "https://github.com/onevcat/Kingfisher",
+  "developers": [{ "name": "Wei Wang" }],
+  "scm": { "url": "https://github.com/onevcat/Kingfisher" },
+  "licenses": ["MIT"]
+}
