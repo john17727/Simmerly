@@ -629,28 +629,18 @@ private struct ServerPageLink: View {
     }
 }
 
-/// Storage and Backups. Not built on iOS yet.
+/// Storage and Backups.
 struct ServerPageScreen: View {
     let page: ServerPage
 
     var body: some View {
-        ComingSoonView()
-            .navigationTitle(page == .storage ? String(localized: "Storage and cleanup") : String(localized: "Backups"))
-            .navigationBarTitleDisplayMode(.inline)
+        switch page {
+        case .storage: ServerStorageRoot()
+        case .backups: ServerBackupsRoot()
+        }
     }
 }
 
-/// "Dec 14, 3:00 AM", in the server's own time: Mealie gives no zone.
-func formatBackupTime(_ at: LocalDateTime) -> String {
-    var parts = DateComponents()
-    parts.year = Int(at.year)
-    parts.month = Int(at.monthNumber)
-    parts.day = Int(at.day)
-    parts.hour = Int(at.hour)
-    parts.minute = Int(at.minute)
-    guard let date = Calendar.current.date(from: parts) else { return "" }
-    return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
-}
 
 // MARK: - Rows
 

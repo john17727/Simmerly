@@ -235,6 +235,23 @@ typealias WelcomeState = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.
 typealias WelcomeViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.presentation.WelcomeViewModel
 
 // Server settings.
+typealias BackupAction = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.BackupAction
+typealias BackupFile = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.BackupFile
+typealias CleanTarget = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.CleanTarget
+typealias DeleteBackup = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.DeleteBackup
+typealias IosBackupFiles = ExportedKotlinPackages.dev.juanrincon.simmerly.server.IosBackupFiles
+typealias RestoreFlow = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.RestoreFlow
+typealias RestoreStep = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.RestoreStep
+typealias ServerActionError = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.ServerActionError
+typealias ServerBackupsIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsIntent
+typealias ServerBackupsSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsSideEffect
+typealias ServerBackupsState = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsState
+typealias ServerBackupsViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.ServerBackupsViewModel
+typealias ServerStorageIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageIntent
+typealias ServerStorageSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageSideEffect
+typealias ServerStorageState = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageState
+typealias ServerStorageViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.ServerStorageViewModel
+typealias StorageUsage = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.StorageUsage
 typealias AdminDetails = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.AdminDetails
 typealias EmailTest = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.EmailTest
 typealias EmailTestFailure = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.EmailTestFailure
