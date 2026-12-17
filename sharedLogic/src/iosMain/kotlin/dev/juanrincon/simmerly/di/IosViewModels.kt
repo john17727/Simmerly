@@ -15,6 +15,7 @@ import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesViewModel
 import dev.juanrincon.simmerly.settings.presentation.RemindersViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileScreenViewModel
 import dev.juanrincon.simmerly.profile.presentation.ProfileViewModel
+import dev.juanrincon.simmerly.profile.presentation.SwitchServerViewModel
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanAddViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanCartViewModel
@@ -92,6 +93,8 @@ object SimmerlyViewModels {
     fun members(): MembersViewModel = track(simmerlyKoin.koin.get())
 
     fun groupSettings(): GroupSettingsViewModel = track(simmerlyKoin.koin.get())
+
+    fun switchServer(): SwitchServerViewModel = track(simmerlyKoin.koin.get())
 
     fun aiPrompts(): AiPromptsViewModel = track(simmerlyKoin.koin.get())
 

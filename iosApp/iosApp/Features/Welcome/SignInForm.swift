@@ -81,7 +81,8 @@ struct SignInForm: View {
                     ProgressView().controlSize(.small)
                 }
             }
-            .disabled(state.isLoading || state.isSigningIn)
+            // Switch server already checked this address; signing in here is only for it.
+            .disabled(state.isLoading || state.isSigningIn || !state.isAddressEditable)
 
             serverStatus
                 .font(SimmerlyFont.bodySmall)
@@ -307,7 +308,7 @@ struct SignInForm: View {
 }
 
 /// A bordered field with a leading icon whose label moves onto the border once there is text.
-private struct SignInField<Content: View, Trailing: View>: View {
+struct SignInField<Content: View, Trailing: View>: View {
     let label: LocalizedStringKey
     let systemImage: String
     let isEmpty: Bool
@@ -365,7 +366,7 @@ extension EnvironmentValues {
     @Entry var signInButtonStaysLit = false
 }
 
-private struct SignInButtonStyle: ButtonStyle {
+struct SignInButtonStyle: ButtonStyle {
     enum Kind { case filled, tonal }
     let kind: Kind
 

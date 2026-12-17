@@ -19,6 +19,25 @@ struct WelcomeView: View {
             }
         }
         .background(SimmerlyColor.surface)
+        // Opened by Switch server over the signed-in app: closing it goes back there untouched.
+        .overlay(alignment: .topLeading) {
+            if state.switching {
+                Button {
+                    send(WelcomeIntent.OnSwitchClosed.shared)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .frame(width: 44, height: 44)
+                        .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                }
+                .accessibilityLabel(String(localized: "Close, stay on the current server"))
+                // The same rule as WelcomeViewModel: not while a sign-in is finishing.
+                .disabled(state.isLoading || state.sso == .Exchanging)
+                .padding(.leading, 16)
+                .padding(.top, 8)
+            }
+        }
     }
 
     private func compactLayout(size: CGSize) -> some View {
