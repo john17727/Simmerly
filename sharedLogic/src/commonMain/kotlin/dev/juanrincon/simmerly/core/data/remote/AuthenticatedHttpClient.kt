@@ -18,6 +18,7 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -44,6 +45,8 @@ internal fun createAuthenticatedHttpClient(
         install(Logging) {
             logger = Logger.SIMPLE
             level = LogLevel.ALL
+            // Backup files run to tens of megabytes: logging them would hold each in memory.
+            filter { request -> UNLOGGED_PATHS.none { request.url.encodedPath.endsWith(it) } }
         }
         install(ContentNegotiation) {
             json(
@@ -85,3 +88,6 @@ internal fun createAuthenticatedHttpClient(
         }
     }
 }
+
+/** Requests whose bodies are files, left out of logging. */
+private val UNLOGGED_PATHS = listOf("/api/utils/download", "/api/admin/backups/upload")

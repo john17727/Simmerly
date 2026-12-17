@@ -24,15 +24,7 @@ internal expect fun <E> mapPlatformException(e: Exception): DataError.NetworkErr
 internal suspend inline fun <reified E> Raise<DataError.NetworkError<E>>.executeRequest(
     call: () -> HttpResponse
 ): HttpResponse {
-    val response = Either.catch { call() }.mapLeft { e ->
-        when (e) {
-            is UnresolvedAddressException -> raise(DataError.NetworkError.NoInternet)
-            is SerializationException -> raise(DataError.NetworkError.Serialization)
-            is SocketTimeoutException -> raise(DataError.NetworkError.UnresolvedAddress)
-            is HttpRequestTimeoutException -> raise(DataError.NetworkError.RequestTimeout)
-            else -> raise(mapPlatformException(e as Exception))
-        }
-    }.bind()
+    val response = executeTransport(call)
 
     return when (response.status.value) {
         in 200..299 -> response
@@ -44,6 +36,27 @@ internal suspend inline fun <reified E> Raise<DataError.NetworkError<E>>.execute
         in 500..599 -> raise(DataError.NetworkError.ServerError)
         else -> raise(DataError.NetworkError.Unknown)
     }
+}
+
+/**
+ * Runs [call] and maps only transport-level exceptions: whatever status the server answered with
+ * is returned as is, for callers that need the status and body of a failed request.
+ */
+@PublishedApi
+internal inline fun <E> Raise<DataError.NetworkError<E>>.executeTransport(
+    call: () -> HttpResponse
+): HttpResponse =
+    Either.catch { call() }.mapLeft { e -> raise(mapTransportException(e)) }.bind()
+
+/** The [DataError.NetworkError] for an exception a request threw before any answer came back. */
+@PublishedApi
+internal fun <E> mapTransportException(e: Throwable): DataError.NetworkError<E> = when (e) {
+    is UnresolvedAddressException -> DataError.NetworkError.NoInternet
+    is SerializationException -> DataError.NetworkError.Serialization
+    is SocketTimeoutException -> DataError.NetworkError.UnresolvedAddress
+    is HttpRequestTimeoutException -> DataError.NetworkError.RequestTimeout
+    is Exception -> mapPlatformException(e)
+    else -> throw e
 }
 
 /**

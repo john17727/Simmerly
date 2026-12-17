@@ -63,3 +63,15 @@ internal data class EmailTestDto(val email: String)
 /** `POST /api/admin/email`: Mealie answers 200 either way; [success] says how it went. */
 @Serializable
 internal data class EmailSuccessDto(val success: Boolean, val error: String? = null)
+
+@Serializable
+internal data class MaintenanceStorageDto(
+    val tempDirSize: String? = null,
+    val backupsDirSize: String? = null,
+    val groupsDirSize: String? = null,
+    val recipesDirSize: String? = null,
+    val userDirSize: String? = null,
+)
+
+@Serializable
+internal data class FileTokenDto(val fileToken: String)
