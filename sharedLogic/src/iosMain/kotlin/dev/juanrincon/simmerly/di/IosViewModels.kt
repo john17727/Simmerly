@@ -23,6 +23,7 @@ import dev.juanrincon.simmerly.mealplan.presentation.MealPlanViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
+import dev.juanrincon.simmerly.server.presentation.ServerDetailsViewModel
 import dev.juanrincon.simmerly.settings.presentation.AmountsViewModel
 import dev.juanrincon.simmerly.settings.presentation.AppStartViewModel
 import dev.juanrincon.simmerly.settings.presentation.StartScreenViewModel
@@ -95,6 +96,8 @@ object SimmerlyViewModels {
     fun groupSettings(): GroupSettingsViewModel = track(simmerlyKoin.koin.get())
 
     fun switchServer(): SwitchServerViewModel = track(simmerlyKoin.koin.get())
+
+    fun serverDetails(): ServerDetailsViewModel = track(simmerlyKoin.koin.get())
 
     fun aiPrompts(): AiPromptsViewModel = track(simmerlyKoin.koin.get())
 

@@ -234,10 +234,24 @@ typealias WelcomeSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.wel
 typealias WelcomeState = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeState
 typealias WelcomeViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.welcome.presentation.WelcomeViewModel
 
+// Server settings.
+typealias AdminDetails = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.AdminDetails
+typealias EmailTest = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.EmailTest
+typealias EmailTestFailure = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.EmailTestFailure
+typealias LoginMethod = ExportedKotlinPackages.dev.juanrincon.simmerly.auth.domain.LoginMethod
+typealias ServerConnection = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerConnection
+typealias ServerDetails = ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.ServerDetails
+typealias ServerDetailsIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsIntent
+typealias ServerDetailsSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsSideEffect
+typealias ServerDetailsState = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsState
+typealias ServerDetailsViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.ServerDetailsViewModel
+typealias UnreachableReason = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.UnreachableReason
+
 // kotlinx-datetime types the meal plan and reminders pass through.
 typealias LocalDate = ExportedKotlinPackages.kotlinx.datetime.LocalDate
 typealias DayOfWeek = ExportedKotlinPackages.kotlinx.datetime.DayOfWeek
 typealias LocalTime = ExportedKotlinPackages.kotlinx.datetime.LocalTime
+typealias LocalDateTime = ExportedKotlinPackages.kotlinx.datetime.LocalDateTime
 typealias Instant = ExportedKotlinPackages.kotlin.time.Instant
 
 // Kotlin extension properties outside the root package arrive as static functions in their
