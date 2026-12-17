@@ -627,6 +627,7 @@ fun SubScreenScaffold(
     closes: Boolean = false,
     backLabel: String? = null,
     actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val scrollBehavior = androidx.compose.material3.TopAppBarDefaults
@@ -644,6 +645,7 @@ fun SubScreenScaffold(
             )
         },
         snackbarHost = snackbarHost,
+        bottomBar = bottomBar,
         content = content,
     )
 }

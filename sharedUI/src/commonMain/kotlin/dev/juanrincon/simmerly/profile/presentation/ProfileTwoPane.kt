@@ -313,8 +313,16 @@ private fun SubPane(
         GroupSettingsPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
         return
     }
+    // So do Licenses: a project's license opens inside this pane.
+    if (row == ProfileRow.Licenses) {
+        LicensesPane(breadcrumb = breadcrumb, onBack = onBack)
+        return
+    }
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     when (row) {
+        ProfileRow.SendFeedback -> {
+            SendFeedbackContent(snackbar = snackbar)
+        }
         ProfileRow.Appearance -> {
             AppearanceContent()
         }
