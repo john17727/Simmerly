@@ -89,6 +89,8 @@ private struct FiltersSheet: View {
             )
             .navigationTitle("Filters")
             .navigationBarTitleDisplayMode(.inline)
+            // On the page, not the stack, so the form leaves room for it and scrolls clear.
+            .safeAreaInset(edge: .bottom) { ShowRecipesButton(state: state) { dismiss() } }
             .toolbar {
                 if !state.filters.isEmpty {
                     ToolbarItem(placement: .topBarLeading) {
@@ -103,14 +105,10 @@ private struct FiltersSheet: View {
                 switch page {
                 case .picker(let group):
                     OrganizerPicker(group: group, state: state, onEvent: onEvent, recordUse: recordUse)
+                        .safeAreaInset(edge: .bottom) { ShowRecipesButton(state: state) { dismiss() } }
                 case .shortcuts:
                     ShortcutsList(state: state, onEvent: onEvent)
                 }
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            if path.isEmpty || path.last != .shortcuts {
-                ShowRecipesButton(state: state) { dismiss() }
             }
         }
         .presentationDetents([.large])
