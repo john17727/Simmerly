@@ -57,17 +57,7 @@ fun AllCookbooksScreen(
     LaunchedEffect(startReordering) {
         if (startReordering) viewModel.onEvent(CookbooksIntent.OnStartReorder)
     }
-    LaunchedEffect(viewModel) {
-        viewModel.sideEffectFlow.collect { effect ->
-            snackbar.showSnackbar(
-                when (effect) {
-                    CookbooksSideEffect.OrderSaved -> "Order saved."
-                    CookbooksSideEffect.OrderSaveFailed -> "Couldn’t save the order. Check your connection and try again."
-                    CookbooksSideEffect.DeleteFailed -> "Couldn’t delete the cookbook. It’s back in your list."
-                }
-            )
-        }
-    }
+    CollectCookbooksEffects(viewModel, snackbar)
     DeletedCookbookSnackbar(deleted, snackbar, viewModel::onEvent, onDeletedShown)
 
     Scaffold(
@@ -204,6 +194,22 @@ private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp).semantics { heading() },
     )
+}
+
+/** Messages about the cookbook list: the order saved, or a delete the server refused. */
+@Composable
+internal fun CollectCookbooksEffects(viewModel: CookbooksViewModel, snackbar: SnackbarHostState) {
+    LaunchedEffect(viewModel) {
+        viewModel.sideEffectFlow.collect { effect ->
+            snackbar.showSnackbar(
+                when (effect) {
+                    CookbooksSideEffect.OrderSaved -> "Order saved."
+                    CookbooksSideEffect.OrderSaveFailed -> "Couldn’t save the order. Check your connection and try again."
+                    CookbooksSideEffect.DeleteFailed -> "Couldn’t delete the cookbook. It’s back in your list."
+                }
+            )
+        }
+    }
 }
 
 /** A cookbook deleted from its screen; the screen shown next offers Undo, then commits. */

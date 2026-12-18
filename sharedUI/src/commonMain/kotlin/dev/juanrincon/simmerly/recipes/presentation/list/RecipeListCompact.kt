@@ -133,7 +133,7 @@ internal fun CompactRecipeList(
 }
 
 @Composable
-private fun RecipeList(
+internal fun RecipeList(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
     state: RecipeListState,
     shelf: (@Composable () -> Unit)?,

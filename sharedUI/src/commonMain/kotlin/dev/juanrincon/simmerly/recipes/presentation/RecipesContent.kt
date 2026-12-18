@@ -1,11 +1,9 @@
 package dev.juanrincon.simmerly.recipes.presentation
 
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -20,7 +18,6 @@ import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -32,6 +29,11 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.core.presentation.navigation.BottomSheetSceneStrategy
 import dev.juanrincon.simmerly.core.presentation.navigation.PaneWidths
+import dev.juanrincon.simmerly.recipes.presentation.library.rememberRecipeLibraryState
+import dev.juanrincon.simmerly.recipes.presentation.library.RecipeLibrary
+import dev.juanrincon.simmerly.recipes.presentation.library.LibraryDetailPlaceholder
+import dev.juanrincon.simmerly.core.presentation.navigation.recipeLibraryPaneWidth
+import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.core.presentation.navigation.rememberTwoPaneDirective
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsPanel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeScreen
@@ -87,6 +89,31 @@ fun RecipesContent(
         backStack.removeAll { it is RecipeDestinations.Detail || it is RecipeDestinations.Comments }
         backStack.add(RecipeDestinations.Detail(recipeId))
     }
+    // Foldable and desktop: the library replaces the shelf, All cookbooks and the cookbook screens.
+    val library = rememberRecipeLibraryState()
+    val libraryWidth = isRecipeLibraryWidth()
+    // Crossing the width carries an open cookbook between the two designs.
+    LaunchedEffect(libraryWidth) {
+        if (libraryWidth) {
+            val book = backStack.filterIsInstance<RecipeDestinations.Cookbook>().lastOrNull()
+            val filters = backStack.filterIsInstance<RecipeDestinations.CookbookFilters>().lastOrNull()
+            backStack.removeAll {
+                it is RecipeDestinations.Cookbook || it is RecipeDestinations.Cookbooks || it is RecipeDestinations.CookbookFilters
+            }
+            when {
+                filters != null -> library.startEditing(filters.cookbookId)
+                book != null -> library.select(book.cookbookId)
+            }
+        } else {
+            val selection = library.selection
+            if (selection != null) {
+                // Under any open recipe, so back still goes recipe → cookbook → list.
+                backStack.add(1, RecipeDestinations.Cookbook(selection))
+                if (library.editing != null) backStack.add(2, RecipeDestinations.CookbookFilters(selection))
+            }
+            library.select(null)
+        }
+    }
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
     LaunchedEffect(selectedRecipeId) { onOpenRecipeChanged(selectedRecipeId.ifEmpty { null }) }
     LaunchedEffect(request) {
@@ -97,6 +124,7 @@ fun RecipesContent(
         }
     }
 
+    val libraryPaneWidth = recipeLibraryPaneWidth()
     SharedTransitionLayout {
         NavDisplay(
             backStack = backStack,
@@ -112,13 +140,22 @@ fun RecipesContent(
                 entry<RecipeDestinations.List>(
                     metadata = ListDetailSceneStrategy.listPane(
                         detailPlaceholder = {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("Select a recipe to see details")
-                            }
+                            LibraryDetailPlaceholder(library, Modifier.fillMaxSize())
                         }
-                    )
+                    ) + ListDetailSceneStrategy.preferredPaneSize(width = libraryPaneWidth)
                 ) {
-                    RecipeListScreen(
+                    if (libraryWidth) {
+                        RecipeLibrary(
+                            library = library,
+                            selectedRecipeId = selectedRecipeId,
+                            onRecipeSelected = openRecipe,
+                            onSearchClicked = { backStack.add(RecipeDestinations.Search) },
+                            deletedCookbook = deletedCookbook,
+                            onDeletedCookbookShown = { deletedCookbook = null },
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else RecipeListScreen(
                         selectedRecipeId = selectedRecipeId,
                         modifier = Modifier.fillMaxSize(),
                         sharedTransitionScope = this@SharedTransitionLayout,
@@ -132,7 +169,7 @@ fun RecipesContent(
                         onOpenFiltersHandled = { openFiltersOnList = false },
                     )
                 }
-                // Full screen at every width for now; the foldable and desktop library comes later.
+                // Phone layouts only: wider windows show cookbooks in the library instead.
                 entry<RecipeDestinations.Cookbooks> { key ->
                     AllCookbooksScreen(
                         startReordering = key.reorder,

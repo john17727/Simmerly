@@ -118,7 +118,7 @@ fun RecipeListScreen(
 
 /** Messages from the list: saved cookbooks, shuffles, and shortcut changes with their Undo. */
 @Composable
-private fun CollectListEffects(
+internal fun CollectListEffects(
     viewModel: RecipeListViewModel,
     snackbar: SnackbarHostState,
     onOpenCookbook: (String) -> Unit,
