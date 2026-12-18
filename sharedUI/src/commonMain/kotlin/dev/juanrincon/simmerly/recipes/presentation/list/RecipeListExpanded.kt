@@ -85,7 +85,7 @@ internal fun SelectableList(
     }
     LaunchedEffect(state) {
         snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
+            .collect { [index, offset] ->
                 if (positionRestored) {
                     savedIndex = index
                     savedOffset = offset

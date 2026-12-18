@@ -434,7 +434,7 @@ fun RecipeLibrary(
             },
             onDismiss = { dialog = null },
         )
-        LibraryDialog.Edit, LibraryDialog.Delete -> if (cookbook != null && bookState != null) {
+        LibraryDialog.Edit, LibraryDialog.Delete -> if (cookbook != null) {
             CookbookSheets(
                 sheet = if (dialog == LibraryDialog.Edit) CookbookSheet.Edit else CookbookSheet.Delete,
                 cookbook = cookbook,

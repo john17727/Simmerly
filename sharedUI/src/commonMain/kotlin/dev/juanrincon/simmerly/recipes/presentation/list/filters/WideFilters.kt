@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +58,6 @@ import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
  * scrolling, so every chip shows. Sort and the shortcut menus are anchored to their chip, and a
  * shortcut's menu also opens on right-click.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WideFilterRail(
     state: RecipeListState,
