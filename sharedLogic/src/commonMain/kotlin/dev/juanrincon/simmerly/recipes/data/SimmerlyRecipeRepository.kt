@@ -7,7 +7,6 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.map
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
@@ -98,27 +97,9 @@ internal class SimmerlyRecipeRepository(
         old.scope.cancel()
     }
 
-    /**
-     * The paged list with the user's own favorite flag and rating applied to every item. The
-     * paging source only reads preferences when it loads a page, so they are merged here, which
-     * keeps the list in step with `user_recipe_preferences` without reloading any pages.
-     */
-    override fun recipeList(): Flow<PagingData<RecipeSummary>> = combine(
-        cachedRecipeList,
-        database.userRecipePreferenceDao().observeAll(),
-    ) { recipes, preferences ->
-        val preferenceById = preferences.associateBy { it.recipeId }
-        recipes.map { recipe ->
-            val preference = preferenceById[recipe.id]
-            val isFavorite = preference?.isFavorite ?: false
-            // Like the details screen: the user's own rating wins over the recipe's.
-            val rating = preference?.rating ?: recipe.rating
-            // Hand back the same instance when nothing changed, so a preference change for one
-            // recipe leaves every other card equal (and skippable) instead of rebuilding them all.
-            if (recipe.isFavorite == isFavorite && recipe.rating == rating) recipe
-            else recipe.copy(isFavorite = isFavorite, rating = rating)
-        }
-    }
+    /** The paged list with the user's own favorite flag and rating applied to every item. */
+    override fun recipeList(): Flow<PagingData<RecipeSummary>> =
+        cachedRecipeList.withPreferences(database.userRecipePreferenceDao().observeAll())
 
     @OptIn(ExperimentalPagingApi::class)
     private fun createRecipePager(): Flow<PagingData<RecipeSummary>> = Pager(

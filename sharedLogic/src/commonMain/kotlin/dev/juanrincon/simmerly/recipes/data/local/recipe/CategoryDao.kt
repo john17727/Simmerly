@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.recipes.data.local.recipe
 
 import androidx.room3.Dao
+import kotlinx.coroutines.flow.Flow
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
@@ -21,4 +22,7 @@ internal interface CategoryDao {
 
     @Query("DELETE FROM recipe_category_cross_ref WHERE recipe_id IN (:recipeIds)")
     suspend fun clearCrossRefsForRecipes(recipeIds: List<String>)
+
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<CategoryEntity>>
 }

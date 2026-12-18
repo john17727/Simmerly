@@ -5,6 +5,7 @@ import arrow.core.Either
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandler
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandlerNoContent
 import dev.juanrincon.simmerly.core.data.remote.dto.ItemListDto
+import dev.juanrincon.simmerly.recipes.data.query.RecipeQueryParams
 import dev.juanrincon.simmerly.recipes.data.remote.dto.CommentDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
@@ -39,6 +40,28 @@ internal class RecipeNetworkClient(private val client: HttpClient) {
                 parameter("perPage", 50)
                 parameter("requireAllTags", requireTags)
             }
+        }
+    }
+
+    /**
+     * One page of a filtered, sorted or cookbook-scoped list. Unrated and never-made recipes sort
+     * last whichever way the list runs (`orderByNullPosition=last`).
+     */
+    suspend fun getRecipePage(
+        params: RecipeQueryParams,
+        page: Int,
+        perPage: Int,
+    ): Either<DataError.NetworkError<Unit>, ItemListDto<RecipeSummaryDto>> = arrowNetworkHandler {
+        client.get("/api/recipes") {
+            parameter("page", page)
+            parameter("perPage", perPage)
+            parameter("orderBy", params.orderBy)
+            parameter("orderDirection", params.orderDirection)
+            parameter("orderByNullPosition", "last")
+            params.paginationSeed?.let { parameter("paginationSeed", it) }
+            params.queryFilter?.let { parameter("queryFilter", it) }
+            params.cookbook?.let { parameter("cookbook", it) }
+            params.search?.let { parameter("search", it) }
         }
     }
 

@@ -1,0 +1,272 @@
+package dev.juanrincon.simmerly.cookbooks.data
+
+import androidx.room3.immediateTransaction
+import androidx.room3.useWriterConnection
+import arrow.core.Either
+import arrow.core.raise.either
+import arrow.core.raise.ensure
+import arrow.core.raise.ensureNotNull
+import dev.juanrincon.simmerly.auth.domain.SessionDataStore
+import dev.juanrincon.simmerly.cookbooks.data.local.CookbookEntity
+import dev.juanrincon.simmerly.cookbooks.data.remote.CookbookNetworkClient
+import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookDto
+import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookInDto
+import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookUpdateDto
+import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import dev.juanrincon.simmerly.cookbooks.domain.CookbookError
+import dev.juanrincon.simmerly.cookbooks.domain.CookbookRepository
+import dev.juanrincon.simmerly.core.data.CacheKeys
+import dev.juanrincon.simmerly.core.data.CacheTtl
+import dev.juanrincon.simmerly.core.data.Freshness
+import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.core.data.optimistic
+import dev.juanrincon.simmerly.core.data.remote.RecipeImageSize
+import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
+import dev.juanrincon.simmerly.initialload.domain.UserRepository
+import dev.juanrincon.simmerly.recipes.data.query.RecipeQueryFilter
+import dev.juanrincon.simmerly.recipes.data.remote.dto.QueryFilterDto
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.serialization.json.Json
+
+internal class DefaultCookbookRepository(
+    private val networkClient: CookbookNetworkClient,
+    private val database: SimmerlyDatabase,
+    private val sessionDataStore: SessionDataStore,
+    private val userRepository: UserRepository,
+    private val freshness: Freshness,
+) : CookbookRepository {
+    private val dao = database.cookbookDao()
+
+    private val userIdFlow: Flow<String?> = flow { emit(userRepository.currentUserId().getOrNull()) }
+
+    override fun observeCookbooks(): Flow<List<Cookbook>> = combine(
+        dao.observeAll(),
+        sessionDataStore.observeServerAddress(),
+        userIdFlow,
+    ) { cookbooks, host, userId -> cookbooks.map { it.toDomain(host, userId) } }
+
+    override fun observeCookbook(id: String): Flow<Cookbook?> = combine(
+        dao.observe(id),
+        sessionDataStore.observeServerAddress(),
+        userIdFlow,
+    ) { cookbook, host, userId -> cookbook?.toDomain(host, userId) }
+
+    override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> = either {
+        if (!force && !freshness.isStale(CacheKeys.COOKBOOKS, CacheTtl.COOKBOOKS)) return@either
+        val remote = networkClient.getAll().mapLeft { CookbookError.Network }.bind().items
+        // Without the user's household nothing can be told apart as theirs, so this fails the
+        // refresh rather than showing every cookbook as read-only.
+        val myHousehold = networkClient.getSelfHousehold().mapLeft { CookbookError.Network }.bind().id
+        // Covers are fetched together; one that fails keeps its last count and photos.
+        val covers = coroutineScope {
+            remote.map { cookbook ->
+                async { cookbook.id to networkClient.getCover(cookbook.id).getOrNull() }
+            }.awaitAll().toMap()
+        }
+        val existing = dao.getAll().associateBy { it.id }
+        val rows = remote.map { dto ->
+            val old = existing[dto.id]
+            val cover = covers[dto.id]
+            dto.toEntity(
+                isMine = dto.householdId == myHousehold,
+                total = cover?.total ?: old?.total,
+                coverIds = cover?.items?.joinToString(",") { it.id } ?: old?.coverRecipeIds.orEmpty(),
+                isNew = old?.isNew ?: false,
+                pendingDelete = old?.pendingDelete ?: false,
+            )
+        }
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                dao.deleteAllExcept(rows.map { it.id })
+                dao.upsertAll(rows)
+            }
+        }
+        freshness.markSynced(CacheKeys.COOKBOOKS)
+    }
+
+    override suspend fun create(
+        name: String,
+        description: String,
+        filters: RecipeFilters,
+        public: Boolean,
+    ): Either<CookbookError, Cookbook> = either {
+        val userId = userRepository.currentUserId().getOrNull()
+        val position = (dao.getAll().filter { it.isMine }.maxOfOrNull { it.position } ?: 0) + 1
+        val body = CookbookInDto(
+            name = name,
+            description = description,
+            position = position,
+            public = public,
+            queryFilterString = savedFilterString(filters, userId),
+        )
+        val created = networkClient.create(body).mapLeft { CookbookError.Network }.bind()
+        insertNew(created, userId)
+    }
+
+    override suspend fun update(
+        id: String,
+        name: String,
+        description: String,
+        public: Boolean,
+        filters: RecipeFilters?,
+    ): Either<CookbookError, Unit> = either {
+        val current = ensureNotNull(dao.get(id)) { CookbookError.NotFound }
+        ensure(current.isMine) { CookbookError.NotEditable }
+        val userId = userRepository.currentUserId().getOrNull()
+        val filterString = filters?.let { savedFilterString(it, userId) } ?: current.queryFilterString
+        val body = CookbookInDto(name, description, current.position, public, filterString)
+        optimistic(
+            apply = { dao.upsert(current.copy(name = name, description = description, public = public)) },
+            remote = { networkClient.update(id, body) },
+            rollback = { dao.upsert(current) },
+            // The server parses the new filter; its count and photos change with it.
+            onSuccess = { updated ->
+                dao.upsert(
+                    updated.toEntity(
+                        isMine = true,
+                        total = current.total,
+                        coverIds = current.coverRecipeIds,
+                        isNew = current.isNew,
+                        pendingDelete = false,
+                    )
+                )
+                if (filters != null) refreshCover(id)
+            },
+            mapError = { CookbookError.Network },
+        ).bind()
+    }
+
+    override suspend fun markDeleted(id: String) = dao.setPendingDelete(id, true)
+
+    override suspend fun undoDelete(id: String) = dao.setPendingDelete(id, false)
+
+    override suspend fun commitDelete(id: String): Either<CookbookError, Unit> = either {
+        val current = ensureNotNull(dao.get(id)) { CookbookError.NotFound }
+        ensure(current.isMine) { CookbookError.NotEditable }
+        networkClient.delete(id)
+            .onLeft { dao.setPendingDelete(id, false) }
+            .mapLeft { CookbookError.Network }
+            .bind()
+        dao.delete(id)
+    }
+
+    override suspend fun reorder(orderedIds: List<String>): Either<CookbookError, Unit> = either {
+        val mine = dao.getAll().filter { it.isMine }.associateBy { it.id }
+        val ordered = orderedIds.mapNotNull { mine[it] }
+        ensure(ordered.size == orderedIds.size) { CookbookError.NotEditable }
+        val body = ordered.mapIndexed { index, cookbook -> cookbook.toUpdateDto(position = index + 1) }
+        optimistic(
+            apply = { ordered.forEachIndexed { index, cookbook -> dao.setPosition(cookbook.id, index + 1) } },
+            remote = { networkClient.updateMany(body) },
+            rollback = { ordered.forEach { dao.setPosition(it.id, it.position) } },
+            mapError = { CookbookError.Network },
+        ).bind()
+    }
+
+    override suspend fun copy(id: String): Either<CookbookError, Cookbook> = either {
+        val source = ensureNotNull(dao.get(id)) { CookbookError.NotFound }
+        val userId = userRepository.currentUserId().getOrNull()
+        val position = (dao.getAll().filter { it.isMine }.maxOfOrNull { it.position } ?: 0) + 1
+        val body = CookbookInDto(
+            name = source.name,
+            description = source.description,
+            position = position,
+            public = false,
+            queryFilterString = source.queryFilterString,
+        )
+        val created = networkClient.create(body).mapLeft { CookbookError.Network }.bind()
+        insertNew(created, userId)
+    }
+
+    override suspend fun markSeen(id: String) = dao.markSeen(id)
+
+    private suspend fun insertNew(created: CookbookDto, userId: String?): Cookbook {
+        val entity = created.toEntity(isMine = true, total = null, coverIds = "", isNew = true, pendingDelete = false)
+        dao.upsert(entity)
+        refreshCover(created.id)
+        val stored = dao.get(created.id) ?: entity
+        return stored.toDomain(sessionDataStore.getServerAddress(), userId)
+    }
+
+    private suspend fun refreshCover(id: String) {
+        networkClient.getCover(id).onRight { cover ->
+            dao.setCover(id, cover.total, cover.items.joinToString(",") { it.id })
+        }
+    }
+
+    /** A saved cookbook's "not made lately" uses Mealie's relative date so it keeps moving. */
+    private fun savedFilterString(filters: RecipeFilters, userId: String?): String =
+        RecipeQueryFilter.build(filters, userId, RecipeQueryFilter.RELATIVE_MONTH_AGO).orEmpty()
+
+    private fun CookbookDto.toEntity(
+        isMine: Boolean,
+        total: Int?,
+        coverIds: String,
+        isNew: Boolean,
+        pendingDelete: Boolean,
+    ) = CookbookEntity(
+        id = id,
+        slug = slug.orEmpty(),
+        name = name,
+        description = description,
+        queryFilterString = queryFilterString,
+        queryFilterJson = cookbookJson.encodeToString(QueryFilterDto.serializer(), queryFilter),
+        public = public,
+        position = position,
+        groupId = groupId,
+        householdId = householdId,
+        householdName = household?.name.orEmpty(),
+        isMine = isMine,
+        total = total,
+        coverRecipeIds = coverIds,
+        isNew = isNew,
+        pendingDelete = pendingDelete,
+    )
+
+    private fun CookbookEntity.toUpdateDto(position: Int) = CookbookUpdateDto(
+        id = id,
+        groupId = groupId,
+        householdId = householdId,
+        name = name,
+        description = description,
+        slug = slug,
+        position = position,
+        public = public,
+        queryFilterString = queryFilterString,
+    )
+}
+
+internal val cookbookJson = Json { ignoreUnknownKeys = true }
+
+/** Reads a stored cookbook's filter; null when the Filters sheet can't express it. */
+internal fun CookbookEntity.parsedFilters(userId: String?): RecipeFilters? {
+    val parts = runCatching {
+        cookbookJson.decodeFromString(QueryFilterDto.serializer(), queryFilterJson).parts
+    }.getOrNull() ?: return null
+    // A non-empty string that parsed to no parts is something Mealie understood and we don't.
+    if (parts.isEmpty() && queryFilterString.isNotBlank()) return null
+    return RecipeQueryFilter.parse(parts, userId)
+}
+
+internal fun CookbookEntity.toDomain(host: String?, userId: String?) = Cookbook(
+    id = id,
+    slug = slug,
+    name = name,
+    description = description,
+    public = public,
+    position = position,
+    householdId = householdId,
+    householdName = householdName,
+    isMine = isMine,
+    filters = parsedFilters(userId),
+    total = total,
+    coverImages = coverRecipeIds.split(',').filter { it.isNotBlank() }
+        .map { recipeImageUrl(host, it, RecipeImageSize.Thumbnail) },
+    isNew = isNew,
+)

@@ -32,5 +32,7 @@ internal data class RecipeEntity(
     @Embedded(prefix = "nutrition_")
     val nutrition: NutritionEntity,
     @Embedded(prefix = "settings_")
-    val settings: SettingsEntity
+    val settings: SettingsEntity,
+    /** Total time in seconds, for the "Ready in" filter and the Total time sort on this device. */
+    @ColumnInfo(name = "total_time_seconds") val totalTimeSeconds: Int? = null,
 )

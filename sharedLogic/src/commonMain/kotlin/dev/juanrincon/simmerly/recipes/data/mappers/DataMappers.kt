@@ -57,7 +57,8 @@ internal fun RecipeSummaryDto.toEntity() = RecipeEntity(
     updatedAt = Instant.parse(updatedAt),
     lastMade = lastMade?.let { Instant.parse(it) },
     nutrition = NutritionEntity.empty(),
-    settings = SettingsEntity.empty()
+    settings = SettingsEntity.empty(),
+    totalTimeSeconds = totalTimeSeconds,
 )
 
 internal fun RecipeDetailDto.toEntityWithRelations(): RecipeDetailWithRelations {
@@ -97,7 +98,8 @@ internal fun RecipeDetailDto.toEntity() = RecipeEntity(
     updatedAt = Instant.parse(updatedAt),
     lastMade = lastMade?.let { Instant.parse(it) },
     nutrition = nutrition.toEntity(),
-    settings = settings.toEntity()
+    settings = settings.toEntity(),
+    totalTimeSeconds = totalTimeSeconds,
 )
 
 internal fun NutritionDto.toEntity() = NutritionEntity(

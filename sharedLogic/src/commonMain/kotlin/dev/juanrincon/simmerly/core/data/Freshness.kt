@@ -20,9 +20,11 @@ internal object CacheKeys {
     const val HOUSEHOLD_MEMBERS = "household_members"
     const val GROUP = "group"
     const val OFFLINE_SYNC = "offline_sync"
+    const val COOKBOOKS = "cookbooks"
     fun recipeDetail(id: String) = "recipe_detail:$id"
     fun recipeTimeline(id: String) = "recipe_timeline:$id"
     fun mealPlan(start: String, end: String) = "meal_plan:$start:$end"
+    fun recipeQuery(key: String) = "recipe_query:$key"
 }
 
 /** How long a synced dataset counts as fresh. Tuned here, in one place. */
@@ -33,6 +35,8 @@ internal object CacheTtl {
     val SHOPPING_LISTS = 1.minutes
     val RECIPE_TIMELINE = 5.minutes
     val MEAL_PLAN = 2.minutes
+    val RECIPE_QUERY = 15.minutes
+    val COOKBOOKS = 15.minutes
 }
 
 /**

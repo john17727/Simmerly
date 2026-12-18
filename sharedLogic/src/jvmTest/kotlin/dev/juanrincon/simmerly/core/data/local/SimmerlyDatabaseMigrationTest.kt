@@ -166,6 +166,22 @@ class SimmerlyDatabaseMigrationTest {
     }
 
     @Test
+    fun migrating20To21AddsTheQueryAndCookbookTablesAndTotalTimeSeconds() = runTest {
+        val helper = helper()
+        helper.createDatabase(20).use { it.insertVersion5Data() }
+
+        val migrated = helper.runMigrationsAndValidate(21, emptyList())
+
+        migrated.use {
+            assertThat(it.tableExists("recipe_query_results")).isEqualTo(true)
+            assertThat(it.tableExists("recipe_query_meta")).isEqualTo(true)
+            assertThat(it.tableExists("cookbooks")).isEqualTo(true)
+            assertThat(it.columns("recipes").contains("total_time_seconds")).isEqualTo(true)
+            assertThat(it.count("user_recipe_preferences")).isEqualTo(1L)
+        }
+    }
+
+    @Test
     fun aVersion5DatabaseOpensThroughTheRealBuilderWithoutLosingData() = runTest {
         helper().createDatabase(5).use { it.insertVersion5Data() }
 
