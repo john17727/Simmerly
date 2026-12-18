@@ -6,6 +6,7 @@ import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookDto
 import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookInDto
 import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CookbookUpdateDto
 import dev.juanrincon.simmerly.cookbooks.data.remote.dto.CoverRecipeDto
+import dev.juanrincon.simmerly.cookbooks.data.remote.dto.SelfGroupSlugDto
 import dev.juanrincon.simmerly.cookbooks.data.remote.dto.SelfHouseholdIdDto
 import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandler
 import dev.juanrincon.simmerly.core.data.remote.dto.ItemListDto
@@ -57,6 +58,9 @@ internal class CookbookNetworkClient(private val client: HttpClient) {
 
     suspend fun getSelfHousehold(): Either<DataError.NetworkError<Unit>, SelfHouseholdIdDto> =
         arrowNetworkHandler { client.get("/api/households/self") }
+
+    suspend fun getSelfGroup(): Either<DataError.NetworkError<Unit>, SelfGroupSlugDto> =
+        arrowNetworkHandler { client.get("/api/groups/self") }
 
     companion object {
         const val COVER_SIZE = 4

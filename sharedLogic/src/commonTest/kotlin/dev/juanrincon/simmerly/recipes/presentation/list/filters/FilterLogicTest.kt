@@ -89,6 +89,15 @@ class FilterLogicTest {
     }
 
     @Test
+    fun namesThisDeviceDoesntKnowAreCounted() {
+        // A saved cookbook's ingredients: their names only come from picking them here.
+        val filters = RecipeFilters(foods = OrganizerFilter(setOf("f1", "unknown")))
+        assertThat(FilterText.summary(filters, names)).isEqualTo("Recipes with 2 ingredients.")
+        val one = RecipeFilters(foods = OrganizerFilter(setOf("unknown")))
+        assertThat(FilterText.summary(one, names)).isEqualTo("Recipes with 1 ingredient.")
+    }
+
+    @Test
     fun railAndSortWording() {
         assertThat(FilterText.sortChip(RecipeSort())).isEqualTo("Newest first")
         assertThat(FilterText.sortChip(RecipeSort(RecipeSortKey.LastMade))).isEqualTo("Longest since made")

@@ -25,4 +25,14 @@ sealed interface RecipeDestinations : NavKey {
 
     @Serializable
     data class CookMode(val recipeId: String) : RecipeDestinations
+
+    @Serializable
+    data class Cookbook(val cookbookId: String) : RecipeDestinations
+
+    /** All cookbooks; [reorder] opens it in reorder mode, from a cookbook's menu. */
+    @Serializable
+    data class Cookbooks(val reorder: Boolean = false) : RecipeDestinations
+
+    @Serializable
+    data class CookbookFilters(val cookbookId: String) : RecipeDestinations
 }

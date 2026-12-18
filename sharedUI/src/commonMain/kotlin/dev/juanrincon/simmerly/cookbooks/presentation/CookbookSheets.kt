@@ -1,0 +1,360 @@
+package dev.juanrincon.simmerly.cookbooks.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+
+@Composable
+internal fun CookbookSheets(
+    sheet: CookbookSheet?,
+    cookbook: Cookbook,
+    state: CookbookState,
+    listState: RecipeListState,
+    onEvent: (CookbookIntent) -> Unit,
+    onChangeFilters: () -> Unit,
+    onReorder: () -> Unit,
+    onOpenSheet: (CookbookSheet) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    when (sheet) {
+        null -> Unit
+        CookbookSheet.Menu -> MenuSheet(
+            cookbook = cookbook,
+            offline = listState.offline,
+            onEdit = { onOpenSheet(CookbookSheet.Edit) },
+            onChangeFilters = {
+                onDismiss()
+                if (cookbook.isAdvanced) onEvent(CookbookIntent.OnEditInMealie) else onChangeFilters()
+            },
+            onReorder = {
+                onDismiss()
+                onReorder()
+            },
+            onCopyLink = {
+                onDismiss()
+                onEvent(CookbookIntent.OnCopyPublicLink)
+            },
+            onCopy = {
+                onDismiss()
+                onEvent(CookbookIntent.OnCopy)
+            },
+            onDelete = { onOpenSheet(CookbookSheet.Delete) },
+            onDismiss = onDismiss,
+        )
+        CookbookSheet.Edit -> EditSheet(
+            cookbook = cookbook,
+            listState = listState,
+            isSaving = state.isSaving,
+            onSave = { name, description, public ->
+                onEvent(CookbookIntent.OnSaveDetails(name, description, public))
+                onDismiss()
+            },
+            onChangeFilters = {
+                onDismiss()
+                onChangeFilters()
+            },
+            onEditInMealie = { onEvent(CookbookIntent.OnEditInMealie) },
+            onDismiss = onDismiss,
+        )
+        CookbookSheet.Delete -> AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Delete “${cookbook.name}”?") },
+            text = { Text("Your recipes stay where they are. Only this cookbook goes away, for everyone in your household.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDismiss()
+                        onEvent(CookbookIntent.OnDelete)
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CookbookSheetFrame(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.navigationBarsPadding().imePadding(), content = content)
+    }
+}
+
+/** The ⋮ menu. Other households' cookbooks can only be copied or shared. */
+@Composable
+private fun MenuSheet(
+    cookbook: Cookbook,
+    offline: Boolean,
+    onEdit: () -> Unit,
+    onChangeFilters: () -> Unit,
+    onReorder: () -> Unit,
+    onCopyLink: () -> Unit,
+    onCopy: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val needsServer = if (offline) "Needs your server" else null
+    CookbookSheetFrame(onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp)) {
+            Text(cookbook.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Text(
+                listOf(recipeCount(cookbook.total), if (cookbook.public) "Public" else "").filter { it.isNotEmpty() }.joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (!cookbook.isMine) {
+            Text(
+                "From ${cookbook.householdName}’s household. Only they can change it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.tertiaryContainer)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+            MenuRow("Make a copy for my household", Icons.Rounded.ContentCopy, onCopy, sub = needsServer, enabled = !offline)
+            if (cookbook.public) MenuRow("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline)
+        } else {
+            MenuRow("Edit name and details", Icons.Rounded.Edit, onEdit, sub = needsServer, enabled = !offline)
+            MenuRow(
+                "Change filters",
+                Icons.Rounded.Tune,
+                onChangeFilters,
+                sub = needsServer ?: if (cookbook.isAdvanced) "Set up in Mealie" else null,
+                enabled = !offline,
+            )
+            MenuRow("Reorder cookbooks", Icons.Rounded.SwapVert, onReorder, sub = needsServer, enabled = !offline)
+            if (cookbook.public) MenuRow("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline)
+            MenuRow("Delete cookbook", Icons.Rounded.Delete, onDelete, sub = needsServer, enabled = !offline, danger = true)
+        }
+        Spacer(Modifier.padding(bottom = 8.dp))
+    }
+}
+
+@Composable
+private fun MenuRow(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    sub: String? = null,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    ListItem(
+        onClick = onClick,
+        enabled = enabled,
+        leadingContent = { Icon(icon, contentDescription = null) },
+        supportingContent = sub?.let { { Text(it) } },
+        colors = ListItemDefaults.colors(
+            containerColor = colors.surfaceContainerLow,
+            contentColor = if (danger) colors.error else colors.onSurface,
+            leadingContentColor = if (danger) colors.error else colors.onSurfaceVariant,
+        ),
+    ) {
+        Text(label)
+    }
+}
+
+@Composable
+private fun EditSheet(
+    cookbook: Cookbook,
+    listState: RecipeListState,
+    isSaving: Boolean,
+    onSave: (name: String, description: String, public: Boolean) -> Unit,
+    onChangeFilters: () -> Unit,
+    onEditInMealie: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf(cookbook.name) }
+    var description by rememberSaveable { mutableStateOf(cookbook.description) }
+    var public by rememberSaveable { mutableStateOf(cookbook.public) }
+    CookbookSheetFrame(onDismiss) {
+        Text(
+            "Edit cookbook",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp).semantics { heading() },
+        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Name") },
+                singleLine = true,
+                isError = name.isBlank(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Description (optional)") },
+                placeholder = { Text("What’s in it, in a line") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ShowsBox(cookbook, listState, onChangeFilters, onEditInMealie)
+            PublicSwitch(public, onChange = { public = it })
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
+        ) {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+            Button(onClick = { onSave(name, description, public) }, enabled = name.isNotBlank() && !isSaving) { Text("Save") }
+        }
+    }
+}
+
+/** What the cookbook shows and how many, with the way to change it (here, or in Mealie). */
+@Composable
+private fun ShowsBox(
+    cookbook: Cookbook,
+    listState: RecipeListState,
+    onChangeFilters: () -> Unit,
+    onEditInMealie: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(colors.surfaceContainer)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Text("Shows", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Text(cookbookSummary(cookbook, listState), style = MaterialTheme.typography.bodyMedium)
+        (listState.libraryCount ?: cookbook.total)?.let {
+            Text(
+                "${recipeCount(it)} today. New ones that match join on their own.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        if (cookbook.isAdvanced) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.small)
+                    .background(colors.secondaryContainer)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.Rounded.Info, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(18.dp))
+                Text(
+                    "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSecondaryContainer,
+                )
+            }
+            OutlinedButton(onClick = onEditInMealie) {
+                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Edit filters in Mealie")
+            }
+        } else {
+            FilledTonalButton(onClick = onChangeFilters) {
+                Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Change filters")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PublicSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+    ) {
+        Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+            Text("Public link", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Anyone with the link can browse it without signing in, if your group allows public pages.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}

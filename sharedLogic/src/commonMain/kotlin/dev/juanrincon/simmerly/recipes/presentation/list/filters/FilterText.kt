@@ -133,8 +133,13 @@ object FilterText {
     fun summary(filters: RecipeFilters, names: FilterNames): String {
         fun list(group: OrganizerGroup, lower: Boolean): String {
             val filter = filters[group]
-            val words = filter.ids.map { names.organizer(group, it) }.sorted()
+            val words = filter.ids.map { names.organizer(group, it) }.filter { it.isNotBlank() }.sorted()
                 .map { if (lower) it.lowercase() else it }
+            // Names this device doesn't know (a saved cookbook's ingredients): say how many instead.
+            if (words.size < filter.ids.size) {
+                val n = filter.ids.size
+                return if (n == 1) "1 ${groupOne(group)}" else "$n ${groupTitle(group).lowercase()}"
+            }
             return join(words, filter.matchAll)
         }
         var lead = if (filters.categories.isActive) list(OrganizerGroup.Categories, false) + " recipes" else "Recipes"

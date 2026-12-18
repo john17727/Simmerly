@@ -72,10 +72,24 @@ class FakeCookbookRepository : CookbookRepository {
     var createResult: Either<CookbookError, Unit> = Unit.right()
     val created = mutableListOf<Pair<String, RecipeFilters>>()
     val cookbooks = MutableStateFlow(emptyList<Cookbook>())
+    var updateResult: Either<CookbookError, Unit> = Unit.right()
+    val updates = mutableListOf<Update>()
+    var reorderResult: Either<CookbookError, Unit> = Unit.right()
+    val reorders = mutableListOf<List<String>>()
+    var commitResult: Either<CookbookError, Unit> = Unit.right()
+    val events = mutableListOf<String>()
+    var copyResult: Either<CookbookError, Cookbook> = CookbookError.NotFound.left()
+    var urlResult: Either<CookbookError, String> = "https://mealie.test/g/home/cookbooks".right()
+    var refreshes = 0
+
+    data class Update(val id: String, val name: String, val description: String, val public: Boolean, val filters: RecipeFilters?)
 
     override fun observeCookbooks(): Flow<List<Cookbook>> = cookbooks
     override fun observeCookbook(id: String): Flow<Cookbook?> = cookbooks.map { list -> list.firstOrNull { it.id == id } }
-    override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> = Unit.right()
+    override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> {
+        refreshes++
+        return Unit.right()
+    }
     override suspend fun create(
         name: String,
         description: String,
@@ -91,13 +105,21 @@ class FakeCookbookRepository : CookbookRepository {
         description: String,
         public: Boolean,
         filters: RecipeFilters?,
-    ): Either<CookbookError, Unit> = Unit.right()
-    override suspend fun markDeleted(id: String) = Unit
-    override suspend fun undoDelete(id: String) = Unit
-    override suspend fun commitDelete(id: String): Either<CookbookError, Unit> = Unit.right()
-    override suspend fun reorder(orderedIds: List<String>): Either<CookbookError, Unit> = Unit.right()
-    override suspend fun copy(id: String): Either<CookbookError, Cookbook> = CookbookError.NotFound.left()
-    override suspend fun markSeen(id: String) = Unit
+    ): Either<CookbookError, Unit> = updateResult.onRight { updates += Update(id, name, description, public, filters) }
+    override suspend fun markDeleted(id: String) {
+        events += "markDeleted:$id"
+    }
+    override suspend fun undoDelete(id: String) {
+        events += "undo:$id"
+    }
+    override suspend fun commitDelete(id: String): Either<CookbookError, Unit> = commitResult.also { events += "commit:$id" }
+    override suspend fun reorder(orderedIds: List<String>): Either<CookbookError, Unit> =
+        reorderResult.also { reorders += orderedIds }
+    override suspend fun copy(id: String): Either<CookbookError, Cookbook> = copyResult
+    override suspend fun markSeen(id: String) {
+        events += "seen:$id"
+    }
+    override suspend fun mealieCookbooksUrl(): Either<CookbookError, String> = urlResult
 }
 
 fun aCookbook(
@@ -105,8 +127,10 @@ fun aCookbook(
     name: String = "Quick dinners",
     filters: RecipeFilters? = RecipeFilters(),
     isMine: Boolean = true,
+    position: Int = 1,
+    public: Boolean = false,
 ) = Cookbook(
-    id = id, slug = id, name = name, description = "", public = false, position = 1,
+    id = id, slug = id, name = name, description = "", public = public, position = position,
     householdId = "h1", householdName = "Home", isMine = isMine, filters = filters,
     total = null, coverImages = emptyList(), isNew = true,
 )

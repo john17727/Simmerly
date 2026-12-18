@@ -30,6 +30,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -266,6 +267,26 @@ class RecipeListViewModelTest {
         viewModel.onEvent(RecipeListIntent.OnSaveAsCookbook("  Quick dinners "))
         assertThat(awaitSideEffect()).isEqualTo(RecipeListSideEffect.CookbookSaved("Quick dinners", "new-1"))
         assertThat(cookbooks.created.single()).isEqualTo("Quick dinners" to filters)
+    }
+
+    // endregion
+
+    // region Cookbook scope
+
+    @Test
+    fun aCookbooksListIsScopedToItAndCountsItsOwnRecipes() = runTest(testDispatcher) {
+        queries.count = { if (it.cookbookId == "cb1") (if (it.filters.isEmpty) 7 else 2) else 10 }
+        val scoped = RecipeListViewModel(repo, queries, organizers, shortcuts, cookbooks, EmptyMembersRepository(), cookbookId = "cb1")
+        assertThat(scoped.stateFlow.value.query.cookbookId).isEqualTo("cb1")
+        backgroundScope.launch { scoped.stateFlow.collect {} }
+        awaitUntil { scoped.stateFlow.value.libraryCount == 7 }
+
+        scoped.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(favoritesOnly = true)))
+        awaitUntil { scoped.stateFlow.value.resultCount == 2 }
+        scoped.onEvent(RecipeListIntent.OnClearFilters)
+        awaitUntil { scoped.stateFlow.value.filters.isEmpty }
+        // Clearing the chips keeps the list inside the cookbook.
+        assertThat(scoped.stateFlow.value.query.cookbookId).isEqualTo("cb1")
     }
 
     // endregion

@@ -58,3 +58,7 @@ internal data class CoverRecipeDto(val id: String)
 
 @Serializable
 internal data class SelfHouseholdIdDto(val id: String)
+
+/** Only the slug of `GET /api/groups/self`, for links into Mealie's web pages. */
+@Serializable
+internal data class SelfGroupSlugDto(val slug: String)

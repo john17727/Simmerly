@@ -56,10 +56,12 @@ class RecipeListViewModel(
     private val shortcuts: RecipeShortcutsRepository,
     private val cookbooks: CookbookRepository,
     private val members: MembersRepository,
+    /** Set when this list is a cookbook's: every query is scoped to it, and counts are its own. */
+    private val cookbookId: String? = null,
 ) : OrbitContainerHost<RecipeListState, RecipeListState, RecipeListSideEffect>, ViewModel() {
 
     override val container: OrbitContainer<RecipeListState, RecipeListState, RecipeListSideEffect> =
-        orbitContainer(initialState = RecipeListState()) {
+        orbitContainer(initialState = RecipeListState(query = RecipeQuery(cookbookId = cookbookId))) {
             observePickers()
             observeShortcuts()
             observeCounts()
@@ -305,7 +307,7 @@ class RecipeListViewModel(
             .take(MAX_SUGGESTIONS)
 
     private fun countLibrary() = intent {
-        val all = queries.matchCount(RecipeQuery())
+        val all = queries.matchCount(RecipeQuery(cookbookId = cookbookId))
         reduce { state.copy(libraryCount = all.count) }
         // The household list is only for "Added by"; failing to refresh it keeps what's stored.
         members.refresh(detailed = false)

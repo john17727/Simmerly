@@ -56,6 +56,10 @@ import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import kotlinx.coroutines.launch
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookShelf
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
+import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbookSnackbar
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
@@ -74,13 +78,28 @@ fun RecipeListScreen(
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenCookbook: (cookbookId: String) -> Unit = {},
+    onSeeAllCookbooks: () -> Unit = {},
+    /** A cookbook just deleted from its screen: this screen shows its Undo snackbar. */
+    deletedCookbook: DeletedCookbook? = null,
+    onDeletedCookbookShown: () -> Unit = {},
+    /** New cookbook from All cookbooks: open the Filters sheet, then Save makes it. */
+    openFilters: Boolean = false,
+    onOpenFiltersHandled: () -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
-    viewModel: RecipeListViewModel = koinViewModel()
+    viewModel: RecipeListViewModel = koinViewModel(),
+    cookbooksViewModel: CookbooksViewModel = koinViewModel(),
 ) {
     val lazyPagingItems = viewModel.recipes.collectAsLazyPagingItems()
     val state by viewModel.stateFlow.collectAsState()
+    val cookbooks by cookbooksViewModel.stateFlow.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectListEffects(viewModel, snackbarHostState)
+    CollectListEffects(viewModel, snackbarHostState, onOpenCookbook)
+    DeletedCookbookSnackbar(deletedCookbook, snackbarHostState, cookbooksViewModel::onEvent, onDeletedCookbookShown)
+    // The shelf is for browsing: it steps aside while anything is filtered or sorted.
+    val shelf: (@Composable () -> Unit)? = if (cookbooks.loaded && !cookbooks.isEmpty && state.query.isDefault) {
+        { CookbookShelf(cookbooks.shelf, onOpen = { onOpenCookbook(it.id) }, onSeeAll = onSeeAllCookbooks) }
+    } else null
     Content(
         lazyPagingItems = lazyPagingItems,
         state = state,
@@ -89,6 +108,9 @@ fun RecipeListScreen(
         onRecipeSelected = onRecipeSelected,
         onSearchClicked = onSearchClicked,
         snackbarHostState = snackbarHostState,
+        shelf = shelf,
+        openFilters = openFilters,
+        onOpenFiltersHandled = onOpenFiltersHandled,
         sharedTransitionScope = sharedTransitionScope,
         modifier = modifier
     )
@@ -96,7 +118,11 @@ fun RecipeListScreen(
 
 /** Messages from the list: saved cookbooks, shuffles, and shortcut changes with their Undo. */
 @Composable
-private fun CollectListEffects(viewModel: RecipeListViewModel, snackbar: SnackbarHostState) {
+private fun CollectListEffects(
+    viewModel: RecipeListViewModel,
+    snackbar: SnackbarHostState,
+    onOpenCookbook: (String) -> Unit,
+) {
     LaunchedEffect(viewModel) {
         // Each snackbar runs in its own child of this effect, so a waiting one doesn't hold up the
         // next side effect.
@@ -104,8 +130,10 @@ private fun CollectListEffects(viewModel: RecipeListViewModel, snackbar: Snackba
         viewModel.sideEffectFlow.collect { effect ->
             effectScope.launch {
                 when (effect) {
-                    // Opening the new cookbook arrives with the cookbook screens.
-                    is RecipeListSideEffect.CookbookSaved -> snackbar.showSnackbar("“${effect.name}” is in Cookbooks.")
+                    is RecipeListSideEffect.CookbookSaved -> {
+                        val result = snackbar.showSnackbar("“${effect.name}” is in Cookbooks.", actionLabel = "Open")
+                        if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.cookbookId)
+                    }
                     RecipeListSideEffect.CookbookSaveFailed ->
                         snackbar.showSnackbar("Couldn’t save the cookbook. Check your connection and try again.")
                     RecipeListSideEffect.Shuffled -> snackbar.showSnackbar("Shuffled. Pull down on the list to shuffle again.")
@@ -139,6 +167,9 @@ private fun Content(
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
     snackbarHostState: SnackbarHostState,
+    shelf: (@Composable () -> Unit)?,
+    openFilters: Boolean,
+    onOpenFiltersHandled: () -> Unit,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null
 ) {
@@ -175,6 +206,9 @@ private fun Content(
             sharedTransitionScope = sharedTransitionScope,
             lazyGridState = lazyGridState,
             snackbarHostState = snackbarHostState,
+            shelf = shelf,
+            openFilters = openFilters,
+            onOpenFiltersHandled = onOpenFiltersHandled,
             modifier = modifier
         )
     }
