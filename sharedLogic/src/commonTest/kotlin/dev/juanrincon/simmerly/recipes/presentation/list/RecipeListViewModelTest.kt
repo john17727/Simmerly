@@ -18,12 +18,15 @@ import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
+import dev.juanrincon.simmerly.recipes.domain.query.MinRating
 import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcutSettings
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSort
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
+import dev.juanrincon.simmerly.recipes.domain.query.ShortcutUsage
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +41,13 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.orbitmvi.orbit.test.testWithInternalState
+import kotlinx.datetime.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModelTest {
@@ -287,6 +293,114 @@ class RecipeListViewModelTest {
         awaitUntil { scoped.stateFlow.value.filters.isEmpty }
         // Clearing the chips keeps the list inside the cookbook.
         assertThat(scoped.stateFlow.value.query.cookbookId).isEqualTo("cb1")
+    }
+
+    // endregion
+
+    // region Learning shortcuts
+
+    /** A clock that stays at noon UTC on [day] (days since the epoch) until moved. */
+    private class DayClock(var day: Long) : Clock {
+        override fun now(): Instant = Instant.fromEpochSeconds(day * 86_400 + 43_200)
+    }
+
+    private fun listOn(clock: DayClock, cookbookId: String? = null) = RecipeListViewModel(
+        repo, queries, organizers, shortcuts, cookbooks, EmptyMembersRepository(),
+        cookbookId = cookbookId, clock = clock, timeZone = TimeZone.UTC,
+    )
+
+    private val dinner = Organizer("c1", "Dinner")
+    private val dinnerKey = ShortcutKeys.organizer(OrganizerGroup.Categories, "c1")
+
+    /** Ticks Dinner in a picker and unticks it again, on [vm]'s day. */
+    private suspend fun RecipeListViewModel.pickDinner(fromSheet: Boolean = true) {
+        onEvent(RecipeListIntent.OnOrganizerToggled(OrganizerGroup.Categories, dinner, fromSheet))
+        awaitUntil { "c1" in stateFlow.value.filters.categories.ids }
+        onEvent(RecipeListIntent.OnOrganizerToggled(OrganizerGroup.Categories, dinner, fromSheet))
+        awaitUntil { stateFlow.value.filters.categories.ids.isEmpty() }
+    }
+
+    @Test
+    fun aFilterPickedOnThreeDaysJoinsTheRowWhenRecipesOpensWithUndo() = runTest(testDispatcher) {
+        val clock = DayClock(20_000)
+        val vm = listOn(clock)
+        backgroundScope.launch { vm.stateFlow.collect {} }
+        repeat(3) {
+            vm.pickDinner()
+            clock.day++
+        }
+        awaitUntil { shortcuts.settings.value.usage[dinnerKey]?.days?.size == 3 }
+        // The open list doesn't change under the user.
+        assertThat(shortcuts.settings.value.shortcuts.none { it.key == dinnerKey }).isTrue()
+
+        val reopened = listOn(clock)
+        backgroundScope.launch { reopened.stateFlow.collect {} }
+        val effect = withContext(Dispatchers.Default) {
+            withTimeout(3_000.milliseconds) { reopened.sideEffectFlow.first() }
+        } as RecipeListSideEffect.ShortcutLearned
+        assertThat(effect.shortcut.key).isEqualTo(dinnerKey)
+        assertThat(effect.shortcut.label).isEqualTo("Dinner")
+        assertThat(effect.days).isEqualTo(3)
+        assertThat(shortcuts.settings.value.shortcuts.last().isNew).isTrue()
+
+        // Undo takes it out again, and it has to be earned from scratch.
+        reopened.onEvent(RecipeListIntent.OnShortcutRemoved(dinnerKey, fromMenu = false))
+        awaitUntil { shortcuts.settings.value.shortcuts.none { it.key == dinnerKey } }
+        assertThat(shortcuts.settings.value.usage.containsKey(dinnerKey)).isFalse()
+    }
+
+    @Test
+    fun onlyTheFiltersSheetTeachesShortcuts() = runTest(testDispatcher) {
+        val vm = listOn(DayClock(20_000))
+        backgroundScope.launch { vm.stateFlow.collect {} }
+        vm.pickDinner(fromSheet = false)
+        vm.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(minRating = MinRating.Four)))
+        awaitUntil { vm.stateFlow.value.filters.minRating == MinRating.Four }
+        vm.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(), fromSheet = true))
+        awaitUntil { vm.stateFlow.value.filters.isEmpty }
+        assertThat(shortcuts.settings.value.usage.isEmpty()).isTrue()
+
+        vm.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(minRating = MinRating.Four), fromSheet = true))
+        awaitUntil { shortcuts.settings.value.usage.containsKey(ShortcutKeys.TOP_RATED) }
+    }
+
+    @Test
+    fun tappingAShortcutKeepsItInTheRow() = runTest(testDispatcher) {
+        val clock = DayClock(20_000)
+        val vm = listOn(clock)
+        backgroundScope.launch { vm.stateFlow.collect {} }
+        awaitUntil { shortcuts.settings.value.shortcuts.all { it.lastUsedDay == 20_000L } }
+        clock.day = 20_025
+        vm.onEvent(RecipeListIntent.OnShortcutTapped(ShortcutKeys.QUICK))
+        awaitUntil { shortcuts.settings.value.shortcuts.first { it.key == ShortcutKeys.QUICK }.lastUsedDay == 20_025L }
+
+        clock.day = 20_035
+        val reopened = listOn(clock)
+        backgroundScope.launch { reopened.stateFlow.collect {} }
+        // A month after the first stamp, the two left alone drop; the tapped one stays.
+        awaitUntil { shortcuts.settings.value.shortcuts.map { it.key } == listOf(ShortcutKeys.QUICK) }
+    }
+
+    @Test
+    fun resetForgetsWhatWasLearned() = runTest(testDispatcher) {
+        val vm = listOn(DayClock(20_000))
+        backgroundScope.launch { vm.stateFlow.collect {} }
+        vm.pickDinner()
+        awaitUntil { shortcuts.settings.value.usage.isNotEmpty() }
+        vm.onEvent(RecipeListIntent.OnShortcutsReset)
+        awaitUntil { shortcuts.settings.value.usage.isEmpty() }
+        assertThat(shortcuts.settings.value.shortcuts.map { it.key }).isEqualTo(ShortcutKeys.defaults.map { it.key })
+    }
+
+    @Test
+    fun aCookbooksListLeavesTheRowAlone() = runTest(testDispatcher) {
+        shortcuts.settings.value = RecipeShortcutSettings(
+            usage = mapOf(dinnerKey to ShortcutUsage("Dinner", listOf(19_998L, 19_999L, 20_000L))),
+        )
+        val scoped = listOn(DayClock(20_000), cookbookId = "cb1")
+        backgroundScope.launch { scoped.stateFlow.collect {} }
+        awaitUntil { scoped.stateFlow.value.shortcuts.usage.isNotEmpty() }
+        assertThat(shortcuts.settings.value.shortcuts.none { it.key == dinnerKey }).isTrue()
     }
 
     // endregion

@@ -110,6 +110,7 @@ internal fun WideFilterRail(
                 ShortcutMenu(
                     expanded = menu,
                     shortcut = shortcut,
+                    autoUpdate = state.shortcuts.autoUpdate,
                     onEvent = onEvent,
                     onEditAll = {
                         menu = false
@@ -169,6 +170,7 @@ private fun SortMenu(
 private fun ShortcutMenu(
     expanded: Boolean,
     shortcut: RecipeShortcut,
+    autoUpdate: Boolean,
     onEvent: (RecipeListIntent) -> Unit,
     onEditAll: () -> Unit,
     onDismiss: () -> Unit,
@@ -177,7 +179,7 @@ private fun ShortcutMenu(
         Column(Modifier.width(300.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(FilterText.shortcut(shortcut), style = MaterialTheme.typography.titleSmall)
             Text(
-                shortcutWhy(shortcut),
+                shortcutWhy(shortcut, autoUpdate),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -239,6 +241,7 @@ internal fun FiltersPane(
     modifier: Modifier = Modifier,
     note: String? = null,
     footer: (@Composable () -> Unit)? = null,
+    recordUse: Boolean = true,
 ) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp)) {
@@ -269,7 +272,7 @@ internal fun FiltersPane(
             )
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline)
+            FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline, recordUse = recordUse)
         }
         footer?.let { Box(Modifier.fillMaxWidth().padding(12.dp)) { it() } }
     }

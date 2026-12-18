@@ -56,6 +56,8 @@ internal fun FilterSheetsHost(
     state: RecipeListState,
     onEvent: (RecipeListIntent) -> Unit,
     onIngredientsOffline: () -> Unit,
+    /** False on Change filters: editing a cookbook doesn't teach the shortcut row. */
+    recordUse: Boolean = true,
 ) {
     val close = { sheets.open = null }
     when (val open = sheets.open) {
@@ -68,6 +70,7 @@ internal fun FilterSheetsHost(
             onOpenShortcuts = { sheets.open = OpenFilterSheet.Shortcuts(fromFilters = true) },
             onIngredientsOffline = onIngredientsOffline,
             onDismiss = close,
+            recordUse = recordUse,
         )
         is OpenFilterSheet.Picker -> OrganizerPickerSheet(
             group = open.group,
@@ -76,6 +79,7 @@ internal fun FilterSheetsHost(
             onEvent = onEvent,
             onBack = { sheets.open = if (open.fromFilters) OpenFilterSheet.Filters else null },
             onDone = close,
+            recordUse = recordUse,
         )
         OpenFilterSheet.Save -> SaveCookbookSheet(
             state = state,
@@ -89,6 +93,7 @@ internal fun FilterSheetsHost(
             val shortcut = state.shortcuts.shortcuts.firstOrNull { it.key == open.key }
             if (shortcut == null) close() else ShortcutMenuSheet(
                 shortcut = shortcut,
+                autoUpdate = state.shortcuts.autoUpdate,
                 onEvent = onEvent,
                 onEditAll = { sheets.open = OpenFilterSheet.Shortcuts(fromFilters = false) },
                 onDismiss = close,

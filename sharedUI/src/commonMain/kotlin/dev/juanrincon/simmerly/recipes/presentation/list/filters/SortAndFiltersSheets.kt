@@ -215,6 +215,7 @@ internal fun FiltersSheet(
     onOpenShortcuts: () -> Unit,
     onIngredientsOffline: () -> Unit,
     onDismiss: () -> Unit,
+    recordUse: Boolean = true,
 ) {
     FilterSheet(
         onDismiss = onDismiss,
@@ -225,7 +226,7 @@ internal fun FiltersSheet(
                 TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text("Clear all") }
             }
         }
-        FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline)
+        FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline, recordUse = recordUse)
     }
 }
 
@@ -256,10 +257,12 @@ internal fun FiltersBody(
     onOpenShortcuts: () -> Unit,
     onIngredientsOffline: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Whether what's picked here counts toward learning shortcuts; not while editing a cookbook. */
+    recordUse: Boolean = true,
 ) {
     val filters = state.filters
     fun set(transform: (RecipeFilters) -> RecipeFilters) =
-        onEvent(RecipeListIntent.OnFiltersChanged(transform(filters)))
+        onEvent(RecipeListIntent.OnFiltersChanged(transform(filters), fromSheet = recordUse))
 
     Column(modifier = modifier.fillMaxWidth().padding(bottom = 8.dp)) {
         Row(

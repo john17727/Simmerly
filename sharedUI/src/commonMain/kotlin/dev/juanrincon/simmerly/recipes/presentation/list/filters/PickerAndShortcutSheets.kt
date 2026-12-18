@@ -92,6 +92,7 @@ internal fun OrganizerPickerSheet(
     onEvent: (RecipeListIntent) -> Unit,
     onBack: () -> Unit,
     onDone: () -> Unit,
+    recordUse: Boolean = true,
 ) {
     ModalBottomSheet(
         onDismissRequest = onBack,
@@ -108,6 +109,7 @@ internal fun OrganizerPickerSheet(
                 state = state,
                 onEvent = onEvent,
                 onBack = onBack,
+                recordUse = recordUse,
                 modifier = Modifier.weight(1f),
             )
             ShowRecipesButton(
@@ -132,6 +134,8 @@ internal fun OrganizerPickerBody(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    /** Whether ticks count toward learning shortcuts; not while editing a cookbook. */
+    recordUse: Boolean = true,
 ) {
     val isFoods = group == OrganizerGroup.Foods
     var localQuery by rememberSaveable(group) { mutableStateOf("") }
@@ -187,7 +191,7 @@ internal fun OrganizerPickerBody(
                 val on = organizer.id in filter.ids
                 ListItem(
                     checked = on,
-                    onCheckedChange = { onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer)) },
+                    onCheckedChange = { onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer, fromSheet = recordUse)) },
                     leadingContent = { Checkbox(checked = on, onCheckedChange = null) },
                     colors = ListItemDefaults.colors(containerColor = containerColor),
                 ) {
@@ -280,6 +284,7 @@ internal fun SaveCookbookFields(
 @Composable
 internal fun ShortcutMenuSheet(
     shortcut: RecipeShortcut,
+    autoUpdate: Boolean,
     onEvent: (RecipeListIntent) -> Unit,
     onEditAll: () -> Unit,
     onDismiss: () -> Unit,
@@ -287,7 +292,7 @@ internal fun ShortcutMenuSheet(
     FilterSheet(onDismiss = onDismiss) {
         SheetTitle(FilterText.shortcut(shortcut))
         Text(
-            shortcutWhy(shortcut),
+            shortcutWhy(shortcut, autoUpdate),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -306,9 +311,14 @@ internal fun ShortcutMenuSheet(
 }
 
 /** Why a shortcut is in the row, under its name in the menu. */
-internal fun shortcutWhy(shortcut: RecipeShortcut): String =
-    if (shortcut.pinned) "Pinned, so it stays in your row."
-    else "A starter shortcut. It goes away if you don’t use it for a month."
+internal fun shortcutWhy(shortcut: RecipeShortcut, autoUpdate: Boolean): String {
+    if (shortcut.pinned) return "Pinned, so it stays in your row."
+    val origin = if (shortcut.isStarter) "A starter shortcut." else "Added because you pick it often."
+    return if (autoUpdate) "$origin It goes away if you don’t use it for a month." else origin
+}
+
+/** One of the shortcuts the row starts with, rather than one learned from use. */
+internal val RecipeShortcut.isStarter: Boolean get() = ShortcutKeys.defaults.any { it.key == key }
 
 @Composable
 private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
@@ -398,7 +408,11 @@ private fun ShortcutsList(
         ListItem(
             supportingContent = {
                 Text(
-                    if (shortcut.pinned) "Pinned" else "Starter shortcut",
+                    when {
+                        shortcut.pinned -> "Pinned"
+                        shortcut.isStarter -> "Starter shortcut"
+                        else -> "Learned from your picks"
+                    },
                     color = if (shortcut.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
