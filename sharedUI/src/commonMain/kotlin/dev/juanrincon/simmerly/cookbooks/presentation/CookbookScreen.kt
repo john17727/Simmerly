@@ -314,7 +314,10 @@ internal fun CollectCookbookEffects(
                     }
                     CookbookSideEffect.CopyFailed ->
                         snackbar.showSnackbar("Couldn’t copy the cookbook. Check your connection and try again.")
-                    is CookbookSideEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
+                    // No browser to open it in is nothing to report, on any platform.
+                    is CookbookSideEffect.OpenUrl -> {
+                        val _ = runCatching { uriHandler.openUri(effect.url) }
+                    }
                     is CookbookSideEffect.CopyLink -> {
                         clipboard.setClipEntry(plainTextClipEntry(effect.url))
                         snackbar.showSnackbar("Link copied.")
@@ -332,8 +335,7 @@ private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit
 
 /** What the cookbook shows, in words; a cookbook built in Mealie says so instead. */
 internal fun cookbookSummary(cookbook: Cookbook, listState: RecipeListState): String =
-    cookbook.filters?.let { FilterText.summary(it, listState) }
-        ?: "Set up in Mealie with filters Simmerly can’t show yet."
+    CookbookText.summary(cookbook, listState)
 
 @Composable
 private fun CookbookHeader(cookbook: Cookbook, listState: RecipeListState) {

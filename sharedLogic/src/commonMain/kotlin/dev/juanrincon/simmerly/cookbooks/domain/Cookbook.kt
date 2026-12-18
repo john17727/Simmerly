@@ -3,11 +3,16 @@ package dev.juanrincon.simmerly.cookbooks.domain
 import arrow.core.Either
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
 import kotlinx.coroutines.flow.Flow
+import kotlin.experimental.ExperimentalObjCName
+import kotlin.native.ObjCName
 
 data class Cookbook(
     val id: String,
     val slug: String,
     val name: String,
+    // Swift export drops members named `description`, which clash with NSObject's.
+    @OptIn(ExperimentalObjCName::class)
+    @ObjCName(swiftName = "descriptionText")
     val description: String,
     val public: Boolean,
     val position: Int,

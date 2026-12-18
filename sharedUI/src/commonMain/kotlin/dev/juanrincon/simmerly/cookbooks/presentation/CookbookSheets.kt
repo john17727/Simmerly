@@ -195,8 +195,7 @@ private fun MenuSheet(
     }
 }
 
-internal fun otherHouseholdNote(cookbook: Cookbook) =
-    "From ${cookbook.householdName}’s household. Only they can change it."
+internal fun otherHouseholdNote(cookbook: Cookbook) = CookbookText.otherHouseholdNote(cookbook)
 
 /** One thing the cookbook menu can do. */
 internal data class CookbookAction(

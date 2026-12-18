@@ -151,8 +151,5 @@ fun CookbookFiltersScreen(
 }
 
 /** "12 recipes would be in Quick dinners (now 9)." */
-internal fun filterComparison(count: Int?, name: String, now: Int?): String = when {
-    count == null -> "Counting…"
-    now == null -> "${recipeCount(count)} would be in $name."
-    else -> "${recipeCount(count)} would be in $name (now $now)."
-}
+internal fun filterComparison(count: Int?, name: String, now: Int?): String =
+    CookbookText.filterComparison(count, name, now)

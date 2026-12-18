@@ -3,6 +3,8 @@ package dev.juanrincon.simmerly.di
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import dev.juanrincon.simmerly.about.presentation.FeedbackViewModel
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookViewModel
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
 import dev.juanrincon.simmerly.about.presentation.LicensesViewModel
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
 import dev.juanrincon.simmerly.profile.presentation.AppearanceViewModel
@@ -63,6 +65,15 @@ object SimmerlyViewModels {
     fun welcome(): WelcomeViewModel = track(simmerlyKoin.koin.get())
 
     fun recipeList(): RecipeListViewModel = track(simmerlyKoin.koin.get())
+
+    /** A cookbook's own recipe list: its recipes, narrowed further by this user's chips. */
+    fun cookbookRecipeList(cookbookId: String): RecipeListViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(cookbookId) })
+
+    fun cookbooks(): CookbooksViewModel = track(simmerlyKoin.koin.get())
+
+    fun cookbook(cookbookId: String): CookbookViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(cookbookId) })
 
     fun recipeDetails(recipeId: String): RecipeDetailsViewModel =
         track(simmerlyKoin.koin.get { parametersOf(recipeId) })

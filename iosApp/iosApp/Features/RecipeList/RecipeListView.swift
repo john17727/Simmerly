@@ -8,6 +8,9 @@ struct RecipeListView: View {
     let recipes: [RecipeSummary]
     let status: PageStatus
     var selectedRecipeId: String? = nil
+    var shelf: [Cookbook] = []
+    var onOpenCookbook: (String) -> Void = { _ in }
+    var onSeeAllCookbooks: () -> Void = {}
     let onEvent: (RecipeListIntent) -> Void
     let onOpenSheet: (FilterSheetRoute) -> Void
     let onIngredientsOffline: () -> Void
@@ -28,6 +31,10 @@ struct RecipeListView: View {
     var body: some View {
         let sortByMade = state.query.sort.key == .LastMade
         ScrollView {
+            if !shelf.isEmpty {
+                CookbookShelf(cookbooks: shelf, onOpen: { onOpenCookbook($0.id) }, onSeeAll: onSeeAllCookbooks)
+                    .padding(.top, 8)
+            }
             LazyVGrid(columns: columns, spacing: 8) {
                 if noMatches {
                     NoMatchesView(state: state, onEvent: onEvent)
@@ -47,7 +54,9 @@ struct RecipeListView: View {
                     }
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, shelf.isEmpty ? 16 : 0)
+            .padding(.bottom, 16)
 
             if status.isAppending && !recipes.isEmpty {
                 RecipeCardSkeleton()

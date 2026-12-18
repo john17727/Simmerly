@@ -44,10 +44,16 @@ private struct RecipesStackView: View {
     @Environment(TabAccessoryModel.self) private var accessory
     @State private var path: [AppRoute] = []
     @State private var cookingSession: CookingSession?
+    @State private var cookbooks = CookbooksModel()
+    @State private var openFilters = false
 
     var body: some View {
         NavigationStack(path: $path) {
             RecipeListRoot(
+                cookbooks: cookbooks,
+                openFilters: $openFilters,
+                onOpenCookbook: { path.append(.cookbook(id: $0)) },
+                onSeeAllCookbooks: { path.append(.allCookbooks(reorder: false)) },
                 onRecipeTapped: { path.append(.detail(recipeId: $0.id)) },
                 onSearchTapped: { path.append(.search) }
             )
@@ -75,9 +81,35 @@ private struct RecipesStackView: View {
                     RecipeSearchRoot(
                         onRecipeTapped: { path.append(.detail(recipeId: $0)) }
                     )
+                case .cookbook(let id):
+                    CookbookRoot(
+                        cookbookId: id,
+                        onRecipeTapped: { path.append(.detail(recipeId: $0)) },
+                        onClose: { pop(.cookbook(id: id)) },
+                        onDeleted: { deletedId, name in
+                            pop(.cookbook(id: id))
+                            cookbooks.showDeleted(id: deletedId, name: name)
+                        },
+                        onReorder: { path.append(.allCookbooks(reorder: true)) },
+                        onOpenCookbook: { path.append(.cookbook(id: $0)) }
+                    )
+                case .allCookbooks(let reorder):
+                    AllCookbooksView(
+                        state: cookbooks.state,
+                        onEvent: cookbooks.send,
+                        startReordering: reorder,
+                        onOpen: { path.append(.cookbook(id: $0)) },
+                        onNewCookbook: {
+                            // Back to Recipes with Filters open; Save there makes the cookbook.
+                            path = []
+                            openFilters = true
+                        }
+                    )
                 }
             }
         }
+        .snackbar($cookbooks.snackbar)
+        .task { await cookbooks.activate() }
         .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
@@ -89,6 +121,12 @@ private struct RecipesStackView: View {
             onRequestHandled()
         }
         .onChange(of: openRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
+    }
+
+    /// Leaves `route` if it's on top. A deleted cookbook asks twice (the delete, then finding it
+    /// gone), and only the first may pop.
+    private func pop(_ route: AppRoute) {
+        if path.last == route { path.removeLast() }
     }
 
     /// The recipe the user drilled into: the first detail on the stack, under any comments or
@@ -173,6 +211,9 @@ private struct RecipesSplitView: View {
                             RecipeSearchRoot(
                                 onRecipeTapped: { detailPath.append(.detail(recipeId: $0)) }
                             )
+                        case .cookbook, .allCookbooks:
+                            // The iPad library brings cookbooks to this layout.
+                            EmptyView()
                         }
                     }
                 }
