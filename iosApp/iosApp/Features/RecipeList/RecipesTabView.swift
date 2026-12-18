@@ -2,8 +2,8 @@ import SwiftUI
 import Shared
 
 /// Recipes tab shell, replacing the Compose Navigation3 graph in recipes/presentation/RecipesContent.kt.
-/// iPhone: NavigationStack push navigation. iPad: NavigationSplitView list-detail, mirroring the
-/// ListDetailSceneStrategy behaviour.
+/// iPhone: NavigationStack push navigation. iPad: a three-column NavigationSplitView with the
+/// recipe library in the sidebar, as RecipeLibrary.kt lays out on desktop.
 struct RecipesTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// A recipe to open, e.g. from the start screen. Cleared through `onRequestHandled` once shown.
@@ -13,29 +13,38 @@ struct RecipesTabView: View {
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
+    /// Shared by both layouts, so a deleted cookbook's Undo survives the window changing size.
+    @State private var cookbooks = CookbooksModel()
 
     var body: some View {
-        if horizontalSizeClass == .regular {
-            RecipesSplitView(
-                request: request,
+        Group {
+            if horizontalSizeClass == .regular {
+                RecipesSplitView(
+                    cookbooks: cookbooks,
+                    request: request,
                 onRequestHandled: onRequestHandled,
                 onOpenRecipeChanged: onOpenRecipeChanged,
                 onOpenShoppingList: onOpenShoppingList,
                 onOpenMealPlan: onOpenMealPlan
-            )
-        } else {
-            RecipesStackView(
-                request: request,
-                onRequestHandled: onRequestHandled,
-                onOpenRecipeChanged: onOpenRecipeChanged,
-                onOpenShoppingList: onOpenShoppingList,
-                onOpenMealPlan: onOpenMealPlan
-            )
+                )
+            } else {
+                RecipesStackView(
+                    cookbooks: cookbooks,
+                    request: request,
+                    onRequestHandled: onRequestHandled,
+                    onOpenRecipeChanged: onOpenRecipeChanged,
+                    onOpenShoppingList: onOpenShoppingList,
+                    onOpenMealPlan: onOpenMealPlan
+                )
+            }
         }
+        .snackbar($cookbooks.snackbar)
+        .task { await cookbooks.activate() }
     }
 }
 
 private struct RecipesStackView: View {
+    let cookbooks: CookbooksModel
     let request: String?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
@@ -44,7 +53,6 @@ private struct RecipesStackView: View {
     @Environment(TabAccessoryModel.self) private var accessory
     @State private var path: [AppRoute] = []
     @State private var cookingSession: CookingSession?
-    @State private var cookbooks = CookbooksModel()
     @State private var openFilters = false
 
     var body: some View {
@@ -108,8 +116,6 @@ private struct RecipesStackView: View {
                 }
             }
         }
-        .snackbar($cookbooks.snackbar)
-        .task { await cookbooks.activate() }
         .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
@@ -148,81 +154,125 @@ private struct RecipesStackView: View {
     }
 }
 
+/// iPad (RecipeLibrary.kt's desktop layout): the library in the sidebar, the recipes it picks in
+/// the middle, and the open recipe, Search, or the open cookbook's cover on the right.
 private struct RecipesSplitView: View {
+    let cookbooks: CookbooksModel
     let request: String?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
     @Environment(TabAccessoryModel.self) private var accessory
+    @Environment(\.openURL) private var openURL
+    @State private var library = LibraryModel()
     @State private var selectedRecipeId: String?
+    @State private var searching = false
     @State private var detailPath: [AppRoute] = []
     @State private var cookingSession: CookingSession?
 
     var body: some View {
-        NavigationSplitView {
-            RecipeListRoot(
-                selectedRecipeId: selectedRecipeId,
-                onRecipeTapped: { recipe in
+        NavigationSplitView(columnVisibility: $library.columns) {
+            LibrarySidebar(library: library, cookbooks: cookbooks)
+                .navigationSplitViewColumnWidth(min: 280, ideal: 300, max: 340)
+        } content: {
+            LibraryRecipesColumn(
+                library: library,
+                selectedRecipeId: searching ? nil : selectedRecipeId,
+                onRecipeTapped: { open($0.id) },
+                onSearch: {
                     detailPath = []
-                    selectedRecipeId = recipe.id
+                    searching = true
                 },
-                onSearchTapped: {
-                    detailPath = []
-                    selectedRecipeId = nil
+                onReorder: {
+                    library.panes = []
+                    library.columns = .all
+                    cookbooks.send(CookbooksIntent.OnStartReorder.shared)
                 }
             )
+            .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 480)
         } detail: {
-            if let recipeId = selectedRecipeId {
-                NavigationStack(path: $detailPath) {
-                    RecipeDetailsRoot(
-                        recipeId: recipeId,
-                        onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
-                        onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
-                        onNavigateToShoppingList: onOpenShoppingList,
-                        onOpenMealPlan: onOpenMealPlan,
-                        onDeleted: {
+            NavigationStack(path: $detailPath) {
+                Group {
+                    if searching {
+                        RecipeSearchRoot(onRecipeTapped: { detailPath.append(.detail(recipeId: $0)) })
+                            .toolbar {
+                                ToolbarItem(placement: .cancellationAction) {
+                                    Button("Close search", systemImage: "xmark") { searching = false }
+                                }
+                            }
+                    } else if let recipeId = selectedRecipeId {
+                        details(recipeId, onDeleted: {
                             detailPath = []
                             selectedRecipeId = nil
-                        }
-                    )
-                    .id(recipeId)
-                    .navigationDestination(for: AppRoute.self) { route in
-                        switch route {
-                        case .comments(let commentsRecipeId):
-                            RecipeCommentsRoot(recipeId: commentsRecipeId)
-                        case .timeline(let timelineRecipeId):
-                            TimelineRoot(
-                                recipeId: timelineRecipeId,
-                                onEdit: { detailPath.append(.timelineEdit(recipeId: timelineRecipeId, eventId: $0)) }
-                            )
-                        case .timelineEdit(let editRecipeId, let eventId):
-                            TimelineEditRoot(recipeId: editRecipeId, eventId: eventId, onFinished: { if !detailPath.isEmpty { detailPath.removeLast() } })
-                        case .detail(let detailRecipeId):
-                            RecipeDetailsRoot(
-                                recipeId: detailRecipeId,
-                                onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
-                                onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
-                                onNavigateToShoppingList: onOpenShoppingList,
-                                onOpenMealPlan: onOpenMealPlan,
-                                onDeleted: { if !detailPath.isEmpty { detailPath.removeLast() } }
-                            )
-                        case .search:
-                            RecipeSearchRoot(
-                                onRecipeTapped: { detailPath.append(.detail(recipeId: $0)) }
-                            )
-                        case .cookbook, .allCookbooks:
-                            // The iPad library brings cookbooks to this layout.
-                            EmptyView()
-                        }
+                        })
+                        .id(recipeId)
+                    } else {
+                        LibraryPlaceholder(library: library)
                     }
                 }
-            } else {
-                ContentUnavailableView(
-                    "Select a recipe to see details",
-                    systemImage: "book.closed"
-                )
+                .navigationDestination(for: AppRoute.self) { route in
+                    switch route {
+                    case .comments(let recipeId):
+                        RecipeCommentsRoot(recipeId: recipeId)
+                    case .timeline(let recipeId):
+                        TimelineRoot(
+                            recipeId: recipeId,
+                            onEdit: { detailPath.append(.timelineEdit(recipeId: recipeId, eventId: $0)) }
+                        )
+                    case .timelineEdit(let recipeId, let eventId):
+                        TimelineEditRoot(recipeId: recipeId, eventId: eventId, onFinished: { if !detailPath.isEmpty { detailPath.removeLast() } })
+                    case .detail(let recipeId):
+                        details(recipeId, onDeleted: { if !detailPath.isEmpty { detailPath.removeLast() } })
+                    case .search, .cookbook, .allCookbooks:
+                        // Search is the detail column's own root here, and cookbooks live in the sidebar.
+                        EmptyView()
+                    }
+                }
             }
+        }
+        .modifier(CookbookDialogs(model: library.book, listState: library.list.state))
+        .snackbar(Binding(get: { library.all.snackbar }, set: { library.all.snackbar = $0 }))
+        .snackbar(Binding(get: { library.list === library.all ? nil : library.list.snackbar }, set: { library.list.snackbar = $0 }))
+        .snackbar(Binding(get: { library.book?.snackbar }, set: { library.book?.snackbar = $0 }))
+        .task { await library.all.activate() }
+        // The cookbook or edit preview beside the library; All recipes runs above.
+        .task(id: ObjectIdentifier(library.list)) {
+            let list = library.list
+            if list !== library.all { await list.activate() }
+        }
+        .task(id: library.selection) { await library.book?.activate() }
+        .onChange(of: library.selection) { _, _ in
+            // Picking a cookbook shows its cover rather than the last recipe.
+            searching = false
+            detailPath = []
+            selectedRecipeId = nil
+        }
+        .onChange(of: library.all.openCookbookRequest) { _, id in openCookbook(id, clearing: library.all) }
+        .onChange(of: library.list.openCookbookRequest) { _, id in openCookbook(id, clearing: library.list) }
+        .onChange(of: library.book?.openCookbookRequest) { _, id in
+            guard let id else { return }
+            library.book?.openCookbookRequest = nil
+            library.select(id)
+        }
+        .onChange(of: library.book?.urlToOpen) { _, url in
+            guard let url else { return }
+            library.book?.urlToOpen = nil
+            openURL(url)
+        }
+        // Edit details' Change filters, and Filters saved.
+        .onChange(of: library.book?.isChangingFilters) { _, changing in
+            if changing == true && library.editing == nil { library.startEditing() }
+            if changing == false && library.editing != nil { library.stopEditing() }
+        }
+        .onChange(of: library.book?.deleted?.id) { _, id in
+            guard let id, let name = library.book?.deleted?.name else { return }
+            library.forget(id)
+            cookbooks.showDeleted(id: id, name: name)
+        }
+        // Deleted on another device: back to All recipes.
+        .onChange(of: library.book?.isGoneElsewhere) { _, gone in
+            if gone == true, let id = library.selection { library.forget(id) }
         }
         .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
         .fullScreenCover(item: $cookingSession) { session in
@@ -230,18 +280,40 @@ private struct RecipesSplitView: View {
         }
         .onChange(of: request, initial: true) { _, recipeId in
             guard let recipeId else { return }
-            detailPath = []
-            selectedRecipeId = recipeId
+            open(recipeId)
             onRequestHandled()
         }
         .onChange(of: selectedRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
     }
 
-    /// Here the detail column's root *is* a recipe detail, so an empty `detailPath` still counts —
-    /// only Comments and Search push it out of view.
+    private func open(_ recipeId: String) {
+        searching = false
+        detailPath = []
+        selectedRecipeId = recipeId
+    }
+
+    private func openCookbook(_ id: String?, clearing list: RecipeListModel) {
+        guard let id else { return }
+        list.openCookbookRequest = nil
+        library.select(id)
+    }
+
+    private func details(_ recipeId: String, onDeleted: @escaping () -> Void) -> some View {
+        RecipeDetailsRoot(
+            recipeId: recipeId,
+            onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
+            onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
+            onNavigateToShoppingList: onOpenShoppingList,
+            onOpenMealPlan: onOpenMealPlan,
+            onDeleted: onDeleted
+        )
+    }
+
+    /// The detail column's root is the open recipe (unless Search took its place), so an empty
+    /// `detailPath` still counts; Comments and Timeline push it out of view.
     private var cookableRecipeId: String? {
         switch detailPath.last {
-        case .none: return selectedRecipeId
+        case .none: return searching ? nil : selectedRecipeId
         case .some(.detail(let recipeId)): return recipeId
         default: return nil
         }
