@@ -139,7 +139,7 @@ internal class DefaultCookbookRepository(
                 if (filters != null) refreshCover(id)
             },
             mapError = { CookbookError.Network },
-        ).bind()
+        ).map { }.bind()
     }
 
     override suspend fun markDeleted(id: String) = dao.setPendingDelete(id, true)
@@ -152,6 +152,7 @@ internal class DefaultCookbookRepository(
         networkClient.delete(id)
             .onLeft { dao.setPendingDelete(id, false) }
             .mapLeft { CookbookError.Network }
+            .map { }
             .bind()
         dao.delete(id)
     }
@@ -166,7 +167,7 @@ internal class DefaultCookbookRepository(
             remote = { networkClient.updateMany(body) },
             rollback = { ordered.forEach { dao.setPosition(it.id, it.position) } },
             mapError = { CookbookError.Network },
-        ).bind()
+        ).map { }.bind()
     }
 
     override suspend fun copy(id: String): Either<CookbookError, Cookbook> = either {
