@@ -167,7 +167,7 @@ internal fun FoodEntity.toDomain(): Food = Food(
 )
 
 internal fun InstructionWithRelations.toDomain(host: String?): Instruction {
-    val (text, images) = extractImages(instruction.text, host)
+    val [text, images] = extractImages(instruction.text, host)
     return Instruction(
         id = instruction.id,
         title = instruction.title,
@@ -232,17 +232,6 @@ internal fun UserEntity.toDomain(host: String?, cacheKey: String? = null): User 
         canManageHousehold = canManageHousehold,
         canOrganize = canOrganize,
     ),
-)
-
-internal fun RecipeDetail.toEntityWithRelations(): RecipeDetailWithRelations = RecipeDetailWithRelations(
-    recipe = this.toEntity(),
-    categories = categories.map { it.toEntity() },
-    tags = tags.map { it.toEntity() },
-    tools = tools.map { it.toEntity() },
-    ingredients = ingredients.map { it.toEntityWithRelations(id) },
-    instructions = instructions.map { it.toEntityWithRelations(this.id) },
-    notes = notes.map { it.toEntity(this.id) },
-    comments = comments.map { it.toEntityWithRelations(this.id) }
 )
 
 internal fun RecipeDetail.toEntity(): RecipeEntity = RecipeEntity(
@@ -315,13 +304,6 @@ internal fun Tool.toEntity(): ToolEntity = ToolEntity(
     slug = ""
 )
 
-internal fun Ingredient.toEntityWithRelations(recipeId: String): IngredientWithRelations =
-    IngredientWithRelations(
-        ingredient = this.toEntity(recipeId),
-        unit = unit?.toEntity(),
-        food = food?.toEntity()
-    )
-
 internal fun Ingredient.toEntity(recipeId: String): IngredientEntity = IngredientEntity(
     id = referenceId,
     recipeId = recipeId,
@@ -357,12 +339,6 @@ internal fun Food.toEntity(): FoodEntity = FoodEntity(
     updatedAt = updatedAt
 )
 
-internal fun Instruction.toEntityWithRelations(recipeId: String): InstructionWithRelations =
-    InstructionWithRelations(
-        instruction = this.toEntity(recipeId),
-        ingredients = associatedIngredients.map { it.toEntityWithRelations(recipeId) }
-    )
-
 internal fun Instruction.toEntity(recipeId: String): InstructionEntity = InstructionEntity(
     id = id,
     recipeId = recipeId,
@@ -376,11 +352,6 @@ internal fun Note.toEntity(recipeId: String): NoteEntity = NoteEntity(
     title = title,
     text = text,
     recipeId = recipeId
-)
-
-internal fun Comment.toEntityWithRelations(recipeId: String): CommentWithRelations = CommentWithRelations(
-    comment = this.toEntity(recipeId),
-    user = user.toEntity()
 )
 
 internal fun Comment.toEntity(recipeId: String): CommentEntity = CommentEntity(

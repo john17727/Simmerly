@@ -90,7 +90,7 @@ class RecipeQueryFilterTest {
             part("favorited_by.id", "=", str(me)),
             part("total_time_seconds", "<=", str("1800"), "AND"),
             part("rating", ">=", str("4"), "AND"),
-            part("last_made", "<=", str("\$NOW-30d"), "AND", left = "("),
+            part("last_made", "<=", str($$"$NOW-30d"), "AND", left = "("),
             part("last_made", "IS", str("NULL"), "OR", right = ")"),
             part("recipe_category.id", "IN", list("c1", "c2"), "AND"),
             part("recipe_ingredient.food.id", "CONTAINS ALL", list("f1"), "AND"),

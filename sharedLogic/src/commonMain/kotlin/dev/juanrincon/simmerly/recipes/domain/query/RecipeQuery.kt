@@ -86,9 +86,6 @@ data class RecipeFilters(
         ).count { it }
 
     val isEmpty: Boolean get() = activeCount == 0
-
-    /** Ingredients are the one filter that can't run on this device: summaries don't hold them. */
-    val needsServer: Boolean get() = foods.isActive
 }
 
 /**

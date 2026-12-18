@@ -80,7 +80,7 @@ internal object LocalRecipeFilter {
     private fun sort(recipes: List<FilterableRecipe>, query: RecipeQuery): List<FilterableRecipe> {
         val sort = query.sort
         if (sort.key == RecipeSortKey.Random) {
-            return recipes.shuffled(Random(sort.seed?.hashCode() ?: 0))
+            return recipes.shuffled(Random(sort.seed.hashCode()))
         }
         val [present, missing] = recipes.partition { it.sortValue(sort.key) != null }
         val ordered = present.sortedWith { a, b ->

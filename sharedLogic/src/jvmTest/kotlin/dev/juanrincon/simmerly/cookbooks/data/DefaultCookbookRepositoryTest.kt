@@ -44,7 +44,7 @@ class DefaultCookbookRepositoryTest {
     private val requests = mutableListOf<Pair<HttpRequestData, String?>>()
 
     private var listBody = cookbooks(
-        cookbook("mine", household = "h1", position = 1, filter = tagsFilter),
+        cookbook("mine", household = "h1", position = 1, filter = TAGS_FILTER),
         cookbook("other", household = "h2", position = 1),
     )
     private var writeStatus = HttpStatusCode.OK
@@ -93,7 +93,7 @@ class DefaultCookbookRepositoryTest {
 
     @Test
     fun aCookbookWithAnOrAcrossFiltersIsAdvanced() = runTest {
-        listBody = cookbooks(cookbook("adv", household = "h1", position = 1, filter = orFilter))
+        listBody = cookbooks(cookbook("adv", household = "h1", position = 1, filter = OR_FILTER))
         repository.refresh(force = true)
         assertThat(repository.observeCookbooks().first().single().isAdvanced).isTrue()
     }
@@ -165,8 +165,8 @@ class DefaultCookbookRepositoryTest {
     }
 
     private companion object {
-        const val tagsFilter = """{"parts":[{"attributeName":"tags.id","relationalOperator":"IN","value":["t1"]}]}"""
-        const val orFilter = """{"parts":[
+        const val TAGS_FILTER = """{"parts":[{"attributeName":"tags.id","relationalOperator":"IN","value":["t1"]}]}"""
+        const val OR_FILTER = """{"parts":[
             {"attributeName":"tags.id","relationalOperator":"IN","value":["t1"]},
             {"logicalOperator":"OR","attributeName":"rating","relationalOperator":">=","value":"5"}]}"""
 

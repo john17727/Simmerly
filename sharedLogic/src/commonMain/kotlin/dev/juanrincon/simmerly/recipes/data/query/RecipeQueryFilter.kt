@@ -29,7 +29,7 @@ internal object RecipeQueryFilter {
     const val ADDED_BY = "user_id"
 
     /** Mealie's relative date, for a saved cookbook whose "not made lately" should keep moving. */
-    const val RELATIVE_MONTH_AGO = "\$NOW-30d"
+    const val RELATIVE_MONTH_AGO = $$"$NOW-30d"
 
     /**
      * The `queryFilter` for [filters], or null when they filter nothing.
@@ -99,7 +99,7 @@ internal object RecipeQueryFilter {
         return filters
     }
 
-    /** Splits the parts into top-level clauses: single parts, or one parenthesised run. */
+    /** Splits the parts into top-level clauses: single parts, or one parenthesized run. */
     private fun clauses(parts: List<QueryFilterPartDto>): List<List<QueryFilterPartDto>>? {
         val result = mutableListOf<List<QueryFilterPartDto>>()
         var current = mutableListOf<QueryFilterPartDto>()
@@ -136,9 +136,9 @@ internal object RecipeQueryFilter {
             }
             TOTAL_TIME -> {
                 val seconds = part.stringValue()?.toDoubleOrNull()?.toInt() ?: return null
-                val readyIn = when {
-                    operator == ">" && seconds == 3600 -> ReadyIn.OverAnHour
-                    operator == "<=" -> ReadyIn.entries.firstOrNull { it.maxMinutes?.times(60) == seconds }
+                val readyIn = when (operator) {
+                    ">" if seconds == 3600 -> ReadyIn.OverAnHour
+                    "<=" -> ReadyIn.entries.firstOrNull { it.maxMinutes?.times(60) == seconds }
                     else -> null
                 } ?: return null
                 filters.copy(readyIn = readyIn)
@@ -176,8 +176,8 @@ internal object RecipeQueryFilter {
         if (clause.any { it.attributeName != LAST_MADE }) return null
         if (clause[1].logicalOperator?.uppercase() != "OR") return null
         val operators = clause.map { it.relationalOperator?.uppercase() to it.stringValue()?.uppercase() }
-        val hasBefore = operators.any { (op, value) -> op == "<=" && value != null && value != "NULL" }
-        val hasNull = operators.any { (op, value) -> op == "IS" && value == "NULL" }
+        val hasBefore = operators.any { [op, value] -> op == "<=" && value != null && value != "NULL" }
+        val hasNull = operators.any { [op, value] -> op == "IS" && value == "NULL" }
         if (!hasBefore || !hasNull) return null
         return LAST_MADE to filters.copy(lastMade = LastMadeFilter.NotInTheLastMonth)
     }
