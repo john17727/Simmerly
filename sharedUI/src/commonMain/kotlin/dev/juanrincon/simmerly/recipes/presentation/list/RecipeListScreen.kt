@@ -64,6 +64,7 @@ import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoriesAndTags
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingInput
@@ -138,6 +139,16 @@ internal fun CollectListEffects(
                         snackbar.showSnackbar("Couldn’t save the cookbook. Check your connection and try again.")
                     RecipeListSideEffect.Shuffled -> snackbar.showSnackbar("Shuffled. Pull down on the list to shuffle again.")
                     RecipeListSideEffect.ShortcutPinned -> snackbar.showSnackbar("Pinned. It stays in your row.")
+                    is RecipeListSideEffect.ShortcutLearned -> {
+                        val result = snackbar.showSnackbar(
+                            "“${FilterText.shortcut(effect.shortcut)}” is now a shortcut. You’ve picked it on ${effect.days} different days lately.",
+                            actionLabel = "Undo",
+                            duration = SnackbarDuration.Long,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            viewModel.onEvent(RecipeListIntent.OnShortcutRemoved(effect.shortcut.key, fromMenu = false))
+                        }
+                    }
                     is RecipeListSideEffect.ShortcutRemoved -> {
                         val result = snackbar.showSnackbar(
                             "Removed from shortcuts.",

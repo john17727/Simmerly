@@ -14,10 +14,12 @@ import dev.juanrincon.simmerly.recipes.domain.query.OrganizerRepository
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeQuery
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeQueryRepository
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcutsRepository
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSort
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
+import dev.juanrincon.simmerly.recipes.domain.query.ShortcutPolicy
 import dev.juanrincon.simmerly.recipes.domain.query.atoms
 import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.domain.query.toggle
@@ -45,7 +47,10 @@ import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,10 +63,15 @@ class RecipeListViewModel(
     private val members: MembersRepository,
     /** Set when this list is a cookbook's: every query is scoped to it, and counts are its own. */
     private val cookbookId: String? = null,
+    /** For counting days of shortcut use; replaced in tests. */
+    private val clock: Clock = Clock.System,
+    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
 ) : OrbitContainerHost<RecipeListState, RecipeListState, RecipeListSideEffect>, ViewModel() {
 
     override val container: OrbitContainer<RecipeListState, RecipeListState, RecipeListSideEffect> =
         orbitContainer(initialState = RecipeListState(query = RecipeQuery(cookbookId = cookbookId))) {
+            // Recipes opening is the one moment the row may change; a cookbook's list leaves it be.
+            if (cookbookId == null) refreshShortcuts()
             observePickers()
             observeShortcuts()
             observeCounts()
@@ -153,12 +163,18 @@ class RecipeListViewModel(
                 postSideEffect(RecipeListSideEffect.Shuffled)
             }
 
-            is RecipeListIntent.OnFiltersChanged -> setFilters { event.filters }
+            is RecipeListIntent.OnFiltersChanged -> intent {
+                val before = state.filters
+                reduce { state.withFilters(event.filters) }
+                if (event.fromSheet) recordUse(before, state.filters)
+            }
             is RecipeListIntent.OnOrganizerToggled -> intent {
                 if (event.group == OrganizerGroup.Foods) {
                     reduce { state.copy(foodNames = state.foodNames + (event.organizer.id to event.organizer.name)) }
                 }
+                val before = state.filters
                 reduce { state.withFilters(state.filters.toggle(event.group, event.organizer.id)) }
+                if (event.fromSheet) recordUse(before, state.filters)
             }
             is RecipeListIntent.OnMatchAllChanged -> setFilters {
                 it.with(event.group, it[event.group].copy(matchAll = event.matchAll))
@@ -172,9 +188,12 @@ class RecipeListViewModel(
             is RecipeListIntent.OnShortcutTapped -> intent {
                 val shortcut = state.shortcuts.shortcuts.firstOrNull { it.key == event.key } ?: return@intent
                 reduce { state.withFilters(shortcut.toggle(state.filters)) }
-                // Tapping clears every "new" ring, as on the board.
-                if (state.shortcuts.shortcuts.any { it.isNew }) {
-                    shortcuts.update { it.copy(shortcuts = it.shortcuts.map { s -> s.copy(isNew = false) }) }
+                // Tapping clears every "new" ring, as on the board, and keeps this one in the row.
+                val today = today()
+                shortcuts.update { settings ->
+                    settings.copy(shortcuts = settings.shortcuts.map { s ->
+                        s.copy(isNew = false, lastUsedDay = if (s.key == event.key) today else s.lastUsedDay)
+                    })
                 }
             }
             is RecipeListIntent.OnShortcutPinToggled -> intent {
@@ -190,7 +209,10 @@ class RecipeListViewModel(
                 val list = state.shortcuts.shortcuts
                 val index = list.indexOfFirst { it.key == event.key }
                 if (index < 0) return@intent
-                shortcuts.update { settings -> settings.copy(shortcuts = settings.shortcuts.filterNot { it.key == event.key }) }
+                // Its count starts over, so a removed shortcut isn't learned straight back.
+                shortcuts.update { settings ->
+                    settings.copy(shortcuts = settings.shortcuts.filterNot { it.key == event.key }, usage = settings.usage - event.key)
+                }
                 if (event.fromMenu) postSideEffect(RecipeListSideEffect.ShortcutRemoved(index, list[index]))
             }
             is RecipeListIntent.OnShortcutRestored -> intent {
@@ -204,7 +226,7 @@ class RecipeListViewModel(
                 }
             }
             RecipeListIntent.OnShortcutsReset -> intent {
-                shortcuts.update { it.copy(shortcuts = ShortcutKeys.defaults) }
+                shortcuts.update { it.copy(shortcuts = ShortcutKeys.defaults, usage = emptyMap()) }
             }
             RecipeListIntent.OnAutoShortcutsToggled -> intent {
                 shortcuts.update { it.copy(autoUpdate = !it.autoUpdate) }
@@ -271,6 +293,29 @@ class RecipeListViewModel(
         }.collect { [groups, people] ->
             reduce { state.copy(organizers = groups, members = people) }
         }
+    }
+
+    private fun today(): Long = clock.now().toLocalDateTime(timeZone).date.toEpochDays()
+
+    /** Drops shortcuts left unused and adds learned ones, saying so for each with Undo. */
+    private fun refreshShortcuts() = intent {
+        var learned: List<Pair<RecipeShortcut, Int>> = emptyList()
+        shortcuts.update { settings ->
+            val refresh = ShortcutPolicy.refresh(settings, today())
+            learned = refresh.added.map { it to (settings.usage[it.key]?.days?.size ?: ShortcutPolicy.DAYS_TO_LEARN) }
+            refresh.settings
+        }
+        learned.forEach { [shortcut, days] -> postSideEffect(RecipeListSideEffect.ShortcutLearned(shortcut, days)) }
+    }
+
+    /** Counts the filters [after] turned on that [before] didn't have, toward learning shortcuts. */
+    private suspend fun Syntax<RecipeListState, RecipeListSideEffect>.recordUse(before: RecipeFilters, after: RecipeFilters) {
+        val names = state
+        val had = ShortcutKeys.candidates(before, names::organizer).keys
+        val used = ShortcutKeys.candidates(after, names::organizer).filterKeys { it !in had }
+        if (used.isEmpty()) return
+        val today = today()
+        shortcuts.update { ShortcutPolicy.recordUse(it, used, today) }
     }
 
     private fun observeShortcuts() = intent {

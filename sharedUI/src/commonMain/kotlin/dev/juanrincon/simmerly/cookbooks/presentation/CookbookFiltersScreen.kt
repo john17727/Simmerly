@@ -142,11 +142,12 @@ fun CookbookFiltersScreen(
                     onOpenPicker = { sheets.open = OpenFilterSheet.Picker(it, fromFilters = false) },
                     onOpenShortcuts = { sheets.open = OpenFilterSheet.Shortcuts(fromFilters = false) },
                     onIngredientsOffline = ingredientsOffline,
+                    recordUse = false,
                 )
             }
         }
     }
-    FilterSheetsHost(sheets, listState, listViewModel::onEvent, onIngredientsOffline = ingredientsOffline)
+    FilterSheetsHost(sheets, listState, listViewModel::onEvent, onIngredientsOffline = ingredientsOffline, recordUse = false)
 }
 
 /** "12 recipes would be in Quick dinners (now 9)." */

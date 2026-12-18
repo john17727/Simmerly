@@ -258,7 +258,13 @@ fun RecipeLibrary(
 
     // Ctrl K (⌘K on a Mac) goes to search, from anywhere in the library.
     val focus = remember { FocusRequester() }
-    LaunchedEffect(desktop) { if (desktop) runCatching { focus.requestFocus() } }
+    LaunchedEffect(desktop) {
+        // Throws if the library isn't attached yet; then Ctrl K works once something is focused.
+        if (desktop) try {
+            focus.requestFocus()
+        } catch (_: IllegalStateException) {
+        }
+    }
 
     val paneColor = if (desktop) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
     Box(
@@ -324,6 +330,7 @@ fun RecipeLibrary(
                                 }
                             }
                         } else null,
+                        recordUse = editing == null,
                         modifier = Modifier.fillMaxSize(),
                     )
                     is LibraryPane.Picker -> OrganizerPickerBody(
@@ -333,6 +340,7 @@ fun RecipeLibrary(
                         onEvent = listViewModel::onEvent,
                         onBack = { library.back() },
                         containerColor = paneColor,
+                        recordUse = editing == null,
                         modifier = Modifier.fillMaxSize().padding(top = 4.dp),
                     )
                     is LibraryPane.Shortcuts -> ShortcutsPane(

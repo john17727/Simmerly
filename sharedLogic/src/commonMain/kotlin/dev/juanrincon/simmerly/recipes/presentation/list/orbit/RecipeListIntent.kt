@@ -23,8 +23,13 @@ sealed interface RecipeListIntent {
     data object OnShuffle : RecipeListIntent
 
     // Filters
-    data class OnFiltersChanged(val filters: RecipeFilters) : RecipeListIntent
-    data class OnOrganizerToggled(val group: OrganizerGroup, val organizer: Organizer) : RecipeListIntent
+    /** [fromSheet]: set on the Filters sheet (or a picker), which is what shortcuts learn from. */
+    data class OnFiltersChanged(val filters: RecipeFilters, val fromSheet: Boolean = false) : RecipeListIntent
+    data class OnOrganizerToggled(
+        val group: OrganizerGroup,
+        val organizer: Organizer,
+        val fromSheet: Boolean = false,
+    ) : RecipeListIntent
     data class OnMatchAllChanged(val group: OrganizerGroup, val matchAll: Boolean) : RecipeListIntent
     data class OnGroupCleared(val group: OrganizerGroup) : RecipeListIntent
     data object OnClearFilters : RecipeListIntent
