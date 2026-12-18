@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.recipes.presentation.list.filters
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Casino
 import androidx.compose.material.icons.rounded.Category
@@ -9,7 +10,6 @@ import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Kitchen
-import androidx.compose.material.icons.rounded.MergeType
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material.icons.rounded.SortByAlpha
@@ -53,6 +53,6 @@ internal fun atomIcon(atom: FilterAtom): ImageVector = when (atom) {
     is FilterAtom.Rating -> Icons.Rounded.Star
     is FilterAtom.Made -> Icons.Rounded.SoupKitchen
     is FilterAtom.Organizer -> groupIcon(atom.group)
-    is FilterAtom.MatchAll -> Icons.Rounded.MergeType
+    is FilterAtom.MatchAll -> Icons.AutoMirrored.Rounded.MergeType
     is FilterAtom.AddedBy -> Icons.Rounded.Person
 }

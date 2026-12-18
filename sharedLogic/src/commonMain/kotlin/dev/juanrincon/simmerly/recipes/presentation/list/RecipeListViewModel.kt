@@ -29,7 +29,6 @@ import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,8 +46,9 @@ import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModel(
     private val repository: RecipeRepository,
     private val queries: RecipeQueryRepository,
@@ -238,7 +238,7 @@ class RecipeListViewModel(
     private fun searchFoods(query: String) = intent {
         reduce { state.copy(foodSearch = state.foodSearch.copy(query = query, isLoading = true, failed = false)) }
         // Typing restarts the wait, so only a pause in typing reaches the server.
-        delay(SEARCH_DEBOUNCE_MS)
+        delay(SEARCH_DEBOUNCE_MS.milliseconds)
         if (state.foodSearch.query != query) return@intent
         val result = organizers.searchFoods(query.trim())
         if (state.foodSearch.query != query) return@intent
@@ -288,7 +288,7 @@ class RecipeListViewModel(
                     reduce { state.copy(resultCount = null, suggestions = emptyList(), offline = false) }
                     return@collectLatest
                 }
-                delay(COUNT_DEBOUNCE_MS)
+                delay(COUNT_DEBOUNCE_MS.milliseconds)
                 val match = queries.matchCount(query)
                 val suggestions = if (match.count > 0) emptyList() else suggestionsFor(query)
                 reduce { state.copy(resultCount = match.count, offline = match.onDevice, suggestions = suggestions) }

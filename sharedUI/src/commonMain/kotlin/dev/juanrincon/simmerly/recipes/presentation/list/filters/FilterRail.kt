@@ -1,7 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.list.filters
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -132,7 +131,6 @@ private fun FiltersButton(count: Int, onClick: () -> Unit) {
  * A 32dp filter chip that also takes a long press, which the stock chip can't: shortcuts open
  * their menu that way. [highlighted] is the ring on a shortcut that was just added.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun RailChip(
     label: String,

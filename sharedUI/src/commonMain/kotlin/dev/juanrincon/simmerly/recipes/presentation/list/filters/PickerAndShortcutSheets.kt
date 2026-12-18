@@ -1,6 +1,5 @@
 package dev.juanrincon.simmerly.recipes.presentation.list.filters
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
@@ -43,7 +41,8 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -106,7 +105,10 @@ internal fun OrganizerPickerSheet(
 
     ModalBottomSheet(
         onDismissRequest = onBack,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.fillMaxHeight(0.92f).navigationBarsPadding()) {
@@ -148,13 +150,13 @@ internal fun OrganizerPickerSheet(
                 items(rows, key = { it.id }) { organizer ->
                     val on = organizer.id in filter.ids
                     ListItem(
-                        headlineContent = { Text(organizer.name) },
+                        checked = on,
+                        onCheckedChange = { onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer)) },
                         leadingContent = { Checkbox(checked = on, onCheckedChange = null) },
                         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.toggleable(value = on, role = Role.Checkbox) {
-                            onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer))
-                        },
-                    )
+                    ) {
+                        Text(organizer.name)
+                    }
                 }
                 if (rows.isEmpty() && !(isFoods && state.foodSearch.isLoading)) {
                     item {
@@ -265,11 +267,12 @@ internal fun ShortcutMenuSheet(
 @Composable
 private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(text) },
+        onClick = onClick,
         leadingContent = { Icon(icon, contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable(onClick = onClick),
-    )
+    ) {
+        Text(text)
+    }
 }
 
 /** Shortcuts: the row in order, pin or remove each, add the built-in ones, and the auto switch. */
@@ -310,7 +313,6 @@ internal fun ShortcutsSheet(
         settings.shortcuts.forEach { shortcut ->
             val label = FilterText.shortcut(shortcut)
             ListItem(
-                headlineContent = { Text(label) },
                 supportingContent = {
                     Text(
                         if (shortcut.pinned) "Pinned" else "Starter shortcut",
@@ -335,7 +337,9 @@ internal fun ShortcutsSheet(
                     }
                 },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            )
+            ) {
+                Text(label)
+            }
         }
         // Until Simmerly learns from use, the built-in shortcuts that aren't in the row can be added back.
         val missing = BUILT_IN.filter { key -> settings.shortcuts.none { it.key == key } }
@@ -349,7 +353,6 @@ internal fun ShortcutsSheet(
                 val shortcut = RecipeShortcut(key, pinned = true)
                 val label = FilterText.shortcut(shortcut)
                 ListItem(
-                    headlineContent = { Text(label) },
                     leadingContent = { Icon(shortcutIcon(key), contentDescription = null) },
                     trailingContent = {
                         IconButton(
@@ -358,7 +361,9 @@ internal fun ShortcutsSheet(
                         ) { Icon(Icons.Rounded.AddCircle, contentDescription = "Add $label") }
                     },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                )
+                ) {
+                    Text(label)
+                }
             }
             if (settings.isFull) {
                 Text(

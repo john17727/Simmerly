@@ -40,6 +40,7 @@ import org.orbitmvi.orbit.test.testWithInternalState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModelTest {
@@ -70,7 +71,7 @@ class RecipeListViewModelTest {
 
     /** Intents run on orbit's own dispatcher, so wait (in real time) for their effects. */
     private suspend fun awaitUntil(condition: () -> Boolean) = withContext(Dispatchers.Default) {
-        withTimeout(3_000) { while (!condition()) delay(5) }
+        withTimeout(3_000.milliseconds) { while (!condition()) delay(5.milliseconds) }
     }
 
     // region Initial state
@@ -153,7 +154,7 @@ class RecipeListViewModelTest {
         assertThat(repo.loadNextRecipePageCallCount).isEqualTo(1)
 
         viewModel.onEvent(RecipeListIntent.OnLoadMore)
-        delay(100)
+        delay(100.milliseconds)
         assertThat(repo.loadNextRecipePageCallCount).isEqualTo(1)
     }
 
@@ -185,7 +186,7 @@ class RecipeListViewModelTest {
 
     /** Side effects wait in a buffer until read, so reading after the intent still sees them. */
     private suspend fun awaitSideEffect(): RecipeListSideEffect = withContext(Dispatchers.Default) {
-        withTimeout(3_000) { viewModel.sideEffectFlow.first() }
+        withTimeout(3_000.milliseconds) { viewModel.sideEffectFlow.first() }
     }
 
     @Test
@@ -194,7 +195,7 @@ class RecipeListViewModelTest {
         viewModel.onEvent(RecipeListIntent.OnSortDirectionPicked(reversed = true))
         awaitUntil { state.query.sort.reversed }
         viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Name))
-        delay(50)
+        delay(50.milliseconds)
         assertThat(state.query.sort).isEqualTo(RecipeSort(RecipeSortKey.Name, reversed = true))
         viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Rating))
         awaitUntil { state.query.sort.key == RecipeSortKey.Rating }
