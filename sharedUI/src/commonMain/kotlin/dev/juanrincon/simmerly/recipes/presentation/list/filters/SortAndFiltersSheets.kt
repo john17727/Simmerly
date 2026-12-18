@@ -1,0 +1,441 @@
+package dev.juanrincon.simmerly.recipes.presentation.list.filters
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
+import dev.juanrincon.simmerly.recipes.domain.query.MinRating
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
+import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+import dev.juanrincon.simmerly.recipes.domain.query.get
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+
+/** A sheet that opens fully, with a body that scrolls above a footer that stays put. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun FilterSheet(
+    onDismiss: () -> Unit,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                content = content,
+            )
+            footer?.let {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) { it() }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SheetTitle(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        trailing?.invoke()
+    }
+}
+
+// region Sort
+
+@Composable
+internal fun SortSheet(state: RecipeListState, onEvent: (RecipeListIntent) -> Unit, onDismiss: () -> Unit) {
+    FilterSheet(
+        onDismiss = onDismiss,
+        footer = { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") } },
+    ) {
+        SheetTitle("Sort by")
+        SortOptions(state, onEvent, onShuffle = {
+            onEvent(RecipeListIntent.OnShuffle)
+            onDismiss()
+        })
+    }
+}
+
+/** The seven sort options; the selected one shows its two directions, or Shuffle. */
+@Composable
+internal fun SortOptions(
+    state: RecipeListState,
+    onEvent: (RecipeListIntent) -> Unit,
+    onShuffle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val sort = state.query.sort
+    Column(modifier = modifier.selectableGroup().padding(horizontal = 12.dp)) {
+        RecipeSortKey.entries.forEach { key ->
+            val selected = key == sort.key
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerLow)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = selected, role = Role.RadioButton) { onEvent(RecipeListIntent.OnSortPicked(key)) }
+                        .padding(horizontal = 12.dp, vertical = 14.dp),
+                ) {
+                    Icon(sortIcon(key), contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(
+                        FilterText.sortLabel(key),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null)
+                }
+                if (selected) {
+                    val directions = FilterText.sortDirections(key)
+                    if (directions.isNotEmpty()) {
+                        SingleChoiceSegmentedButtonRow(
+                            modifier = Modifier.fillMaxWidth().padding(start = 52.dp, end = 12.dp, bottom = 12.dp),
+                        ) {
+                            directions.forEachIndexed { index, label ->
+                                SegmentedButton(
+                                    selected = sort.reversed == (index == 1),
+                                    onClick = { onEvent(RecipeListIntent.OnSortDirectionPicked(reversed = index == 1)) },
+                                    shape = SegmentedButtonDefaults.itemShape(index, directions.size),
+                                ) { Text(label) }
+                            }
+                        }
+                    } else {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().padding(start = 52.dp, end = 12.dp, bottom = 8.dp),
+                        ) {
+                            Text(
+                                "A new order every time you pull to refresh.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onShuffle) {
+                                Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Shuffle")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// endregion
+
+// region Filters
+
+@Composable
+internal fun FiltersSheet(
+    state: RecipeListState,
+    onEvent: (RecipeListIntent) -> Unit,
+    onOpenPicker: (OrganizerGroup) -> Unit,
+    onOpenShortcuts: () -> Unit,
+    onIngredientsOffline: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    FilterSheet(
+        onDismiss = onDismiss,
+        footer = { ShowRecipesButton(state.resultCount.takeIf { !state.filters.isEmpty } ?: state.libraryCount, onDismiss) },
+    ) {
+        SheetTitle("Filters") {
+            if (!state.filters.isEmpty) {
+                TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text("Clear all") }
+            }
+        }
+        FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline)
+    }
+}
+
+@Composable
+internal fun ShowRecipesButton(count: Int?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val none = count == 0
+    Button(
+        onClick = onClick,
+        colors = if (none) {
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else ButtonDefaults.buttonColors(),
+        modifier = modifier.fillMaxWidth(),
+    ) { Text(FilterText.showRecipes(count)) }
+}
+
+/**
+ * Everything on the Filters sheet but its title and button. Changes apply as they're made, so the
+ * list behind (or beside, on wider screens) is always up to date.
+ */
+@Composable
+internal fun FiltersBody(
+    state: RecipeListState,
+    onEvent: (RecipeListIntent) -> Unit,
+    onOpenPicker: (OrganizerGroup) -> Unit,
+    onOpenShortcuts: () -> Unit,
+    onIngredientsOffline: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filters = state.filters
+    fun set(transform: (RecipeFilters) -> RecipeFilters) =
+        onEvent(RecipeListIntent.OnFiltersChanged(transform(filters)))
+
+    Column(modifier = modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = filters.favoritesOnly, role = Role.Switch) { on -> set { it.copy(favoritesOnly = on) } }
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        ) {
+            Icon(Icons.Rounded.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
+            Text("Only my favorites", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Switch(checked = filters.favoritesOnly, onCheckedChange = null)
+        }
+
+        ChoiceSection("Ready in", ReadyIn.entries, filters.readyIn, FilterText::readyIn) { v -> set { it.copy(readyIn = v) } }
+        ChoiceSection("Rating", MinRating.entries, filters.minRating, FilterText::rating) { v -> set { it.copy(minRating = v) } }
+        ChoiceSection("Last made", LastMadeFilter.entries, filters.lastMade, FilterText::lastMade) { v -> set { it.copy(lastMade = v) } }
+
+        OrganizerGroup.entries.forEach { group ->
+            val disabled = group == OrganizerGroup.Foods && state.offline
+            OrganizerSection(
+                group = group,
+                state = state,
+                disabled = disabled,
+                onEvent = onEvent,
+                onAdd = { if (disabled) onIngredientsOffline() else onOpenPicker(group) },
+            )
+        }
+
+        if (state.members.size > 1) {
+            SectionTitle("Added by")
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 24.dp),
+            ) {
+                state.members.forEach { person ->
+                    val on = person.id in filters.addedBy
+                    FilterChip(
+                        selected = on,
+                        onClick = { set { it.copy(addedBy = if (on) it.addedBy - person.id else it.addedBy + person.id) } },
+                        label = { Text(person.name.substringBefore(' ')) },
+                        leadingIcon = { Initials(person, on) },
+                    )
+                }
+            }
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .fillMaxWidth()
+                .clickable(onClick = onOpenShortcuts)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        ) {
+            Icon(Icons.Rounded.Bolt, contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text("Shortcuts", style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    state.shortcuts.shortcuts.joinToString { FilterText.shortcut(it) }.ifEmpty { "None yet" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+@Composable
+private fun <T> ChoiceSection(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onPick: (T) -> Unit,
+) {
+    SectionTitle(title)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(horizontal = 24.dp).selectableGroup(),
+    ) {
+        options.forEach { option ->
+            val on = option == selected
+            FilterChip(
+                selected = on,
+                onClick = { onPick(option) },
+                label = { Text(label(option)) },
+                leadingIcon = if (on) {
+                    { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else null,
+                modifier = Modifier.semantics { role = Role.RadioButton },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OrganizerSection(
+    group: OrganizerGroup,
+    state: RecipeListState,
+    disabled: Boolean,
+    onEvent: (RecipeListIntent) -> Unit,
+    onAdd: () -> Unit,
+) {
+    val filter = state.filters[group]
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = 12.dp)) {
+        SectionTitle(FilterText.groupTitle(group), Modifier.weight(1f))
+        if (filter.ids.size > 1) {
+            TextButton(onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, !filter.matchAll)) }) {
+                Text(if (filter.matchAll) "Has all of these" else "Has any of these")
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
+            }
+        }
+    }
+    if (disabled) {
+        Text(
+            "Needs your server. Reconnect to filter by ingredient.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+        )
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(horizontal = 24.dp),
+    ) {
+        filter.ids.map { it to state.organizer(group, it) }.sortedBy { it.second }.forEach { [id, name] ->
+            InputChip(
+                selected = true,
+                onClick = { onEvent(RecipeListIntent.OnOrganizerToggled(group, Organizer(id, name))) },
+                label = { Text(name) },
+                trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = "Remove $name", modifier = Modifier.size(18.dp)) },
+            )
+        }
+        AssistChip(
+            onClick = onAdd,
+            enabled = !disabled,
+            label = { Text(if (filter.isActive) "Add" else "Add ${FilterText.groupOne(group)}") },
+            leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        )
+    }
+}
+
+@Composable
+private fun Initials(person: Organizer, selected: Boolean) {
+    val initials = person.name.split(' ').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
+    ) {
+        Text(
+            initials,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+// endregion
+
+/** Used by the no-matches state and the save sheet: an outlined secondary action. */
+@Composable
+internal fun SecondaryAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(onClick = onClick, modifier = modifier) { Text(text) }
+}

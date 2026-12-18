@@ -46,7 +46,14 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.LoadState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.font.FontWeight
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import kotlinx.coroutines.launch
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
@@ -71,15 +78,52 @@ fun RecipeListScreen(
     viewModel: RecipeListViewModel = koinViewModel()
 ) {
     val lazyPagingItems = viewModel.recipes.collectAsLazyPagingItems()
+    val state by viewModel.stateFlow.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectListEffects(viewModel, snackbarHostState)
     Content(
         lazyPagingItems = lazyPagingItems,
+        state = state,
         selectedRecipeId = selectedRecipeId,
         onEvent = viewModel::onEvent,
         onRecipeSelected = onRecipeSelected,
         onSearchClicked = onSearchClicked,
+        snackbarHostState = snackbarHostState,
         sharedTransitionScope = sharedTransitionScope,
         modifier = modifier
     )
+}
+
+/** Messages from the list: saved cookbooks, shuffles, and shortcut changes with their Undo. */
+@Composable
+private fun CollectListEffects(viewModel: RecipeListViewModel, snackbar: SnackbarHostState) {
+    LaunchedEffect(viewModel) {
+        // Each snackbar runs in its own child of this effect, so a waiting one doesn't hold up the
+        // next side effect.
+        val effectScope = this
+        viewModel.sideEffectFlow.collect { effect ->
+            effectScope.launch {
+                when (effect) {
+                    // Opening the new cookbook arrives with the cookbook screens.
+                    is RecipeListSideEffect.CookbookSaved -> snackbar.showSnackbar("“${effect.name}” is in Cookbooks.")
+                    RecipeListSideEffect.CookbookSaveFailed ->
+                        snackbar.showSnackbar("Couldn’t save the cookbook. Check your connection and try again.")
+                    RecipeListSideEffect.Shuffled -> snackbar.showSnackbar("Shuffled. Pull down on the list to shuffle again.")
+                    RecipeListSideEffect.ShortcutPinned -> snackbar.showSnackbar("Pinned. It stays in your row.")
+                    is RecipeListSideEffect.ShortcutRemoved -> {
+                        val result = snackbar.showSnackbar(
+                            "Removed from shortcuts.",
+                            actionLabel = "Undo",
+                            duration = SnackbarDuration.Short,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            viewModel.onEvent(RecipeListIntent.OnShortcutRestored(effect.index, effect.shortcut))
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Whether a refresh is replacing recipes that are already on screen (not the first load). */
@@ -89,10 +133,12 @@ internal val LazyPagingItems<*>.isRefreshingExistingItems: Boolean
 @Composable
 private fun Content(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
+    state: RecipeListState,
     selectedRecipeId: String,
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
+    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null
 ) {
@@ -101,7 +147,6 @@ private fun Content(
 
     // A failed refresh keeps the cached recipes on screen, so it is reported as a message. The
     // load state is a new object per failure, so each one shows once.
-    val snackbarHostState = remember { SnackbarHostState() }
     val refreshState = lazyPagingItems.loadState.refresh
     LaunchedEffect(refreshState) {
         if (refreshState is LoadState.Error && lazyPagingItems.itemCount > 0) {
@@ -123,7 +168,8 @@ private fun Content(
     } else {
         CompactRecipeList(
             lazyPagingItems = lazyPagingItems,
-            onFavoriteToggled = { id, favorite -> onEvent(RecipeListIntent.OnFavoriteToggled(id, favorite)) },
+            state = state,
+            onEvent = onEvent,
             onSearchClicked = onSearchClicked,
             onRecipeSelected = onRecipeSelected,
             sharedTransitionScope = sharedTransitionScope,
@@ -149,6 +195,8 @@ fun RecipeCard(
     /** Cross-fades between the collapsed and expanded card. Only the two-pane list needs it; leaving
      * it off avoids an `AnimatedContent` (and its transition) per card everywhere else. */
     animateSelection: Boolean = false,
+    /** "Made 3 weeks ago", shown in the meta row while the list is sorted by last made. */
+    madeLabel: String? = null,
 ) {
     val content: @Composable (Boolean) -> Unit = { isSelected ->
         if (isSelected) {
@@ -244,6 +292,7 @@ fun RecipeCard(
                         RecipeLimitedMetaRow(
                             recipe.rating,
                             recipe.totalTime,
+                            madeLabel = madeLabel,
                         )
                         TagRow(recipe.tags)
                     }
@@ -341,13 +390,17 @@ fun RecipeCardSkeleton(modifier: Modifier = Modifier) {
 private fun RecipeLimitedMetaRow(
     rating: Double?,
     totalTime: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    madeLabel: String? = null,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
     ) {
+        madeLabel?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+        }
         RatingStars(rating)
         totalTime?.let {
             Row(

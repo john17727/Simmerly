@@ -7,13 +7,29 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.recipes.EmptyMembersRepository
+import dev.juanrincon.simmerly.recipes.FakeCookbookRepository
+import dev.juanrincon.simmerly.recipes.FakeOrganizerRepository
+import dev.juanrincon.simmerly.recipes.FakeRecipeQueryRepository
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
+import dev.juanrincon.simmerly.recipes.FakeShortcutsRepository
 import dev.juanrincon.simmerly.recipes.aRecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
+import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
+import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeSort
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+import dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -24,6 +40,7 @@ import org.orbitmvi.orbit.test.testWithInternalState
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModelTest {
@@ -31,12 +48,20 @@ class RecipeListViewModelTest {
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repo: FakeRecipeRepository
     private lateinit var viewModel: RecipeListViewModel
+    private lateinit var queries: FakeRecipeQueryRepository
+    private lateinit var organizers: FakeOrganizerRepository
+    private lateinit var shortcuts: FakeShortcutsRepository
+    private lateinit var cookbooks: FakeCookbookRepository
 
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         repo = FakeRecipeRepository()
-        viewModel = RecipeListViewModel(repo)
+        queries = FakeRecipeQueryRepository()
+        organizers = FakeOrganizerRepository()
+        shortcuts = FakeShortcutsRepository()
+        cookbooks = FakeCookbookRepository()
+        viewModel = RecipeListViewModel(repo, queries, organizers, shortcuts, cookbooks, EmptyMembersRepository())
     }
 
     @AfterTest
@@ -46,7 +71,7 @@ class RecipeListViewModelTest {
 
     /** Intents run on orbit's own dispatcher, so wait (in real time) for their effects. */
     private suspend fun awaitUntil(condition: () -> Boolean) = withContext(Dispatchers.Default) {
-        withTimeout(3_000) { while (!condition()) delay(5) }
+        withTimeout(3_000.milliseconds) { while (!condition()) delay(5.milliseconds) }
     }
 
     // region Initial state
@@ -129,7 +154,7 @@ class RecipeListViewModelTest {
         assertThat(repo.loadNextRecipePageCallCount).isEqualTo(1)
 
         viewModel.onEvent(RecipeListIntent.OnLoadMore)
-        delay(100)
+        delay(100.milliseconds)
         assertThat(repo.loadNextRecipePageCallCount).isEqualTo(1)
     }
 
@@ -151,6 +176,96 @@ class RecipeListViewModelTest {
         viewModel.onEvent(RecipeListIntent.OnRefresh)
         awaitUntil { repo.refreshRecipeListCallCount == 1 && !viewModel.isLoadingMore.value }
         assertThat(viewModel.endReached.value).isFalse()
+    }
+
+    // endregion
+
+    // region Filters and sort
+
+    private val state get() = viewModel.container.stateFlow.value
+
+    /** Side effects wait in a buffer until read, so reading after the intent still sees them. */
+    private suspend fun awaitSideEffect(): RecipeListSideEffect = withContext(Dispatchers.Default) {
+        withTimeout(3_000.milliseconds) { viewModel.sideEffectFlow.first() }
+    }
+
+    @Test
+    fun pickingANewSortStartsAtItsDefaultAndPickingItAgainKeepsTheDirection() = runTest(testDispatcher) {
+        viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Name))
+        viewModel.onEvent(RecipeListIntent.OnSortDirectionPicked(reversed = true))
+        awaitUntil { state.query.sort.reversed }
+        viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Name))
+        delay(50.milliseconds)
+        assertThat(state.query.sort).isEqualTo(RecipeSort(RecipeSortKey.Name, reversed = true))
+        viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Rating))
+        awaitUntil { state.query.sort.key == RecipeSortKey.Rating }
+        assertThat(state.query.sort.reversed).isFalse()
+    }
+
+    @Test
+    fun surpriseMeGetsASeedAndPullToRefreshShufflesIt() = runTest(testDispatcher) {
+        viewModel.onEvent(RecipeListIntent.OnSortPicked(RecipeSortKey.Random))
+        awaitUntil { state.query.sort.seed != null }
+        val first = state.query.sort.seed
+        viewModel.onEvent(RecipeListIntent.OnRefresh)
+        awaitUntil { state.query.sort.seed != first }
+        assertThat(repo.refreshRecipeListCallCount).isEqualTo(0)
+    }
+
+    @Test
+    fun aShortcutTurnsItsFilterOnAndOff() = runTest(testDispatcher) {
+        awaitUntil { state.shortcuts.shortcuts.isNotEmpty() }
+        viewModel.onEvent(RecipeListIntent.OnShortcutTapped(ShortcutKeys.QUICK))
+        awaitUntil { state.filters.readyIn == ReadyIn.Within30 }
+        viewModel.onEvent(RecipeListIntent.OnShortcutTapped(ShortcutKeys.QUICK))
+        awaitUntil { state.filters.readyIn == ReadyIn.Any }
+    }
+
+    @Test
+    fun aPickedIngredientKeepsItsName() = runTest(testDispatcher) {
+        viewModel.onEvent(RecipeListIntent.OnOrganizerToggled(OrganizerGroup.Foods, Organizer("f1", "Chicken")))
+        awaitUntil { "f1" in state.filters.foods.ids }
+        assertThat(state.organizer(OrganizerGroup.Foods, "f1")).isEqualTo("Chicken")
+    }
+
+    @Test
+    fun filtersAreCountedAndNoMatchesSuggestsWhatToDrop() = runTest(testDispatcher) {
+        queries.count = { q -> if (q.filters.favoritesOnly && q.filters.readyIn != ReadyIn.Any) 0 else if (q.filters.favoritesOnly) 2 else 5 }
+        viewModel.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(favoritesOnly = true, readyIn = ReadyIn.Within15)))
+        awaitUntil { state.resultCount == 0 && state.suggestions.isNotEmpty() }
+        assertThat(state.suggestions.map { it.atom }).isEqualTo(listOf(FilterAtom.Favorites, FilterAtom.Time(ReadyIn.Within15)))
+        assertThat(state.suggestions.map { it.count }).isEqualTo(listOf(5, 2))
+    }
+
+    @Test
+    fun countingOnTheDeviceMeansOffline() = runTest(testDispatcher) {
+        queries.onDevice = true
+        viewModel.onEvent(RecipeListIntent.OnFiltersChanged(RecipeFilters(favoritesOnly = true)))
+        awaitUntil { state.offline }
+        viewModel.onEvent(RecipeListIntent.OnClearFilters)
+        awaitUntil { !state.offline && state.resultCount == null }
+    }
+
+    @Test
+    fun removingAShortcutFromItsMenuOffersUndo() = runTest(testDispatcher) {
+        awaitUntil { state.shortcuts.shortcuts.size == 3 }
+        viewModel.onEvent(RecipeListIntent.OnShortcutRemoved(ShortcutKeys.QUICK, fromMenu = true))
+        val effect = awaitSideEffect() as RecipeListSideEffect.ShortcutRemoved
+        assertThat(effect.index).isEqualTo(1)
+        assertThat(shortcuts.settings.value.shortcuts.map { it.key }).isEqualTo(listOf(ShortcutKeys.FAVORITES, ShortcutKeys.NOT_LATELY))
+        viewModel.onEvent(RecipeListIntent.OnShortcutRestored(1, RecipeShortcut(ShortcutKeys.QUICK)))
+        awaitUntil { shortcuts.settings.value.shortcuts.size == 3 }
+        assertThat(shortcuts.settings.value.shortcuts.map { it.key }).isEqualTo(ShortcutKeys.defaults.map { it.key })
+    }
+
+    @Test
+    fun saveAsCookbookSavesTheCurrentFilters() = runTest(testDispatcher) {
+        val filters = RecipeFilters(readyIn = ReadyIn.Within30)
+        viewModel.onEvent(RecipeListIntent.OnFiltersChanged(filters))
+        awaitUntil { state.filters == filters }
+        viewModel.onEvent(RecipeListIntent.OnSaveAsCookbook("  Quick dinners "))
+        assertThat(awaitSideEffect()).isEqualTo(RecipeListSideEffect.CookbookSaved("Quick dinners", "new-1"))
+        assertThat(cookbooks.created.single()).isEqualTo("Quick dinners" to filters)
     }
 
     // endregion

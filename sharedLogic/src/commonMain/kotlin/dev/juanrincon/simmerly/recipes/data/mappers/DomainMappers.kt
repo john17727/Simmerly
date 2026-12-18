@@ -63,6 +63,7 @@ internal fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = fa
         performTime = abbreviateNullableTime(recipe.performTime),
         description = recipe.description,
         isFavorite = isFavorite,
+        lastMade = recipe.lastMade,
     )
 
 internal fun FilterableRecipe.toDomain(host: String?, isFavorite: Boolean = false): RecipeSummary =
