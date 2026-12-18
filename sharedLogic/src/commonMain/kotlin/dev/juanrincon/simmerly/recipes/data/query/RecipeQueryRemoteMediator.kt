@@ -22,7 +22,10 @@ internal class RecipeQueryRemoteMediator(
     override suspend fun initialize(): InitializeAction {
         // Shown again: it moves to the front of the least-recently-used queue.
         syncer.touch(query)
-        return if (freshness.isStale(CacheKeys.recipeQuery(query.key()), CacheTtl.RECIPE_QUERY)) {
+        // No stored results (never synced, or evicted) means the server must be asked, fresh or not.
+        val stale = !syncer.hasResults(query) ||
+            freshness.isStale(CacheKeys.recipeQuery(query.key()), CacheTtl.RECIPE_QUERY)
+        return if (stale) {
             InitializeAction.LAUNCH_INITIAL_REFRESH
         } else {
             InitializeAction.SKIP_INITIAL_REFRESH

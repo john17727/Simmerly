@@ -30,6 +30,9 @@ internal class RecipeQuerySyncer(
 
     suspend fun nextPage(query: RecipeQuery): Int? = dao.getMeta(query.key())?.nextPage
 
+    /** Whether the server's results for [query] are stored; false once it was never synced or evicted. */
+    suspend fun hasResults(query: RecipeQuery): Boolean = dao.getMeta(query.key()) != null
+
     suspend fun touch(query: RecipeQuery) = dao.touch(query.key(), clock.now())
 
     /**
@@ -43,7 +46,7 @@ internal class RecipeQuerySyncer(
             .mapLeft { RecipesError.FetchError }.bind()
         val hasMore = response.next != null && response.items.isNotEmpty()
         val start = (page - 1) * PAGE_SIZE
-        database.useWriterConnection { transactor ->
+        val evicted = database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
                 if (page == 1) dao.clearResults(key)
                 database.writeRecipeSummaries(response.items)
@@ -63,8 +66,11 @@ internal class RecipeQuerySyncer(
                     dao.deleteResults(stale)
                     dao.deleteMeta(stale)
                 }
+                stale
             }
         }
+        // An evicted query must not look fresh, or reopening it would skip the server.
+        evicted.forEach { freshness.invalidate(CacheKeys.recipeQuery(it)) }
         if (page == 1) freshness.markSynced(CacheKeys.recipeQuery(key))
         hasMore
     }

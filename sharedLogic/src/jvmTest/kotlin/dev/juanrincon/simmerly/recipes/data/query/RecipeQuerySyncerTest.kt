@@ -4,10 +4,12 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.core.buildTestDatabase
+import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.recipes.data.RecipeListSyncer
@@ -32,6 +34,7 @@ import kotlinx.serialization.json.Json
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.minutes
 
 class RecipeQuerySyncerTest {
 
@@ -138,6 +141,17 @@ class RecipeQuerySyncerTest {
         queries.forEach { syncer.sync(it) }
         assertThat(db.recipeQueryDao().getMeta(queries.first().key())).isNull()
         assertThat(db.recipeQueryDao().getMeta(queries.last().key())).isNotNull()
+        assertThat(syncer.hasResults(queries.first())).isFalse()
+    }
+
+    @Test
+    fun aDroppedQueryNoLongerLooksFresh() = runTest {
+        pages = mapOf(1 to page(recipe("a")))
+        val freshness = Freshness(db.cacheMetadataDao())
+        val queries = (0..RecipeQuerySyncer.MAX_CACHED_QUERIES).map { RecipeQuery(search = "q$it") }
+        queries.forEach { syncer.sync(it) }
+        assertThat(freshness.isStale(CacheKeys.recipeQuery(queries.first().key()), 15.minutes)).isTrue()
+        assertThat(freshness.isStale(CacheKeys.recipeQuery(queries.last().key()), 15.minutes)).isFalse()
     }
 
     @Test
