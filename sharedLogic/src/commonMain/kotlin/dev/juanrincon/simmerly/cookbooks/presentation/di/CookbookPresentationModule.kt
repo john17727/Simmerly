@@ -8,5 +8,5 @@ import org.koin.dsl.module
 
 val cookbookPresentationModule = module {
     viewModelOf(::CookbooksViewModel)
-    viewModel { (cookbookId: String) -> CookbookViewModel(cookbookId, get()) }
+    viewModel { [cookbookId: String] -> CookbookViewModel(cookbookId, get()) }
 }

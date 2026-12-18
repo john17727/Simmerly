@@ -58,10 +58,10 @@ internal fun CompactRecipeList(
     onRecipeSelected: (String) -> Unit,
     lazyGridState: LazyGridState,
     snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
     shelf: (@Composable () -> Unit)? = null,
     openFilters: Boolean = false,
     onOpenFiltersHandled: () -> Unit = {},
-    modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null,
 ) {
     val sheets = rememberFilterSheetState()
