@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.recipes.presentation.list.filters
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -89,6 +93,46 @@ internal fun OrganizerPickerSheet(
     onBack: () -> Unit,
     onDone: () -> Unit,
 ) {
+    ModalBottomSheet(
+        onDismissRequest = onBack,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.fillMaxHeight(0.92f).navigationBarsPadding()) {
+            OrganizerPickerBody(
+                group = group,
+                back = fromFilters,
+                state = state,
+                onEvent = onEvent,
+                onBack = onBack,
+                modifier = Modifier.weight(1f),
+            )
+            ShowRecipesButton(
+                count = state.resultCount.takeIf { !state.filters.isEmpty } ?: state.libraryCount,
+                onClick = onDone,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            )
+        }
+    }
+}
+
+/**
+ * The picker without its sheet: header, search, Any/All, and the rows. The foldable and desktop
+ * library show it in their side pane, where the list beside it updates as rows are ticked.
+ */
+@Composable
+internal fun OrganizerPickerBody(
+    group: OrganizerGroup,
+    back: Boolean,
+    state: RecipeListState,
+    onEvent: (RecipeListIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+) {
     val isFoods = group == OrganizerGroup.Foods
     var localQuery by rememberSaveable(group) { mutableStateOf("") }
     val query = if (isFoods) state.foodSearch.query else localQuery
@@ -103,82 +147,68 @@ internal fun OrganizerPickerSheet(
         matchingSelected + candidates.filterNot { it.id in filter.ids }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onBack,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        ),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.fillMaxHeight(0.92f).navigationBarsPadding()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-                BackOrClose(back = fromFilters, onClick = onBack, backLabel = "Back to filters")
-                Text(FilterText.groupTitle(group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text("Clear") }
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { if (isFoods) onEvent(RecipeListIntent.OnFoodSearchChanged(it)) else localQuery = it },
-                placeholder = { Text("Search ${FilterText.groupTitle(group).lowercase()}") },
-                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
+            BackOrClose(back = back, onClick = onBack, backLabel = "Back to filters")
+            Text(FilterText.groupTitle(group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text("Clear") }
+        }
+        OutlinedTextField(
+            value = query,
+            onValueChange = { if (isFoods) onEvent(RecipeListIntent.OnFoodSearchChanged(it)) else localQuery = it },
+            placeholder = { Text("Search ${FilterText.groupTitle(group).lowercase()}") },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+        )
+        FilterText.pickerHint(group)?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
             )
-            FilterText.pickerHint(group)?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-                )
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+            listOf(false, true).forEachIndexed { index, all ->
+                SegmentedButton(
+                    selected = filter.matchAll == all,
+                    onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, all)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                ) { Text(if (all) "All of these" else "Any of these") }
             }
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-                listOf(false, true).forEachIndexed { index, all ->
-                    SegmentedButton(
-                        selected = filter.matchAll == all,
-                        onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, all)) },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    ) { Text(if (all) "All of these" else "Any of these") }
+        }
+        LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp)) {
+            if (isFoods && state.foodSearch.isLoading && rows.isEmpty()) {
+                item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
+            }
+            items(rows, key = { it.id }) { organizer ->
+                val on = organizer.id in filter.ids
+                ListItem(
+                    checked = on,
+                    onCheckedChange = { onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer)) },
+                    leadingContent = { Checkbox(checked = on, onCheckedChange = null) },
+                    colors = ListItemDefaults.colors(containerColor = containerColor),
+                ) {
+                    Text(organizer.name)
                 }
             }
-            LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp)) {
-                if (isFoods && state.foodSearch.isLoading && rows.isEmpty()) {
-                    item { Row(Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() } }
-                }
-                items(rows, key = { it.id }) { organizer ->
-                    val on = organizer.id in filter.ids
-                    ListItem(
-                        checked = on,
-                        onCheckedChange = { onEvent(RecipeListIntent.OnOrganizerToggled(group, organizer)) },
-                        leadingContent = { Checkbox(checked = on, onCheckedChange = null) },
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
-                        Text(organizer.name)
+            if (rows.isEmpty() && !(isFoods && state.foodSearch.isLoading)) {
+                item {
+                    val text = when {
+                        isFoods && state.foodSearch.failed -> "Couldn’t reach your server. Try again when you’re back online."
+                        query.isNotBlank() -> "No ${FilterText.groupTitle(group).lowercase()} match “${query.trim()}”."
+                        else -> "No ${FilterText.groupTitle(group).lowercase()} yet."
                     }
-                }
-                if (rows.isEmpty() && !(isFoods && state.foodSearch.isLoading)) {
-                    item {
-                        val text = when {
-                            isFoods && state.foodSearch.failed -> "Couldn’t reach your server. Try again when you’re back online."
-                            query.isNotBlank() -> "No ${FilterText.groupTitle(group).lowercase()} match “${query.trim()}”."
-                            else -> "No ${FilterText.groupTitle(group).lowercase()} yet."
-                        }
-                        Text(
-                            text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(24.dp),
-                        )
-                    }
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(24.dp),
+                    )
                 }
             }
-            ShowRecipesButton(
-                count = state.resultCount.takeIf { !state.filters.isEmpty } ?: state.libraryCount,
-                onClick = onDone,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
-            )
         }
     }
 }
@@ -204,21 +234,33 @@ internal fun SaveCookbookSheet(state: RecipeListState, onSave: (String) -> Unit,
         },
     ) {
         SheetTitle("Save as a cookbook")
+        SaveCookbookFields(state, name, onNameChange = { name = it }, modifier = Modifier.padding(horizontal = 24.dp))
+    }
+}
+
+/** The name field and what the new cookbook will show, for the sheet and the dialog alike. */
+@Composable
+internal fun SaveCookbookFields(
+    state: RecipeListState,
+    name: String,
+    onNameChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
         Text(
             "It fills itself: new recipes that match show up on their own.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp),
         )
         OutlinedTextField(
             value = name,
-            onValueChange = { name = it },
+            onValueChange = onNameChange,
             label = { Text("Name") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         )
-        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Shows", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(FilterText.summary(state.filters, state), style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -245,8 +287,7 @@ internal fun ShortcutMenuSheet(
     FilterSheet(onDismiss = onDismiss) {
         SheetTitle(FilterText.shortcut(shortcut))
         Text(
-            if (shortcut.pinned) "Pinned, so it stays in your row."
-            else "A starter shortcut. It goes away if you don’t use it for a month.",
+            shortcutWhy(shortcut),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -263,6 +304,11 @@ internal fun ShortcutMenuSheet(
         Spacer(Modifier.size(8.dp))
     }
 }
+
+/** Why a shortcut is in the row, under its name in the menu. */
+internal fun shortcutWhy(shortcut: RecipeShortcut): String =
+    if (shortcut.pinned) "Pinned, so it stays in your row."
+    else "A starter shortcut. It goes away if you don’t use it for a month."
 
 @Composable
 private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
@@ -284,116 +330,152 @@ internal fun ShortcutsSheet(
     onBack: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val settings = state.shortcuts
     FilterSheet(
         onDismiss = onDismiss,
-        footer = {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = { onEvent(RecipeListIntent.OnShortcutsReset) }) { Text("Reset to defaults") }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = onDismiss) { Text("Done") }
-            }
-        },
+        footer = { ShortcutsFooter(onEvent, onDone = onDismiss) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
             BackOrClose(back = fromFilters, onClick = onBack, backLabel = "Back to filters")
             Text("Shortcuts", style = MaterialTheme.typography.titleLarge)
         }
+        ShortcutsList(state, onEvent)
+    }
+}
+
+/** Shortcuts without their sheet, for the library's side pane. */
+@Composable
+internal fun ShortcutsPane(
+    state: RecipeListState,
+    back: Boolean,
+    onEvent: (RecipeListIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+) {
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
+            BackOrClose(back = back, onClick = onBack, backLabel = "Back to filters")
+            Text("Shortcuts", style = MaterialTheme.typography.titleLarge)
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            ShortcutsList(state, onEvent, containerColor)
+        }
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            ShortcutsFooter(onEvent, onDone = onBack)
+        }
+    }
+}
+
+@Composable
+private fun ShortcutsFooter(onEvent: (RecipeListIntent) -> Unit, onDone: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        TextButton(onClick = { onEvent(RecipeListIntent.OnShortcutsReset) }) { Text("Reset to defaults") }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onDone) { Text("Done") }
+    }
+}
+
+@Composable
+private fun ShortcutsList(
+    state: RecipeListState,
+    onEvent: (RecipeListIntent) -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+) {
+    val settings = state.shortcuts
+    Text(
+        "The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    )
+    Text(
+        "In your row · ${settings.shortcuts.size} of ${ShortcutKeys.MAX}",
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+    )
+    settings.shortcuts.forEach { shortcut ->
+        val label = FilterText.shortcut(shortcut)
+        ListItem(
+            supportingContent = {
+                Text(
+                    if (shortcut.pinned) "Pinned" else "Starter shortcut",
+                    color = if (shortcut.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+            leadingContent = { Icon(shortcutIcon(shortcut.key), contentDescription = null) },
+            trailingContent = {
+                Row {
+                    IconToggleButton(
+                        checked = shortcut.pinned,
+                        onCheckedChange = { onEvent(RecipeListIntent.OnShortcutPinToggled(shortcut.key, fromMenu = false)) },
+                    ) {
+                        Icon(
+                            if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
+                            contentDescription = "Pin $label",
+                        )
+                    }
+                    IconButton(onClick = { onEvent(RecipeListIntent.OnShortcutRemoved(shortcut.key, fromMenu = false)) }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Remove $label")
+                    }
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = containerColor),
+        ) {
+            Text(label)
+        }
+    }
+    // Until Simmerly learns from use, the built-in shortcuts that aren't in the row can be added back.
+    val missing = BUILT_IN.filter { key -> settings.shortcuts.none { it.key == key } }
+    if (missing.isNotEmpty()) {
         Text(
-            "The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-        )
-        Text(
-            "In your row · ${settings.shortcuts.size} of ${ShortcutKeys.MAX}",
+            "Add a shortcut",
             style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
         )
-        settings.shortcuts.forEach { shortcut ->
+        missing.forEach { key ->
+            val shortcut = RecipeShortcut(key, pinned = true)
             val label = FilterText.shortcut(shortcut)
             ListItem(
-                supportingContent = {
-                    Text(
-                        if (shortcut.pinned) "Pinned" else "Starter shortcut",
-                        color = if (shortcut.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                leadingContent = { Icon(shortcutIcon(shortcut.key), contentDescription = null) },
+                leadingContent = { Icon(shortcutIcon(key), contentDescription = null) },
                 trailingContent = {
-                    Row {
-                        IconToggleButton(
-                            checked = shortcut.pinned,
-                            onCheckedChange = { onEvent(RecipeListIntent.OnShortcutPinToggled(shortcut.key, fromMenu = false)) },
-                        ) {
-                            Icon(
-                                if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
-                                contentDescription = "Pin $label",
-                            )
-                        }
-                        IconButton(onClick = { onEvent(RecipeListIntent.OnShortcutRemoved(shortcut.key, fromMenu = false)) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Remove $label")
-                        }
-                    }
+                    IconButton(
+                        onClick = { onEvent(RecipeListIntent.OnShortcutRestored(settings.shortcuts.size, shortcut)) },
+                        enabled = !settings.isFull,
+                    ) { Icon(Icons.Rounded.AddCircle, contentDescription = "Add $label") }
                 },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                colors = ListItemDefaults.colors(containerColor = containerColor),
             ) {
                 Text(label)
             }
         }
-        // Until Simmerly learns from use, the built-in shortcuts that aren't in the row can be added back.
-        val missing = BUILT_IN.filter { key -> settings.shortcuts.none { it.key == key } }
-        if (missing.isNotEmpty()) {
+        if (settings.isFull) {
             Text(
-                "Add a shortcut",
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+                "Your row is full. Remove one to add another.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp),
             )
-            missing.forEach { key ->
-                val shortcut = RecipeShortcut(key, pinned = true)
-                val label = FilterText.shortcut(shortcut)
-                ListItem(
-                    leadingContent = { Icon(shortcutIcon(key), contentDescription = null) },
-                    trailingContent = {
-                        IconButton(
-                            onClick = { onEvent(RecipeListIntent.OnShortcutRestored(settings.shortcuts.size, shortcut)) },
-                            enabled = !settings.isFull,
-                        ) { Icon(Icons.Rounded.AddCircle, contentDescription = "Add $label") }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                ) {
-                    Text(label)
-                }
-            }
-            if (settings.isFull) {
-                Text(
-                    "Your row is full. Remove one to add another.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
         }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .padding(top = 16.dp)
-                .fillMaxWidth()
-                .toggleable(value = settings.autoUpdate, role = Role.Switch) { onEvent(RecipeListIntent.OnAutoShortcutsToggled) }
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Update shortcuts on their own", style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    if (settings.autoUpdate) "Adds a filter after you pick it on 3 different days. Drops unpinned ones after a month unused."
-                    else "Off. Your row only changes when you change it.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = settings.autoUpdate, onCheckedChange = null)
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .toggleable(value = settings.autoUpdate, role = Role.Switch) { onEvent(RecipeListIntent.OnAutoShortcutsToggled) }
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Update shortcuts on their own", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                if (settings.autoUpdate) "Adds a filter after you pick it on 3 different days. Drops unpinned ones after a month unused."
+                else "Off. Your row only changes when you change it.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        Switch(checked = settings.autoUpdate, onCheckedChange = null)
     }
 }
 

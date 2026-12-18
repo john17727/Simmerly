@@ -27,6 +27,8 @@ import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -71,6 +73,8 @@ internal fun CookbookSheets(
     onReorder: () -> Unit,
     onOpenSheet: (CookbookSheet) -> Unit,
     onDismiss: () -> Unit,
+    /** Foldable and desktop: Edit is a centered dialog, and the menu is anchored elsewhere. */
+    asDialogs: Boolean = false,
 ) {
     when (sheet) {
         null -> Unit
@@ -98,6 +102,7 @@ internal fun CookbookSheets(
             onDismiss = onDismiss,
         )
         CookbookSheet.Edit -> EditSheet(
+            asDialog = asDialogs,
             cookbook = cookbook,
             listState = listState,
             isSaving = state.isSaving,
@@ -161,7 +166,6 @@ private fun MenuSheet(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val needsServer = if (offline) "Needs your server" else null
     CookbookSheetFrame(onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp)) {
             Text(cookbook.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
@@ -173,7 +177,7 @@ private fun MenuSheet(
         }
         if (!cookbook.isMine) {
             Text(
-                "From ${cookbook.householdName}’s household. Only they can change it.",
+                otherHouseholdNote(cookbook),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier
@@ -183,22 +187,116 @@ private fun MenuSheet(
                     .background(MaterialTheme.colorScheme.tertiaryContainer)
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             )
-            MenuRow("Make a copy for my household", Icons.Rounded.ContentCopy, onCopy, sub = needsServer, enabled = !offline)
-            if (cookbook.public) MenuRow("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline)
-        } else {
-            MenuRow("Edit name and details", Icons.Rounded.Edit, onEdit, sub = needsServer, enabled = !offline)
-            MenuRow(
+        }
+        cookbookActions(cookbook, offline, onEdit, onChangeFilters, onReorder, onCopyLink, onCopy, onDelete).forEach {
+            MenuRow(it.label, it.icon, it.onClick, sub = it.sub, enabled = it.enabled, danger = it.danger)
+        }
+        Spacer(Modifier.padding(bottom = 8.dp))
+    }
+}
+
+internal fun otherHouseholdNote(cookbook: Cookbook) =
+    "From ${cookbook.householdName}’s household. Only they can change it."
+
+/** One thing the cookbook menu can do. */
+internal data class CookbookAction(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val sub: String? = null,
+    val enabled: Boolean = true,
+    val danger: Boolean = false,
+)
+
+/** The menu's actions: other households' cookbooks can only be copied or shared. */
+internal fun cookbookActions(
+    cookbook: Cookbook,
+    offline: Boolean,
+    onEdit: () -> Unit,
+    onChangeFilters: () -> Unit,
+    onReorder: () -> Unit,
+    onCopyLink: () -> Unit,
+    onCopy: () -> Unit,
+    onDelete: () -> Unit,
+): List<CookbookAction> {
+    val needsServer = if (offline) "Needs your server" else null
+    return if (!cookbook.isMine) {
+        listOfNotNull(
+            CookbookAction("Make a copy for my household", Icons.Rounded.ContentCopy, onCopy, sub = needsServer, enabled = !offline),
+            if (cookbook.public) CookbookAction("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
+        )
+    } else {
+        listOfNotNull(
+            CookbookAction("Edit name and details", Icons.Rounded.Edit, onEdit, sub = needsServer, enabled = !offline),
+            CookbookAction(
                 "Change filters",
                 Icons.Rounded.Tune,
                 onChangeFilters,
                 sub = needsServer ?: if (cookbook.isAdvanced) "Set up in Mealie" else null,
                 enabled = !offline,
+            ),
+            CookbookAction("Reorder cookbooks", Icons.Rounded.SwapVert, onReorder, sub = needsServer, enabled = !offline),
+            if (cookbook.public) CookbookAction("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
+            CookbookAction("Delete cookbook", Icons.Rounded.Delete, onDelete, sub = needsServer, enabled = !offline, danger = true),
+        )
+    }
+}
+
+/** The ⋮ menu as a dropdown anchored to its button, for the foldable and desktop library. */
+@Composable
+internal fun CookbookMoreMenu(
+    expanded: Boolean,
+    cookbook: Cookbook,
+    offline: Boolean,
+    onEdit: () -> Unit,
+    onChangeFilters: () -> Unit,
+    onReorder: () -> Unit,
+    onCopyLink: () -> Unit,
+    onCopy: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        Column(Modifier.width(300.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(cookbook.name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                listOf(recipeCount(cookbook.total), if (cookbook.public) "Public" else "").filter { it.isNotEmpty() }.joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
             )
-            MenuRow("Reorder cookbooks", Icons.Rounded.SwapVert, onReorder, sub = needsServer, enabled = !offline)
-            if (cookbook.public) MenuRow("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline)
-            MenuRow("Delete cookbook", Icons.Rounded.Delete, onDelete, sub = needsServer, enabled = !offline, danger = true)
+            if (!cookbook.isMine) {
+                Text(
+                    otherHouseholdNote(cookbook),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onTertiaryContainer,
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(colors.tertiaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                )
+            }
         }
-        Spacer(Modifier.padding(bottom = 8.dp))
+        val close = { action: () -> Unit -> { onDismiss(); action() } }
+        cookbookActions(cookbook, offline, close(onEdit), close(onChangeFilters), close(onReorder), close(onCopyLink), close(onCopy), close(onDelete))
+            .forEach { action ->
+                val tint = if (action.danger) colors.error else colors.onSurface
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(action.label, color = if (action.enabled) tint else tint.copy(alpha = 0.38f))
+                            action.sub?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
+                        }
+                    },
+                    leadingIcon = {
+                        Icon(action.icon, contentDescription = null, tint = if (action.danger) colors.error else colors.onSurfaceVariant)
+                    },
+                    enabled = action.enabled,
+                    onClick = action.onClick,
+                )
+            }
     }
 }
 
@@ -229,6 +327,7 @@ private fun MenuRow(
 
 @Composable
 private fun EditSheet(
+    asDialog: Boolean,
     cookbook: Cookbook,
     listState: RecipeListState,
     isSaving: Boolean,
@@ -240,6 +339,41 @@ private fun EditSheet(
     var name by rememberSaveable { mutableStateOf(cookbook.name) }
     var description by rememberSaveable { mutableStateOf(cookbook.description) }
     var public by rememberSaveable { mutableStateOf(cookbook.public) }
+    val fields: @Composable () -> Unit = {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text("Name") },
+            singleLine = true,
+            isError = name.isBlank(),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = description,
+            onValueChange = { description = it },
+            label = { Text("Description (optional)") },
+            placeholder = { Text("What’s in it, in a line") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        ShowsBox(cookbook, listState, onChangeFilters, onEditInMealie)
+        PublicSwitch(public, onChange = { public = it })
+    }
+    val canSave = name.isNotBlank() && !isSaving
+    if (asDialog) {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Edit cookbook") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    fields()
+                }
+            },
+            confirmButton = { Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text("Save") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        )
+        return
+    }
     CookbookSheetFrame(onDismiss) {
         Text(
             "Edit cookbook",
@@ -250,31 +384,14 @@ private fun EditSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         ) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Name") },
-                singleLine = true,
-                isError = name.isBlank(),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Description (optional)") },
-                placeholder = { Text("What’s in it, in a line") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            ShowsBox(cookbook, listState, onChangeFilters, onEditInMealie)
-            PublicSwitch(public, onChange = { public = it })
+            fields()
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
         ) {
             TextButton(onClick = onDismiss) { Text("Cancel") }
-            Button(onClick = { onSave(name, description, public) }, enabled = name.isNotBlank() && !isSaving) { Text("Save") }
+            Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text("Save") }
         }
     }
 }

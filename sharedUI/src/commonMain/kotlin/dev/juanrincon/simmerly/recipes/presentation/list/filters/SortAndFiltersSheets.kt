@@ -51,6 +51,7 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -135,6 +136,7 @@ internal fun SortOptions(
     onEvent: (RecipeListIntent) -> Unit,
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
+    rowColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
 ) {
     val sort = state.query.sort
     Column(modifier = modifier.selectableGroup().padding(horizontal = 12.dp)) {
@@ -144,7 +146,7 @@ internal fun SortOptions(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.large)
-                    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f) else MaterialTheme.colorScheme.surfaceContainerLow)
+                    .background(if (selected) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f) else rowColor)
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),

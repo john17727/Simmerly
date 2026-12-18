@@ -116,8 +116,6 @@ fun CookbookScreen(
     val recipes = listViewModel.recipes.collectAsLazyPagingItems()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
-    val clipboard = LocalClipboard.current
     var sheet by remember { mutableStateOf<CookbookSheet?>(null) }
     val filterSheets = rememberFilterSheetState()
 
@@ -125,36 +123,7 @@ fun CookbookScreen(
     LaunchedEffect(state.loaded, state.cookbook) {
         if (state.loaded && state.cookbook == null) onNavigateBack()
     }
-    LaunchedEffect(viewModel) {
-        val effects = this
-        viewModel.sideEffectFlow.collect { effect ->
-            effects.launch {
-                when (effect) {
-                    CookbookSideEffect.DetailsSaved -> snackbar.showSnackbar("Saved.")
-                    CookbookSideEffect.FiltersSaved -> snackbar.showSnackbar("Filters saved.")
-                    CookbookSideEffect.SaveFailed ->
-                        snackbar.showSnackbar("Couldn’t save. Check your connection and try again.")
-                    is CookbookSideEffect.Deleted -> onDeleted(DeletedCookbook(effect.id, effect.name))
-                    is CookbookSideEffect.Copied -> {
-                        val result = snackbar.showSnackbar(
-                            "“${effect.name}” copied to your cookbooks. Your copy is yours to change.",
-                            actionLabel = "Open",
-                        )
-                        if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.id)
-                    }
-                    CookbookSideEffect.CopyFailed ->
-                        snackbar.showSnackbar("Couldn’t copy the cookbook. Check your connection and try again.")
-                    is CookbookSideEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
-                    is CookbookSideEffect.CopyLink -> {
-                        clipboard.setClipEntry(plainTextClipEntry(effect.url))
-                        snackbar.showSnackbar("Link copied.")
-                    }
-                    CookbookSideEffect.MealieUnreachable ->
-                        snackbar.showSnackbar("Couldn’t reach your server. Try again when you’re back online.")
-                }
-            }
-        }
-    }
+    CollectCookbookEffects(viewModel, snackbar, onDeleted, onOpenCookbook)
     LaunchedEffect(listViewModel) {
         listViewModel.sideEffectFlow.collect { effect ->
             if (effect == RecipeListSideEffect.Shuffled) {
@@ -312,6 +281,52 @@ private fun CookbookContent(
     }
 }
 
+/** The cookbook's messages and the things it asks the screen to do (open a link, copy one). */
+@Composable
+internal fun CollectCookbookEffects(
+    viewModel: CookbookViewModel,
+    snackbar: SnackbarHostState,
+    onDeleted: (DeletedCookbook) -> Unit,
+    onOpenCookbook: (String) -> Unit,
+    onFiltersSaved: () -> Unit = {},
+) {
+    val uriHandler = LocalUriHandler.current
+    val clipboard = LocalClipboard.current
+    LaunchedEffect(viewModel) {
+        val effects = this
+        viewModel.sideEffectFlow.collect { effect ->
+            effects.launch {
+                when (effect) {
+                    CookbookSideEffect.DetailsSaved -> snackbar.showSnackbar("Saved.")
+                    CookbookSideEffect.FiltersSaved -> {
+                        onFiltersSaved()
+                        snackbar.showSnackbar("Filters saved.")
+                    }
+                    CookbookSideEffect.SaveFailed ->
+                        snackbar.showSnackbar("Couldn’t save. Check your connection and try again.")
+                    is CookbookSideEffect.Deleted -> onDeleted(DeletedCookbook(effect.id, effect.name))
+                    is CookbookSideEffect.Copied -> {
+                        val result = snackbar.showSnackbar(
+                            "“${effect.name}” copied to your cookbooks. Your copy is yours to change.",
+                            actionLabel = "Open",
+                        )
+                        if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.id)
+                    }
+                    CookbookSideEffect.CopyFailed ->
+                        snackbar.showSnackbar("Couldn’t copy the cookbook. Check your connection and try again.")
+                    is CookbookSideEffect.OpenUrl -> runCatching { uriHandler.openUri(effect.url) }
+                    is CookbookSideEffect.CopyLink -> {
+                        clipboard.setClipEntry(plainTextClipEntry(effect.url))
+                        snackbar.showSnackbar("Link copied.")
+                    }
+                    CookbookSideEffect.MealieUnreachable ->
+                        snackbar.showSnackbar("Couldn’t reach your server. Try again when you’re back online.")
+                }
+            }
+        }
+    }
+}
+
 private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) =
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 
@@ -427,7 +442,7 @@ private fun CountLine(text: String, narrowed: Boolean, onClear: () -> Unit) {
 }
 
 @Composable
-private fun OfflineNote() {
+internal fun OfflineNote() {
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
@@ -447,7 +462,7 @@ private fun OfflineNote() {
 }
 
 @Composable
-private fun EmptyCookbook(
+internal fun EmptyCookbook(
     base: Int,
     narrowed: Boolean,
     canChangeFilters: Boolean,

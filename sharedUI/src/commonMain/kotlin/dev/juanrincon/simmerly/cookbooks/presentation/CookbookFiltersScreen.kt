@@ -118,7 +118,7 @@ fun CookbookFiltersScreen(
                 ) {
                     if (cookbook != null) {
                         Text(
-                            comparison(listState.resultCount, cookbook.name, cookbook.total),
+                            filterComparison(listState.resultCount, cookbook.name, cookbook.total),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -150,7 +150,7 @@ fun CookbookFiltersScreen(
 }
 
 /** "12 recipes would be in Quick dinners (now 9)." */
-private fun comparison(count: Int?, name: String, now: Int?): String = when {
+internal fun filterComparison(count: Int?, name: String, now: Int?): String = when {
     count == null -> "Counting…"
     now == null -> "${recipeCount(count)} would be in $name."
     else -> "${recipeCount(count)} would be in $name (now $now)."

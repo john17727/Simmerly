@@ -46,8 +46,11 @@ internal fun SelectableList(
     onRecipeSelected: (String) -> Unit,
     state: LazyListState,
     snackbarHostState: SnackbarHostState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** False when something above the list already keeps it clear of the status bar. */
+    underStatusBar: Boolean = true,
 ) {
+    val statusBarTop = if (underStatusBar) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() else 0.dp
     // Scroll a newly selected card to the top of the list. Skipped for a selection that was already
     // there when this composed (restored after a tab switch), so the list keeps its position.
     var lastScrolledId by rememberSaveable { mutableStateOf(selected) }
@@ -82,7 +85,7 @@ internal fun SelectableList(
     }
     LaunchedEffect(state) {
         snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
+            .collect { [index, offset] ->
                 if (positionRestored) {
                     savedIndex = index
                     savedOffset = offset
@@ -99,8 +102,7 @@ internal fun SelectableList(
                 state = rememberPullToRefreshState(),
                 isRefreshing = lazyPagingItems.isRefreshingExistingItems,
                 // The list runs under the status bar, so the indicator starts below it.
-                modifier = Modifier.align(Alignment.TopCenter)
-                    .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = statusBarTop),
             )
         },
         modifier = modifier
@@ -110,7 +112,7 @@ internal fun SelectableList(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 16.dp + WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                top = (if (underStatusBar) 16.dp else 4.dp) + statusBarTop,
                 bottom = 16.dp
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),

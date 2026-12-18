@@ -5,6 +5,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 
@@ -25,6 +26,25 @@ fun isTwoPaneWidth(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
 @Composable
 fun isMediumWidthOrWider(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
     .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+
+/**
+ * Whether Recipes shows its library beside the recipes (the foldable design). From Expanded
+ * (840dp): below that, once the rail is taken off, there's no room for both, and the phone's
+ * layout stretches instead.
+ */
+@Composable
+fun isRecipeLibraryWidth(): Boolean = currentWindowAdaptiveInfoV2().windowSizeClass
+    .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+
+/**
+ * Width of the desktop Recipes list pane, which holds the library column (272dp) and the recipe
+ * list. The design's 440dp list fits from Extra-large windows; below that the list gives up 40dp
+ * so the detail pane keeps room.
+ */
+@Composable
+fun recipeLibraryPaneWidth(): Dp =
+    if (currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXTRA_LARGE_LOWER_BOUND)) 712.dp
+    else 672.dp
 
 /** Window width from which Profile shows its section list beside the selected section. */
 const val PROFILE_TWO_PANE_MIN_WIDTH_DP = 600

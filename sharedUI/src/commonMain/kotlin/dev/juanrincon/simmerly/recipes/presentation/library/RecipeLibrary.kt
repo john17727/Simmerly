@@ -1,0 +1,639 @@
+package dev.juanrincon.simmerly.recipes.presentation.library
+
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FilterAlt
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.CollectCookbookEffects
+import dev.juanrincon.simmerly.cookbooks.presentation.CollectCookbooksEffects
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookMoreMenu
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookSheet
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookSheets
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookViewModel
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
+import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbookSnackbar
+import dev.juanrincon.simmerly.cookbooks.presentation.EmptyCookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.cookbookSummary
+import dev.juanrincon.simmerly.cookbooks.presentation.filterComparison
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
+import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
+import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+import dev.juanrincon.simmerly.recipes.presentation.list.CollectListEffects
+import dev.juanrincon.simmerly.recipes.presentation.list.RecipeList
+import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
+import dev.juanrincon.simmerly.recipes.presentation.list.SelectableList
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.FiltersPane
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.NoMatches
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.OfflineFiltersBanner
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.OrganizerPickerBody
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.ResultLine
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.SaveCookbookDialog
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.ShortcutsPane
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.WideFilterRail
+import dev.juanrincon.simmerly.recipes.presentation.list.isRefreshingExistingItems
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+private enum class LibraryDialog { Save, Edit, Delete }
+
+/**
+ * Recipes on foldables and desktop: the library (All recipes and the cookbooks) beside the recipes.
+ * The library's pane turns into Filters, a picker or Shortcuts in place, and the recipes beside it
+ * change as filters are picked, so nothing needs a Show button.
+ *
+ * On a foldable this is the whole screen and a recipe opens over it. On desktop it's the list pane
+ * of the list-detail scene; with no recipe open, the detail pane shows the cookbook's cover, which
+ * this publishes through [library].
+ */
+@Composable
+fun RecipeLibrary(
+    library: RecipeLibraryState,
+    selectedRecipeId: String,
+    onRecipeSelected: (String) -> Unit,
+    onSearchClicked: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** A cookbook deleted on the phone layout before the window grew: offer its Undo here. */
+    deletedCookbook: DeletedCookbook? = null,
+    onDeletedCookbookShown: () -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+    allViewModel: RecipeListViewModel = koinViewModel(),
+    cookbooksViewModel: CookbooksViewModel = koinViewModel(),
+) {
+    val desktop = isTwoPaneWidth()
+    val selection = library.selection
+    val editing = library.editing
+    val cookbooks by cookbooksViewModel.stateFlow.collectAsState()
+    val allState by allViewModel.stateFlow.collectAsState()
+
+    // Every cookbook visited gets its own view models, kept for the rest of the tab's life like the
+    // phone's per-screen ones. Keys keep them apart: Koin would otherwise hand back the first one.
+    val bookViewModel: CookbookViewModel? = selection?.let { id ->
+        koinViewModel(key = "library-cookbook-$id") { parametersOf(id) }
+    }
+    val bookState = bookViewModel?.stateFlow?.collectAsState()?.value
+    val cookbook = bookState?.cookbook
+    // The recipes beside the library: everything, the open cookbook's, or (while changing a
+    // cookbook's filters) what the new filters would hold on their own.
+    val listViewModel: RecipeListViewModel = when {
+        editing != null -> koinViewModel(key = "library-edit-$editing")
+        selection != null -> koinViewModel(key = "library-list-$selection") { parametersOf(selection) }
+        else -> allViewModel
+    }
+    val listState by listViewModel.stateFlow.collectAsState()
+    val recipes = listViewModel.recipes.collectAsLazyPagingItems()
+
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    var dialog by remember { mutableStateOf<LibraryDialog?>(null) }
+    var deleted by remember { mutableStateOf<DeletedCookbook?>(null) }
+
+    // Change filters starts from the cookbook's own filters, once per edit.
+    LaunchedEffect(editing, cookbook?.filters) {
+        val filters = cookbook?.filters ?: return@LaunchedEffect
+        if (editing != null && !library.editSeeded) {
+            listViewModel.onEvent(RecipeListIntent.OnFiltersChanged(filters))
+            library.editSeeded = true
+        }
+    }
+    LaunchedEffect(selection, editing, bookState?.loaded, cookbook) {
+        if (selection == null || bookState?.loaded != true) return@LaunchedEffect
+        when {
+            // Deleted here or on another device: back to All recipes.
+            cookbook == null -> library.select(null)
+            editing != null && (cookbook.isAdvanced || !cookbook.isMine) -> library.stopEditing()
+        }
+    }
+
+    CollectListEffects(listViewModel, snackbar, onOpenCookbook = library::select)
+    CollectCookbooksEffects(cookbooksViewModel, snackbar)
+    if (bookViewModel != null) {
+        // Deleted is handled where the delete is confirmed, so the Undo can't be lost if the
+        // cookbook disappears (and these effects stop) before the message arrives.
+        CollectCookbookEffects(
+            viewModel = bookViewModel,
+            snackbar = snackbar,
+            onDeleted = {},
+            onOpenCookbook = library::select,
+            onFiltersSaved = library::stopEditing,
+        )
+    }
+    DeletedCookbookSnackbar(deleted, snackbar, cookbooksViewModel::onEvent) { deleted = null }
+    DeletedCookbookSnackbar(deletedCookbook, snackbar, cookbooksViewModel::onEvent, onDeletedCookbookShown)
+
+    val onBookEvent: (CookbookIntent) -> Unit = { intent ->
+        if (intent == CookbookIntent.OnDelete) {
+            cookbook?.let { deleted = DeletedCookbook(it.id, it.name) }
+            library.select(null)
+        }
+        bookViewModel?.onEvent(intent)
+    }
+    val changeFilters: (Cookbook) -> Unit = { book ->
+        if (book.isAdvanced) bookViewModel?.onEvent(CookbookIntent.OnEditInMealie) else library.startEditing(book.id)
+    }
+    val ingredientsOffline: () -> Unit = {
+        scope.launch {
+            snackbar.showSnackbar("Ingredient filtering needs your server. Try again when you’re back online.")
+        }
+    }
+
+    // Desktop: the detail pane shows the cookbook's cover, or Now vs After while changing filters.
+    val narrowed = !listState.filters.isEmpty
+    val cover = if (desktop && cookbook != null && editing == null) {
+        LibraryCover(cookbook, cookbookSummary(cookbook, listState), listState.libraryCount ?: cookbook.total, listState.offline)
+    } else null
+    val preview = if (desktop && cookbook != null && editing != null) {
+        LibraryPreview(
+            name = cookbook.name,
+            before = cookbookSummary(cookbook, listState),
+            beforeCount = cookbook.total,
+            after = FilterText.summary(listState.filters, listState),
+            afterCount = if (narrowed) listState.resultCount else listState.libraryCount,
+        )
+    } else null
+    SideEffect {
+        library.cover = cover
+        library.preview = preview
+        library.onCoverAction = { action ->
+            when (action) {
+                CoverAction.ChangeFilters -> cookbook?.let(changeFilters)
+                CoverAction.EditDetails -> dialog = LibraryDialog.Edit
+                CoverAction.EditInMealie -> bookViewModel?.onEvent(CookbookIntent.OnEditInMealie)
+                CoverAction.CopyLink -> bookViewModel?.onEvent(CookbookIntent.OnCopyPublicLink)
+                CoverAction.Copy -> bookViewModel?.onEvent(CookbookIntent.OnCopy)
+            }
+        }
+    }
+    DisposableEffect(library) {
+        onDispose {
+            library.cover = null
+            library.preview = null
+        }
+    }
+
+    // Back steps out of the pane, then the cookbook. While a recipe is open, back closes it first.
+    BackHandler(
+        enabled = selectedRecipeId.isEmpty() &&
+            (cookbooks.isReordering || library.pane != LibraryPane.Library || selection != null),
+    ) {
+        if (cookbooks.isReordering) cookbooksViewModel.onEvent(CookbooksIntent.OnDoneReorder) else library.back()
+    }
+
+    // Ctrl K (⌘K on a Mac) goes to search, from anywhere in the library.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(desktop) { if (desktop) runCatching { focus.requestFocus() } }
+
+    val paneColor = if (desktop) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
+    Box(
+        modifier = modifier
+            .focusRequester(focus)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.K && (event.isCtrlPressed || event.isMetaPressed)) {
+                    onSearchClicked()
+                    true
+                } else false
+            },
+    ) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .then(if (desktop) Modifier else Modifier.padding(start = 8.dp, end = 16.dp, top = 16.dp)),
+        ) {
+            val paneModifier = if (desktop) {
+                Modifier.width(272.dp).fillMaxHeight().background(paneColor)
+            } else {
+                Modifier.width(288.dp).fillMaxHeight()
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(paneColor)
+            }
+            Box(paneModifier) {
+                when (val pane = library.pane) {
+                    LibraryPane.Library -> LibraryList(
+                        cookbooks = cookbooks,
+                        selection = selection,
+                        libraryCount = allState.libraryCount,
+                        onSelect = library::select,
+                        onEvent = cookbooksViewModel::onEvent,
+                        onNewCookbook = {
+                            library.select(null)
+                            library.pane = LibraryPane.Filters
+                        },
+                    )
+                    LibraryPane.Filters -> FiltersPane(
+                        title = if (editing != null) "Change filters" else "Filters",
+                        state = listState,
+                        onEvent = listViewModel::onEvent,
+                        onClose = { library.back() },
+                        closeIsBack = false,
+                        onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = true) },
+                        onOpenShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = true) },
+                        onIngredientsOffline = ingredientsOffline,
+                        note = when {
+                            cookbook == null -> null
+                            editing != null -> "Saving changes ${cookbook.name} for everyone in your household."
+                            else -> "These narrow ${cookbook.name} for you only. The cookbook itself doesn’t change."
+                        },
+                        footer = if (editing != null) {
+                            {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = library::stopEditing) { Text("Cancel") }
+                                    Button(
+                                        onClick = { bookViewModel?.onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
+                                        enabled = library.editSeeded && narrowed && listState.filters != cookbook?.filters &&
+                                            bookState?.isSaving != true,
+                                    ) { Text("Save cookbook") }
+                                }
+                            }
+                        } else null,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    is LibraryPane.Picker -> OrganizerPickerBody(
+                        group = pane.group,
+                        back = pane.fromFilters,
+                        state = listState,
+                        onEvent = listViewModel::onEvent,
+                        onBack = { library.back() },
+                        containerColor = paneColor,
+                        modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+                    )
+                    is LibraryPane.Shortcuts -> ShortcutsPane(
+                        state = listState,
+                        back = pane.fromFilters,
+                        onEvent = listViewModel::onEvent,
+                        onBack = { library.back() },
+                        containerColor = paneColor,
+                        modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+                    )
+                }
+            }
+            if (desktop) VerticalDivider() else Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                LibraryHeader(
+                    title = cookbook?.name ?: "All recipes",
+                    cookbook = cookbook,
+                    editing = editing != null,
+                    summary = when {
+                        cookbook == null -> null
+                        editing != null -> FilterText.summary(listState.filters, listState)
+                        else -> cookbookSummary(cookbook, listState)
+                    },
+                    desktop = desktop,
+                    onSearch = onSearchClicked,
+                    more = if (cookbook != null && editing == null) {
+                        {
+                            Box {
+                                var open by remember { mutableStateOf(false) }
+                                IconButton(onClick = { open = true }) {
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More for ${cookbook.name}")
+                                }
+                                CookbookMoreMenu(
+                                    expanded = open,
+                                    cookbook = cookbook,
+                                    offline = listState.offline,
+                                    onEdit = { dialog = LibraryDialog.Edit },
+                                    onChangeFilters = { changeFilters(cookbook) },
+                                    onReorder = {
+                                        library.pane = LibraryPane.Library
+                                        cookbooksViewModel.onEvent(CookbooksIntent.OnStartReorder)
+                                    },
+                                    onCopyLink = { onBookEvent(CookbookIntent.OnCopyPublicLink) },
+                                    onCopy = { onBookEvent(CookbookIntent.OnCopy) },
+                                    onDelete = { dialog = LibraryDialog.Delete },
+                                    onDismiss = { open = false },
+                                )
+                            }
+                        }
+                    } else null,
+                )
+                if (listState.offline) OfflineFiltersBanner()
+                WideFilterRail(
+                    state = listState,
+                    onEvent = listViewModel::onEvent,
+                    onToggleFilters = {
+                        library.pane = if (library.pane == LibraryPane.Filters && editing == null) LibraryPane.Library else LibraryPane.Filters
+                    },
+                    onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = false) },
+                    onEditShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = false) },
+                    onIngredientsOffline = ingredientsOffline,
+                    chipHeight = if (desktop) 36.dp else 40.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                CountRow(
+                    state = listState,
+                    cookbook = cookbook,
+                    editing = editing != null,
+                    allRecipes = selection == null,
+                    onSave = { dialog = LibraryDialog.Save },
+                    onClear = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) },
+                )
+                key(selection, editing) {
+                    LibraryRecipes(
+                        recipes = recipes,
+                        state = listState,
+                        cookbook = cookbook.takeIf { editing == null },
+                        desktop = desktop,
+                        selectedRecipeId = selectedRecipeId,
+                        onEvent = listViewModel::onEvent,
+                        onRecipeSelected = onRecipeSelected,
+                        onChangeFilters = { cookbook?.let(changeFilters) },
+                        sharedTransitionScope = sharedTransitionScope,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
+    }
+
+    when (dialog) {
+        null -> Unit
+        LibraryDialog.Save -> SaveCookbookDialog(
+            state = listState,
+            onSave = {
+                listViewModel.onEvent(RecipeListIntent.OnSaveAsCookbook(it))
+                dialog = null
+            },
+            onDismiss = { dialog = null },
+        )
+        LibraryDialog.Edit, LibraryDialog.Delete -> if (cookbook != null) {
+            CookbookSheets(
+                sheet = if (dialog == LibraryDialog.Edit) CookbookSheet.Edit else CookbookSheet.Delete,
+                cookbook = cookbook,
+                state = bookState,
+                listState = listState,
+                onEvent = onBookEvent,
+                onChangeFilters = { changeFilters(cookbook) },
+                onReorder = {},
+                onOpenSheet = {},
+                onDismiss = { dialog = null },
+                asDialogs = true,
+            )
+        } else {
+            LaunchedEffect(Unit) { dialog = null }
+        }
+    }
+}
+
+/** The title (and a cookbook's household, description and filter), search, and the ⋮ menu. */
+@Composable
+private fun LibraryHeader(
+    title: String,
+    cookbook: Cookbook?,
+    editing: Boolean,
+    summary: String?,
+    desktop: Boolean,
+    onSearch: () -> Unit,
+    more: (@Composable () -> Unit)?,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+            if (cookbook != null && !cookbook.isMine) {
+                Tag("From ${cookbook.householdName}", Icons.Rounded.Home, colors.tertiaryContainer, colors.onTertiaryContainer)
+            }
+            if (editing) Tag("Editing filters", Icons.Rounded.Edit, colors.primaryContainer, colors.onPrimaryContainer)
+            Text(
+                title,
+                style = if (desktop) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+            if (cookbook != null && cookbook.description.isNotBlank()) {
+                Text(cookbook.description, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            }
+            summary?.let {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Rounded.FilterAlt, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(16.dp).padding(top = 1.dp))
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+        if (!desktop) SearchPill(onSearch, showShortcut = false, modifier = Modifier.width(232.dp).padding(start = 12.dp))
+        more?.invoke()
+    }
+    if (desktop) SearchPill(onSearch, showShortcut = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+}
+
+@Composable
+private fun Tag(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, container: androidx.compose.ui.graphics.Color, content: androidx.compose.ui.graphics.Color) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.small)
+            .background(container)
+            .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = content)
+    }
+}
+
+/** Opens search. On desktop it shows its keyboard shortcut. */
+@Composable
+private fun SearchPill(onClick: () -> Unit, showShortcut: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = onClick, shape = CircleShape, color = colors.surfaceContainerHigh, modifier = modifier) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.heightIn(min = if (showShortcut) 44.dp else 48.dp).padding(horizontal = 16.dp),
+        ) {
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Text("Search recipes", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+            if (showShortcut) {
+                Text(
+                    "Ctrl K",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(colors.surfaceContainerHighest)
+                        .padding(horizontal = 6.dp, vertical = 3.dp),
+                )
+            }
+        }
+    }
+}
+
+/** How many recipes there are, and while changing a cookbook's filters how many there would be. */
+@Composable
+private fun CountRow(
+    state: RecipeListState,
+    cookbook: Cookbook?,
+    editing: Boolean,
+    allRecipes: Boolean,
+    onSave: () -> Unit,
+    onClear: () -> Unit,
+) {
+    val narrowed = !state.filters.isEmpty
+    when {
+        allRecipes && narrowed -> ResultLine(state.resultCount, state.libraryCount, onSave, onClear)
+        cookbook != null -> {
+            val base = state.libraryCount ?: cookbook.total
+            val text = when {
+                editing -> filterComparison(if (narrowed) state.resultCount else state.libraryCount, cookbook.name, cookbook.total)
+                !narrowed -> recipeCount(base)
+                state.resultCount == null -> "Counting…"
+                base == null -> recipeCount(state.resultCount)
+                else -> "${state.resultCount} of ${recipeCount(base)}"
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 16.dp, end = 8.dp),
+            ) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+                )
+                if (narrowed && !editing) TextButton(onClick = onClear) { Text("Clear") }
+            }
+        }
+        else -> Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** A list with the open recipe expanded on desktop, a grid on a foldable; or why it's empty. */
+@Composable
+private fun LibraryRecipes(
+    recipes: androidx.paging.compose.LazyPagingItems<dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary>,
+    state: RecipeListState,
+    cookbook: Cookbook?,
+    desktop: Boolean,
+    selectedRecipeId: String,
+    onEvent: (RecipeListIntent) -> Unit,
+    onRecipeSelected: (String) -> Unit,
+    onChangeFilters: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope?,
+    modifier: Modifier = Modifier,
+) {
+    val narrowed = !state.filters.isEmpty
+    val settled = recipes.itemCount == 0 && recipes.loadState.refresh !is LoadState.Loading
+    val base = cookbook?.let { state.libraryCount ?: it.total }
+    when {
+        cookbook != null && !narrowed && base == 0 && settled -> Box(modifier.verticalScroll(rememberScrollState())) {
+            EmptyCookbook(
+                base = 0,
+                narrowed = false,
+                canChangeFilters = cookbook.isMine && !cookbook.isAdvanced && !state.offline,
+                onChangeFilters = onChangeFilters,
+                onClear = {},
+            )
+        }
+        desktop && narrowed && state.resultCount == 0 && settled -> Box(modifier.verticalScroll(rememberScrollState())) {
+            NoMatches(state, onEvent)
+        }
+        desktop -> SelectableList(
+            lazyPagingItems = recipes,
+            onFavoriteToggled = { id, favorite -> onEvent(RecipeListIntent.OnFavoriteToggled(id, favorite)) },
+            onRatingChanged = { id, rating -> onEvent(RecipeListIntent.OnRatingChanged(id, rating)) },
+            selected = selectedRecipeId,
+            onRecipeSelected = onRecipeSelected,
+            state = rememberLazyListState(),
+            // The library shows its own messages.
+            snackbarHostState = remember { SnackbarHostState() },
+            underStatusBar = false,
+            modifier = modifier,
+        )
+        else -> PullToRefreshBox(
+            isRefreshing = recipes.isRefreshingExistingItems,
+            onRefresh = {
+                if (state.query.sort.key == RecipeSortKey.Random) onEvent(RecipeListIntent.OnRefresh) else recipes.refresh()
+            },
+            modifier = modifier,
+        ) {
+            RecipeList(
+                lazyPagingItems = recipes,
+                state = state,
+                shelf = null,
+                onEvent = onEvent,
+                onRecipeSelected = onRecipeSelected,
+                lazyGridState = rememberLazyGridState(),
+                sharedTransitionScope = sharedTransitionScope,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
