@@ -145,6 +145,8 @@ struct FiltersBody: View {
     /// False on Change filters, where the shortcut row has no part.
     var showsShortcuts = true
     var recordUse = true
+    /// What picking here changes, above the filters: the iPad library's cookbooks say so.
+    var note: String? = nil
 
     private var filters: RecipeFilters { state.filters }
 
@@ -154,6 +156,13 @@ struct FiltersBody: View {
 
     var body: some View {
         Form {
+            if let note {
+                Section {
+                    Text(note)
+                        .font(SimmerlyFont.bodySmall)
+                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                }
+            }
             Section {
                 Toggle(isOn: Binding(get: { filters.favoritesOnly }, set: { set(filters.withFavoritesOnly(on: $0)) })) {
                     Label("Only my favorites", systemImage: "heart.fill")

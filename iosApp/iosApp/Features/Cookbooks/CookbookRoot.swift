@@ -16,6 +16,12 @@ final class CookbookModel {
     var deleted: (id: String, name: String)?
     var openCookbookRequest: String?
     var urlToOpen: URL?
+    /// Set when this screen deletes it: the cookbook leaves the state before Deleted arrives, and
+    /// that mustn't read as it going away elsewhere (which would lose the Undo).
+    private(set) var isDeleting = false
+
+    /// Gone without this screen deleting it: on another device, or by someone else.
+    var isGoneElsewhere: Bool { state.loaded && state.cookbook == nil && !isDeleting }
 
     init(cookbookId: String) {
         vm = SimmerlyViewModels.shared.cookbook(cookbookId: cookbookId)
@@ -37,6 +43,11 @@ final class CookbookModel {
 
     func send(_ intent: CookbookIntent) {
         vm.onEvent(event: intent)
+    }
+
+    func delete() {
+        isDeleting = true
+        send(CookbookIntent.OnDelete.shared)
     }
 
     private func handle(_ effect: CookbookSideEffect) {
@@ -133,29 +144,9 @@ struct CookbookRoot: View {
                         )
                     }
                 }
-                .sheet(isPresented: $model.isEditing) {
-                    CookbookEditSheet(
-                        cookbook: cookbook,
-                        listState: list.state,
-                        isSaving: model.state.isSaving,
-                        onSave: { name, description, isPublic in
-                            model.send(CookbookIntent.OnSaveDetails(name: name, description: description, public: isPublic))
-                        },
-                        onChangeFilters: { model.isChangingFilters = true },
-                        onEditInMealie: { model.send(CookbookIntent.OnEditInMealie.shared) }
-                    )
-                }
+                .modifier(CookbookDialogs(model: model, listState: list.state))
                 .sheet(isPresented: $model.isChangingFilters) {
                     CookbookFiltersSheet(cookbook: cookbook, model: model)
-                }
-                .alert(
-                    "Delete “\(cookbook.name)”?",
-                    isPresented: $model.isConfirmingDelete
-                ) {
-                    Button("Delete", role: .destructive) { model.send(CookbookIntent.OnDelete.shared) }
-                    Button("Cancel", role: .cancel) {}
-                } message: {
-                    Text("Your recipes stay where they are. Only this cookbook goes away, for everyone in your household.")
                 }
             } else {
                 ProgressView().opacity(model.state.loaded ? 0 : 1)
@@ -169,8 +160,8 @@ struct CookbookRoot: View {
         .task { await model.activate() }
         .task { await list.activate() }
         // Deleted here or on another device: nothing left to show.
-        .onChange(of: model.state.loaded && model.state.cookbook == nil) { _, gone in
-            if gone && model.deleted == nil { onClose() }
+        .onChange(of: model.isGoneElsewhere) { _, gone in
+            if gone { onClose() }
         }
         .onChange(of: model.deleted?.id) { _, id in
             guard let id, let name = model.deleted?.name else { return }
@@ -220,7 +211,7 @@ struct CookbookView: View {
                 CookbookHeader(cookbook: cookbook, summary: listState.cookbookSummary(cookbook: cookbook))
                 NarrowChips(state: listState, onEvent: onListEvent, onOpenFilters: onOpenFilters)
                 HStack {
-                    Text(countText(narrowed: narrowed, base: base, result: result))
+                    Text(cookbookCountText(cookbook: cookbook, state: listState))
                         .font(SimmerlyFont.bodyMedium)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     Spacer()
@@ -270,21 +261,75 @@ struct CookbookView: View {
         .navigationBarTitleDisplayMode(.large)
     }
 
-    private func countText(narrowed: Bool, base: Int?, result: Int?) -> String {
-        let all = CookbookText.shared.recipeCount(count: base.map { Int32($0) })
-        if !narrowed { return all }
-        guard let result else { return String(localized: "Counting…") }
-        guard base != nil else { return CookbookText.shared.recipeCount(count: Int32(result)) }
-        return String(localized: "\(result) of \(all)")
+}
+
+/// "12 recipes", "3 of 12 recipes" while narrowed, or (changing its filters) what it would hold.
+func cookbookCountText(cookbook: Cookbook, state: RecipeListState, editing: Bool = false) -> String {
+    let narrowed = !state.filters.isEmpty
+    if editing {
+        return CookbookText.shared.filterComparison(
+            count: narrowed ? state.resultCount : state.libraryCount,
+            name: cookbook.name,
+            now: cookbook.total
+        )
+    }
+    let base = state.libraryCount ?? cookbook.total
+    let all = CookbookText.shared.recipeCount(count: base)
+    if !narrowed { return all }
+    guard let result = state.resultCount else { return String(localized: "Counting…") }
+    guard base != nil else { return CookbookText.shared.recipeCount(count: result) }
+    return String(localized: "\(Int(result)) of \(all)")
+}
+
+/// Edit details and the delete confirmation, for the phone's cookbook screen and the iPad library.
+struct CookbookDialogs: ViewModifier {
+    let model: CookbookModel?
+    let listState: RecipeListState
+
+    func body(content: Content) -> some View {
+        let cookbook = model?.state.cookbook
+        content
+            .sheet(isPresented: Binding(get: { model?.isEditing ?? false }, set: { model?.isEditing = $0 })) {
+                if let model, let cookbook {
+                    CookbookEditSheet(
+                        cookbook: cookbook,
+                        listState: listState,
+                        isSaving: model.state.isSaving,
+                        onSave: { name, description, isPublic in
+                            model.send(CookbookIntent.OnSaveDetails(name: name, description: description, public: isPublic))
+                        },
+                        onChangeFilters: { model.isChangingFilters = true },
+                        onEditInMealie: { model.send(CookbookIntent.OnEditInMealie.shared) }
+                    )
+                }
+            }
+            .alert(
+                "Delete “\(cookbook?.name ?? "")”?",
+                isPresented: Binding(get: { model?.isConfirmingDelete ?? false }, set: { model?.isConfirmingDelete = $0 })
+            ) {
+                Button("Delete", role: .destructive) { model?.delete() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your recipes stay where they are. Only this cookbook goes away, for everyone in your household.")
+            }
     }
 }
 
-private struct CookbookHeader: View {
+struct CookbookHeader: View {
     let cookbook: Cookbook
     let summary: String
+    var editing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            if editing {
+                Label("Editing filters", systemImage: "pencil")
+                    .font(SimmerlyFont.labelMedium)
+                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 8))
+            }
             if !cookbook.isMine {
                 Label("From \(cookbook.householdName)", systemImage: "house")
                     .font(SimmerlyFont.labelMedium)
@@ -375,7 +420,7 @@ struct OfflineNote: View {
     }
 }
 
-private struct EmptyCookbook: View {
+struct EmptyCookbook: View {
     let base: Int
     let narrowed: Bool
     let canChangeFilters: Bool
@@ -473,7 +518,7 @@ struct CookbookMenu: View {
 
 /// Edit cookbook: name, description, what it shows (with Change filters, or Mealie for one built
 /// there), and the public link.
-private struct CookbookEditSheet: View {
+struct CookbookEditSheet: View {
     let cookbook: Cookbook
     let listState: RecipeListState
     let isSaving: Bool

@@ -118,7 +118,7 @@ final class RecipeListModel {
 struct RecipeListRoot: View {
     @State private var model = RecipeListModel()
     var selectedRecipeId: String? = nil
-    /// The shelf's cookbooks; nil leaves the shelf out (the iPad layout, for now).
+    /// The shelf's cookbooks; nil leaves the shelf out.
     var cookbooks: CookbooksModel? = nil
     /// Set to open the Filters sheet (New cookbook on All cookbooks); cleared once it's open.
     var openFilters: Binding<Bool> = .constant(false)
