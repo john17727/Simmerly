@@ -12,10 +12,13 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val recipePresentationModule = module {
-    viewModelOf(::RecipeListViewModel)
-    viewModel { (recipeId: String) -> RecipeDetailsViewModel(recipeId, get(), get(), get()) }
-    viewModel { (recipeId: String) -> RecipeCommentsViewModel(recipeId, get()) }
-    viewModel { (recipeId: String) -> CookModeViewModel(recipeId, get(), get()) }
+    // A cookbook's screen passes its id; the Recipes tab passes nothing.
+    viewModel { params ->
+        RecipeListViewModel(get(), get(), get(), get(), get(), get(), cookbookId = params.getOrNull<String>())
+    }
+    viewModel { [recipeId: String] -> RecipeDetailsViewModel(recipeId, get(), get(), get()) }
+    viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get()) }
+    viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
     viewModelOf(::RecipeSearchViewModel)
 
     single<CookTimerAlerts> { defaultCookTimerAlerts() }

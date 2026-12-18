@@ -78,4 +78,7 @@ interface CookbookRepository {
 
     /** Opened: drops the New tag. */
     suspend fun markSeen(id: String)
+
+    /** Mealie's own cookbooks page, where filters Simmerly can't express are edited. */
+    suspend fun mealieCookbooksUrl(): Either<CookbookError, String>
 }

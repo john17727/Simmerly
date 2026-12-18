@@ -187,6 +187,12 @@ internal class DefaultCookbookRepository(
 
     override suspend fun markSeen(id: String) = dao.markSeen(id)
 
+    override suspend fun mealieCookbooksUrl(): Either<CookbookError, String> = either {
+        val host = ensureNotNull(sessionDataStore.getServerAddress()) { CookbookError.Network }
+        val group = networkClient.getSelfGroup().mapLeft { CookbookError.Network }.bind()
+        "${host.trimEnd('/')}/g/${group.slug}/cookbooks"
+    }
+
     private suspend fun insertNew(created: CookbookDto, userId: String?): Cookbook {
         val entity = created.toEntity(isMine = true, total = null, coverIds = "", isNew = true, pendingDelete = false)
         dao.upsert(entity)

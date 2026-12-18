@@ -3,7 +3,10 @@ package dev.juanrincon.simmerly.recipes.presentation.list
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterHeader
@@ -56,9 +59,18 @@ internal fun CompactRecipeList(
     lazyGridState: LazyGridState,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    shelf: (@Composable () -> Unit)? = null,
+    openFilters: Boolean = false,
+    onOpenFiltersHandled: () -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
 ) {
     val sheets = rememberFilterSheetState()
+    LaunchedEffect(openFilters) {
+        if (openFilters) {
+            sheets.open = OpenFilterSheet.Filters
+            onOpenFiltersHandled()
+        }
+    }
     val scope = rememberCoroutineScope()
     val ingredientsOffline: () -> Unit = {
         scope.launch {
@@ -107,6 +119,7 @@ internal fun CompactRecipeList(
                 RecipeList(
                     lazyPagingItems = lazyPagingItems,
                     state = state,
+                    shelf = shelf,
                     onEvent = onEvent,
                     onRecipeSelected = onRecipeSelected,
                     sharedTransitionScope = sharedTransitionScope,
@@ -123,6 +136,7 @@ internal fun CompactRecipeList(
 private fun RecipeList(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
     state: RecipeListState,
+    shelf: (@Composable () -> Unit)?,
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (String) -> Unit,
     lazyGridState: LazyGridState,
@@ -141,6 +155,16 @@ private fun RecipeList(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.clip(shape = MaterialTheme.shapes.medium)
     ) {
+        // The shelf scrolls away with the list (edge to edge, so it takes back the grid's padding).
+        if (shelf != null) {
+            item(key = "cookbook-shelf", span = { GridItemSpan(maxLineSpan) }, contentType = "shelf") {
+                Box(Modifier.layout { measurable, constraints ->
+                    val extra = 32.dp.roundToPx()
+                    val placeable = measurable.measure(constraints.copy(maxWidth = constraints.maxWidth + extra, minWidth = constraints.maxWidth + extra))
+                    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+                }) { shelf() }
+            }
+        }
         // Skeletons are for the first load only; a refresh over existing items keeps them (and the
         // scroll position) instead of swapping the whole grid out.
         if (noMatches) {

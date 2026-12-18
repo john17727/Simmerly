@@ -13,7 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksScreen
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersScreen
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookScreen
+import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -69,6 +75,18 @@ fun RecipesContent(
     // stack is saved across tab switches, but the ViewModel is cleared with the list entry.
     val selectedRecipeId = backStack.filterIsInstance<RecipeDestinations.Detail>()
         .lastOrNull()?.recipeId.orEmpty()
+    // A cookbook deleted from its screen waits here for the next screen's Undo snackbar.
+    var deletedCookbook by remember { mutableStateOf<DeletedCookbook?>(null) }
+    // New cookbook (from All cookbooks) opens the Filters sheet back on the list.
+    var openFiltersOnList by remember { mutableStateOf(false) }
+    val openCookbook: (String) -> Unit = { id ->
+        backStack.removeAll { it is RecipeDestinations.Cookbook || it is RecipeDestinations.CookbookFilters }
+        backStack.add(RecipeDestinations.Cookbook(id))
+    }
+    val openRecipe: (String) -> Unit = { recipeId ->
+        backStack.removeAll { it is RecipeDestinations.Detail || it is RecipeDestinations.Comments }
+        backStack.add(RecipeDestinations.Detail(recipeId))
+    }
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
     LaunchedEffect(selectedRecipeId) { onOpenRecipeChanged(selectedRecipeId.ifEmpty { null }) }
     LaunchedEffect(request) {
@@ -105,18 +123,62 @@ fun RecipesContent(
                         modifier = Modifier.fillMaxSize(),
                         sharedTransitionScope = this@SharedTransitionLayout,
                         onSearchClicked = { backStack.add(RecipeDestinations.Search) },
-                        onRecipeSelected = { recipeId ->
-                            backStack.removeAll { it is RecipeDestinations.Detail || it is RecipeDestinations.Comments }
-                            backStack.add(RecipeDestinations.Detail(recipeId))
-                        }
+                        onRecipeSelected = openRecipe,
+                        onOpenCookbook = openCookbook,
+                        onSeeAllCookbooks = { backStack.add(RecipeDestinations.Cookbooks()) },
+                        deletedCookbook = deletedCookbook,
+                        onDeletedCookbookShown = { deletedCookbook = null },
+                        openFilters = openFiltersOnList,
+                        onOpenFiltersHandled = { openFiltersOnList = false },
+                    )
+                }
+                // Full screen at every width for now; the foldable and desktop library comes later.
+                entry<RecipeDestinations.Cookbooks> { key ->
+                    AllCookbooksScreen(
+                        startReordering = key.reorder,
+                        onOpenCookbook = openCookbook,
+                        onNewCookbook = {
+                            backStack.removeAll { it !is RecipeDestinations.List }
+                            openFiltersOnList = true
+                        },
+                        onNavigateBack = { backStack.remove(key) },
+                        deleted = deletedCookbook,
+                        onDeletedShown = { deletedCookbook = null },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                entry<RecipeDestinations.Cookbook> { key ->
+                    CookbookScreen(
+                        cookbookId = key.cookbookId,
+                        // Removes this entry only: a deleted cookbook is closed both by onDeleted
+                        // and by the screen noticing it's gone, and a second plain pop would take
+                        // the list with it and leave the back stack empty.
+                        onNavigateBack = { backStack.remove(key) },
+                        onRecipeSelected = openRecipe,
+                        onChangeFilters = { backStack.add(RecipeDestinations.CookbookFilters(it)) },
+                        onReorder = {
+                            backStack.removeAll { it is RecipeDestinations.Cookbook || it is RecipeDestinations.Cookbooks }
+                            backStack.add(RecipeDestinations.Cookbooks(reorder = true))
+                        },
+                        onDeleted = { deleted ->
+                            deletedCookbook = deleted
+                            backStack.removeAll { it is RecipeDestinations.Cookbook && it.cookbookId == deleted.id }
+                        },
+                        onOpenCookbook = openCookbook,
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                entry<RecipeDestinations.CookbookFilters> { key ->
+                    CookbookFiltersScreen(
+                        cookbookId = key.cookbookId,
+                        onClose = { backStack.remove(key) },
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
                 entry<RecipeDestinations.Search> {
                     RecipeSearchScreen(
-                        onRecipeSelected = { recipeId ->
-                            backStack.removeAll { it is RecipeDestinations.Detail || it is RecipeDestinations.Comments }
-                            backStack.add(RecipeDestinations.Detail(recipeId))
-                        },
+                        onRecipeSelected = openRecipe,
                         onNavigateBack = { backStack.removeLastOrNull() },
                         sharedTransitionScope = this@SharedTransitionLayout,
                         modifier = Modifier.fillMaxSize()
