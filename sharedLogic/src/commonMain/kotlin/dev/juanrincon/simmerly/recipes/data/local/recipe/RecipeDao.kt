@@ -6,6 +6,7 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Upsert
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
+import dev.juanrincon.simmerly.recipes.data.local.recipe.model.FilterableRecipe
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTags
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,11 @@ internal interface RecipeDao {
     @Transaction
     @Query("SELECT * FROM recipes ORDER BY created_at DESC")
     fun observeRecipeList(): Flow<List<ListRecipeWithTags>>
+
+    /** Every cached recipe with what the Filters sheet tests, for filtering on this device. */
+    @Transaction
+    @Query("SELECT * FROM recipes")
+    suspend fun getFilterableRecipes(): List<FilterableRecipe>
 
     @Transaction
     @Query("SELECT * FROM recipes ORDER BY created_at DESC LIMIT :limit OFFSET :offset")

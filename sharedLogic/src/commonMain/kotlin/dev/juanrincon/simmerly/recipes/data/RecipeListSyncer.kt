@@ -9,9 +9,6 @@ import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.recipes.data.local.metadata.RecipeRemoteKey
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePreferenceEntity
-import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeCategoryCrossRef
-import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
-import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.offline.domain.OPENED_RECIPES_KEPT_FOR
@@ -29,9 +26,6 @@ internal class RecipeListSyncer(
     private val clock: Clock = Clock.System,
 ) {
     private val recipeDao = database.recipeDao()
-    private val tagDao = database.tagDao()
-    private val recipeTagDao = database.recipeTagDao()
-    private val categoryDao = database.categoryDao()
     private val remoteKeyDao = database.recipeRemoteKeyDao()
     private val preferenceDao = database.userRecipePreferenceDao()
 
@@ -68,28 +62,16 @@ internal class RecipeListSyncer(
         val keepIds = if (isRefresh) {
             val offlineDao = database.offlineRecipeDao()
             val openedSince = clock.now().minus(OPENED_RECIPES_KEPT_FOR).toEpochMilliseconds()
-            (recipeIds + offlineDao.ids() + offlineDao.openedSince(openedSince)).distinct()
+            // Recipes a cached filter or cookbook still lists stay too, or those lists would
+            // come back with holes.
+            (recipeIds + offlineDao.ids() + offlineDao.openedSince(openedSince) +
+                database.recipeQueryDao().referencedRecipeIds()).distinct()
         } else recipeIds
         database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
                 if (isRefresh) recipeDao.deleteAllExcept(keepIds)
 
-                recipeDao.upsertAll(response.items.map { it.toEntity() })
-                tagDao.upsertAll(response.items.flatMap { recipe -> recipe.tags.map { it.toEntity() } })
-                categoryDao.upsertAll(
-                    response.items.flatMap { recipe -> recipe.recipeCategory.map { it.toEntity() } }
-                )
-
-                // A recipe's tags/categories may have changed since it was cached, so its old
-                // links are dropped before the current ones are written.
-                recipeTagDao.clearForRecipes(recipeIds)
-                categoryDao.clearCrossRefsForRecipes(recipeIds)
-                recipeTagDao.insertAll(response.items.flatMap { recipe ->
-                    recipe.tags.map { RecipeTagCrossRef(recipeId = recipe.id, tagId = it.id) }
-                })
-                categoryDao.insertCrossRefs(response.items.flatMap { recipe ->
-                    recipe.recipeCategory.map { RecipeCategoryCrossRef(recipeId = recipe.id, categoryId = it.id) }
-                })
+                database.writeRecipeSummaries(response.items)
 
                 if (preferences != null) {
                     if (preferences.isEmpty()) preferenceDao.deleteAll()

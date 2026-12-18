@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.recipes.data.di
 
 import dev.juanrincon.simmerly.core.di.AuthClient
+import dev.juanrincon.simmerly.recipes.data.query.DefaultOrganizerRepository
+import dev.juanrincon.simmerly.recipes.data.query.DefaultRecipeQueryRepository
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerRepository
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeQueryRepository
 import dev.juanrincon.simmerly.recipes.data.SimmerlyRecipeRepository
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
@@ -14,4 +18,6 @@ internal val recipeDataModule = module {
         RecipeRepository::class,
         ResettableCache::class,
     )
+    single<RecipeQueryRepository> { DefaultRecipeQueryRepository(get(), get(), get(), get(), get()) }
+    single<OrganizerRepository> { DefaultOrganizerRepository(get(), get(qualifier = AuthClient)) }
 }

@@ -18,6 +18,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.CommentWithRelations
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.IngredientWithRelations
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.InstructionWithRelations
+import dev.juanrincon.simmerly.recipes.data.local.recipe.model.FilterableRecipe
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTags
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import dev.juanrincon.simmerly.recipes.data.remote.dto.SettingsDto
@@ -63,6 +64,9 @@ internal fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = fa
         description = recipe.description,
         isFavorite = isFavorite,
     )
+
+internal fun FilterableRecipe.toDomain(host: String?, isFavorite: Boolean = false): RecipeSummary =
+    ListRecipeWithTags(recipe, tags, categories).toDomain(host, isFavorite)
 
 /**
  * @param userRating the logged-in user's personal rating for this recipe, from

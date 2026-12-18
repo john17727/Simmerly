@@ -13,4 +13,7 @@ internal interface RecipeToolDao {
 
     @Query("DELETE FROM recipe_tool_cross_ref WHERE recipe_id = :recipeId")
     suspend fun clearForRecipe(recipeId: String)
+
+    @Query("DELETE FROM recipe_tool_cross_ref WHERE recipe_id IN (:recipeIds)")
+    suspend fun clearForRecipes(recipeIds: List<String>)
 }

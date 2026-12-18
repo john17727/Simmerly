@@ -1,5 +1,10 @@
 package dev.juanrincon.simmerly.core.data.local
 
+import dev.juanrincon.simmerly.cookbooks.data.local.CookbookDao
+import dev.juanrincon.simmerly.cookbooks.data.local.CookbookEntity
+import dev.juanrincon.simmerly.recipes.data.local.query.RecipeQueryDao
+import dev.juanrincon.simmerly.recipes.data.local.query.RecipeQueryMetaEntity
+import dev.juanrincon.simmerly.recipes.data.local.query.RecipeQueryResultEntity
 import androidx.room3.AutoMigration
 import androidx.room3.ColumnTypeConverters
 import androidx.room3.DeleteColumn
@@ -109,8 +114,11 @@ import kotlinx.coroutines.IO
         HouseholdMemberEntity::class,
         GroupSettingsEntity::class,
         ServerDetailsEntity::class,
+        RecipeQueryResultEntity::class,
+        RecipeQueryMetaEntity::class,
+        CookbookEntity::class,
     ],
-    version = 20,
+    version = 21,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -128,6 +136,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 17, to = 18),
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
+        AutoMigration(from = 20, to = 21),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -190,6 +199,10 @@ internal abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun groupSettingsDao(): GroupSettingsDao
 
     abstract fun serverDetailsDao(): ServerDetailsDao
+
+    abstract fun recipeQueryDao(): RecipeQueryDao
+
+    abstract fun cookbookDao(): CookbookDao
 }
 
 @Suppress("KotlinNoActualForExpect")

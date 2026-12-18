@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.di
 
 import dev.juanrincon.simmerly.auth.di.authModule
+import dev.juanrincon.simmerly.cookbooks.data.di.cookbookDataModule
 import dev.juanrincon.simmerly.core.di.localModule
 import dev.juanrincon.simmerly.core.di.remoteModule
 import dev.juanrincon.simmerly.initialload.data.di.initialLoadDataModule
@@ -38,6 +39,7 @@ fun appModules(platform: Module = platformModule): List<Module> = listOf(
     authModule,
     welcomeModule,
     recipeDataModule,
+    cookbookDataModule,
     recipePresentationModule,
     initialLoadDataModule,
     initialLoadPresentationModule,
