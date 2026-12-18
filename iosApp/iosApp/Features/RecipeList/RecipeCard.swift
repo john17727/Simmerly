@@ -4,6 +4,8 @@ import SwiftUI
 struct RecipeCard: View {
     let recipe: RecipeSummary
     var selected = false
+    /// "Made 3 weeks ago", shown under the name while the list is sorted by last made.
+    var madeLabel: String? = nil
     /// Nil leaves the heart out, for lists that don't support favoriting.
     var onFavoriteToggled: ((Bool) -> Void)? = nil
     let onTap: () -> Void
@@ -29,6 +31,12 @@ struct RecipeCard: View {
                         .multilineTextAlignment(.leading)
 
                     RecipeLimitedMetaRow(rating: recipe.rating, totalTime: recipe.totalTime)
+
+                    if let madeLabel {
+                        Label(madeLabel, systemImage: "fork.knife")
+                            .font(SimmerlyFont.labelMedium)
+                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    }
 
                     TagRow(tags: recipe.tags)
                 }
@@ -103,7 +111,8 @@ struct RecipeCardSkeleton: View {
         prepTime: "20 min",
         performTime: "1 hr",
         description: "Recip1 is delicious",
-        isFavorite: false
+        isFavorite: false,
+        lastMade: nil
     )
 
 #Preview {

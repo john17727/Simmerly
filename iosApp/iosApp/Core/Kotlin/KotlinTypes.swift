@@ -278,6 +278,28 @@ typealias ServerDetailsState = ExportedKotlinPackages.dev.juanrincon.simmerly.se
 typealias ServerDetailsViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.ServerDetailsViewModel
 typealias UnreachableReason = ExportedKotlinPackages.dev.juanrincon.simmerly.server.presentation.orbit.UnreachableReason
 
+// Recipe filters, sort and shortcuts.
+typealias FilterAtom = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
+typealias FilterText = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
+typealias LastMadeFilter = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
+typealias LoosenSuggestion = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.orbit.LoosenSuggestion
+typealias MinRating = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.MinRating
+typealias Organizer = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.Organizer
+typealias OrganizerFilter = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.OrganizerFilter
+typealias OrganizerGroup = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
+typealias PageStatus = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.PageStatus
+typealias ReadyIn = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
+typealias RecipeFilters = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+typealias RecipeListSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
+typealias RecipeListState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+typealias RecipePages = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.list.RecipePages
+typealias RecipeQuery = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeQuery
+typealias RecipeShortcut = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
+typealias RecipeShortcutSettings = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcutSettings
+typealias RecipeSort = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeSort
+typealias RecipeSortKey = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+typealias ShortcutKeys = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
+
 // kotlinx-datetime types the meal plan and reminders pass through.
 typealias LocalDate = ExportedKotlinPackages.kotlinx.datetime.LocalDate
 typealias DayOfWeek = ExportedKotlinPackages.kotlinx.datetime.DayOfWeek

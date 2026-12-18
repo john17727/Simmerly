@@ -101,6 +101,23 @@ object FilterText {
         else -> shortcut.label.orEmpty()
     }
 
+    /** Why a shortcut is in the row, under its name in its menu. */
+    fun shortcutWhy(shortcut: RecipeShortcut, autoUpdate: Boolean): String {
+        if (shortcut.pinned) return "Pinned, so it stays in your row."
+        val origin = if (isStarter(shortcut)) "A starter shortcut." else "Added because you pick it often."
+        return if (autoUpdate) "$origin It goes away if you don’t use it for a month." else origin
+    }
+
+    /** A shortcut's line in the Shortcuts list. */
+    fun shortcutKind(shortcut: RecipeShortcut): String = when {
+        shortcut.pinned -> "Pinned"
+        isStarter(shortcut) -> "Starter shortcut"
+        else -> "Learned from your picks"
+    }
+
+    /** One of the shortcuts the row starts with, rather than one learned from use. */
+    fun isStarter(shortcut: RecipeShortcut): Boolean = ShortcutKeys.defaults.any { it.key == shortcut.key }
+
     /** A rail chip for a group: its title, or the first pick and how many more. */
     fun groupChip(group: OrganizerGroup, filter: OrganizerFilter, names: FilterNames): String {
         val picked = filter.ids.map { names.organizer(group, it) }.sorted()

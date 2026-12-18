@@ -1,0 +1,168 @@
+import Shared
+import SwiftUI
+
+/// Shortcuts (ShortcutsList in PickerAndShortcutSheets.kt): the row in order, pin or remove each,
+/// add back a built-in one, the automatic-updates switch and Reset.
+struct ShortcutsList: View {
+    let state: RecipeListState
+    let onEvent: (RecipeListIntent) -> Void
+
+    private static let builtIn = [
+        ShortcutKeys.shared.FAVORITES, ShortcutKeys.shared.QUICK,
+        ShortcutKeys.shared.NOT_LATELY, ShortcutKeys.shared.TOP_RATED,
+    ]
+
+    var body: some View {
+        let settings = state.shortcuts
+        let missing = Self.builtIn.filter { key in !settings.shortcuts.contains { $0.key == key } }
+        List {
+            Section {
+                ForEach(settings.shortcuts, id: \.key) { shortcut in
+                    row(shortcut)
+                }
+            } header: {
+                Text("In your row · \(settings.shortcuts.count) of \(ShortcutKeys.shared.MAX)")
+            } footer: {
+                Text("The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.")
+            }
+            if !missing.isEmpty {
+                Section {
+                    ForEach(missing, id: \.self) { key in
+                        let shortcut = RecipeShortcut(key: key, label: nil, pinned: true, isNew: false, lastUsedDay: nil)
+                        HStack {
+                            Label(FilterText.shared.shortcut(shortcut: shortcut), systemImage: shortcutSystemImage(key))
+                            Spacer()
+                            Button {
+                                onEvent(RecipeListIntent.OnShortcutRestored(index: Int32(settings.shortcuts.count), shortcut: shortcut))
+                            } label: {
+                                Image(systemName: "plus.circle.fill").font(.title3)
+                            }
+                            .buttonStyle(.borderless)
+                            .disabled(settings.isFull)
+                            .accessibilityLabel("Add \(FilterText.shared.shortcut(shortcut: shortcut))")
+                        }
+                    }
+                } header: {
+                    Text("Add a shortcut")
+                } footer: {
+                    if settings.isFull { Text("Your row is full. Remove one to add another.") }
+                }
+            }
+            Section {
+                Toggle(isOn: Binding(
+                    get: { settings.autoUpdate },
+                    set: { _ in onEvent(RecipeListIntent.OnAutoShortcutsToggled.shared) }
+                )) {
+                    Text("Update shortcuts on their own")
+                }
+            } footer: {
+                Text(settings.autoUpdate
+                    ? "Adds a filter after you pick it on 3 different days. Drops unpinned ones after a month unused."
+                    : "Off. Your row only changes when you change it.")
+            }
+            Section {
+                Button("Reset to defaults", role: .destructive) { onEvent(RecipeListIntent.OnShortcutsReset.shared) }
+            }
+        }
+        .navigationTitle("Shortcuts")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ shortcut: RecipeShortcut) -> some View {
+        let label = FilterText.shared.shortcut(shortcut: shortcut)
+        return HStack(spacing: 12) {
+            Label {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label)
+                    Text(FilterText.shared.shortcutKind(shortcut: shortcut))
+                        .font(SimmerlyFont.bodyMedium)
+                        .foregroundStyle(shortcut.pinned ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                }
+            } icon: {
+                Image(systemName: shortcutSystemImage(shortcut.key))
+            }
+            Spacer()
+            Button {
+                onEvent(RecipeListIntent.OnShortcutPinToggled(key: shortcut.key, fromMenu: false))
+            } label: {
+                Image(systemName: shortcut.pinned ? "pin.fill" : "pin")
+                    .foregroundStyle(shortcut.pinned ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(shortcut.pinned ? "Unpin \(label)" : "Pin \(label)")
+            Button {
+                onEvent(RecipeListIntent.OnShortcutRemoved(key: shortcut.key, fromMenu: false))
+            } label: {
+                Image(systemName: "xmark").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Remove \(label)")
+        }
+    }
+}
+
+/// No recipes match (NoMatches in FilterSheetsHost.kt): up to four filters to give up, each with
+/// what it brings back, and Clear all.
+struct NoMatchesView: View {
+    let state: RecipeListState
+    let onEvent: (RecipeListIntent) -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 40))
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("No recipes match").font(SimmerlyFont.titleLarge)
+            Text("Every filter narrows the list. Loosen one of these to see recipes again.")
+                .font(SimmerlyFont.bodyMedium)
+                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .multilineTextAlignment(.center)
+            if !state.suggestions.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(state.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                        if index > 0 { Divider() }
+                        Button {
+                            onEvent(RecipeListIntent.OnFiltersChanged(filters: suggestion.filters, fromSheet: false))
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: atomSystemImage(suggestion.atom))
+                                    .frame(width: 20)
+                                Text(state.loosenLabel(atom: suggestion.atom))
+                                    .font(SimmerlyFont.bodyLarge)
+                                    .foregroundStyle(SimmerlyColor.onSurface)
+                                    .multilineTextAlignment(.leading)
+                                Spacer()
+                                Text(suggestion.count == 1 ? String(localized: "1 recipe") : String(localized: "\(suggestion.count) recipes"))
+                                    .font(SimmerlyFont.labelLarge)
+                                    .foregroundStyle(suggestion.count > 0 ? SimmerlyColor.tertiary : SimmerlyColor.onSurfaceVariant)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant))
+                .frame(maxWidth: 480)
+            }
+            Button("Clear all filters") { onEvent(RecipeListIntent.OnClearFilters.shared) }
+                .buttonStyle(.bordered)
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 32)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func atomSystemImage(_ atom: FilterAtom) -> String {
+        switch atom.sealedType() {
+        case .favorites: "heart"
+        case .time: "timer"
+        case .rating: "star"
+        case .made: "fork.knife"
+        case .organizer(let box): box.value.group.systemImage
+        case .matchAll: "arrow.triangle.merge"
+        case .addedBy: "person"
+        }
+    }
+}

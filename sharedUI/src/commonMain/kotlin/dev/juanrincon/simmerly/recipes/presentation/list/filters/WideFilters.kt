@@ -179,7 +179,7 @@ private fun ShortcutMenu(
         Column(Modifier.width(300.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(FilterText.shortcut(shortcut), style = MaterialTheme.typography.titleSmall)
             Text(
-                shortcutWhy(shortcut, autoUpdate),
+                FilterText.shortcutWhy(shortcut, autoUpdate),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
