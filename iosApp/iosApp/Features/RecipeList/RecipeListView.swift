@@ -1,104 +1,74 @@
 import Shared
 import SwiftUI
 
+/// The recipe list (RecipeListCompact.kt): the filter rail pinned under the title, then the
+/// query's recipes, skeletons on the first load, or suggestions when nothing matches.
 struct RecipeListView: View {
+    let state: RecipeListState
     let recipes: [RecipeSummary]
-    let isLoadingMore: Bool
-    let endReached: Bool
+    let status: PageStatus
     var selectedRecipeId: String? = nil
+    let onEvent: (RecipeListIntent) -> Void
+    let onOpenSheet: (FilterSheetRoute) -> Void
+    let onIngredientsOffline: () -> Void
     let onRecipeTapped: (RecipeSummary) -> Void
-    let onFavoriteToggled: (RecipeSummary, Bool) -> Void
+    let onRecipeAppeared: (Int) -> Void
     let onSearchTapped: () -> Void
-    let onLoadMore: () -> Void
     let onRefresh: () async -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 320), spacing: 8, alignment: .top)]
 
-    /// Nothing cached yet and the first page hasn't come back — Android shows six skeletons here.
-    private var isFirstLoad: Bool { recipes.isEmpty && !endReached }
+    /// Skeletons are for the first load only; a refresh over existing recipes keeps them.
+    private var isFirstLoad: Bool { recipes.isEmpty && status.isRefreshing }
+
+    private var noMatches: Bool {
+        !state.filters.isEmpty && state.resultCount == 0 && recipes.isEmpty && !status.isRefreshing
+    }
 
     var body: some View {
+        let sortByMade = state.query.sort.key == .LastMade
         ScrollView {
             LazyVGrid(columns: columns, spacing: 8) {
-                if isFirstLoad {
+                if noMatches {
+                    NoMatchesView(state: state, onEvent: onEvent)
+                        .gridCellColumns(columns.count)
+                } else if isFirstLoad {
                     ForEach(0..<6, id: \.self) { _ in RecipeCardSkeleton() }
                 } else {
-                    ForEach(recipes, id: \.id) { recipe in
+                    ForEach(Array(recipes.enumerated()), id: \.element.id) { index, recipe in
                         RecipeCard(
                             recipe: recipe,
                             selected: recipe.id == selectedRecipeId,
-                            onFavoriteToggled: { onFavoriteToggled(recipe, $0) },
+                            madeLabel: sortByMade ? recipe.madeLabel() : nil,
+                            onFavoriteToggled: { onEvent(RecipeListIntent.OnFavoriteToggled(recipeId: recipe.id, favorite: $0)) },
                             onTap: { onRecipeTapped(recipe) }
                         )
-                        .onAppear {
-                            if recipe.id == recipes.last?.id { onLoadMore() }
-                        }
+                        .onAppear { onRecipeAppeared(index) }
                     }
                 }
             }
             .padding(16)
 
-            if isLoadingMore && !recipes.isEmpty {
+            if status.isAppending && !recipes.isEmpty {
                 RecipeCardSkeleton()
                     .padding(.horizontal, 16)
                     .padding(.bottom, 16)
             }
         }
-        .task { if recipes.isEmpty { onLoadMore() } }
         .refreshable { await onRefresh() }
+        .safeAreaBar(edge: .top) {
+            FilterHeader(
+                state: state,
+                onEvent: onEvent,
+                onOpenSheet: onOpenSheet,
+                onIngredientsOffline: onIngredientsOffline
+            )
+        }
         .navigationTitle("Recipes")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(action: onSearchTapped) {
-                    Image(systemName: "magnifyingglass")
-                }
+                Button("Search", systemImage: "magnifyingglass", action: onSearchTapped)
             }
         }
-    }
-}
-
-// MARK: - Previews
-
-@MainActor private let recipes = [
-    RecipeSummary(
-        id: "1",
-        name: "Recipe 1",
-        image: "",
-        tags: [],
-        categories: [],
-        rating: 4.5,
-        totalTime: "1 hr 20 min",
-        prepTime: "20 min",
-        performTime: "1 hr",
-        description: "Recip1 is delicious",
-        isFavorite: false
-    ),
-    RecipeSummary(
-        id: "2",
-        name: "Recipe 2",
-        image: "",
-        tags: [],
-        categories: [],
-        rating: 5.0,
-        totalTime: "1 hr 20 min",
-        prepTime: "20 min",
-        performTime: "1 hr",
-        description: "Recip1 is delicious",
-        isFavorite: false
-    ),
-]
-
-#Preview {
-    NavigationStack {
-        RecipeListView(
-            recipes: recipes,
-            isLoadingMore: false,
-            endReached: false,
-            onRecipeTapped: { _ in },
-            onFavoriteToggled: { _, _ in },
-            onSearchTapped: {},
-            onLoadMore: {},
-            onRefresh: {}
-        )
     }
 }

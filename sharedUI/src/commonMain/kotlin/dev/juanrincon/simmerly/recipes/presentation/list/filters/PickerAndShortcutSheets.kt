@@ -292,7 +292,7 @@ internal fun ShortcutMenuSheet(
     FilterSheet(onDismiss = onDismiss) {
         SheetTitle(FilterText.shortcut(shortcut))
         Text(
-            shortcutWhy(shortcut, autoUpdate),
+            FilterText.shortcutWhy(shortcut, autoUpdate),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -309,16 +309,6 @@ internal fun ShortcutMenuSheet(
         Spacer(Modifier.size(8.dp))
     }
 }
-
-/** Why a shortcut is in the row, under its name in the menu. */
-internal fun shortcutWhy(shortcut: RecipeShortcut, autoUpdate: Boolean): String {
-    if (shortcut.pinned) return "Pinned, so it stays in your row."
-    val origin = if (shortcut.isStarter) "A starter shortcut." else "Added because you pick it often."
-    return if (autoUpdate) "$origin It goes away if you don’t use it for a month." else origin
-}
-
-/** One of the shortcuts the row starts with, rather than one learned from use. */
-internal val RecipeShortcut.isStarter: Boolean get() = ShortcutKeys.defaults.any { it.key == key }
 
 @Composable
 private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
@@ -408,11 +398,7 @@ private fun ShortcutsList(
         ListItem(
             supportingContent = {
                 Text(
-                    when {
-                        shortcut.pinned -> "Pinned"
-                        shortcut.isStarter -> "Starter shortcut"
-                        else -> "Learned from your picks"
-                    },
+                    FilterText.shortcutKind(shortcut),
                     color = if (shortcut.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
