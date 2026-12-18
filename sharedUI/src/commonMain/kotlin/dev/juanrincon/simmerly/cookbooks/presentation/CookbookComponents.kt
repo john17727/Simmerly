@@ -47,17 +47,10 @@ import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 
 /** "1 recipe", "12 recipes", or nothing while the count hasn't loaded. */
-internal fun recipeCount(count: Int?): String = when (count) {
-    null -> ""
-    1 -> "1 recipe"
-    else -> "$count recipes"
-}
+internal fun recipeCount(count: Int?): String = CookbookText.recipeCount(count)
 
 /** The count, and whose it is when it's another household's. */
-internal fun Cookbook.meta(withHousehold: Boolean = !isMine): String =
-    listOf(recipeCount(total), householdName.takeIf { withHousehold }.orEmpty())
-        .filter { it.isNotEmpty() }
-        .joinToString(" · ")
+internal fun Cookbook.meta(withHousehold: Boolean = !isMine): String = CookbookText.meta(this, withHousehold)
 
 /**
  * A cookbook's cover: its first four recipes' photos in a 2×2 mosaic. A recipe whose photo won't

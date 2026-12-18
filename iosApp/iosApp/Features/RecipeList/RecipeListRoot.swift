@@ -7,19 +7,24 @@ import Shared
 @Observable
 final class RecipeListModel {
     let vm: RecipeListViewModel
-    private let pages: RecipePages
+    /// Nil when only the filters and counts are wanted (Change filters), so no list is loaded.
+    private let pages: RecipePages?
     private(set) var state: RecipeListState
     private(set) var recipes: [RecipeSummary]
     private(set) var status: PageStatus
     var sheet: FilterSheetRoute?
     var snackbar: SnackbarMessage?
+    /// "Open" on a saved cookbook's message.
+    var openCookbookRequest: String?
 
-    init() {
-        vm = SimmerlyViewModels.shared.recipeList()
-        pages = RecipePages(viewModel: vm)
+    /// `cookbookId` scopes the list to one cookbook; `showsRecipes` false loads no recipes.
+    init(cookbookId: String? = nil, showsRecipes: Bool = true) {
+        vm = cookbookId.map { SimmerlyViewModels.shared.cookbookRecipeList(cookbookId: $0) }
+            ?? SimmerlyViewModels.shared.recipeList()
+        pages = showsRecipes ? RecipePages(viewModel: vm) : nil
         state = vm.stateFlow.value
-        recipes = pages.items.value
-        status = pages.status.value
+        recipes = pages?.items.value ?? []
+        status = pages?.status.value ?? PageStatus(isRefreshing: false, isAppending: false, endReached: true)
     }
 
     isolated deinit {
@@ -27,14 +32,12 @@ final class RecipeListModel {
     }
 
     func activate() async {
-        let itemsFlow = pages.items
-        let statusFlow = pages.status
         let onItems: ([RecipeSummary]) -> Void = { [weak self] in self?.recipes = $0 }
         let onStatus: (PageStatus) -> Void = { [weak self] in self?.status = $0 }
         // Like `observe(state:sideEffects:)`: the extra flows in tasks of their own on the main
         // actor, cancelled with this one.
-        let items = Task { await observeFlow(itemsFlow, onEach: onItems) }
-        let pageStatus = Task { await observeFlow(statusFlow, onEach: onStatus) }
+        let items = Task { [pages] in if let pages { await observeFlow(pages.items, onEach: onItems) } }
+        let pageStatus = Task { [pages] in if let pages { await observeFlow(pages.status, onEach: onStatus) } }
         await withTaskCancellationHandler {
             await observe(
                 state: vm.stateFlow,
@@ -55,7 +58,7 @@ final class RecipeListModel {
     }
 
     func loadAround(_ index: Int) {
-        pages.loadAround(index: Int32(index))
+        pages?.loadAround(index: Int32(index))
     }
 
     /// Pull to refresh asks the server again; under "Surprise me" it deals a new order instead.
@@ -65,6 +68,7 @@ final class RecipeListModel {
             return
         }
         // Cached recipes stay on screen; a failed refresh just says so, like Android's snackbar.
+        guard let pages else { return }
         let succeeded = (try? await pages.refresh()) ?? false
         if !succeeded { snackbar = SnackbarMessage(text: String(localized: "Couldn't refresh recipes")) }
     }
@@ -76,8 +80,12 @@ final class RecipeListModel {
     private func handle(_ effect: RecipeListSideEffect) {
         switch effect.sealedType() {
         case .cookbookSaved(let box):
-            // Opening it arrives with the cookbook screens.
-            snackbar = SnackbarMessage(text: String(localized: "“\(box.value.name)” is in Cookbooks."))
+            let saved = box.value
+            snackbar = SnackbarMessage(
+                text: String(localized: "“\(saved.name)” is in Cookbooks."),
+                actionLabel: String(localized: "Open"),
+                action: { [weak self] in self?.openCookbookRequest = saved.cookbookId }
+            )
         case .cookbookSaveFailed:
             snackbar = SnackbarMessage(text: String(localized: "Couldn’t save the cookbook. Check your connection and try again."))
         case .shuffled:
@@ -110,6 +118,12 @@ final class RecipeListModel {
 struct RecipeListRoot: View {
     @State private var model = RecipeListModel()
     var selectedRecipeId: String? = nil
+    /// The shelf's cookbooks; nil leaves the shelf out (the iPad layout, for now).
+    var cookbooks: CookbooksModel? = nil
+    /// Set to open the Filters sheet (New cookbook on All cookbooks); cleared once it's open.
+    var openFilters: Binding<Bool> = .constant(false)
+    var onOpenCookbook: (String) -> Void = { _ in }
+    var onSeeAllCookbooks: () -> Void = {}
     let onRecipeTapped: (RecipeSummary) -> Void
     let onSearchTapped: () -> Void
 
@@ -119,6 +133,9 @@ struct RecipeListRoot: View {
             recipes: model.recipes,
             status: model.status,
             selectedRecipeId: selectedRecipeId,
+            shelf: shelf,
+            onOpenCookbook: onOpenCookbook,
+            onSeeAllCookbooks: onSeeAllCookbooks,
             onEvent: model.send,
             onOpenSheet: { model.sheet = $0 },
             onIngredientsOffline: model.ingredientsOffline,
@@ -137,5 +154,21 @@ struct RecipeListRoot: View {
             )
         }
         .task { await model.activate() }
+        .onChange(of: openFilters.wrappedValue, initial: true) { _, open in
+            guard open else { return }
+            model.sheet = .filters
+            openFilters.wrappedValue = false
+        }
+        .onChange(of: model.openCookbookRequest) { _, id in
+            guard let id else { return }
+            model.openCookbookRequest = nil
+            onOpenCookbook(id)
+        }
+    }
+
+    /// The shelf is for browsing: it steps aside while anything is filtered or sorted.
+    private var shelf: [Cookbook] {
+        guard let state = cookbooks?.state, state.loaded, model.state.query.isDefault else { return [] }
+        return state.shelf
     }
 }

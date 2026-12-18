@@ -300,6 +300,18 @@ typealias RecipeSort = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.do
 typealias RecipeSortKey = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 typealias ShortcutKeys = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
 
+// Cookbooks.
+typealias Cookbook = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+typealias CookbookIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
+typealias CookbookSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookSideEffect
+typealias CookbookState = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
+typealias CookbookText = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.CookbookText
+typealias CookbookViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.CookbookViewModel
+typealias CookbooksIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
+typealias CookbooksSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksSideEffect
+typealias CookbooksState = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksState
+typealias CookbooksViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
+
 // kotlinx-datetime types the meal plan and reminders pass through.
 typealias LocalDate = ExportedKotlinPackages.kotlinx.datetime.LocalDate
 typealias DayOfWeek = ExportedKotlinPackages.kotlinx.datetime.DayOfWeek

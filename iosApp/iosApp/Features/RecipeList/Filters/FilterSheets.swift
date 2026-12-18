@@ -142,6 +142,8 @@ struct FiltersBody: View {
     let onEvent: (RecipeListIntent) -> Void
     let onOpenPicker: (OrganizerGroup) -> Void
     let onOpenShortcuts: () -> Void
+    /// False on Change filters, where the shortcut row has no part.
+    var showsShortcuts = true
     var recordUse = true
 
     private var filters: RecipeFilters { state.filters }
@@ -187,7 +189,7 @@ struct FiltersBody: View {
                     .padding(.vertical, 4)
                 }
             }
-            Section {
+            if showsShortcuts { Section {
                 Button(action: onOpenShortcuts) {
                     HStack {
                         Label {
@@ -206,7 +208,7 @@ struct FiltersBody: View {
                             .foregroundStyle(.tertiary)
                     }
                 }
-            }
+            } }
         }
     }
 
