@@ -141,7 +141,7 @@ fun RecipesContent(
                             backStack.removeAll { it !is RecipeDestinations.List }
                             openFiltersOnList = true
                         },
-                        onNavigateBack = { backStack.removeLastOrNull() },
+                        onNavigateBack = { backStack.remove(key) },
                         deleted = deletedCookbook,
                         onDeletedShown = { deletedCookbook = null },
                         modifier = Modifier.fillMaxSize()
@@ -150,7 +150,10 @@ fun RecipesContent(
                 entry<RecipeDestinations.Cookbook> { key ->
                     CookbookScreen(
                         cookbookId = key.cookbookId,
-                        onNavigateBack = { backStack.removeLastOrNull() },
+                        // Removes this entry only: a deleted cookbook is closed both by onDeleted
+                        // and by the screen noticing it's gone, and a second plain pop would take
+                        // the list with it and leave the back stack empty.
+                        onNavigateBack = { backStack.remove(key) },
                         onRecipeSelected = openRecipe,
                         onChangeFilters = { backStack.add(RecipeDestinations.CookbookFilters(it)) },
                         onReorder = {
@@ -169,7 +172,7 @@ fun RecipesContent(
                 entry<RecipeDestinations.CookbookFilters> { key ->
                     CookbookFiltersScreen(
                         cookbookId = key.cookbookId,
-                        onClose = { backStack.removeLastOrNull() },
+                        onClose = { backStack.remove(key) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
