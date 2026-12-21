@@ -91,11 +91,12 @@ internal fun EditStepsTab(
         itemsIndexed(steps, key = { _, step -> step.key }) { index, step ->
             ReorderableItem(reorderState, key = step.key) { dragging ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (step.title.isNotEmpty()) {
+                    if (step.isSection) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                             TextField(
                                 value = step.title,
                                 onValueChange = { onEvent(RecipeEditIntent.StepTitleChanged(step.key, it)) },
+                                placeholder = { Text("Section name") },
                                 textStyle = MaterialTheme.typography.titleMedium,
                                 singleLine = true,
                                 colors = TextFieldDefaults.colors(

@@ -598,7 +598,7 @@ private fun StepOptionsSheet(
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         SheetRow(Icons.Outlined.Link, "Ingredients used" + if (step.linkedKeys.isNotEmpty()) " (${step.linkedKeys.size})" else "", onClick = onLinks)
-        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.title.isNotEmpty()) "Remove section heading" else "Start a section here") {
+        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) "Remove section heading" else "Start a section here") {
             onEvent(RecipeEditIntent.StepSectionToggled(stepKey))
         }
         SheetRow(Icons.Outlined.ArrowUpward, "Move up", enabled = index > 0) {

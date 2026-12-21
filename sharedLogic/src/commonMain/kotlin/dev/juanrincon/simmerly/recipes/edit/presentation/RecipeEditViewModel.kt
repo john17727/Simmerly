@@ -151,7 +151,7 @@ class RecipeEditViewModel(
                 }
             }
             RecipeEditIntent.AddSection -> edit {
-                copy(ingredients = ingredients + EditIngredient.Section(newEditKey(), NEW_SECTION))
+                copy(ingredients = ingredients + EditIngredient.Section(newEditKey(), ""))
             }
             is RecipeEditIntent.SectionTitleChanged -> edit {
                 copy(ingredients = ingredients.map { if (it is EditIngredient.Section && it.key == event.key) it.copy(title = event.title) else it })
@@ -182,7 +182,7 @@ class RecipeEditViewModel(
             RecipeEditIntent.AddStep -> edit { copy(steps = steps + EditStep(key = newEditKey())) }
             is RecipeEditIntent.StepTextChanged -> editStep(event.key) { copy(text = event.text) }
             is RecipeEditIntent.StepTitleChanged -> editStep(event.key) { copy(title = event.title) }
-            is RecipeEditIntent.StepSectionToggled -> editStep(event.key) { copy(title = if (title.isEmpty()) NEW_SECTION else "") }
+            is RecipeEditIntent.StepSectionToggled -> editStep(event.key) { copy(isSection = !isSection, title = "") }
             is RecipeEditIntent.StepTimerChanged -> editStep(event.key) { copy(timerMinutes = event.minutes.coerceAtLeast(0)) }
             is RecipeEditIntent.StepLinkToggled -> editStep(event.stepKey) {
                 copy(linkedKeys = if (event.ingredientKey in linkedKeys) linkedKeys - event.ingredientKey else linkedKeys + event.ingredientKey)
@@ -431,7 +431,6 @@ class RecipeEditViewModel(
         const val AUTOSAVE_MILLIS = 400L
         const val ONLINE_CHECK_MILLIS = 15_000L
         const val FOOD_SEARCH_DEBOUNCE_MILLIS = 250L
-        const val NEW_SECTION = "New section"
     }
 }
 

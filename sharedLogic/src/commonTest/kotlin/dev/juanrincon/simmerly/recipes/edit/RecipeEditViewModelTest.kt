@@ -67,6 +67,31 @@ class RecipeEditViewModelTest {
     private fun RecipeEditViewModel.state() = stateFlow.value
 
     @Test
+    fun aNewIngredientSectionStartsWithoutAName() = test { viewModel, _ ->
+        viewModel.onEvent(RecipeEditIntent.AddSection)
+
+        val section = awaitStateMatching { it.draft.ingredients.last() is EditIngredient.Section }
+            .draft.ingredients.last() as EditIngredient.Section
+        assertThat(section.title).isEmpty()
+    }
+
+    @Test
+    fun aStepSectionStaysOpenWhileItsHeadingIsEmpty() = test { viewModel, _ ->
+        viewModel.onEvent(RecipeEditIntent.StepSectionToggled("s1"))
+        val started = awaitStateMatching { it.draft.steps[0].isSection }.draft.steps[0]
+        assertThat(started.title).isEmpty()
+
+        viewModel.onEvent(RecipeEditIntent.StepTitleChanged("s1", "Sauce"))
+        awaitStateMatching { it.draft.steps[0].title == "Sauce" }
+        // Clearing the heading keeps the field there to type into.
+        viewModel.onEvent(RecipeEditIntent.StepTitleChanged("s1", ""))
+        assertThat(awaitStateMatching { it.draft.steps[0].title.isEmpty() }.draft.steps[0].isSection).isTrue()
+
+        viewModel.onEvent(RecipeEditIntent.StepSectionToggled("s1"))
+        assertThat(awaitStateMatching { !it.draft.steps[0].isSection }.draft.steps[0].title).isEmpty()
+    }
+
+    @Test
     fun opensCleanAndAnEditMakesItDirty() = test { viewModel, _ ->
         assertThat(viewModel.state().isDirty).isFalse()
         assertThat(viewModel.state().canSave).isFalse()
