@@ -2617,6 +2617,46 @@
             ]
         },
         {
+            "uniqueId": "com.mikepenz:multiplatform-markdown-renderer",
+            "artifactVersion": "0.46.0",
+            "name": "Multiplatform Markdown Renderer",
+            "description": "Kotlin Multiplatform Markdown Renderer. (Android, Desktop, ...) powered by Compose Multiplatform",
+            "website": "https://github.com/mikepenz/multiplatform-markdown-renderer",
+            "developers": [
+                {
+                    "name": "Mike Penz"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git@github.com:mikepenz/multiplatform-markdown-renderer.git",
+                "developerConnection": "scm:git@github.com:mikepenz/multiplatform-markdown-renderer.git",
+                "url": "https://github.com/mikepenz/multiplatform-markdown-renderer"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "com.mikepenz:multiplatform-markdown-renderer-m3",
+            "artifactVersion": "0.46.0",
+            "name": "Multiplatform Markdown Renderer - Material 3",
+            "description": "Kotlin Multiplatform Markdown Renderer. (Android, Desktop, ...) powered by Compose Multiplatform",
+            "website": "https://github.com/mikepenz/multiplatform-markdown-renderer",
+            "developers": [
+                {
+                    "name": "Mike Penz"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git@github.com:mikepenz/multiplatform-markdown-renderer.git",
+                "developerConnection": "scm:git@github.com:mikepenz/multiplatform-markdown-renderer.git",
+                "url": "https://github.com/mikepenz/multiplatform-markdown-renderer"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
             "uniqueId": "com.mohamedrejeb.ksoup:ksoup-entities",
             "artifactVersion": "0.6.0",
             "name": "Ksoup",
@@ -4756,7 +4796,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
-            "artifactVersion": "1.8.21",
+            "artifactVersion": "1.9.0",
             "name": "Kotlin Stdlib Jdk7",
             "description": "Kotlin Standard Library JDK 7 extension",
             "website": "https://kotlinlang.org/",
@@ -4777,7 +4817,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-            "artifactVersion": "1.8.21",
+            "artifactVersion": "1.9.0",
             "name": "Kotlin Stdlib Jdk8",
             "description": "Kotlin Standard Library JDK 8 extension",
             "website": "https://kotlinlang.org/",
@@ -4810,6 +4850,25 @@
             ],
             "scm": {
                 "url": "https://github.com/Kotlin/kotlinx.atomicfu"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlinx:kotlinx-collections-immutable",
+            "artifactVersion": "0.5.2",
+            "name": "kotlinx-collections-immutable",
+            "description": "Kotlin Immutable Collections multiplatform library",
+            "website": "https://github.com/Kotlin/kotlinx.collections.immutable",
+            "developers": [
+                {
+                    "name": "JetBrains Team",
+                    "organisationUrl": "https://www.jetbrains.com"
+                }
+            ],
+            "scm": {
+                "url": "https://github.com/Kotlin/kotlinx.collections.immutable"
             },
             "licenses": [
                 "Apache-2.0"
@@ -5189,7 +5248,7 @@
         },
         {
             "uniqueId": "org.jetbrains:markdown",
-            "artifactVersion": "0.7.16",
+            "artifactVersion": "0.7.17",
             "name": "markdown",
             "description": "Markdown parser in Kotlin",
             "website": "https://github.com/JetBrains/markdown",
@@ -5309,12 +5368,32 @@
             "licenses": [
                 "MIT"
             ]
+        },
+        {
+            "uniqueId": "sh.calvin.reorderable:reorderable",
+            "artifactVersion": "3.1.0",
+            "name": "Reorderable",
+            "description": "A library for reordering items in lazy lists and grids in Compose",
+            "website": "https://github.com/Calvin-LL/Reorderable",
+            "developers": [
+                {
+                    "name": "Calvin Liang"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:git://github.com/Calvin-LL/Reorderable.git",
+                "developerConnection": "scm:git:ssh://github.com/Calvin-LL/Reorderable.git",
+                "url": "https://github.com/Calvin-LL/Reorderable"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
         }
     ],
     "licenses": {
         "Apache-2.0": {
             "name": "The Apache Software License, Version 2.0",
-            "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.txt",
             "internalHash": "Apache-2.0",
             "spdxId": "Apache-2.0",
             "hash": "Apache-2.0"

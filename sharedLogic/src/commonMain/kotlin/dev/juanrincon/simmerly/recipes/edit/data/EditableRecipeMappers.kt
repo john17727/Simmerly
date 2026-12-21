@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.recipes.edit.data
 
 import dev.juanrincon.simmerly.core.utils.format
+import dev.juanrincon.simmerly.recipes.data.mappers.formatSeconds
 import dev.juanrincon.simmerly.recipes.data.remote.dto.FoodDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.NutritionDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
@@ -31,9 +32,11 @@ internal fun RecipeDetailDto.toEditable(): EditableRecipe = EditableRecipe(
     servings = recipeServings.roundToInt(),
     yieldQuantity = yieldText(recipeYieldQuantity),
     yieldText = recipeYield,
-    prepTime = prepTime.orEmpty(),
-    cookTime = performTime.orEmpty(),
-    totalTime = totalTime.orEmpty(),
+    // Some recipes keep only the seconds (set by the server or another app); show those as text,
+    // the same way the recipe page does.
+    prepTime = timeText(prepTime, prepTimeSeconds),
+    cookTime = timeText(performTime, performTimeSeconds),
+    totalTime = timeText(totalTime, totalTimeSeconds),
     categories = recipeCategory.map { EditOrganizer(it.id, it.name) },
     tags = tags.map { EditOrganizer(it.id, it.name) },
     tools = tools.map { EditOrganizer(it.id, it.name) },
@@ -162,3 +165,6 @@ private fun Nutrition.toMap(): Map<Nutrient, String> = buildMap {
     sodiumContent?.let { put(Nutrient.Sodium, it) }
     cholesterolContent?.let { put(Nutrient.Cholesterol, it) }
 }.filterValues { it.isNotBlank() }
+
+private fun timeText(text: String?, seconds: Int?): String =
+    text?.takeIf { it.isNotBlank() } ?: formatSeconds(seconds).orEmpty()

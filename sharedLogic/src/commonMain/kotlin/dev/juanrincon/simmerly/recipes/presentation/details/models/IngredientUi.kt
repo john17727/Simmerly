@@ -16,6 +16,8 @@ data class IngredientUi(
     val baseQuantity: Double? = quantity,
     /** Whether [quantity] was scaled away from [baseQuantity] for a different number of servings. */
     val scaled: Boolean = false,
+    /** The heading of the section this ingredient starts, as Mealie stores it on its first ingredient. */
+    val title: String? = null,
 ) {
     val formattedDisplay: String = if (food != null) {
         if ((quantity ?: 2.0) > 1.0) {
@@ -36,6 +38,27 @@ data class IngredientUi(
         val quantity = quantity ?: return null
         return formatAmount(quantity, unit?.toAmountUnit(), format, scaled)
     }
+}
+
+/** A run of ingredients under one heading. The first section has no [title] when the list doesn't open with one. */
+data class IngredientSection(val title: String?, val ingredients: List<IngredientUi>)
+
+/** Splits the flat list into sections, starting a new one at each ingredient that carries a title. */
+fun List<IngredientUi>.sections(): List<IngredientSection> {
+    val sections = mutableListOf<IngredientSection>()
+    var title: String? = null
+    var current = mutableListOf<IngredientUi>()
+    forEach { ingredient ->
+        val heading = ingredient.title?.trim()?.takeIf { it.isNotEmpty() }
+        if (heading != null) {
+            if (current.isNotEmpty() || title != null) sections += IngredientSection(title, current)
+            title = heading
+            current = mutableListOf()
+        }
+        current += ingredient
+    }
+    if (current.isNotEmpty() || title != null) sections += IngredientSection(title, current)
+    return sections
 }
 
 fun UnitUi.toAmountUnit() = AmountUnit(

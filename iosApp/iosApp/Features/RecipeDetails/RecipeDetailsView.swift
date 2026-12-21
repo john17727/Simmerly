@@ -452,7 +452,8 @@ private struct RecipeDetailsSkeleton: View {
             unit: nil,
             note: nil,
             baseQuantity: nil,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-2",
@@ -462,7 +463,8 @@ private struct RecipeDetailsSkeleton: View {
             unit: nil,
             note: nil,
             baseQuantity: nil,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-3",
@@ -472,7 +474,8 @@ private struct RecipeDetailsSkeleton: View {
             unit: nil,
             note: nil,
             baseQuantity: nil,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-4",
@@ -482,7 +485,8 @@ private struct RecipeDetailsSkeleton: View {
             unit: nil,
             note: nil,
             baseQuantity: nil,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
     ],
     instructions: [
@@ -548,7 +552,8 @@ private struct RecipeDetailsSkeleton: View {
     baseServings: 2.0,
     addToList: nil,
     showDeleteConfirm: false,
-    isDeleting: false
+    isDeleting: false,
+    editLocked: false
 )
 
 #Preview {
@@ -585,7 +590,8 @@ private struct RecipeDetailsSkeleton: View {
                 baseServings: 0.0,
                 addToList: nil,
                 showDeleteConfirm: false,
-                isDeleting: false
+                isDeleting: false,
+                editLocked: false
             ),
             onAddServing: {},
             onRemoveServing: {},

@@ -19,6 +19,11 @@ data class RecipeDetailsState(
     val addToList: AddToListState? = null,
     val showDeleteConfirm: Boolean = false,
     val isDeleting: Boolean = false,
+    /**
+     * Locked by someone else in recipe settings, so Edit is dimmed and explains why. A household
+     * lock can't be known ahead: the server refuses that save and the editor says so.
+     */
+    val editLocked: Boolean = false,
 )
 
 enum class RecipeMode {

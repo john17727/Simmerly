@@ -106,6 +106,7 @@ class RecipeDetailsViewModel(
                             is LoadingResult.Loaded -> {
                                 val recipe = result.data.toRecipeDetailUi()
                                 sourceIngredients = result.data.ingredients
+                                val editLocked = result.data.settings.locked && result.data.userId != userId()
                                 reduce {
                                     state.copy(
                                         loading = false,
@@ -113,6 +114,7 @@ class RecipeDetailsViewModel(
                                         error = null,
                                         recipe = recipe,
                                         baseServings = recipe.servings,
+                                        editLocked = editLocked,
                                         mobileTabs = buildList {
                                             add(RecipeTab.Overview)
                                             add(RecipeTab.Ingredients)
@@ -128,6 +130,10 @@ class RecipeDetailsViewModel(
                 )
             }
     }
+
+    /** The signed-in user, remembered after the first ask; null when it can't be known. */
+    private suspend fun userId(): String? =
+        currentUserId ?: userRepository.currentUserId().getOrNull()?.also { currentUserId = it }
 
     /**
      * The one function exposed besides [onEvent], and only for SwiftUI: `.refreshable` keeps its

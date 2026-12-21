@@ -21,6 +21,9 @@ sealed interface RecipeDestinations : NavKey {
     data class TimelineEdit(val recipeId: String, val eventId: String) : RecipeDestinations
 
     @Serializable
+    data class Edit(val recipeId: String) : RecipeDestinations
+
+    @Serializable
     data object Search : RecipeDestinations
 
     @Serializable

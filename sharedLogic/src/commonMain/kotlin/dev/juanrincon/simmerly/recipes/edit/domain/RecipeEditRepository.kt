@@ -31,6 +31,9 @@ interface RecipeEditRepository {
      */
     suspend fun save(session: EditSession, draft: EditableRecipe, force: Boolean): Either<RecipeEditError, String>
 
+    /** Reads the recipe from the server into the cache, so the recipe page shows the latest. */
+    suspend fun refreshRecipe(recipeId: String)
+
     /** Whether the server can be reached now. */
     suspend fun isOnline(): Boolean
 

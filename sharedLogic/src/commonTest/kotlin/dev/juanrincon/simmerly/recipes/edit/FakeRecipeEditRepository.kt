@@ -64,6 +64,12 @@ class FakeRecipeEditRepository : RecipeEditRepository {
         return saveResult
     }
 
+    val refreshed = mutableListOf<String>()
+
+    override suspend fun refreshRecipe(recipeId: String) {
+        refreshed += recipeId
+    }
+
     override suspend fun isOnline(): Boolean = online
 
     override suspend fun parseIngredients(lines: List<String>) = parseResult

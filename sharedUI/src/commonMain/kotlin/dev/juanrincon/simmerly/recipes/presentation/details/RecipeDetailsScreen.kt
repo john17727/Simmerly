@@ -48,6 +48,7 @@ fun RecipeDetailsScreen(
     onStartCooking: (recipeId: String) -> Unit = {},
     onNavigateToShoppingList: (listId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
+    onEditRecipe: (recipeId: String) -> Unit = {},
     onOpenMealPlan: (date: kotlinx.datetime.LocalDate) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
     viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) }
@@ -108,6 +109,15 @@ fun RecipeDetailsScreen(
         commentsOpen = commentsOpen,
         onStartCooking = onStartCooking,
         onOpenTimeline = onOpenTimeline,
+        onEdit = { id ->
+            if (state.editLocked) {
+                scope.launch {
+                    snackbarHostState.showSnackbar("This recipe is locked. Only the person who added it can edit it.")
+                }
+            } else {
+                onEditRecipe(id)
+            }
+        },
         sharedTransitionScope = sharedTransitionScope,
         snackbarHostState = snackbarHostState,
         modifier = modifier
@@ -123,6 +133,7 @@ private fun Content(
     commentsOpen: Boolean,
     onStartCooking: (recipeId: String) -> Unit,
     onOpenTimeline: (recipeId: String) -> Unit,
+    onEdit: (recipeId: String) -> Unit,
     onAddToMealPlan: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
@@ -186,6 +197,7 @@ private fun Content(
                                     narrow = narrow,
                                     onStartCooking = onStartCooking,
                                     onOpenTimeline = onOpenTimeline,
+                                    onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
                                     modifier = modifier,
                                     snackbarHostState = snackbarHostState,
@@ -198,6 +210,7 @@ private fun Content(
                                     onToggleComments = onToggleComments,
                                     onStartCooking = onStartCooking,
                                     onOpenTimeline = onOpenTimeline,
+                                    onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
                                     commentsOpen = commentsOpen,
                                 narrow = narrow,

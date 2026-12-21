@@ -50,7 +50,8 @@ fun Ingredient.toIngredientUi(): IngredientUi = IngredientUi(
     display = display,
     food = food?.toFoodUi(),
     unit = unit?.toUnitUi(),
-    note = if (display == note) null else note?.nullIfEmpty()
+    note = if (display == note) null else note?.nullIfEmpty(),
+    title = title?.nullIfEmpty(),
 )
 
 fun Food.toFoodUi(): FoodUi = FoodUi(

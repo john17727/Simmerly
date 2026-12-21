@@ -82,6 +82,7 @@ internal fun ExpandedView(
     narrow: Boolean = false,
     onStartCooking: (recipeId: String) -> Unit,
     onOpenTimeline: (recipeId: String) -> Unit = {},
+    onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -142,6 +143,7 @@ internal fun ExpandedView(
                     narrow = narrow,
                     onShowComments = { onToggleComments(recipe.id) },
                     onOpenTimeline = { onOpenTimeline(recipe.id) },
+                    onEdit = { onEdit(recipe.id) },
                     onAddToMealPlan = { onAddToMealPlan(recipe.id) },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -255,6 +257,7 @@ private fun ExpandedHeader(
     onEvent: (RecipeDetailsIntent) -> Unit,
     onShowComments: () -> Unit,
     onOpenTimeline: () -> Unit,
+    onEdit: () -> Unit,
     onAddToMealPlan: () -> Unit,
     commentsOpen: Boolean,
     narrow: Boolean,
@@ -264,7 +267,9 @@ private fun ExpandedHeader(
     val actions = recipeActions(
         state, onEvent, { onShowComments() }, uriHandler::openUri, commentsOpen,
         onAddToMealPlan = { onAddToMealPlan() },
-    ) { onOpenTimeline() }
+        onOpenTimeline = { onOpenTimeline() },
+        onEdit = { onEdit() },
+    )
     Column(modifier = modifier) {
         Row(
             modifier = Modifier

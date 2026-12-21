@@ -251,7 +251,8 @@ private struct ServingStepperButton: View {
             ),
             note: nil,
             baseQuantity: 200.0,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-2",
@@ -261,7 +262,8 @@ private struct ServingStepperButton: View {
             unit: nil,
             note: "pancetta works too",
             baseQuantity: 100.0,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-3",
@@ -271,7 +273,8 @@ private struct ServingStepperButton: View {
             unit: nil,
             note: nil,
             baseQuantity: 2.0,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
         IngredientUi(
             referenceId: "ingredient-4",
@@ -281,7 +284,8 @@ private struct ServingStepperButton: View {
             unit: nil,
             note: nil,
             baseQuantity: 50.0,
-            scaled: false
+            scaled: false,
+            title: nil
         ),
     ],
     instructions: [

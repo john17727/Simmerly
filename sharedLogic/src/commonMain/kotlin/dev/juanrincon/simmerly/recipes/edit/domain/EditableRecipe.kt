@@ -113,6 +113,11 @@ data class EditStep(
     val text: String = "",
     val linkedKeys: List<String> = emptyList(),
     val timerMinutes: Int = 0,
+    /**
+     * Whether this step starts a section. Kept apart from [title] so the heading field stays open
+     * while it's empty: a new one starts blank, and clearing it shouldn't take the field away.
+     */
+    val isSection: Boolean = title.isNotEmpty(),
 )
 
 /** A recipe note. [referenceId] is Mealie's, kept when the note already existed. */

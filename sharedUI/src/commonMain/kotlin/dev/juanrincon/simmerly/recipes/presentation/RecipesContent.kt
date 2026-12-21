@@ -42,6 +42,7 @@ import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListScreen
 import dev.juanrincon.simmerly.recipes.presentation.navigation.RecipeDestinations
 import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchScreen
 import dev.juanrincon.simmerly.timeline.presentation.TimelineEditScreen
+import dev.juanrincon.simmerly.recipes.presentation.edit.RecipeEditScreen
 import dev.juanrincon.simmerly.timeline.presentation.TimelineScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -239,6 +240,7 @@ fun RecipesContent(
                         },
                         onStartCooking = { backStack.add(RecipeDestinations.CookMode(it)) },
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
+                        onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
                         onNavigateToShoppingList = { onNavigate(AppNavRequest.OpenShoppingList(it)) },
                         onOpenMealPlan = { onNavigate(AppNavRequest.OpenMealPlan(it)) },
                         modifier = Modifier.fillMaxSize()
@@ -250,6 +252,14 @@ fun RecipesContent(
                         recipeId = key.recipeId,
                         onNavigateBack = { backStack.removeLastOrNull() },
                         onEditEvent = { backStack.add(RecipeDestinations.TimelineEdit(key.recipeId, it)) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                // Full screen at every width for now; the foldable and desktop layouts come later.
+                entry<RecipeDestinations.Edit> { key ->
+                    RecipeEditScreen(
+                        recipeId = key.recipeId,
+                        onClose = { backStack.remove(key) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

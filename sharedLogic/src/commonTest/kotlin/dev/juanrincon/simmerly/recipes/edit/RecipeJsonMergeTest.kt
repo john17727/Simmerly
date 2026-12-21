@@ -51,6 +51,22 @@ class RecipeJsonMergeTest {
     }
 
     @Test
+    fun timesKeptOnlyAsSecondsStillShowInTheEditor() {
+        val secondsOnly = JsonObject(server + mapOf(
+            "prepTime" to JsonNull, "performTime" to JsonPrimitive(""), "totalTime" to JsonNull,
+            "prepTimeSeconds" to JsonPrimitive(900), "performTimeSeconds" to JsonPrimitive(1500),
+            "totalTimeSeconds" to JsonPrimitive(4200),
+        ))
+        val editable = json.decodeFromJsonElement(RecipeDetailDto.serializer(), secondsOnly).toEditable()
+
+        assertThat(editable.prepTime).isEqualTo("15 min")
+        assertThat(editable.cookTime).isEqualTo("25 min")
+        assertThat(editable.totalTime).isEqualTo("1 hr 10 min")
+        // Shown but untouched, they aren't written back.
+        assertThat(mergeRecipeJson(secondsOnly, editable, editable)).isEqualTo(secondsOnly)
+    }
+
+    @Test
     fun nothingChangedSendsTheServerCopyBack() {
         assertThat(mergeRecipeJson(server, original, original)).isEqualTo(server)
     }

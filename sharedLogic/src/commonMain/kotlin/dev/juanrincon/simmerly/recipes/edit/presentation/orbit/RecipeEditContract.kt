@@ -133,6 +133,8 @@ sealed interface RecipeEditIntent {
     data object DismissConflict : RecipeEditIntent
     /** Confirmed discard (or the conflict dialog's "discard mine"): the draft is thrown away. */
     data object Discard : RecipeEditIntent
+    /** The conflict dialog's "discard mine": throw the draft away and fetch the other changes. */
+    data object DiscardForLatest : RecipeEditIntent
     /** The snackbar's Undo. */
     data object Undo : RecipeEditIntent
 }

@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
+import org.orbitmvi.orbit.blockingIntent
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -97,7 +98,7 @@ class RecipeEditViewModel(
 
             is RecipeEditIntent.PhotoPicked -> intent {
                 val file = repository.storePhoto(recipeId, event.bytes, event.extension)
-                edit { copy(photo = file) }
+                applyEdit { copy(photo = file) }
                 postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.PhotoReady))
             }
             is RecipeEditIntent.PhotoUrlChosen -> {
@@ -129,7 +130,7 @@ class RecipeEditViewModel(
                 // Linked to a food, the line is no longer plain text.
                 val item = if (editor.item.food != null) editor.item.copy(raw = "") else editor.item
                 reduce { state.copy(ingredientEditor = null) }
-                edit {
+                applyEdit {
                     val list = ingredients.toMutableList()
                     if (editor.index == null) list += item else list[editor.index] = item
                     copy(ingredients = list)
@@ -150,7 +151,7 @@ class RecipeEditViewModel(
                 }
             }
             RecipeEditIntent.AddSection -> edit {
-                copy(ingredients = ingredients + EditIngredient.Section(newEditKey(), NEW_SECTION))
+                copy(ingredients = ingredients + EditIngredient.Section(newEditKey(), ""))
             }
             is RecipeEditIntent.SectionTitleChanged -> edit {
                 copy(ingredients = ingredients.map { if (it is EditIngredient.Section && it.key == event.key) it.copy(title = event.title) else it })
@@ -181,7 +182,7 @@ class RecipeEditViewModel(
             RecipeEditIntent.AddStep -> edit { copy(steps = steps + EditStep(key = newEditKey())) }
             is RecipeEditIntent.StepTextChanged -> editStep(event.key) { copy(text = event.text) }
             is RecipeEditIntent.StepTitleChanged -> editStep(event.key) { copy(title = event.title) }
-            is RecipeEditIntent.StepSectionToggled -> editStep(event.key) { copy(title = if (title.isEmpty()) NEW_SECTION else "") }
+            is RecipeEditIntent.StepSectionToggled -> editStep(event.key) { copy(isSection = !isSection, title = "") }
             is RecipeEditIntent.StepTimerChanged -> editStep(event.key) { copy(timerMinutes = event.minutes.coerceAtLeast(0)) }
             is RecipeEditIntent.StepLinkToggled -> editStep(event.stepKey) {
                 copy(linkedKeys = if (event.ingredientKey in linkedKeys) linkedKeys - event.ingredientKey else linkedKeys + event.ingredientKey)
@@ -208,6 +209,14 @@ class RecipeEditViewModel(
                 closed = true
                 autosaveJob?.cancel()
                 repository.discard(recipeId)
+                postSideEffect(RecipeEditSideEffect.Close)
+            }
+            RecipeEditIntent.DiscardForLatest -> intent {
+                closed = true
+                autosaveJob?.cancel()
+                reduce { state.copy(conflict = null) }
+                repository.discard(recipeId)
+                repository.refreshRecipe(recipeId)
                 postSideEffect(RecipeEditSideEffect.Close)
             }
             RecipeEditIntent.Undo -> {
@@ -276,21 +285,29 @@ class RecipeEditViewModel(
         }
     }
 
-    private fun edit(change: EditableRecipe.() -> EditableRecipe) = intent {
+    /**
+     * Blocking, so the new text is in the state before the field's next keystroke. Through a plain
+     * intent the field briefly got the previous text back and the caret jumped mid-word.
+     */
+    private fun edit(change: EditableRecipe.() -> EditableRecipe) = blockingIntent { applyEdit(change) }
+
+    /** The edit itself, for intents that change the draft partway through. */
+    private suspend fun applyEdit(change: EditableRecipe.() -> EditableRecipe) = subIntent {
         val next = state.draft.change()
-        if (next == state.draft) return@intent
+        if (next == state.draft) return@subIntent
         reduce { state.copy(draft = next) }
         autosave.value = next
     }
 
     private fun editWithUndo(message: EditMessage, change: EditableRecipe.() -> EditableRecipe) = intent {
         undoSnapshot = state.draft
-        edit(change)
+        applyEdit(change)
         postSideEffect(RecipeEditSideEffect.ShowMessage(message))
     }
 
-    private fun editIngredient(change: EditIngredient.Item.() -> EditIngredient.Item) = intent {
-        val editor = state.ingredientEditor ?: return@intent
+    // Blocking for the same reason as edit: the ingredient sheet's amount and note are typed.
+    private fun editIngredient(change: EditIngredient.Item.() -> EditIngredient.Item) = blockingIntent {
+        val editor = state.ingredientEditor ?: return@blockingIntent
         reduce { state.copy(ingredientEditor = editor.copy(item = editor.item.change())) }
     }
 
@@ -303,7 +320,8 @@ class RecipeEditViewModel(
     }
 
     private fun searchFoods(query: String) {
-        intent { reduce { state.copy(foodQuery = query, isSearchingFoods = true) } }
+        // The food search field is typed into too.
+        blockingIntent { reduce { state.copy(foodQuery = query, isSearchingFoods = true) } }
         foodSearchJob?.cancel()
         foodSearchJob = viewModelScope.launch {
             delay(FOOD_SEARCH_DEBOUNCE_MILLIS.milliseconds)
@@ -413,7 +431,6 @@ class RecipeEditViewModel(
         const val AUTOSAVE_MILLIS = 400L
         const val ONLINE_CHECK_MILLIS = 15_000L
         const val FOOD_SEARCH_DEBOUNCE_MILLIS = 250L
-        const val NEW_SECTION = "New section"
     }
 }
 
