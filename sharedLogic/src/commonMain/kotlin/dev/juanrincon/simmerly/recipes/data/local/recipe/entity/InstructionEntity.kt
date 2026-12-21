@@ -11,4 +11,5 @@ internal data class InstructionEntity(
     val title: String,
     val summary: String,
     val text: String,
+    @ColumnInfo(name = "duration_seconds") val durationSeconds: Int? = null,
 )

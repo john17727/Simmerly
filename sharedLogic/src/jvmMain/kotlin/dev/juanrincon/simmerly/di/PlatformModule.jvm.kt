@@ -12,6 +12,7 @@ import dev.juanrincon.simmerly.reminders.domain.NotificationAccess
 import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
 import dev.juanrincon.simmerly.offline.data.DesktopOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
 import org.koin.core.module.Module
 import java.io.File
@@ -26,5 +27,6 @@ actual val platformModule: Module = module {
     single {
         OfflinePhotoStore(File(System.getProperty("user.home"), ".simmerly/offline/photos").absolutePath)
     }
+    single { DraftPhotoStore(File(System.getProperty("user.home"), ".simmerly/drafts/photos").absolutePath) }
     single<OfflineSyncScheduler> { DesktopOfflineSyncScheduler(get()) }
 }

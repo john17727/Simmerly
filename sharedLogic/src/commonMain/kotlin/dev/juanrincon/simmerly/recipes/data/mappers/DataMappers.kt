@@ -206,6 +206,7 @@ internal fun InstructionDto.toEntity(recipeId: String) = InstructionEntity(
     title = title,
     summary = summary,
     text = text,
+    durationSeconds = durationSeconds,
 )
 
 internal fun NoteDto.toEntity(recipeId: String) = NoteEntity(

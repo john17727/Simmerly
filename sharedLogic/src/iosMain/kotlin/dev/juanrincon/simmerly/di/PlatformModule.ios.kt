@@ -11,6 +11,7 @@ import dev.juanrincon.simmerly.reminders.IosReminderAlarms
 import dev.juanrincon.simmerly.reminders.domain.NotificationAccess
 import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore
 import dev.juanrincon.simmerly.offline.data.iosOfflinePhotoDirectory
 import dev.juanrincon.simmerly.offline.data.IosOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
@@ -23,6 +24,7 @@ actual val platformModule: Module = module {
     single<ReminderAlarms> { IosReminderAlarms() }
     single<NotificationAccess> { IosNotificationAccess() }
     single { OfflinePhotoStore(iosOfflinePhotoDirectory()) }
+    single { DraftPhotoStore(iosOfflinePhotoDirectory().removeSuffix("/offline/photos") + "/drafts/photos") }
     single { IosOfflineSyncScheduler(get()) }
     single<OfflineSyncScheduler> { get<IosOfflineSyncScheduler>() }
 }

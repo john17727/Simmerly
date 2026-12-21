@@ -8,5 +8,7 @@ internal data class InstructionDto(
     val title: String,
     val summary: String,
     val text: String,
-    val ingredientReferences: List<ReferenceDto>
+    val ingredientReferences: List<ReferenceDto>,
+    /** The step's cook-mode timer, when one was set. */
+    val durationSeconds: Int? = null,
 )

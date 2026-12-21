@@ -175,7 +175,8 @@ internal fun InstructionWithRelations.toDomain(host: String?): Instruction {
         summary = instruction.summary,
         text = text,
         images = images,
-        associatedIngredients = ingredients.map { it.toDomain() }
+        associatedIngredients = ingredients.map { it.toDomain() },
+        durationSeconds = instruction.durationSeconds,
     )
 }
 
@@ -345,7 +346,8 @@ internal fun Instruction.toEntity(recipeId: String): InstructionEntity = Instruc
     recipeId = recipeId,
     title = title,
     summary = summary,
-    text = text
+    text = text,
+    durationSeconds = durationSeconds,
 )
 
 internal fun Note.toEntity(recipeId: String): NoteEntity = NoteEntity(

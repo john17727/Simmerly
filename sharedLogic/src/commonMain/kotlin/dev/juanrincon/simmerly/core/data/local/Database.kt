@@ -75,6 +75,8 @@ import dev.juanrincon.simmerly.shoppinglists.data.local.ShoppingListItemEntity
 import dev.juanrincon.simmerly.shoppinglists.data.local.ShoppingListRecipeEntity
 import dev.juanrincon.simmerly.timeline.data.local.TimelineEventDao
 import dev.juanrincon.simmerly.timeline.data.local.TimelineEventEntity
+import dev.juanrincon.simmerly.recipes.edit.data.local.RecipeDraftDao
+import dev.juanrincon.simmerly.recipes.edit.data.local.RecipeDraftEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 
@@ -117,8 +119,9 @@ import kotlinx.coroutines.IO
         RecipeQueryResultEntity::class,
         RecipeQueryMetaEntity::class,
         CookbookEntity::class,
+        RecipeDraftEntity::class,
     ],
-    version = 21,
+    version = 22,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -137,12 +140,15 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
         AutoMigration(from = 20, to = 21),
+        AutoMigration(from = 21, to = 22),
     ],
 )
 @ColumnTypeConverters(Converters::class)
 @ConstructedBy(SimmerlyDatabaseConstructor::class)
 internal abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao
+
+    abstract fun recipeDraftDao(): RecipeDraftDao
 
     abstract fun ingredientDao(): IngredientDao
 
