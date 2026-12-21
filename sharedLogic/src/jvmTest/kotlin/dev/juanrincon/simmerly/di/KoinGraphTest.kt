@@ -62,6 +62,7 @@ class KoinGraphTest {
         single<ReminderAlarms> { NoOpReminderAlarms }
         single<NotificationAccess> { FixedNotificationAccess() }
         single { OfflinePhotoStore(tempDir.resolve("offline").absolutePath) }
+        single { dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore(tempDir.resolve("drafts").absolutePath) }
         single<OfflineSyncScheduler> { NoOpOfflineSyncScheduler }
     }
 

@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.di
 
+import dev.juanrincon.simmerly.recipes.edit.presentation.RecipeEditViewModel
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookTimerAlerts
@@ -19,6 +20,7 @@ val recipePresentationModule = module {
     viewModel { [recipeId: String] -> RecipeDetailsViewModel(recipeId, get(), get(), get()) }
     viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get()) }
     viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
+    viewModel { [recipeId: String] -> RecipeEditViewModel(recipeId, get()) }
     viewModelOf(::RecipeSearchViewModel)
 
     single<CookTimerAlerts> { defaultCookTimerAlerts() }

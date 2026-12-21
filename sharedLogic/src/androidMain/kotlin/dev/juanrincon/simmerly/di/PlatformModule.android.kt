@@ -7,6 +7,7 @@ import dev.juanrincon.simmerly.core.data.datastore.createAndroidDataStore
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.data.local.getDatabaseBuilder
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import java.io.File
@@ -17,4 +18,5 @@ actual val platformModule: Module = module {
     single<RoomDatabase.Builder<SimmerlyDatabase>> { getDatabaseBuilder(get()) }
     // The offline sync scheduler is bound in androidApp, next to its WorkManager worker.
     single { OfflinePhotoStore(File(androidContext().filesDir, "offline/photos").absolutePath) }
+    single { DraftPhotoStore(File(androidContext().filesDir, "drafts/photos").absolutePath) }
 }
