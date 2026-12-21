@@ -41,6 +41,7 @@ import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
+import dev.juanrincon.simmerly.recipes.presentation.details.models.sections
 import dev.juanrincon.simmerly.recipes.presentation.details.models.InstructionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
@@ -93,17 +94,28 @@ internal fun IngredientAndToolView(
                 increaseDescription = "More servings",
             )
         }
+        val sections = remember(recipe.ingredients) { recipe.ingredients.sections() }
         Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            // Filled row by row, so with several columns the ingredients read left to right.
-            recipe.ingredients.chunked(columns).forEachIndexed { rowIndex, row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_GAP)
-                ) {
-                    row.forEach { ingredient ->
-                        IngredientEntry(ingredient, modifier = Modifier.weight(1f), rowIndex != 0)
+            sections.forEachIndexed { sectionIndex, section ->
+                section.title?.let { title ->
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.padding(top = if (sectionIndex == 0) 0.dp else 20.dp, bottom = 4.dp)
+                    )
+                }
+                // Filled row by row, so with several columns the ingredients read left to right.
+                section.ingredients.chunked(columns).forEachIndexed { rowIndex, row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_GAP)
+                    ) {
+                        row.forEach { ingredient ->
+                            IngredientEntry(ingredient, modifier = Modifier.weight(1f), rowIndex != 0)
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -185,14 +197,26 @@ internal fun InstructionView(
     Column(modifier = modifier.padding(contentPadding)) {
         Text("Instructions", style = MaterialTheme.typography.headlineSmall)
         instructions.forEachIndexed { index, instruction ->
+            // A step's title is the heading of the section it starts, the same way Mealie stores
+            // ingredient sections on their first ingredient.
+            val section = instruction.title?.trim()?.takeIf { it.isNotEmpty() }
+            if (section != null) {
+                if (index != 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    section,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(top = if (index == 0) 16.dp else 24.dp)
+                )
+            }
             InstructionEntry(
                 stepNumber = index + 1,
                 instruction = instruction,
                 ingredients = instruction.ingredientIds.mapNotNull { ingredientsById[it] },
                 // Only the first step clears the heading; the rest butt up against the divider
-                // that closes the step above them.
-                modifier = Modifier.fillMaxWidth().ifTrue(index == 0) { padding(top = 12.dp) },
-                hasDivider = index != 0,
+                // that closes the step above them. A section heading already draws that divider.
+                modifier = Modifier.fillMaxWidth().ifTrue(index == 0 && section == null) { padding(top = 12.dp) },
+                hasDivider = index != 0 && section == null,
                 imagesOnSide = imagesOnSide
             )
         }
@@ -352,7 +376,7 @@ internal fun NutritionView(
             modifier = Modifier.padding(bottom = 12.dp)
         )
         // Headline stats as tiles, the remainder as a two-column list.
-        val tiles = NUTRITION_TILE_LABELS.mapNotNull { (label, short) ->
+        val tiles = NUTRITION_TILE_LABELS.mapNotNull { [label, short] ->
             entries.firstOrNull { it.label == label }?.let { short to it.value.abbreviateUnit() }
         }
         tiles.chunked(tileColumns).forEachIndexed { rowIndex, tileRow ->
@@ -360,7 +384,7 @@ internal fun NutritionView(
                 modifier = Modifier.fillMaxWidth().padding(top = if (rowIndex == 0) 0.dp else 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                tileRow.forEach { (short, value) ->
+                tileRow.forEach { [short, value] ->
                     Column(
                         modifier = Modifier
                             .weight(1f)
