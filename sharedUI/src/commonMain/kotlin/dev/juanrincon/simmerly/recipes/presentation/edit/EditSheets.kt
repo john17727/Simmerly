@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -67,9 +68,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
+import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
 import dev.juanrincon.simmerly.recipes.edit.domain.displayText
@@ -90,6 +95,8 @@ import kotlinx.coroutines.launch
 /** The sheets the screen opens itself. The ingredient editor and the parse review are opened by the view model. */
 internal sealed interface EditSheet {
     data object Photo : EditSheet
+    /** The web address form on its own, from the wide layouts' photo menu. */
+    data object PhotoWeb : EditSheet
     data class Organizer(val kind: OrganizerKind) : EditSheet
     data object Paste : EditSheet
     data class StepOptions(val stepKey: String) : EditSheet
@@ -108,6 +115,7 @@ internal fun EditSheets(
     val close = { onSheetChange(null) }
     when (sheet) {
         EditSheet.Photo -> PhotoSheet(state, onEvent, close)
+        EditSheet.PhotoWeb -> PhotoSheet(state, onEvent, close, webOnly = true)
         is EditSheet.Organizer -> OrganizerSheet(state, sheet.kind, onEvent, close)
         EditSheet.Paste -> PasteSheet(state, onEvent, close)
         is EditSheet.StepOptions -> StepOptionsSheet(state, sheet.stepKey, onEvent, close, onLinks = { onSheetChange(EditSheet.StepLinks(sheet.stepKey)) })
@@ -118,17 +126,30 @@ internal fun EditSheets(
     state.parseReview?.let { ParseReviewSheet(it, onEvent) }
 }
 
+/** A bottom sheet on a phone; on the foldable and desktop, a centered dialog with the same content. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditBottomSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        ),
-    ) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), content = content)
+private fun EditBottomSheet(onDismiss: () -> Unit, width: Dp = 480.dp, content: @Composable ColumnScope.() -> Unit) {
+    if (LocalEditLayout.current.wide) {
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.padding(24.dp).widthIn(max = width).fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(top = 24.dp, bottom = 12.dp), content = content)
+            }
+        }
+    } else {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
+        ) {
+            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp), content = content)
+        }
     }
 }
 
@@ -152,24 +173,34 @@ private fun SheetActions(content: @Composable RowScope.() -> Unit) {
 
 // Photo
 
+/** Ways to get a new photo in: the file or photo picker, and the camera where there is one. */
+internal class PhotoPickers(val choose: () -> Unit, val camera: (() -> Unit)?)
+
 @Composable
-private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, onClose: () -> Unit) {
+internal fun rememberPhotoPickers(onEvent: (RecipeEditIntent) -> Unit, onPicked: () -> Unit = {}): PhotoPickers {
     val scope = rememberCoroutineScope()
-    var urlForm by remember { mutableStateOf(false) }
-    var url by remember { mutableStateOf("") }
     val onFile: (PlatformFile) -> Unit = { file ->
         scope.launch {
             onEvent(RecipeEditIntent.PhotoPicked(file.readBytes(), file.extension.lowercase().ifEmpty { "jpg" }))
-            onClose()
+            onPicked()
         }
     }
     val picker = rememberFilePickerLauncher(type = FileKitType.Image) { file: PlatformFile? -> file?.let(onFile) }
     val camera = rememberCameraCapture(onFile)
+    return PhotoPickers(choose = { picker.launch() }, camera = camera)
+}
+
+@Composable
+private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, onClose: () -> Unit, webOnly: Boolean = false) {
+    var urlForm by remember { mutableStateOf(webOnly) }
+    var url by remember { mutableStateOf("") }
+    val pickers = rememberPhotoPickers(onEvent, onPicked = onClose)
+    val camera = pickers.camera
     EditBottomSheet(onClose) {
-        SheetTitle("Recipe photo", "The new photo uploads when you save.")
+        if (webOnly) SheetTitle("Picture from the web") else SheetTitle("Recipe photo", "The new photo uploads when you save.")
         if (!urlForm) {
             camera?.let { SheetRow(Icons.Outlined.PhotoCamera, "Take a photo", onClick = it) }
-            SheetRow(Icons.Outlined.PhotoLibrary, if (camera != null) "Choose from your photos" else "Choose a file…") { picker.launch() }
+            SheetRow(Icons.Outlined.PhotoLibrary, if (camera != null) "Choose from your photos" else "Choose a file…", onClick = pickers.choose)
             SheetRow(Icons.Outlined.Link, "Use a picture from the web") { urlForm = true }
             if (state.hasPhoto) {
                 SheetRow(Icons.Outlined.Delete, "Remove photo", destructive = true) {
@@ -188,7 +219,7 @@ private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             )
             SheetActions {
-                TextButton(onClick = { urlForm = false }) { Text("Back") }
+                TextButton(onClick = { if (webOnly) onClose() else urlForm = false }) { Text("Back") }
                 Button(
                     onClick = {
                         onEvent(RecipeEditIntent.PhotoUrlChosen(url))
@@ -202,7 +233,7 @@ private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
 }
 
 @Composable
-private fun SheetRow(
+internal fun SheetRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     destructive: Boolean = false,
@@ -493,7 +524,7 @@ private fun PasteSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
 private fun ParseReviewSheet(review: ParseReview, onEvent: (RecipeEditIntent) -> Unit) {
     val match = review.mode == ParseMode.Match
     val count = review.rows.size
-    EditBottomSheet(onDismiss = { onEvent(RecipeEditIntent.DismissParsed) }) {
+    EditBottomSheet(onDismiss = { onEvent(RecipeEditIntent.DismissParsed) }, width = 560.dp) {
         SheetTitle(
             "Check before adding",
             if (match) "Your server split these into amount, unit and food. Check the highlighted ones."
@@ -578,24 +609,9 @@ private fun StepOptionsSheet(
     val steps = state.draft.steps
     val index = steps.indexOfFirst { it.key == stepKey }
     val step = steps.getOrNull(index) ?: return onClose()
-    val choices = (TIMER_CHOICES + step.timerMinutes).distinct().sorted()
     EditBottomSheet(onClose) {
         SheetTitle("Step ${index + 1}")
-        Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Timer in cook mode", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                choices.forEach { minutes ->
-                    FilterChip(
-                        selected = step.timerMinutes == minutes,
-                        onClick = { onEvent(RecipeEditIntent.StepTimerChanged(stepKey, minutes)) },
-                        label = { Text(if (minutes == 0) "None" else timerText(minutes)) },
-                        leadingIcon = if (step.timerMinutes == minutes) {
-                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
-                        } else null,
-                    )
-                }
-            }
-        }
+        StepTimerChips(step, onEvent, Modifier.padding(horizontal = 24.dp))
         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
         SheetRow(Icons.Outlined.Link, "Ingredients used" + if (step.linkedKeys.isNotEmpty()) " (${step.linkedKeys.size})" else "", onClick = onLinks)
         SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) "Remove section heading" else "Start a section here") {
@@ -622,20 +638,47 @@ private fun StepLinksSheet(state: RecipeEditState, stepKey: String, onEvent: (Re
     EditBottomSheet(onClose) {
         SheetTitle("Ingredients in step ${index + 1}", step.text.lineSequence().firstOrNull { it.isNotBlank() }?.take(120))
         Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-            state.draft.items.forEach { item ->
-                val checked = item.key in step.linkedKeys
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().clickable { onEvent(RecipeEditIntent.StepLinkToggled(stepKey, item.key)) }
-                        .padding(horizontal = 16.dp),
-                ) {
-                    Checkbox(checked = checked, onCheckedChange = { onEvent(RecipeEditIntent.StepLinkToggled(stepKey, item.key)) })
-                    Text(item.shortLabel(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (!item.isPlainText) Hint(item.amountText())
-                }
-            }
+            StepLinkChecklist(state, step, onEvent)
         }
         Hint("Cook mode shows these with the step.", Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
         SheetActions { Button(onClick = onClose) { Text("Done") } }
+    }
+}
+
+/** The cook-mode timer choices for a step, as filter chips. */
+@Composable
+internal fun StepTimerChips(step: EditStep, onEvent: (RecipeEditIntent) -> Unit, modifier: Modifier = Modifier) {
+    val choices = (TIMER_CHOICES + step.timerMinutes).distinct().sorted()
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Timer in cook mode", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.forEach { minutes ->
+                FilterChip(
+                    selected = step.timerMinutes == minutes,
+                    onClick = { onEvent(RecipeEditIntent.StepTimerChanged(step.key, minutes)) },
+                    label = { Text(if (minutes == 0) "None" else timerText(minutes)) },
+                    leadingIcon = if (step.timerMinutes == minutes) {
+                        { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else null,
+                )
+            }
+        }
+    }
+}
+
+/** A checkbox row per ingredient, ticked when [step] uses it. */
+@Composable
+internal fun StepLinkChecklist(state: RecipeEditState, step: EditStep, onEvent: (RecipeEditIntent) -> Unit) {
+    state.draft.items.forEach { item ->
+        val checked = item.key in step.linkedKeys
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clickable { onEvent(RecipeEditIntent.StepLinkToggled(step.key, item.key)) }
+                .padding(horizontal = 16.dp),
+        ) {
+            Checkbox(checked = checked, onCheckedChange = { onEvent(RecipeEditIntent.StepLinkToggled(step.key, item.key)) })
+            Text(item.shortLabel(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            if (!item.isPlainText) Hint(item.amountText())
+        }
     }
 }

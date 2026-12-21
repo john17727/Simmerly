@@ -60,6 +60,7 @@ internal fun EditIngredientsTab(
     onEvent: (RecipeEditIntent) -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
     modifier: Modifier = Modifier,
+    titled: Boolean = false,
 ) {
     // Moves show at once; the view model's copy catches up and replaces this one.
     var rows by remember(state.draft.ingredients) { mutableStateOf(state.draft.ingredients) }
@@ -78,6 +79,12 @@ internal fun EditIngredientsTab(
         contentPadding = PaddingValues(start = 8.dp, end = 16.dp, top = 16.dp, bottom = 40.dp),
         modifier = modifier.fillMaxSize(),
     ) {
+        if (titled) item(key = "title") {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = 8.dp, bottom = 12.dp)) {
+                Text("Ingredients", style = MaterialTheme.typography.titleLarge)
+                Hint("Drag the handle to move")
+            }
+        }
         if (plain > 0) item(key = "plain-banner") {
             PlainTextBanner(
                 count = plain,
@@ -87,7 +94,7 @@ internal fun EditIngredientsTab(
                 modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
             )
         }
-        item(key = "hint") {
+        if (!titled) item(key = "hint") {
             Hint("Tap an ingredient to edit it. Drag the handle to move it.", Modifier.padding(start = 8.dp, bottom = 8.dp))
         }
         items(rows, key = { it.key }) { row ->
