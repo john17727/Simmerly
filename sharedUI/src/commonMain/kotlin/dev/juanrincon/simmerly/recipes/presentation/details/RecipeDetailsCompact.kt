@@ -135,6 +135,7 @@ internal fun recipeActions(
     commentsOpen: Boolean = false,
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
+    onEdit: (recipeId: String) -> Unit = {},
 ): AppBarRowScope.() -> Unit = {
     val link = state.recipe.link
     actionItem(
@@ -159,10 +160,12 @@ internal fun recipeActions(
         active = commentsOpen,
     )
     actionItem(
-        onClick = { /* TODO: edit action */ },
+        onClick = { onEdit(state.recipe.id) },
         icon = Icons.Outlined.Edit,
         label = "Edit",
         enabled = !state.loading,
+        // Still tappable: the tap says why it's locked.
+        dimmed = state.editLocked,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.ShowSettings) },
@@ -243,6 +246,7 @@ private fun AppBarRowScope.actionItem(
     active: Boolean = false,
     destructive: Boolean = false,
     dividerBefore: Boolean = false,
+    dimmed: Boolean = false,
 ) {
     customItem(
         appbarContent = {
@@ -266,7 +270,11 @@ private fun AppBarRowScope.actionItem(
                     Icon(
                         icon,
                         contentDescription = label,
-                        tint = if (accentIcon) MaterialTheme.colorScheme.secondary else LocalContentColor.current
+                        tint = when {
+                            accentIcon -> MaterialTheme.colorScheme.secondary
+                            dimmed -> LocalContentColor.current.copy(alpha = 0.38f)
+                            else -> LocalContentColor.current
+                        }
                     )
                 }
             }
@@ -276,6 +284,7 @@ private fun AppBarRowScope.actionItem(
             val contentColor = when {
                 destructive -> scheme.error
                 highlighted -> scheme.onPrimaryContainer
+                dimmed -> scheme.onSurface.copy(alpha = 0.38f)
                 else -> scheme.onSurface
             }
             val iconColor = when {
@@ -329,6 +338,7 @@ internal fun CompactRecipeDetails(
     modifier: Modifier = Modifier,
     onStartCooking: (recipeId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
+    onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     /** A side panel (comments or settings) shares the window: use the phone's sections on a wide window. */
     narrow: Boolean = false,
@@ -347,7 +357,7 @@ internal fun CompactRecipeDetails(
     val uriHandler = LocalUriHandler.current
     val recipeActions = recipeActions(
         state, onEvent, onToggleComments, uriHandler::openUri, commentsOpen,
-        onAddToMealPlan = onAddToMealPlan, onOpenTimeline = onOpenTimeline,
+        onAddToMealPlan = onAddToMealPlan, onOpenTimeline = onOpenTimeline, onEdit = onEdit,
     )
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -732,7 +742,7 @@ internal fun RecipeHero(
     onTagsClick: () -> Unit = {},
 ) {
     val recipe = state.recipe
-    val (sharedModifier, isNavTransitionRunning) = if (sharedTransitionScope != null) {
+    val [sharedModifier, isNavTransitionRunning] = if (sharedTransitionScope != null) {
         val animatedScope = LocalNavAnimatedContentScope.current
         val shared = with(sharedTransitionScope) {
             Modifier.sharedElement(

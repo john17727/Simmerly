@@ -212,6 +212,10 @@ internal class DefaultRecipeEditRepository(
         result.copy(ingredients = ingredients)
     }
 
+    override suspend fun refreshRecipe(recipeId: String) {
+        recipes.refreshRecipe(recipeId)
+    }
+
     override suspend fun isOnline(): Boolean = client.ping().isRight()
 
     override suspend fun parseIngredients(lines: List<String>): Either<RecipeEditError, List<ParsedLine>> =

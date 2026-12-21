@@ -153,6 +153,17 @@ class RecipeEditViewModelTest {
     }
 
     @Test
+    fun discardingForTheLatestRefreshesTheRecipe() = test { viewModel, _ ->
+        viewModel.onEvent(RecipeEditIntent.NameChanged("Mine"))
+
+        viewModel.onEvent(RecipeEditIntent.DiscardForLatest)
+
+        assertThat(awaitSideEffectSkippingStates()).isEqualTo(RecipeEditSideEffect.Close)
+        assertThat(repository.discarded).isEqualTo(1)
+        assertThat(repository.refreshed).containsExactly("recipe-1")
+    }
+
+    @Test
     fun offlineTurnsSaveOffUntilTheServerAnswers() = runTest(dispatcher) {
         repository.openResult = repository.openResult.map { it.copy(offline = true) }
         repository.online = false

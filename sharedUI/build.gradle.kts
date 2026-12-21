@@ -55,6 +55,8 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.okhttp)
             implementation(libs.coil.svg)
+            implementation(libs.markdown.renderer.m3)
+            implementation(libs.reorderable)
 
             // QR codes for invite links (encoding only; drawn with Compose)
             implementation(libs.qrcode.kotlin)

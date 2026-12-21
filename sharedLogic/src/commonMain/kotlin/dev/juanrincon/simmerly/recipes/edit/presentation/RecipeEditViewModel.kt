@@ -210,6 +210,14 @@ class RecipeEditViewModel(
                 repository.discard(recipeId)
                 postSideEffect(RecipeEditSideEffect.Close)
             }
+            RecipeEditIntent.DiscardForLatest -> intent {
+                closed = true
+                autosaveJob?.cancel()
+                reduce { state.copy(conflict = null) }
+                repository.discard(recipeId)
+                repository.refreshRecipe(recipeId)
+                postSideEffect(RecipeEditSideEffect.Close)
+            }
             RecipeEditIntent.Undo -> {
                 val snapshot = undoSnapshot ?: return
                 undoSnapshot = null
