@@ -518,7 +518,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-annotations",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow Annotations",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -538,7 +538,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-atomic",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow Atomic",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -558,7 +558,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-autoclose",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow AutoCloseable",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -578,7 +578,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-core",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow Core",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -598,7 +598,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-exception-utils",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow Exception Utilities",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -618,7 +618,7 @@
         },
         {
             "uniqueId": "io.arrow-kt:arrow-fx-coroutines",
-            "artifactVersion": "2.3.0.1",
+            "artifactVersion": "2.4.0",
             "name": "Arrow Fx Coroutines",
             "description": "The perfect companion for your Kotlin journey",
             "website": "https://arrow-kt.io/",
@@ -695,7 +695,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-client-auth",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-client-auth",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -714,7 +714,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-client-content-negotiation",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-client-content-negotiation",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -733,7 +733,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-client-core",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-client-core",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -752,7 +752,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-client-darwin",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-client-darwin",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -771,7 +771,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-client-logging",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-client-logging",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -790,7 +790,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-events",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-events",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -809,7 +809,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-http",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-http",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -828,7 +828,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-http-cio",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-http-cio",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -847,7 +847,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-io",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-io",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -866,7 +866,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-network",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-network",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -885,7 +885,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-network-tls",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-network-tls",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -904,7 +904,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-openapi-schema",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-openapi-schema",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -923,7 +923,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-serialization",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-serialization",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -942,7 +942,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-serialization-kotlinx",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-serialization-kotlinx",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -961,7 +961,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-serialization-kotlinx-json",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-serialization-kotlinx-json",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -980,7 +980,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-sse",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-sse",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -999,7 +999,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-utils",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-utils",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -1018,7 +1018,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-websocket-serialization",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-websocket-serialization",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -1037,7 +1037,7 @@
         },
         {
             "uniqueId": "io.ktor:ktor-websockets",
-            "artifactVersion": "3.6.2",
+            "artifactVersion": "3.6.3",
             "name": "ktor-websockets",
             "description": "Ktor is a framework for quickly creating web applications in Kotlin with minimal effort.",
             "website": "https://github.com/ktorio/ktor",
@@ -1346,6 +1346,27 @@
             ],
             "scm": {
                 "url": "https://github.com/Kotlin/kotlinx.serialization"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ]
+        },
+        {
+            "uniqueId": "org.jetbrains.kotlinx:library-api-watchdog-plugin-annotations",
+            "artifactVersion": "0.3.1",
+            "name": "library-api-watchdog-plugin-annotations",
+            "description": "Public API checks, exemptions, and reports for Kotlin libraries.",
+            "website": "https://kotlin.github.io/Library-API-Watchdog/",
+            "developers": [
+                {
+                    "name": "JetBrains Team",
+                    "organisationUrl": "https://www.jetbrains.com/"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://github.com/Kotlin/Library-API-Watchdog.git",
+                "developerConnection": "scm:git:ssh://git@github.com/Kotlin/Library-API-Watchdog.git",
+                "url": "https://github.com/Kotlin/Library-API-Watchdog"
             },
             "licenses": [
                 "Apache-2.0"

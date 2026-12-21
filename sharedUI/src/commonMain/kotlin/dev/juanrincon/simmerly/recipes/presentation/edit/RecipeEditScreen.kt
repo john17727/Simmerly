@@ -41,6 +41,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -102,7 +110,10 @@ internal fun RecipeEditContent(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
+    val layout = rememberEditLayout()
     var tab by rememberSaveable { mutableStateOf(EditTab.Details) }
+    var wideTab by rememberSaveable { mutableStateOf(WideEditTab.Details) }
+    var selectedStep by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<EditSheet?>(null) }
 
@@ -111,6 +122,8 @@ internal fun RecipeEditContent(
         if (state.isDirty) confirmDiscard = true else onEvent(RecipeEditIntent.Discard)
     }
     BackHandler(enabled = sheet == null, onBack = requestClose)
+    // On the wide layouts back first closes an open step, then the editor.
+    BackHandler(enabled = sheet == null && layout.wide && selectedStep != null) { selectedStep = null }
 
     if (confirmDiscard) DiscardDialog(
         onKeepEditing = { confirmDiscard = false },
@@ -127,11 +140,42 @@ internal fun RecipeEditContent(
             onKeepEditing = { onEvent(RecipeEditIntent.DismissConflict) },
         )
     }
-    // A failed name check sends the cook to the field that needs it.
+    // A failed name check sends the cook to the field that needs it. The desktop always shows it.
     if (state.nameMissing && tab != EditTab.Details && sheet == null) {
         androidx.compose.runtime.LaunchedEffect(Unit) { tab = EditTab.Details }
     }
+    if (state.nameMissing && wideTab != WideEditTab.Details && layout == EditLayout.Fold && sheet == null) {
+        androidx.compose.runtime.LaunchedEffect(Unit) { wideTab = WideEditTab.Details }
+    }
 
+    CompositionLocalProvider(LocalEditLayout provides layout) {
+        if (layout.wide) {
+            WideEditScaffold(
+                state, onEvent, requestClose, snackbarHostState, layout,
+                tab = wideTab, onTab = { wideTab = it },
+                selectedStep = selectedStep, onSelectStep = { selectedStep = it },
+                onOpenSheet = { sheet = it },
+                modifier = modifier,
+            )
+        } else {
+            PhoneEditScaffold(state, onEvent, requestClose, onClose, snackbarHostState, tab, { tab = it }, { sheet = it }, modifier)
+        }
+        EditSheets(state, onEvent, sheet, onSheetChange = { sheet = it })
+    }
+}
+
+@Composable
+private fun PhoneEditScaffold(
+    state: RecipeEditState,
+    onEvent: (RecipeEditIntent) -> Unit,
+    requestClose: () -> Unit,
+    onClose: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    tab: EditTab,
+    onTab: (EditTab) -> Unit,
+    onOpenSheet: (EditSheet) -> Unit,
+    modifier: Modifier,
+) {
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -173,12 +217,12 @@ internal fun RecipeEditContent(
                 )
                 else -> {
                     if (state.isOffline) OfflineBanner()
-                    EditTabs(tab, state, onSelect = { tab = it })
+                    EditTabs(tab, state, onSelect = onTab)
                     Box(Modifier.weight(1f)) {
                         when (tab) {
-                            EditTab.Details -> EditDetailsTab(state, onEvent, onOpenSheet = { sheet = it })
-                            EditTab.Ingredients -> EditIngredientsTab(state, onEvent, onOpenSheet = { sheet = it })
-                            EditTab.Steps -> EditStepsTab(state, onEvent, onOpenSheet = { sheet = it })
+                            EditTab.Details -> EditDetailsTab(state, onEvent, onOpenSheet)
+                            EditTab.Ingredients -> EditIngredientsTab(state, onEvent, onOpenSheet)
+                            EditTab.Steps -> EditStepsTab(state, onEvent, onOpenSheet)
                             EditTab.More -> EditMoreTab(state, onEvent)
                         }
                     }
@@ -186,8 +230,68 @@ internal fun RecipeEditContent(
             }
         }
     }
+}
 
-    EditSheets(state, onEvent, sheet, onSheetChange = { sheet = it })
+/**
+ * The foldable and desktop editor, beside the rail. On desktop Esc closes and Ctrl+S (⌘S on a
+ * Mac) saves.
+ */
+@Composable
+private fun WideEditScaffold(
+    state: RecipeEditState,
+    onEvent: (RecipeEditIntent) -> Unit,
+    requestClose: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    layout: EditLayout,
+    tab: WideEditTab,
+    onTab: (WideEditTab) -> Unit,
+    selectedStep: String?,
+    onSelectStep: (String?) -> Unit,
+    onOpenSheet: (EditSheet) -> Unit,
+    modifier: Modifier,
+) {
+    val save = { if (state.canSave) onEvent(RecipeEditIntent.Save) }
+    val shortcuts = if (layout == EditLayout.Desk) {
+        Modifier.onPreviewKeyEvent { event ->
+            if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (event.key) {
+                Key.S if (event.isCtrlPressed || event.isMetaPressed) -> { save(); true }
+                Key.Escape -> { requestClose(); true }
+                else -> false
+            }
+        }
+    } else Modifier
+    Scaffold(
+        modifier = modifier.then(shortcuts),
+        topBar = { WideEditTopBar(state, onClose = requestClose, onSave = save) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            when {
+                state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                state.loadError != null -> ErrorMessage(
+                    message = when (state.loadError) {
+                        RecipeEditError.Offline -> "This recipe isn't on this device yet. Connect to your server to edit it."
+                        else -> "Couldn't open this recipe for editing."
+                    },
+                    onAction = requestClose,
+                    actionLabel = "Close",
+                )
+                else -> {
+                    if (state.isOffline) OfflineBanner(device = "device")
+                    Box(Modifier.weight(1f)) {
+                        if (layout == EditLayout.Desk) {
+                            DeskEditBody(state, onEvent, onOpenSheet, tab, onTab, selectedStep, onSelectStep)
+                        } else {
+                            FoldEditBody(state, onEvent, onOpenSheet, tab, onTab, selectedStep, onSelectStep)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -218,7 +322,7 @@ private fun EditTabs(selected: EditTab, state: RecipeEditState, onSelect: (EditT
 }
 
 @Composable
-private fun OfflineBanner() {
+private fun OfflineBanner(device: String = "phone") {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -226,7 +330,7 @@ private fun OfflineBanner() {
         ) {
             Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             Text(
-                "You’re offline. Keep editing: your changes stay on this phone, and you can save when you’re back online.",
+                "You’re offline. Keep editing: your changes stay on this $device, and you can save when you’re back online.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )

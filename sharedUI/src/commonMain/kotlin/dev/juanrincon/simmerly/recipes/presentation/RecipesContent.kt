@@ -255,7 +255,7 @@ fun RecipesContent(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                // Full screen at every width for now; the foldable and desktop layouts come later.
+                // Full screen on a phone; on wider windows it sits beside the rail with its own layouts.
                 entry<RecipeDestinations.Edit> { key ->
                     RecipeEditScreen(
                         recipeId = key.recipeId,

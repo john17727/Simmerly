@@ -20,6 +20,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.automirrored.outlined.Segment
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragIndicator
@@ -63,7 +70,12 @@ internal fun EditStepsTab(
     onEvent: (RecipeEditIntent) -> Unit,
     onOpenSheet: (EditSheet) -> Unit,
     modifier: Modifier = Modifier,
+    selectedKey: String? = null,
+    onSelect: ((String?) -> Unit)? = null,
 ) {
+    // Beside the ingredients (foldable and desktop), tune opens a step in place instead of a sheet.
+    val inline = onSelect != null
+    val desk = LocalEditLayout.current == EditLayout.Desk
     var steps by remember(state.draft.steps) { mutableStateOf(state.draft.steps) }
     var previews by remember { mutableStateOf(emptySet<String>()) }
     val listState = rememberLazyListState()
@@ -82,6 +94,16 @@ internal fun EditStepsTab(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 40.dp),
         modifier = modifier.fillMaxSize(),
     ) {
+        if (inline) item(key = "header") {
+            val selectedIndex = steps.indexOfFirst { it.key == selectedKey }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Steps", style = MaterialTheme.typography.titleLarge)
+                Hint(
+                    if (selectedIndex >= 0) "Step ${selectedIndex + 1} selected"
+                    else "${if (desk) "Click" else "Tap"} tune on a step for its timer and ingredients"
+                )
+            }
+        }
         item(key = "hint") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
                 Icon(Icons.Outlined.FormatBold, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
@@ -111,9 +133,12 @@ internal fun EditStepsTab(
                         }
                     }
                     val preview = step.key in previews
+                    val selected = inline && step.key == selectedKey
+                    val openOptions = { if (onSelect != null) onSelect(step.key) else onOpenSheet(EditSheet.StepOptions(step.key)) }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                        else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         shadowElevation = if (dragging) 4.dp else 0.dp,
                     ) {
                         Column(Modifier.padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -124,7 +149,7 @@ internal fun EditStepsTab(
                                 StepNumber(index + 1)
                                 if (step.timerMinutes > 0) {
                                     Surface(
-                                        onClick = { onOpenSheet(EditSheet.StepOptions(step.key)) },
+                                        onClick = openOptions,
                                         color = MaterialTheme.colorScheme.surfaceContainer,
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier.padding(start = 4.dp),
@@ -147,8 +172,17 @@ internal fun EditStepsTab(
                                     Icon(if (preview) Icons.Outlined.Edit else Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Text(if (preview) "Write" else "Preview", Modifier.padding(start = 4.dp))
                                 }
-                                IconButton(onClick = { onOpenSheet(EditSheet.StepOptions(step.key)) }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "Step ${index + 1} options")
+                                when {
+                                    selected -> TextButton(onClick = { onSelect.invoke(null) }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Text("Done", Modifier.padding(start = 4.dp))
+                                    }
+                                    inline -> IconButton(onClick = openOptions) {
+                                        Icon(Icons.Outlined.Tune, contentDescription = "Step ${index + 1} timer and ingredients")
+                                    }
+                                    else -> IconButton(onClick = openOptions) {
+                                        Icon(Icons.Default.MoreVert, contentDescription = "Step ${index + 1} options")
+                                    }
                                 }
                             }
                             if (preview) {
@@ -167,7 +201,16 @@ internal fun EditStepsTab(
                                     modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
                                 )
                             }
-                            StepLinks(step, ingredients, onEdit = { onOpenSheet(EditSheet.StepLinks(step.key)) })
+                            if (selected) {
+                                Hint("Tick ingredients on the left", Modifier.padding(start = 6.dp, top = 4.dp))
+                                StepInlineOptions(step, index, steps.lastIndex, onEvent, onDone = { onSelect.invoke(null) })
+                            } else {
+                                StepLinks(
+                                    step, ingredients,
+                                    onEdit = { if (onSelect != null) onSelect(step.key) else onOpenSheet(EditSheet.StepLinks(step.key)) },
+                                    editLabel = if (inline) "Edit ingredients" else "Edit",
+                                )
+                            }
                         }
                     }
                 }
@@ -178,6 +221,25 @@ internal fun EditStepsTab(
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text("Step", Modifier.padding(start = 6.dp))
             }
+        }
+    }
+}
+
+/** What the phone's step sheet holds, opened inside the selected step's card. */
+@Composable
+private fun StepInlineOptions(step: EditStep, index: Int, lastIndex: Int, onEvent: (RecipeEditIntent) -> Unit, onDone: () -> Unit) {
+    Column(Modifier.padding(top = 8.dp, end = 4.dp)) {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        StepTimerChips(step, onEvent, Modifier.padding(horizontal = 6.dp, vertical = 12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) "Remove section heading" else "Start a section here") {
+            onEvent(RecipeEditIntent.StepSectionToggled(step.key))
+        }
+        SheetRow(Icons.Outlined.ArrowUpward, "Move up", enabled = index > 0) { onEvent(RecipeEditIntent.MoveStep(index, index - 1)) }
+        SheetRow(Icons.Outlined.ArrowDownward, "Move down", enabled = index < lastIndex) { onEvent(RecipeEditIntent.MoveStep(index, index + 1)) }
+        SheetRow(Icons.Outlined.Delete, "Delete step", destructive = true) {
+            onDone()
+            onEvent(RecipeEditIntent.DeleteStep(step.key))
         }
     }
 }
@@ -197,7 +259,7 @@ internal fun StepNumber(n: Int) {
 }
 
 @Composable
-private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.Item>, onEdit: () -> Unit) {
+private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.Item>, onEdit: () -> Unit, editLabel: String = "Edit") {
     val linked = step.linkedKeys.mapNotNull { ingredients[it] }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -216,7 +278,7 @@ private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.It
         }
         TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp)) {
             Icon(if (linked.isEmpty()) Icons.Outlined.Link else Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(if (linked.isEmpty()) "Link ingredients" else "Edit", Modifier.padding(start = 4.dp))
+            Text(if (linked.isEmpty()) "Link ingredients" else editLabel, Modifier.padding(start = 4.dp))
         }
     }
 }
