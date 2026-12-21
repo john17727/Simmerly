@@ -98,10 +98,11 @@ internal fun IngredientAndToolView(
         Column(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
             sections.forEachIndexed { sectionIndex, section ->
                 section.title?.let { title ->
+                    // The darkest primary tone (lightest in dark mode), so headings stand apart from ingredient text.
                     Text(
                         title,
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.secondary,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(top = if (sectionIndex == 0) 0.dp else 20.dp, bottom = 4.dp)
                     )
                 }
