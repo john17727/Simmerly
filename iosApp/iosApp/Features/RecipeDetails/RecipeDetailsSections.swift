@@ -137,10 +137,11 @@ private struct IngredientEntry: View {
                     .foregroundStyle(SimmerlyColor.secondary)
                     .frame(width: Self.quantityWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(ingredient.formattedDisplay)
+                    // A line Mealie couldn't parse shows as typed, markdown included.
+                    MarkdownText(markdown: ingredient.formattedDisplay)
                         .font(SimmerlyFont.recipeBodyMedium)
                     if let note = ingredient.note, !note.isEmpty {
-                        Text(note)
+                        MarkdownText(markdown: note)
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyPalette.neutral500)
                     }
@@ -240,7 +241,7 @@ private struct InstructionEntry: View {
     }
 
     private var stepText: some View {
-        MarkdownText(markdown: instruction.text)
+        MarkdownBlocks(markdown: instruction.text)
             .font(SimmerlyFont.recipeBodyLarge)
             .lineSpacing(3)
             .frame(maxWidth: 640, alignment: .leading)
@@ -276,7 +277,7 @@ private struct IngredientChip: View {
                 Text(quantity)
                     .fontWeight(.bold)
             }
-            Text(ingredient.formattedDisplay)
+            Text(ingredient.plainDisplay)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)
@@ -308,7 +309,7 @@ struct NotesSection: View {
                                         .font(SimmerlyFont.titleLarge)
                                         .foregroundStyle(SimmerlyColor.secondary)
                                 }
-                                Text(note.text)
+                                MarkdownBlocks(markdown: note.text)
                                     .font(SimmerlyFont.bodyMedium)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)

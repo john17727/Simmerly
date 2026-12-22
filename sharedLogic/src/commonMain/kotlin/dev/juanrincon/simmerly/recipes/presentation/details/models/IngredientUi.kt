@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.recipes.presentation.details.models
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
 import dev.juanrincon.simmerly.core.utils.formatAmount
+import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.settings.domain.AmountFormat
 
 data class IngredientUi(
@@ -28,6 +29,12 @@ data class IngredientUi(
     } else {
         display
     }
+
+    /** [formattedDisplay] without the markdown an unparsed line may carry, for chips and checklists. */
+    val plainDisplay: String get() = formattedDisplay.markdownToPlainText()
+
+    /** [note] without its markdown, for the same places. */
+    val plainNote: String? get() = note?.markdownToPlainText()
 
     /**
      * "1½ tbsp" written the way the Amounts setting asks, or null for an unparsed line (shown

@@ -268,7 +268,7 @@ struct AddToListSheet: View {
     }
 
     private func ingredientText(_ ingredient: IngredientUi) -> String {
-        [ingredient.formattedQuantity(format: AppSettings.shared.amountFormat), ingredient.formattedDisplay]
+        [ingredient.formattedQuantity(format: AppSettings.shared.amountFormat), ingredient.plainDisplay]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: " ")

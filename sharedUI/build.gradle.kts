@@ -76,8 +76,6 @@ kotlin {
             implementation(libs.adaptive.layout)
             implementation(libs.adaptive.navigation)
 
-            // Compose Rich Text
-            implementation(libs.compose.rich.text)
 
             // Navigation
             implementation(libs.androidx.navigation3.ui)

@@ -475,11 +475,11 @@ private fun IngredientsSection(
                 val color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(modifier = Modifier.padding(vertical = 8.dp)) {
                     Text(
-                        text = listOfNotNull(ingredient.formattedQuantity(LocalAmountFormat.current), ingredient.formattedDisplay).joinToString(" "),
+                        text = listOfNotNull(ingredient.formattedQuantity(LocalAmountFormat.current), ingredient.plainDisplay).joinToString(" "),
                         style = MaterialTheme.typography.bodyLarge,
                         color = color,
                     )
-                    ingredient.note?.takeIf { it.isNotBlank() }?.let { note ->
+                    ingredient.plainNote?.takeIf { it.isNotBlank() }?.let { note ->
                         Text(
                             note,
                             style = MaterialTheme.typography.bodySmall,

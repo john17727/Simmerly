@@ -507,7 +507,8 @@ private struct RecipeDetailsSkeleton: View {
                 + "instructions until al dente. Reserve 1 cup of pasta water before draining.",
             images: [],
             hasOwnSummary: false,
-            ingredientIds: ["ingredient-1"]
+            ingredientIds: ["ingredient-1"],
+            timerSeconds: nil
         ),
         InstructionUi(
             id: "2",
@@ -519,7 +520,8 @@ private struct RecipeDetailsSkeleton: View {
                 + "creamy consistency.",
             images: [],
             hasOwnSummary: false,
-            ingredientIds: ["ingredient-2", "ingredient-3", "ingredient-4"]
+            ingredientIds: ["ingredient-2", "ingredient-3", "ingredient-4"],
+            timerSeconds: nil
         ),
     ],
     tools: [],

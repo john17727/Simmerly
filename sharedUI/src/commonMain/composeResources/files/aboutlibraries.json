@@ -520,28 +520,6 @@
             ]
         },
         {
-            "uniqueId": "androidx.compose.material:material",
-            "artifactVersion": "1.12.1",
-            "name": "Compose Material Components",
-            "description": "Compose Material Design Components library",
-            "website": "https://developer.android.com/jetpack/androidx/releases/compose-material#1.12.1",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "androidx.compose.material:material-icons-core",
             "artifactVersion": "1.7.6",
             "name": "Compose Material Icons Core",
@@ -2657,63 +2635,6 @@
             ]
         },
         {
-            "uniqueId": "com.mohamedrejeb.ksoup:ksoup-entities",
-            "artifactVersion": "0.6.0",
-            "name": "Ksoup",
-            "description": "A lightweight Kotlin Multiplatform library to parse HTML/XML data.",
-            "website": "https://github.com/MohamedRejeb/Ksoup",
-            "developers": [
-                {
-                    "name": "Mohamed Rejeb"
-                }
-            ],
-            "scm": {
-                "connection": "https://github.com/MohamedRejeb/Ksoup.git",
-                "url": "https://github.com/MohamedRejeb/Ksoup"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "com.mohamedrejeb.ksoup:ksoup-html",
-            "artifactVersion": "0.6.0",
-            "name": "Ksoup",
-            "description": "A lightweight Kotlin Multiplatform library to parse HTML/XML data.",
-            "website": "https://github.com/MohamedRejeb/Ksoup",
-            "developers": [
-                {
-                    "name": "Mohamed Rejeb"
-                }
-            ],
-            "scm": {
-                "connection": "https://github.com/MohamedRejeb/Ksoup.git",
-                "url": "https://github.com/MohamedRejeb/Ksoup"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "com.mohamedrejeb.richeditor:richeditor-compose",
-            "artifactVersion": "1.3.0",
-            "name": "Compose Rich Editor",
-            "description": "A Compose multiplatform library that provides a rich text editor.",
-            "website": "https://github.com/MohamedRejeb/Compose-Rich-Editor",
-            "developers": [
-                {
-                    "name": "Mohamed Rejeb"
-                }
-            ],
-            "scm": {
-                "connection": "https://github.com/MohamedRejeb/Compose-Rich-Editor.git",
-                "url": "https://github.com/MohamedRejeb/Compose-Rich-Editor"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "com.squareup.okhttp3:okhttp",
             "artifactVersion": "4.12.1",
             "name": "okhttp",
@@ -4316,27 +4237,6 @@
             "artifactVersion": "1.13.0",
             "name": "Compose Material3 Ripple",
             "description": "Building block APIs to build ripples that follow a Material 3 specification.",
-            "website": "https://github.com/JetBrains/compose-multiplatform",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "url": "https://github.com/JetBrains/compose-multiplatform"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.compose.material:material",
-            "artifactVersion": "1.12.1",
-            "name": "Compose Material Components",
-            "description": "Compose Material Design Components library",
             "website": "https://github.com/JetBrains/compose-multiplatform",
             "developers": [
                 {

@@ -17,11 +17,11 @@ data class TimerPreset(
 
 private val QUICK_PICK_MINUTES = listOf(1, 5)
 
-/** Every duration detected anywhere in the recipe, deduplicated, plus a couple of fixed quick
+/** Every duration set on or detected in a step anywhere in the recipe, deduplicated, plus a couple of fixed quick
  * picks so the sheet is never empty even for a recipe with no detectable durations. */
 fun List<CookStepUi>.toTimerPresets(): List<TimerPreset> {
     val detected = flatMap { step ->
-        val firstIngredientLabel = step.ingredients.firstOrNull()?.formattedDisplay
+        val firstIngredientLabel = step.ingredients.firstOrNull()?.plainDisplay
         step.detectedDurations.map { parsed ->
             val durationLabel = formatPresetDuration(parsed.duration)
             TimerPreset(
