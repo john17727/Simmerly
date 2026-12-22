@@ -26,6 +26,9 @@ interface OfflineSource {
     /** Downloads a recipe's details into the local database. Returns their size in bytes. */
     suspend fun downloadDetails(recipeId: String): Either<Unit, Long>
 
+    /** What names [recipeId]'s current photo, from the local database; a new photo changes it. */
+    suspend fun photoKey(recipeId: String): String?
+
     /** Downloads a recipe's main photo in [size]. Right(null) when the recipe has no photo. */
     suspend fun downloadPhoto(recipeId: String, size: OfflinePhotos): Either<Unit, ByteArray?>
 }

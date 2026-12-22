@@ -9,14 +9,8 @@ import dev.juanrincon.simmerly.di.simmerlyKoin
 object IosOfflineImages {
     private val store: OfflinePhotoStore get() = simmerlyKoin.koin.get()
 
-    /** `…/api/media/recipes/{id}/images/{original|min-original}.webp`, not timeline photos. */
-    private val RECIPE_IMAGE = Regex("""/api/media/recipes/([^/]+)/images/[^/]+\.webp$""")
-
     /** The saved file's path for [url], or null to load it from the network. */
-    fun localPath(url: String): String? {
-        val recipeId = RECIPE_IMAGE.find(url)?.groupValues?.get(1) ?: return null
-        return store.pathFor(recipeId)
-    }
+    fun localPath(url: String): String? = store.pathForUrl(url)
 
     /** [recipeId]'s saved photo, or null when none is on the device. */
     fun pathForRecipe(recipeId: String): String? = store.pathFor(recipeId)

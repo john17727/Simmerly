@@ -32,7 +32,8 @@ internal fun ShoppingListDto.toDomain(host: String?): ShoppingList = ShoppingLis
             recipeId = ref.recipeId,
             name = ref.recipe.name.orEmpty(),
             slug = ref.recipe.slug,
-            imageUrl = recipeImageUrl(host, ref.recipeId),
+            // Its key is added when the list is read: see ShoppingListStore.
+            imageUrl = recipeImageUrl(host, ref.recipeId, imageKey = null),
             quantity = ref.recipeQuantity,
         )
     },

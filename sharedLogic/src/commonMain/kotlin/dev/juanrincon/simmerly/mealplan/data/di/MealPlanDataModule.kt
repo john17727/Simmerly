@@ -15,7 +15,7 @@ internal val mealPlanDataModule = module {
     single { MealPlanNetworkClient(get(qualifier = AuthClient)) }
     single<MealPlanEntryDao> { get<SimmerlyDatabase>().mealPlanEntryDao() }
     single { HouseholdPreferencesStore(get()) }
-    single { DefaultMealPlanRepository(get(), get(), get(), get(), get()) } binds arrayOf(
+    single { DefaultMealPlanRepository(get(), get(), get(), get(), get(), get<SimmerlyDatabase>().recipeDao()) } binds arrayOf(
         MealPlanRepository::class,
         ResettableCache::class,
     )

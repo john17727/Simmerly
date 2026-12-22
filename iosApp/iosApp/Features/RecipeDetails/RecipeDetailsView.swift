@@ -12,6 +12,7 @@ struct RecipeDetailsView: View {
     let state: RecipeDetailsState
     let onAddServing: () -> Void
     let onRemoveServing: () -> Void
+    let onEdit: () -> Void
     let onShowSettings: () -> Void
     let onAddToList: () -> Void
     let onAddToMealPlan: () -> Void
@@ -80,6 +81,13 @@ struct RecipeDetailsView: View {
                 }
                 .disabled(isUnavailable)
                 .accessibilityLabel(recipe.favorite ? "Remove from favorites" : "Add to favorites")
+
+                // Dimmed rather than disabled when the recipe is locked, so a tap can say why.
+                Button(action: onEdit) {
+                    Image(systemName: "pencil").opacity(state.editLocked ? 0.38 : 1)
+                }
+                .disabled(isUnavailable)
+                .accessibilityLabel("Edit recipe")
 
                 if isWide {
                     Button(action: onAddToList) { Image(systemName: "cart.badge.plus") }
@@ -562,6 +570,7 @@ private struct RecipeDetailsSkeleton: View {
             state: previewState,
             onAddServing: {},
             onRemoveServing: {},
+            onEdit: {},
             onShowSettings: {},
             onAddToList: {},
             onAddToMealPlan: {},
@@ -595,6 +604,7 @@ private struct RecipeDetailsSkeleton: View {
             ),
             onAddServing: {},
             onRemoveServing: {},
+            onEdit: {},
             onShowSettings: {},
             onAddToList: {},
             onAddToMealPlan: {},

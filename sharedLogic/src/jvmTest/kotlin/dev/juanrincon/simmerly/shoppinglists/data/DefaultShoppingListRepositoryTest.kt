@@ -1,10 +1,12 @@
 package dev.juanrincon.simmerly.shoppinglists.data
 
 import assertk.assertThat
+import assertk.assertions.endsWith
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.aRecipeEntity
 import dev.juanrincon.simmerly.auth.FakeSessionDataStore
 import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.Freshness
@@ -56,7 +58,7 @@ class DefaultShoppingListRepositoryTest {
 
     private fun newRepository(client: ShoppingListNetworkClient) = DefaultShoppingListRepository(
         networkClient = client,
-        sessionDataStore = FakeSessionDataStore(),
+        sessionDataStore = FakeSessionDataStore().apply { serverAddress = "https://m.example" },
         store = ShoppingListStore(db, Freshness(db.cacheMetadataDao())),
         unitDao = db.unitDao(),
     )
@@ -90,6 +92,19 @@ class DefaultShoppingListRepositoryTest {
         assertThat(result.isLeft()).isTrue()
         val item = repo.observeList("list-1").first()!!.items.first { it.id == "item-1" }
         assertThat(item.checked).isEqualTo(false)
+    }
+
+    @Test
+    fun aRecipesNewPhotoShowsOnTheListWithoutRefreshingIt() = runTest {
+        val repo = repository()
+        repo.refreshList("list-1")
+        val recipeId = repo.observeList("list-1").first()!!.recipes.first().recipeId
+        suspend fun imageUrl() = repo.observeList("list-1").first()!!.recipes.first().imageUrl
+
+        db.recipeDao().upsert(aRecipeEntity(id = recipeId).copy(image = "old1"))
+        assertThat(imageUrl()).endsWith("?version=old1")
+        db.recipeDao().upsert(aRecipeEntity(id = recipeId).copy(image = "new1"))
+        assertThat(imageUrl()).endsWith("?version=new1")
     }
 
     @Test

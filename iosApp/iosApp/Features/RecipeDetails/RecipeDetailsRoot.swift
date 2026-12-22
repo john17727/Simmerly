@@ -69,6 +69,7 @@ struct RecipeDetailsRoot: View {
     /// "View plan" after adding the recipe to the meal plan; gets the entry's first day (epoch day).
     let onOpenMealPlan: (Int) -> Void
     @State private var showMealPlan = false
+    @State private var editing = false
 
     init(
         recipeId: String,
@@ -95,6 +96,15 @@ struct RecipeDetailsRoot: View {
             state: model.state,
             onAddServing: { model.send(RecipeDetailsIntent.AddServing.shared) },
             onRemoveServing: { model.send(RecipeDetailsIntent.RemoveServing.shared) },
+            onEdit: {
+                if model.state.editLocked {
+                    model.snackbar = SnackbarMessage(
+                        text: String(localized: "This recipe is locked. Only the person who added it can edit it.")
+                    )
+                } else {
+                    editing = true
+                }
+            },
             onShowSettings: { model.send(RecipeDetailsIntent.ShowSettings.shared) },
             onAddToList: { model.send(RecipeDetailsIntent.OpenAddToList.shared) },
             onAddToMealPlan: { showMealPlan = true },
@@ -124,6 +134,9 @@ struct RecipeDetailsRoot: View {
         }
         .keepsScreenAwake()
         .task { await model.activate() }
+        .fullScreenCover(isPresented: $editing) {
+            RecipeEditRoot(recipeId: model.state.recipe.id, onClose: { editing = false })
+        }
         .sheet(isPresented: $showMealPlan) {
             MealPlanAddRoot(
                 args: MealPlanIos.shared.addArgs(

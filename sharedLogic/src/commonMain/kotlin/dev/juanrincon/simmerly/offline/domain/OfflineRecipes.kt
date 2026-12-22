@@ -60,7 +60,7 @@ class OfflineRecipes internal constructor(
                         ?: OfflineRecipeStatus.Queued,
                     textBytes = row.textBytes,
                     photoBytes = row.photoBytes,
-                    image = recipeImageUrl(host, row.recipeId, RecipeImageSize.Thumbnail),
+                    image = recipeImageUrl(host, row.recipeId, row.image, RecipeImageSize.Thumbnail),
                     deviceFull = row.failure == OfflineRecipeSync.FAILURE_DEVICE_FULL,
                 )
             }

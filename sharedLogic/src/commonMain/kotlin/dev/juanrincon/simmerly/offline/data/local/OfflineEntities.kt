@@ -34,4 +34,5 @@ internal data class OfflineRecipeRow(
     @ColumnInfo(name = "photo_bytes") val photoBytes: Long,
     val failure: String?,
     val name: String?,
+    val image: String?,
 )

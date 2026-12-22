@@ -10,7 +10,7 @@ internal interface OfflineRecipeDao {
     /** Every offline row, largest first, with the recipe's name when its row is cached. */
     @Query(
         """
-        SELECT o.recipe_id, o.status, o.text_bytes, o.photo_bytes, o.failure, r.name
+        SELECT o.recipe_id, o.status, o.text_bytes, o.photo_bytes, o.failure, r.name, r.image
         FROM offline_recipes o LEFT JOIN recipes r ON r.id = o.recipe_id
         ORDER BY (o.text_bytes + o.photo_bytes) DESC, r.name
         """

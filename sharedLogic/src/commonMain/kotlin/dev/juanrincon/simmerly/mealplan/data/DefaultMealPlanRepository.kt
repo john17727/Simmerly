@@ -15,6 +15,8 @@ import dev.juanrincon.simmerly.mealplan.domain.MealPlanError
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.mealplan.domain.PlanRule
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
+import dev.juanrincon.simmerly.recipes.data.local.recipe.RecipeDao
+import dev.juanrincon.simmerly.recipes.data.local.recipe.observeImageKeys
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +33,7 @@ internal class DefaultMealPlanRepository(
     private val sessionDataStore: SessionDataStore,
     private val householdPrefs: HouseholdPreferencesStore,
     private val freshness: Freshness,
+    private val recipeDao: RecipeDao,
 ) : MealPlanRepository, ResettableCache {
 
     private var cachedRules: List<PlanRule>? = null
@@ -58,7 +61,8 @@ internal class DefaultMealPlanRepository(
         combine(
             sessionDataStore.observeServerAddress(),
             dao.observeRange(start.toString(), end.toString()),
-        ) { host, rows -> rows.map { it.toDomain(host) } }
+            recipeDao.observeImageKeys(),
+        ) { host, rows, imageKeys -> rows.map { it.toDomain(host, imageKeys) } }
             .distinctUntilChanged()
             .collect { send(Either.Right(LoadingResult.Loaded(it))) }
     }
@@ -67,7 +71,8 @@ internal class DefaultMealPlanRepository(
         combine(
             sessionDataStore.observeServerAddress(),
             dao.observeRange(start.toString(), end.toString()),
-        ) { host, rows -> rows.map { it.toDomain(host) } }
+            recipeDao.observeImageKeys(),
+        ) { host, rows, imageKeys -> rows.map { it.toDomain(host, imageKeys) } }
             .distinctUntilChanged()
 
     override suspend fun refresh(start: LocalDate, end: LocalDate): Either<MealPlanError, Unit> = either {

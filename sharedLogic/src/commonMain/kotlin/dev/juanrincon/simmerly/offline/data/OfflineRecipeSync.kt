@@ -83,9 +83,11 @@ class OfflineRecipeSync internal constructor(
             val row = existing[id]
             val textStale = row == null || row.status != OfflineRecipeStatus.Saved.name ||
                 isStale(row, serverUpdated[id], now)
-            // A saved photo whose file went missing counts as stale; a recipe without one doesn't.
+            // A saved photo whose file went missing, or that was replaced since, counts as stale;
+            // a recipe without one doesn't.
             val photoStale = setting.photos != OfflinePhotos.None &&
-                (row?.photoVariant != setting.photos.name || (row.photoBytes > 0 && id !in photos.savedIds.value))
+                (row?.photoVariant != setting.photos.name ||
+                    (row.photoBytes > 0 && (id !in photos || photos.keyFor(id) != source.photoKey(id))))
             if (!textStale && !photoStale) null else Work(id, textStale, photoStale)
         }
             // Photo-only changes first: going to smaller photos frees space for the rest.
@@ -116,7 +118,10 @@ class OfflineRecipeSync internal constructor(
 
         var photoBytes = if (photoSetting == OfflinePhotos.None) 0 else base.photoBytes
         var variant = base.photoVariant.takeIf { photoSetting != OfflinePhotos.None }
-        if (w.photo) {
+        // The fresh details can bring a new photo with them.
+        val photoKey = source.photoKey(w.id)
+        val photoChanged = w.text && photoSetting != OfflinePhotos.None && photos.keyFor(w.id) != photoKey
+        if (w.photo || photoChanged) {
             val bytes = source.downloadPhoto(w.id, photoSetting).fold({ return fail(base, FAILURE_NETWORK) }, { it })
             if (bytes == null) {
                 // No photo on the server: nothing to keep, and nothing failed.
@@ -125,7 +130,7 @@ class OfflineRecipeSync internal constructor(
                 variant = photoSetting.name
             } else {
                 photoBytes = try {
-                    photos.write(w.id, bytes)
+                    photos.write(w.id, bytes, photoKey)
                 } catch (_: DeviceFullException) {
                     fail(base, FAILURE_DEVICE_FULL)
                     return true

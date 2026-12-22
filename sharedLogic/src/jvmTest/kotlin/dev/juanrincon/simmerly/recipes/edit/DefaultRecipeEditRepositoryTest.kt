@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.recipes.edit
 
 import arrow.core.left
 import assertk.assertThat
+import assertk.assertions.contains
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -11,6 +12,7 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.recipes.FakeOrganizerRepository
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
@@ -88,6 +90,9 @@ class DefaultRecipeEditRepositoryTest {
                     respond(saved.toString(), HttpStatusCode.OK, jsonHeaders)
                 }
 
+                HttpMethod.Put if path == "/api/recipes/better-chicken/image" ->
+                    respond("""{"image":"webp"}""", HttpStatusCode.OK, jsonHeaders)
+
                 HttpMethod.Post if path == "/api/foods" ->
                     respond(
                         """{"id":"food-new","name":"Rice","pluralName":null,"description":"","labelId":null,"label":null,
@@ -112,8 +117,11 @@ class DefaultRecipeEditRepositoryTest {
             recipes = recipes,
             organizerRepository = FakeOrganizerRepository(),
             photos = DraftPhotoStore(Files.createTempDirectory("drafts").toString()),
+            offlinePhotos = offlinePhotos,
         )
     }
+
+    private val offlinePhotos = OfflinePhotoStore(Files.createTempDirectory("offline").toString())
 
     @AfterTest
     fun tearDown() {
@@ -160,6 +168,20 @@ class DefaultRecipeEditRepositoryTest {
         assertThat(recipes.refreshedRecipeIds).containsExactly("recipe-1")
     }
 
+    /** iOS moves the app's folder on every update; the draft still holds the old full path. */
+    @Test
+    fun aDraftPhotoIsFoundAfterTheAppFolderMoved() = runTest {
+        val stored = repository.storePhoto("recipe-1", byteArrayOf(1, 2, 3), "jpg")
+        val original = anEditableRecipe()
+        val draft = original.copy(photo = stored.copy(path = "/old/app/folder/recipe-1.jpg"))
+        repository.saveDraft(EditSession("recipe-1", original, draft, "2026-12-20T10:00:00Z", null, resumed = false, offline = false), draft)
+
+        val reopened = opened()
+
+        assertThat(reopened.resumed).isTrue()
+        assertThat(reopened.draft.photo).isEqualTo(stored)
+    }
+
     @Test
     fun aRecipeChangedOnTheServerIsAConflict() = runTest {
         val session = opened()
@@ -181,6 +203,29 @@ class DefaultRecipeEditRepositoryTest {
 
         assertThat(result.isRight()).isTrue()
         assertThat(putBody!!["name"]).isEqualTo(JsonPrimitive("Mine"))
+    }
+
+    @Test
+    fun aNewPhotoIsUploadedAndDropsTheOneSavedForOfflineUse() = runTest {
+        offlinePhotos.write("recipe-1", byteArrayOf(1))
+        val session = opened()
+        val photo = repository.storePhoto("recipe-1", byteArrayOf(1, 2, 3), "jpg")
+
+        val result = repository.save(session, session.draft.copy(photo = photo), force = false)
+
+        assertThat(result.isRight()).isTrue()
+        assertThat(calls).contains("PUT /api/recipes/better-chicken/image")
+        assertThat(offlinePhotos.pathFor("recipe-1")).isNull()
+    }
+
+    @Test
+    fun savingWithoutANewPhotoKeepsTheOneSavedForOfflineUse() = runTest {
+        offlinePhotos.write("recipe-1", byteArrayOf(1))
+        val session = opened()
+
+        repository.save(session, session.draft.copy(name = "Mine"), force = false)
+
+        assertThat(offlinePhotos.pathFor("recipe-1")).isNotNull()
     }
 
     @Test

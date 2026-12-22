@@ -23,7 +23,7 @@ internal fun PlanEntryOutDto.toEntity() = MealPlanEntryEntity(
     recipeTotalTime = recipe?.let { it.totalTime?.takeIf(String::isNotBlank) ?: formatSeconds(it.totalTimeSeconds) },
 )
 
-internal fun MealPlanEntryEntity.toDomain(host: String?) = MealPlanEntry(
+internal fun MealPlanEntryEntity.toDomain(host: String?, imageKeys: Map<String, String> = emptyMap()) = MealPlanEntry(
     id = id, groupId = groupId, userId = userId,
     date = LocalDate.parse(date), endDate = endDate?.let(LocalDate::parse),
     type = MealType.fromApi(entryType), title = title, text = text,
@@ -32,7 +32,7 @@ internal fun MealPlanEntryEntity.toDomain(host: String?) = MealPlanEntry(
             id = it,
             name = recipeName.orEmpty(),
             servings = recipeServings ?: 1.0,
-            image = recipeImageUrl(host, it, RecipeImageSize.Thumbnail),
+            image = recipeImageUrl(host, it, imageKeys[it], RecipeImageSize.Thumbnail),
             totalTime = recipeTotalTime,
         )
     },
