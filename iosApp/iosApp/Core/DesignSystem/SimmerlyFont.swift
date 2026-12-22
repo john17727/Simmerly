@@ -5,7 +5,7 @@ import SwiftUI
 /// which CoreText interpolates against the font's `wght` axis).
 enum SimmerlyFont {
     static let displayFamily = "DM Serif Display"
-    private static let sansFamily = "DM Sans 9pt"
+    private static let sansFamily = "DM Sans"
 
     static let displayLarge = Font.custom(displayFamily, size: 57)
     static let displayMedium = Font.custom(displayFamily, size: 45)
