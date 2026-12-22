@@ -5,10 +5,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportJobCards
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportWaysSheet
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
+import dev.juanrincon.simmerly.recipes.presentation.imports.haveCards
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterHeader
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterSheetsHost
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
@@ -28,7 +40,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -62,6 +76,7 @@ internal fun CompactRecipeList(
     shelf: (@Composable () -> Unit)? = null,
     openFilters: Boolean = false,
     onOpenFiltersHandled: () -> Unit = {},
+    imports: RecipeImports? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
 ) {
     val sheets = rememberFilterSheetState()
@@ -79,6 +94,37 @@ internal fun CompactRecipeList(
     }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
+    var importSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val jobs = imports?.state?.jobs.orEmpty()
+    val jobCards: (@Composable () -> Unit)? = if (imports != null && jobs.haveCards) {
+        {
+            ImportJobCards(
+                jobs = jobs,
+                onOpen = { imports.onOpen(RecipeImportArgs(ImportWay.Link, jobId = it.id)) },
+                onOpenReport = imports.onOpenReport,
+                onRemove = { imports.onEvent(ImportHubIntent.Dismissed(it.id)) },
+            )
+        }
+    } else null
+    // The grid holds on to the recipe at the top, so a card added above it would be out of sight.
+    LaunchedEffect(jobCards != null) {
+        if (jobCards != null && lazyGridState.firstVisibleItemIndex <= 1) lazyGridState.scrollToItem(0)
+    }
+    if (importSheetOpen && imports != null) {
+        ImportWaysSheet(
+            ai = imports.state.ai,
+            onDismiss = { importSheetOpen = false },
+            onPick = { way, url ->
+                importSheetOpen = false
+                imports.onOpen(RecipeImportArgs(way, url))
+            },
+            onSetUpAi = {
+                importSheetOpen = false
+                imports.onSetUpAi()
+            },
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -91,6 +137,16 @@ internal fun CompactRecipeList(
                 },
                 scrollBehavior = scrollBehavior
             )
+        },
+        floatingActionButton = {
+            if (imports != null) {
+                ExtendedFloatingActionButton(
+                    text = { Text("Import") },
+                    // The button hides its text from screen readers, so the icon says it.
+                    icon = { Icon(Icons.Outlined.Download, contentDescription = "Import") },
+                    onClick = { importSheetOpen = true },
+                )
+            }
         },
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
     ) { paddingValues ->
@@ -120,6 +176,8 @@ internal fun CompactRecipeList(
                     lazyPagingItems = lazyPagingItems,
                     state = state,
                     shelf = shelf,
+                    jobCards = jobCards,
+                    bottomPadding = if (imports != null) FAB_CLEARANCE else 16.dp,
                     onEvent = onEvent,
                     onRecipeSelected = onRecipeSelected,
                     sharedTransitionScope = sharedTransitionScope,
@@ -132,6 +190,9 @@ internal fun CompactRecipeList(
     FilterSheetsHost(sheets, state, onEvent, onIngredientsOffline = ingredientsOffline)
 }
 
+/** Room to scroll the last recipe clear of the Import button. */
+private val FAB_CLEARANCE = 88.dp
+
 @Composable
 internal fun RecipeList(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
@@ -141,6 +202,9 @@ internal fun RecipeList(
     onRecipeSelected: (String) -> Unit,
     lazyGridState: LazyGridState,
     modifier: Modifier = Modifier,
+    /** The imports under way, above everything else. */
+    jobCards: (@Composable () -> Unit)? = null,
+    bottomPadding: Dp = 16.dp,
     sharedTransitionScope: SharedTransitionScope? = null,
 ) {
     val sortByMade = state.query.sort.key == RecipeSortKey.LastMade
@@ -150,11 +214,14 @@ internal fun RecipeList(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 320.dp),
         state = lazyGridState,
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.clip(shape = MaterialTheme.shapes.medium)
     ) {
+        if (jobCards != null) {
+            item(key = "import-jobs", span = { GridItemSpan(maxLineSpan) }, contentType = "import-jobs") { jobCards() }
+        }
         // The shelf scrolls away with the list (edge to edge, so it takes back the grid's padding).
         if (shelf != null) {
             item(key = "cookbook-shelf", span = { GridItemSpan(maxLineSpan) }, contentType = "shelf") {

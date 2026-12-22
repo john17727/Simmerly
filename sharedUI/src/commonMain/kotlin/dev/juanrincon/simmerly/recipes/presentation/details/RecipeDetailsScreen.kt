@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
 import dev.juanrincon.simmerly.mealplan.presentation.RecipeMealPlanSheet
@@ -25,6 +26,7 @@ import dev.juanrincon.simmerly.mealplan.presentation.label
 import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
@@ -33,6 +35,8 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsI
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeMode
+import dev.juanrincon.simmerly.recipes.presentation.imports.DeleteImportDialog
+import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
@@ -49,6 +53,9 @@ fun RecipeDetailsScreen(
     onNavigateToShoppingList: (listId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEditRecipe: (recipeId: String) -> Unit = {},
+    /** Shows the "Give it a quick look" card until it's dismissed. */
+    justImported: Boolean = false,
+    onMatchIngredients: (recipeId: String) -> Unit = {},
     onOpenMealPlan: (date: kotlinx.datetime.LocalDate) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
     viewModel: RecipeDetailsViewModel = koinViewModel { parametersOf(recipeId) }
@@ -73,6 +80,18 @@ fun RecipeDetailsScreen(
             }
         }
     }
+    var quickLookOpen by rememberSaveable(recipeId) { mutableStateOf(justImported) }
+    val uriHandler = LocalUriHandler.current
+    val quickLook = if (quickLookOpen && !state.loading) QuickLook(
+        onMatch = if (state.recipe.ingredients.any { it.isPlainText }) ({ onMatchIngredients(recipeId) }) else null,
+        someMatched = state.recipe.isParsed,
+        onSeeOriginal = state.recipe.link?.let { link ->
+            { runCatching { uriHandler.openUri(link) }.getOrDefault(Unit) }
+        },
+        onEdit = { onEditRecipe(recipeId) },
+        onDelete = { viewModel.onEvent(RecipeDetailsIntent.RequestDelete) },
+        onDismiss = { quickLookOpen = false },
+    ) else null
     var mealPlanSheetOpen by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     if (mealPlanSheetOpen) {
@@ -94,6 +113,7 @@ fun RecipeDetailsScreen(
     }
     Content(
         state = state,
+        quickLook = quickLook,
         onAddToMealPlan = { mealPlanSheetOpen = true },
         // The comments pane and the settings sheet both take a share of the window, so opening one
         // closes the other.
@@ -127,6 +147,7 @@ fun RecipeDetailsScreen(
 @Composable
 private fun Content(
     state: RecipeDetailsState,
+    quickLook: QuickLook?,
     onEvent: (RecipeDetailsIntent) -> Unit,
     onNavigateBack: () -> Unit,
     onToggleComments: (recipeId: String) -> Unit,
@@ -139,7 +160,12 @@ private fun Content(
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null
 ) {
-    if (state.showDeleteConfirm) {
+    if (state.showDeleteConfirm && quickLook != null) {
+        DeleteImportDialog(
+            onConfirm = { onEvent(RecipeDetailsIntent.ConfirmDelete) },
+            onDismiss = { onEvent(RecipeDetailsIntent.DismissDelete) },
+        )
+    } else if (state.showDeleteConfirm) {
         ConfirmDeleteRecipeDialog(
             title = state.recipe.title.asString(),
             onConfirm = { onEvent(RecipeDetailsIntent.ConfirmDelete) },
@@ -205,6 +231,7 @@ private fun Content(
                             } else {
                                 CompactRecipeDetails(
                                     state = state,
+                                    quickLook = quickLook,
                                     onEvent = onEvent,
                                     onNavigateBack = onNavigateBack,
                                     onToggleComments = onToggleComments,

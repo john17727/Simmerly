@@ -35,6 +35,7 @@ import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.navigation.isProfileTwoPane
 import dev.juanrincon.simmerly.profile.presentation.navigation.ProfileTwoPaneSceneStrategy
 import dev.juanrincon.simmerly.profile.presentation.navigation.rememberProfileTwoPaneSceneStrategy
+import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileIntent
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileRow
@@ -57,6 +58,9 @@ import simmerly.shared.generated.resources.*
 fun ProfileContent(
     modifier: Modifier = Modifier,
     onAtRootChanged: (Boolean) -> Unit = {},
+    /** The group's settings, asked for by another tab. */
+    request: AppNavRequest.OpenGroupSettings? = null,
+    onRequestHandled: () -> Unit = {},
     viewModel: ProfileScreenViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsState()
@@ -121,6 +125,12 @@ fun ProfileContent(
                 switchOpen = false
                 openSub(ProfileRow.SwitchServer)
             }
+        }
+    }
+    LaunchedEffect(request) {
+        if (request != null) {
+            openSub(ProfileRow.GroupSettings)
+            onRequestHandled()
         }
     }
     LaunchedEffect(viewModel, serverAddress, twoPane) {

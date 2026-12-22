@@ -163,7 +163,7 @@ internal class DefaultRecipeImporter(
         val result = client.send(
             source = source,
             onStarted = { time -> track(id) { copy(serverStartedAt = time) } },
-            onProgress = { message -> setPhase(id, ImportPhase.Running(message), stored = false) },
+            onProgress = { message -> showProgress(id, message) },
         )
         when (result) {
             is SendResult.Done -> finish(id, result.slug)
@@ -309,9 +309,19 @@ internal class DefaultRecipeImporter(
 
     private fun isLive(id: String): Boolean = _jobs.value.any { it.id == id }
 
-    private suspend fun setPhase(id: String, phase: ImportPhase, stored: Boolean = true) {
+    private suspend fun setPhase(id: String, phase: ImportPhase) {
         _jobs.update { jobs -> jobs.map { if (it.id == id) it.copy(phase = phase) else it } }
-        if (stored) save(id)
+        save(id)
+    }
+
+    /** Only for watching: progress isn't stored. */
+    private fun showProgress(id: String, message: String) = _jobs.update { jobs ->
+        jobs.map { job ->
+            if (job.id != id) return@map job
+            val last = job.phase as? ImportPhase.Running
+            if (last?.message == message) return@map job
+            job.copy(phase = ImportPhase.Running(message, last?.finished.orEmpty() + listOfNotNull(last?.message)))
+        }
     }
 
     private suspend fun track(id: String, change: Tracking.() -> Tracking) {

@@ -17,4 +17,7 @@ sealed interface AppNavRequest {
      * also opens that day's add-to-list sheet, for a reminder's "Add to list".
      */
     data class OpenMealPlan(val date: kotlinx.datetime.LocalDate, val openCart: Boolean = false) : AppNavRequest
+
+    /** Open the group's settings in the Profile tab, to set up an AI provider. */
+    data object OpenGroupSettings : AppNavRequest
 }

@@ -10,9 +10,11 @@ import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneSt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersScreen
@@ -35,14 +37,24 @@ import dev.juanrincon.simmerly.recipes.presentation.library.LibraryDetailPlaceho
 import dev.juanrincon.simmerly.core.presentation.navigation.recipeLibraryPaneWidth
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.core.presentation.navigation.rememberTwoPaneDirective
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsPanel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeScreen
 import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsScreen
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListScreen
 import dev.juanrincon.simmerly.recipes.presentation.navigation.RecipeDestinations
+import org.koin.compose.viewmodel.koinViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchScreen
 import dev.juanrincon.simmerly.timeline.presentation.TimelineEditScreen
 import dev.juanrincon.simmerly.recipes.presentation.edit.RecipeEditScreen
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportReportScreen
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImportScreen
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
 import dev.juanrincon.simmerly.timeline.presentation.TimelineScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -58,7 +70,8 @@ fun RecipesContent(
     onNavigate: (AppNavRequest) -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card. */
     request: AppNavRequest.OpenRecipe? = null,
-    onRequestHandled: () -> Unit = {}
+    onRequestHandled: () -> Unit = {},
+    importHubViewModel: ImportHubViewModel = koinViewModel(),
 ) {
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {
@@ -86,10 +99,36 @@ fun RecipesContent(
         backStack.removeAll { it is RecipeDestinations.Cookbook || it is RecipeDestinations.CookbookFilters }
         backStack.add(RecipeDestinations.Cookbook(id))
     }
-    val openRecipe: (String) -> Unit = { recipeId ->
+    val showRecipe: (RecipeDestinations.Detail) -> Unit = { detail ->
         backStack.removeAll { it is RecipeDestinations.Detail || it is RecipeDestinations.Comments }
-        backStack.add(RecipeDestinations.Detail(recipeId))
+        backStack.add(detail)
     }
+    val openRecipe: (String) -> Unit = { showRecipe(RecipeDestinations.Detail(it)) }
+    val importHub by importHubViewModel.stateFlow.collectAsState()
+    // Links kept while offline go out as soon as the app is looked at again.
+    LifecycleResumeEffect(importHubViewModel) {
+        importHubViewModel.onEvent(ImportHubIntent.Resumed)
+        onPauseOrDispose { }
+    }
+    // Results stay on the list until they've been looked at, however their screen is left.
+    val openReportId = backStack.filterIsInstance<RecipeDestinations.ImportReport>().lastOrNull()?.reportId
+    var seenReportId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openReportId) {
+        val seen = seenReportId
+        if (seen != null && seen != openReportId) {
+            importHub.jobs.firstOrNull { (it.phase as? ImportPhase.Finished)?.report?.id == seen }
+                ?.let { importHubViewModel.onEvent(ImportHubIntent.Dismissed(it.id)) }
+        }
+        seenReportId = openReportId
+    }
+    val imports = RecipeImports(
+        state = importHub,
+        onEvent = importHubViewModel::onEvent,
+        onOpen = { backStack.add(RecipeDestinations.Import(it.way, it.url, it.jobId)) },
+        onOpenReport = { backStack.add(RecipeDestinations.ImportReport(it)) },
+        onOpenImported = { showRecipe(RecipeDestinations.Detail(it, justImported = true)) },
+        onSetUpAi = { onNavigate(AppNavRequest.OpenGroupSettings) },
+    )
     // Foldable and desktop: the library replaces the shelf, All cookbooks and the cookbook screens.
     val library = rememberRecipeLibraryState()
     val libraryWidth = isRecipeLibraryWidth()
@@ -168,6 +207,7 @@ fun RecipesContent(
                         onDeletedCookbookShown = { deletedCookbook = null },
                         openFilters = openFiltersOnList,
                         onOpenFiltersHandled = { openFiltersOnList = false },
+                        imports = imports,
                     )
                 }
                 // Phone layouts only: wider windows show cookbooks in the library instead.
@@ -241,6 +281,8 @@ fun RecipesContent(
                         onStartCooking = { backStack.add(RecipeDestinations.CookMode(it)) },
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
                         onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
+                        justImported = key.justImported,
+                        onMatchIngredients = { backStack.add(RecipeDestinations.Edit(it, startMatching = true)) },
                         onNavigateToShoppingList = { onNavigate(AppNavRequest.OpenShoppingList(it)) },
                         onOpenMealPlan = { onNavigate(AppNavRequest.OpenMealPlan(it)) },
                         modifier = Modifier.fillMaxSize()
@@ -259,7 +301,33 @@ fun RecipesContent(
                 entry<RecipeDestinations.Edit> { key ->
                     RecipeEditScreen(
                         recipeId = key.recipeId,
+                        startMatching = key.startMatching,
                         onClose = { backStack.remove(key) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                entry<RecipeDestinations.Import> { key ->
+                    RecipeImportScreen(
+                        args = RecipeImportArgs(key.way, key.url, key.jobId),
+                        openPage = key.openPage,
+                        onClose = { backStack.remove(key) },
+                        onImported = { recipeId ->
+                            backStack.remove(key)
+                            showRecipe(RecipeDestinations.Detail(recipeId, justImported = true))
+                        },
+                        onOpenRecipe = { recipeId ->
+                            backStack.remove(key)
+                            openRecipe(recipeId)
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                entry<RecipeDestinations.ImportReport> { key ->
+                    ImportReportScreen(
+                        reportId = key.reportId,
+                        onNavigateBack = { backStack.remove(key) },
+                        onOpenRecipe = openRecipe,
+                        onOpenPage = { backStack.add(RecipeDestinations.Import(ImportWay.Link, it, openPage = true)) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

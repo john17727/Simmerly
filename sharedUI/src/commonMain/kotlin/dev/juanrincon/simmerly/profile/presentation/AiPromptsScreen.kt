@@ -63,7 +63,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -88,6 +87,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptsState
 import dev.juanrincon.simmerly.profile.presentation.orbit.PromptNotice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import dev.juanrincon.simmerly.theme.amber
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.*
@@ -157,13 +157,6 @@ internal fun promptTitle(name: String): String = promptInfo(name).title?.let { s
 private fun List<AiPrompt>.inDesignOrder(): List<AiPrompt> {
     val order = Prompts.keys.toList()
     return sortedBy { prompt -> order.indexOf(prompt.name).takeIf { it >= 0 } ?: Int.MAX_VALUE }
-}
-
-/** The design's amber, for "Mealie updated it": there's no warning colour in the scheme. */
-@Composable
-private fun amber(): Pair<Color, Color> {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) Color(0xFF4A3800) to Color(0xFFFFDEA6) else Color(0xFFFFF3D6) to Color(0xFF5C3D00)
 }
 
 // endregion
