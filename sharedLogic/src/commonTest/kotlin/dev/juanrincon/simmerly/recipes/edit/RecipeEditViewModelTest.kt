@@ -92,6 +92,14 @@ class RecipeEditViewModelTest {
     }
 
     @Test
+    fun aStepsOwnTitleIsSeparateFromItsSectionHeading() = test { viewModel, _ ->
+        viewModel.onEvent(RecipeEditIntent.StepSummaryChanged("s1", "Roast"))
+        val step = awaitStateMatching { it.draft.steps[0].summary == "Roast" }.draft.steps[0]
+        assertThat(step.title).isEmpty()
+        assertThat(step.isSection).isFalse()
+    }
+
+    @Test
     fun opensCleanAndAnEditMakesItDirty() = test { viewModel, _ ->
         assertThat(viewModel.state().isDirty).isFalse()
         assertThat(viewModel.state().canSave).isFalse()

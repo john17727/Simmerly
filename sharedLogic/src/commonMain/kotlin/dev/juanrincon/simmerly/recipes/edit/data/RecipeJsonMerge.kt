@@ -60,7 +60,7 @@ internal fun mergeRecipeJson(server: JsonObject, original: EditableRecipe, draft
     if (changed { tools }) out["tools"] = mergeOrganizers(server["tools"], draft.tools)
 
     if (changed { ingredients }) out["recipeIngredient"] = mergeIngredients(server["recipeIngredient"], draft.ingredients)
-    if (changed { steps }) out["recipeInstructions"] = mergeSteps(server["recipeInstructions"], draft.steps)
+    if (changed { steps }) out["recipeInstructions"] = mergeSteps(server["recipeInstructions"], original.steps, draft.steps)
     if (changed { nutrition }) out["nutrition"] = mergeNutrition(server["nutrition"], draft.nutrition)
     if (changed { notes }) out["notes"] = mergeNotes(server["notes"], draft.notes)
     return JsonObject(out)
@@ -174,8 +174,9 @@ private fun foodJson(base: JsonElement?, food: EditFood): JsonObject {
     }
 }
 
-private fun mergeSteps(server: JsonElement?, steps: List<EditStep>): JsonArray {
+private fun mergeSteps(server: JsonElement?, original: List<EditStep>, steps: List<EditStep>): JsonArray {
     val byId = server.objects().associateBy { it.string("id") }
+    val originalSummaries = original.associate { it.key to it.summary }
     return JsonArray(
         steps.map { step ->
             val out = step.id?.let { byId[it] }?.toMutableMap() ?: mutableMapOf()
@@ -186,7 +187,11 @@ private fun mergeSteps(server: JsonElement?, steps: List<EditStep>): JsonArray {
                 step.linkedKeys.map { buildJsonObject { put("referenceId", it) } }
             )
             out["durationSeconds"] = (if (step.timerMinutes > 0) step.timerMinutes * 60 else null).toJson()
-            if ("summary" !in out) out["summary"] = JsonPrimitive("")
+            // Only when changed: a draft stored before the editor had step titles doesn't know the
+            // server's, and must not blank them.
+            if ("summary" !in out || step.summary != originalSummaries[step.key].orEmpty()) {
+                out["summary"] = JsonPrimitive(step.summary.trim())
+            }
             JsonObject(out)
         }
     )

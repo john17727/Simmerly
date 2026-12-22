@@ -102,7 +102,8 @@ sealed interface EditIngredient {
 
 /**
  * One step. [id] is Mealie's step id (null for a new step); [key] is stable for the UI.
- * [title] is the section heading shown above it. [linkedKeys] are ingredient keys (referenceIds)
+ * [title] is the section heading shown above it, [summary] the step's own optional title (both
+ * named as in Mealie). [linkedKeys] are ingredient keys (referenceIds)
  * cook mode shows with the step. [timerMinutes] 0 = no timer.
  */
 @Serializable
@@ -110,6 +111,7 @@ data class EditStep(
     val key: String,
     val id: String? = null,
     val title: String = "",
+    val summary: String = "",
     val text: String = "",
     val linkedKeys: List<String> = emptyList(),
     val timerMinutes: Int = 0,

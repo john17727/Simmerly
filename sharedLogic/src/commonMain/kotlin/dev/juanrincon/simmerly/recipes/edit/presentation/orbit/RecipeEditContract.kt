@@ -111,7 +111,10 @@ sealed interface RecipeEditIntent {
     // Steps
     data object AddStep : RecipeEditIntent
     data class StepTextChanged(val key: String, val text: String) : RecipeEditIntent
+    /** The section heading above the step. */
     data class StepTitleChanged(val key: String, val title: String) : RecipeEditIntent
+    /** The step's own title. */
+    data class StepSummaryChanged(val key: String, val summary: String) : RecipeEditIntent
     /** Starts a section heading above the step, or removes the one it has. */
     data class StepSectionToggled(val key: String) : RecipeEditIntent
     data class StepTimerChanged(val key: String, val minutes: Int) : RecipeEditIntent
