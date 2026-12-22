@@ -182,6 +182,7 @@ class RecipeEditViewModel(
             RecipeEditIntent.AddStep -> edit { copy(steps = steps + EditStep(key = newEditKey())) }
             is RecipeEditIntent.StepTextChanged -> editStep(event.key) { copy(text = event.text) }
             is RecipeEditIntent.StepTitleChanged -> editStep(event.key) { copy(title = event.title) }
+            is RecipeEditIntent.StepSummaryChanged -> editStep(event.key) { copy(summary = event.summary) }
             is RecipeEditIntent.StepSectionToggled -> editStep(event.key) { copy(isSection = !isSection, title = "") }
             is RecipeEditIntent.StepTimerChanged -> editStep(event.key) { copy(timerMinutes = event.minutes.coerceAtLeast(0)) }
             is RecipeEditIntent.StepLinkToggled -> editStep(event.stepKey) {

@@ -53,7 +53,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
@@ -107,7 +110,10 @@ internal fun EditStepsTab(
         item(key = "hint") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
                 Icon(Icons.Outlined.FormatBold, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
-                Hint("Steps support markdown, like **bold**, *italic*, lists and links. Tap Preview to see how a step will look.")
+                Hint(
+                    "Steps support markdown, like **bold**, *italic*, lists and links. ${if (inline) "Use" else "Tap"} Preview to see " +
+                        "how a step will look. A step title is optional and shows above the step on the recipe."
+                )
             }
         }
         itemsIndexed(steps, key = { _, step -> step.key }) { index, step ->
@@ -186,12 +192,34 @@ internal fun EditStepsTab(
                                 }
                             }
                             if (preview) {
-                                SimmerlyMarkdown(
-                                    step.text.ifBlank { "_Nothing written yet._" },
-                                    textStyle = MaterialTheme.typography.bodyMedium,
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-                                )
+                                ) {
+                                    if (step.summary.isNotBlank()) {
+                                        Text(step.summary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                                    }
+                                    if (step.text.isNotBlank() || step.summary.isBlank()) {
+                                        SimmerlyMarkdown(
+                                            step.text.ifBlank { "_Nothing written yet._" },
+                                            textStyle = MaterialTheme.typography.bodyMedium,
+                                        )
+                                    }
+                                }
                             } else {
+                                OutlinedTextField(
+                                    value = step.summary,
+                                    onValueChange = { onEvent(RecipeEditIntent.StepSummaryChanged(step.key, it)) },
+                                    placeholder = { Text("Step title (optional)") },
+                                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    keyboardOptions = KeyboardOptions(
+                                        capitalization = KeyboardCapitalization.Sentences,
+                                        imeAction = ImeAction.Next,
+                                    ),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth().padding(end = 4.dp)
+                                        .semantics { contentDescription = "Step ${index + 1} title, optional" },
+                                )
                                 OutlinedTextField(
                                     value = step.text,
                                     onValueChange = { onEvent(RecipeEditIntent.StepTextChanged(step.key, it)) },

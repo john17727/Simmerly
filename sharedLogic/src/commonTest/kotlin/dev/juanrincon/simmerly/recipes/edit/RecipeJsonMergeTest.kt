@@ -15,6 +15,7 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -151,6 +152,33 @@ class RecipeJsonMergeTest {
     }
 
     @Test
+    fun aStepTitleIsSentAsItsSummary() {
+        val body = merge {
+            copy(steps = steps.map { it.copy(summary = " Roast ") } + EditStep(key = "new", summary = "Rest"))
+        }
+        assertThat(body.step(0)["summary"]).isEqualTo(JsonPrimitive("Roast"))
+        assertThat(body.step(0)["title"]).isEqualTo(JsonPrimitive(""))
+        assertThat(body.step(1)["summary"]).isEqualTo(JsonPrimitive("Rest"))
+    }
+
+    @Test
+    fun aStepTitleCanBeCleared() {
+        val titled = original.copy(steps = original.steps.map { it.copy(summary = "Roast") })
+        val cleared = titled.copy(steps = titled.steps.map { it.copy(summary = "") })
+        assertThat(mergeRecipeJson(serverWithStepTitle("Roast"), titled, cleared).step(0)["summary"])
+            .isEqualTo(JsonPrimitive(""))
+    }
+
+    /** Drafts stored before the editor had step titles read back with none. */
+    @Test
+    fun aDraftWithoutStepTitlesKeepsTheServers() {
+        val draft = original.copy(steps = original.steps.map { it.copy(text = "Bake until done.") })
+        val step = mergeRecipeJson(serverWithStepTitle("Roast"), original, draft).step(0)
+        assertThat(step["text"]).isEqualTo(JsonPrimitive("Bake until done."))
+        assertThat(step["summary"]).isEqualTo(JsonPrimitive("Roast"))
+    }
+
+    @Test
     fun aStepTimerIsSentInSeconds() {
         val body = merge { copy(steps = steps.map { it.copy(timerMinutes = 45) }) }
         assertThat(body.step(0)["durationSeconds"]).isEqualTo(JsonPrimitive(2700))
@@ -194,5 +222,9 @@ class RecipeJsonMergeTest {
     }
 
     private fun JsonObject.ingredient(i: Int) = this["recipeIngredient"]!!.jsonArray[i].jsonObject
+    private fun serverWithStepTitle(summary: String) = JsonObject(
+        server + ("recipeInstructions" to JsonArray(listOf(JsonObject(server.step(0) + ("summary" to JsonPrimitive(summary))))))
+    )
+
     private fun JsonObject.step(i: Int) = this["recipeInstructions"]!!.jsonArray[i].jsonObject
 }

@@ -10,6 +10,8 @@ struct EditStepsList: View {
     let onOpenSheet: (EditSheet) -> Void
     /// Steps showing how they'll look instead of their text box.
     @State private var previews: Set<String> = []
+    /// The step whose text box has the keyboard, so a title can hand over to it.
+    @FocusState private var writing: String?
 
     var body: some View {
         let steps = state.draft.steps
@@ -28,7 +30,9 @@ struct EditStepsList: View {
             }
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "bold").font(.system(size: 13)).foregroundStyle(SimmerlyColor.outline)
-                Text(verbatim: String(localized: "Steps support markdown, like **bold**, *italic*, lists and links. Tap Preview to see how a step will look."))
+                Text(verbatim: selection == nil
+                    ? String(localized: "Steps support markdown, like **bold**, *italic*, lists and links. Tap Preview to see how a step will look. A step title is optional and shows above the step on the recipe.")
+                    : String(localized: "Steps support markdown, like **bold**, *italic*, lists and links. Use Preview to see how a step will look. A step title is optional and shows above the step on the recipe."))
                     .font(SimmerlyFont.bodySmall)
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             }
@@ -73,20 +77,34 @@ struct EditStepsList: View {
         return VStack(alignment: .leading, spacing: 8) {
             header(step, index: index, selected: selected, preview: preview)
             if preview {
-                Group {
-                    if step.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Text("Nothing written yet.").italic().foregroundStyle(SimmerlyColor.onSurfaceVariant)
-                    } else {
+                let hasTitle = !step.summary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                VStack(alignment: .leading, spacing: 6) {
+                    if hasTitle { Text(step.summary).bold() }
+                    if !step.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         MarkdownBlocks(markdown: step.text)
+                    } else if !hasTitle {
+                        Text("Nothing written yet.").italic().foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
                 }
                 .font(SimmerlyFont.bodyMedium)
                 .padding(.vertical, 4)
             } else {
+                TextField("Step title (optional)", text: Binding(
+                    get: { step.summary },
+                    set: { onEvent(RecipeEditIntent.StepSummaryChanged(key: step.key, summary: $0)) }
+                ))
+                .font(SimmerlyFont.bodyMedium.weight(.semibold))
+                .submitLabel(.next)
+                .onSubmit { writing = step.key }
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                .accessibilityLabel("Step \(index + 1) title, optional")
                 TextField("What to do in this step", text: Binding(
                     get: { step.text },
                     set: { onEvent(RecipeEditIntent.StepTextChanged(key: step.key, text: $0)) }
                 ), axis: .vertical)
+                .focused($writing, equals: step.key)
                 .font(SimmerlyFont.bodyMedium)
                 .lineLimit(3...)
                 .padding(12)
