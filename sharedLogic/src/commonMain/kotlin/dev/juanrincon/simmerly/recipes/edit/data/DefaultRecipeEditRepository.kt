@@ -7,6 +7,7 @@ import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.right
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
@@ -44,6 +45,7 @@ internal class DefaultRecipeEditRepository(
     private val recipes: RecipeRepository,
     private val organizerRepository: OrganizerRepository,
     private val photos: DraftPhotoStore,
+    private val offlinePhotos: OfflinePhotoStore,
     private val clock: Clock = Clock.System,
 ) : RecipeEditRepository {
     private val drafts = database.recipeDraftDao()
@@ -167,6 +169,8 @@ internal class DefaultRecipeEditRepository(
             PhotoEdit.Remove -> client.deleteImage(newSlug).mapLeft { it.toEditError() }.bind()
         }
         discard(session.recipeId)
+        // The copy saved for offline use is the old photo; the next offline sync gets the new one.
+        if (resolved.photo != PhotoEdit.Keep) offlinePhotos.delete(listOf(session.recipeId))
         recipes.refreshRecipe(session.recipeId)
         // A photo change bumps the recipe again; read the latest so a later save isn't a conflict.
         if (resolved.photo == PhotoEdit.Keep) newBase

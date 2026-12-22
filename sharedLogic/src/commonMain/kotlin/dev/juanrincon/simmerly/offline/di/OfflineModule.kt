@@ -19,7 +19,7 @@ val offlineModule = module {
     single<OfflineRecipeDao> { get<SimmerlyDatabase>().offlineRecipeDao() }
     single { OfflineSyncState() }
     single<OfflineSource> {
-        DefaultOfflineSource(get(), get(), get(), get(), get(), get(qualifier = AuthClient))
+        DefaultOfflineSource(get(), get(), get(), get(), get(), get(qualifier = AuthClient), get<SimmerlyDatabase>().recipeDao())
     }
     single { OfflineRecipeSync(get(), get(), get(), get(), get(), get()) } bind ResettableCache::class
     single { OfflineRecipes(get(), get(), get(), get(), get(), get(), get(), get()) } bind OfflineUsage::class

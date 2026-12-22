@@ -16,6 +16,7 @@ import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
 import dev.juanrincon.simmerly.offline.data.DeviceFullException
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.offline.data.OfflineRecipeSync
@@ -299,12 +300,49 @@ class OfflineRecipeSyncTest {
         assertThat(reopened.pathFor("a")).isNotNull()
     }
 
+    @Test
+    fun aReplacedPhotoIsDownloadedAgainAndTheOldFileDeleted() = runTest {
+        keep(OfflineKeep.All)
+        source.server = listOf("a")
+        source.photoKeys = mapOf("a" to "old1")
+        sync.sync()
+        source.detailCalls.clear()
+        source.photoCalls.clear()
+
+        source.photoKeys = mapOf("a" to "new1")
+        // Until the sync, the saved photo isn't shown for the new one.
+        assertThat(photos.pathForUrl(imageUrl("a", "new1"))).isNull()
+        assertThat(photos.pathForUrl(imageUrl("a", "old1"))).isNotNull()
+        sync.sync()
+
+        assertThat(source.detailCalls).isEmpty()
+        assertThat(source.photoCalls.map { it.first }).containsExactly("a")
+        assertThat(photos.pathForUrl(imageUrl("a", "new1"))).isNotNull()
+        assertThat(tempDir.resolve("photos").list().orEmpty().toList()).containsExactly("a~new1.webp")
+    }
+
+    @Test
+    fun aPhotoSavedBeforeKeysWereKeptIsShownUntilTheSyncReplacesIt() = runTest {
+        keep(OfflineKeep.All)
+        source.server = listOf("a")
+        sync.sync()
+        assertThat(tempDir.resolve("photos").list().orEmpty().toList()).containsExactly("a.webp")
+
+        source.photoKeys = mapOf("a" to "key1")
+        assertThat(photos.pathForUrl(imageUrl("a", "key1"))).isNotNull()
+        sync.sync()
+
+        assertThat(tempDir.resolve("photos").list().orEmpty().toList()).containsExactly("a~key1.webp")
+    }
+
+    private fun imageUrl(id: String, key: String) = recipeImageUrl("https://m.example", id, key)
+
     private class OfflinePhotoStoreThatFills(directory: String, private val after: Int) :
         OfflinePhotoStore(directory) {
         private var writes = 0
-        override suspend fun write(recipeId: String, bytes: ByteArray): Long {
+        override suspend fun write(recipeId: String, bytes: ByteArray, key: String?): Long {
             if (writes++ >= after) throw DeviceFullException(IOException("No space left on device"))
-            return super.write(recipeId, bytes)
+            return super.write(recipeId, bytes, key)
         }
     }
 
@@ -316,6 +354,7 @@ class OfflineRecipeSyncTest {
         var planned: Set<String> = emptySet()
         var failingDetails: Set<String> = emptySet()
         var noPhoto: Set<String> = emptySet()
+        var photoKeys: Map<String, String> = emptyMap()
         val detailCalls = mutableListOf<String>()
         val photoCalls = mutableListOf<Pair<String, OfflinePhotos>>()
 
@@ -332,6 +371,8 @@ class OfflineRecipeSyncTest {
             detailCalls += recipeId
             return if (recipeId in failingDetails) Unit.left() else TEXT_BYTES.right()
         }
+
+        override suspend fun photoKey(recipeId: String): String? = photoKeys[recipeId]
 
         override suspend fun downloadPhoto(recipeId: String, size: OfflinePhotos): Either<Unit, ByteArray?> {
             photoCalls += recipeId to size

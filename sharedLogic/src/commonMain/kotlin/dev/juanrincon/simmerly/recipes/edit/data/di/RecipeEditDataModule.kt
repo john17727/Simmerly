@@ -8,5 +8,5 @@ import org.koin.dsl.module
 
 internal val recipeEditDataModule = module {
     single { RecipeEditNetworkClient(get(qualifier = AuthClient)) }
-    single<RecipeEditRepository> { DefaultRecipeEditRepository(get(), get(), get(), get(), get()) }
+    single<RecipeEditRepository> { DefaultRecipeEditRepository(get(), get(), get(), get(), get(), get()) }
 }

@@ -26,6 +26,7 @@ import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import dev.juanrincon.simmerly.recipes.data.query.RecipeQueryFilter
 import dev.juanrincon.simmerly.recipes.data.remote.dto.QueryFilterDto
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.recipes.data.local.recipe.observeImageKeys
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -49,13 +50,15 @@ internal class DefaultCookbookRepository(
         dao.observeAll(),
         sessionDataStore.observeServerAddress(),
         userIdFlow,
-    ) { cookbooks, host, userId -> cookbooks.map { it.toDomain(host, userId) } }
+        database.recipeDao().observeImageKeys(),
+    ) { cookbooks, host, userId, imageKeys -> cookbooks.map { it.toDomain(host, userId, imageKeys) } }
 
     override fun observeCookbook(id: String): Flow<Cookbook?> = combine(
         dao.observe(id),
         sessionDataStore.observeServerAddress(),
         userIdFlow,
-    ) { cookbook, host, userId -> cookbook?.toDomain(host, userId) }
+        database.recipeDao().observeImageKeys(),
+    ) { cookbook, host, userId, imageKeys -> cookbook?.toDomain(host, userId, imageKeys) }
 
     override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> = either {
         if (!force && !freshness.isStale(CacheKeys.COOKBOOKS, CacheTtl.COOKBOOKS)) return@either
@@ -261,7 +264,11 @@ internal fun CookbookEntity.parsedFilters(userId: String?): RecipeFilters? {
     return RecipeQueryFilter.parse(parts, userId)
 }
 
-internal fun CookbookEntity.toDomain(host: String?, userId: String?) = Cookbook(
+internal fun CookbookEntity.toDomain(
+    host: String?,
+    userId: String?,
+    imageKeys: Map<String, String> = emptyMap(),
+) = Cookbook(
     id = id,
     slug = slug,
     name = name,
@@ -274,6 +281,6 @@ internal fun CookbookEntity.toDomain(host: String?, userId: String?) = Cookbook(
     filters = parsedFilters(userId),
     total = total,
     coverImages = coverRecipeIds.split(',').filter { it.isNotBlank() }
-        .map { recipeImageUrl(host, it, RecipeImageSize.Thumbnail) },
+        .map { recipeImageUrl(host, it, imageKeys[it], RecipeImageSize.Thumbnail) },
     isNew = isNew,
 )

@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.reminders
 import dev.juanrincon.simmerly.offline.data.IosOfflineImages
 import dev.juanrincon.simmerly.reminders.domain.ReminderContent
 import kotlinx.cinterop.ExperimentalForeignApi
+import dev.juanrincon.simmerly.core.data.remote.parseRecipeImageUrl
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
@@ -53,9 +54,11 @@ internal object ReminderPhotos {
     }
 
     private fun cachedJpeg(recipeId: String, url: String?): String? {
-        val path = "$directory/$recipeId.jpg"
+        // Named after the photo's key too, so a replaced photo is fetched again.
+        val key = url?.let(::parseRecipeImageUrl)?.second
+        val path = "$directory/${listOfNotNull(recipeId, key).joinToString("~")}.jpg"
         if (fileManager.fileExistsAtPath(path)) return path
-        val data = IosOfflineImages.pathForRecipe(recipeId)?.let { NSData.dataWithContentsOfFile(it) }
+        val data = (if (url == null) IosOfflineImages.pathForRecipe(recipeId) else IosOfflineImages.localPath(url))?.let { NSData.dataWithContentsOfFile(it) }
             ?: url?.let { NSURL.URLWithString(it) }?.let { NSData.dataWithContentsOfURL(it) }
             ?: return null
         val image = UIImage.imageWithData(data) ?: return null

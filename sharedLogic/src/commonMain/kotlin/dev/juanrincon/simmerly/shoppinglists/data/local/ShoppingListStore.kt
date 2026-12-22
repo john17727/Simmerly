@@ -6,6 +6,8 @@ import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.CacheTtl
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
+import dev.juanrincon.simmerly.core.data.remote.withRecipeImageKey
+import dev.juanrincon.simmerly.recipes.data.local.recipe.observeImageKeys
 import dev.juanrincon.simmerly.shoppinglists.data.mappers.itemEntities
 import dev.juanrincon.simmerly.shoppinglists.data.mappers.recipeEntities
 import dev.juanrincon.simmerly.shoppinglists.data.mappers.toDomain
@@ -14,7 +16,6 @@ import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 
 /**
  * Shopping lists as domain objects, persisted in Room. Whole lists are written at a time (a list
@@ -28,9 +29,10 @@ internal class ShoppingListStore(
     private val dao = database.shoppingListDao()
 
     /** Every stored list, ordered by name. */
-    fun observeAll(): Flow<List<ShoppingList>> = dao.observeAll().map { all ->
-        all.map { it.toDomain() }.sortedByName()
-    }
+    fun observeAll(): Flow<List<ShoppingList>> =
+        combine(dao.observeAll(), database.recipeDao().observeImageKeys()) { all, imageKeys ->
+            all.map { it.toDomain().withImageKeys(imageKeys) }.sortedByName()
+        }
 
     /**
      * Like [observeAll], but `null` while nothing has been loaded yet — no list is stored and no
@@ -46,7 +48,10 @@ internal class ShoppingListStore(
     /** Whether the full set of lists was never synced or its freshness window has passed. */
     suspend fun isStale(): Boolean = freshness.isStale(CacheKeys.SHOPPING_LISTS, CacheTtl.SHOPPING_LISTS)
 
-    fun observe(id: String): Flow<ShoppingList?> = dao.observe(id).map { it?.toDomain() }
+    fun observe(id: String): Flow<ShoppingList?> =
+        combine(dao.observe(id), database.recipeDao().observeImageKeys()) { list, imageKeys ->
+            list?.toDomain()?.withImageKeys(imageKeys)
+        }
 
     suspend fun get(id: String): ShoppingList? = dao.get(id)?.toDomain()
 
@@ -99,3 +104,6 @@ internal class ShoppingListStore(
 }
 
 internal fun List<ShoppingList>.sortedByName() = sortedBy { it.name.lowercase() }
+
+private fun ShoppingList.withImageKeys(imageKeys: Map<String, String>): ShoppingList =
+    copy(recipes = recipes.map { it.copy(imageUrl = withRecipeImageKey(it.imageUrl, imageKeys[it.recipeId])) })

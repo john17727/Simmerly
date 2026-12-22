@@ -6,12 +6,14 @@ import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.auth.domain.isSignedIn
 import dev.juanrincon.simmerly.core.data.remote.RecipeImageSize
+import dev.juanrincon.simmerly.core.data.remote.cleanImageKey
 import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.offline.domain.OfflineSource
 import dev.juanrincon.simmerly.offline.domain.OfflineTargets
 import dev.juanrincon.simmerly.offline.domain.ServerRecipe
 import dev.juanrincon.simmerly.recipes.data.SimmerlyRecipeRepository
+import dev.juanrincon.simmerly.recipes.data.local.recipe.RecipeDao
 import dev.juanrincon.simmerly.recipes.data.local.recipe.UserRecipePreferenceDao
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
@@ -34,6 +36,7 @@ internal class DefaultOfflineSource(
     private val preferences: UserRecipePreferenceDao,
     private val session: SessionDataStore,
     private val httpClient: HttpClient,
+    private val recipeDao: RecipeDao,
     private val clock: Clock = Clock.System,
 ) : OfflineSource {
 
@@ -66,11 +69,13 @@ internal class DefaultOfflineSource(
     override suspend fun downloadDetails(recipeId: String): Either<Unit, Long> =
         recipes.saveForOffline(recipeId).mapLeft { }
 
+    override suspend fun photoKey(recipeId: String): String? = cleanImageKey(recipeDao.getImageKey(recipeId))
+
     override suspend fun downloadPhoto(recipeId: String, size: OfflinePhotos): Either<Unit, ByteArray?> {
         val host = session.getServerAddress() ?: return Unit.left()
         val imageSize = if (size == OfflinePhotos.Smaller) RecipeImageSize.Thumbnail else RecipeImageSize.Original
         return try {
-            val response = httpClient.get(recipeImageUrl(host, recipeId, imageSize))
+            val response = httpClient.get(recipeImageUrl(host, recipeId, photoKey(recipeId), imageSize))
             when {
                 response.status == HttpStatusCode.NotFound -> null.right()
                 response.status.isSuccess() -> response.readRawBytes().right()

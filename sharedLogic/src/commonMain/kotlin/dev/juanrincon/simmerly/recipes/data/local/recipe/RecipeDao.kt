@@ -10,6 +10,8 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.FilterableRecipe
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.ListRecipeWithTags
 import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithRelations
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 @Dao
 internal interface RecipeDao {
@@ -45,6 +47,12 @@ internal interface RecipeDao {
     @Query("SELECT slug FROM recipes WHERE id = :id")
     suspend fun getSlug(id: String): String?
 
+    @Query("SELECT image FROM recipes WHERE id = :id")
+    suspend fun getImageKey(id: String): String?
+
+    @Query("SELECT id, image FROM recipes")
+    fun observeImageKeyRows(): Flow<List<RecipeImageKey>>
+
     @Upsert
     suspend fun upsert(recipe: RecipeEntity)
 
@@ -71,3 +79,13 @@ internal interface RecipeDao {
     @Query("DELETE FROM recipes WHERE id NOT IN (:keepIds)")
     suspend fun deleteAllExcept(keepIds: List<String>)
 }
+
+/** A cached recipe's `image` field, which changes with every new photo. */
+internal data class RecipeImageKey(val id: String, val image: String)
+
+/**
+ * The image key of every cached recipe by id, for features that store only a recipe's id: a photo
+ * changed anywhere then shows everywhere.
+ */
+internal fun RecipeDao.observeImageKeys(): Flow<Map<String, String>> =
+    observeImageKeyRows().distinctUntilChanged().map { rows -> rows.associate { it.id to it.image } }

@@ -196,7 +196,7 @@ class OfflineRecipesViewModelTest {
 
         override fun observeRows(): Flow<List<OfflineRecipeRow>> = rows.map { all ->
             all.values.sortedByDescending { it.textBytes + it.photoBytes }.map {
-                OfflineRecipeRow(it.recipeId, it.status, it.textBytes, it.photoBytes, it.failure, "Recipe ${it.recipeId}")
+                OfflineRecipeRow(it.recipeId, it.status, it.textBytes, it.photoBytes, it.failure, "Recipe ${it.recipeId}", image = null)
             }
         }
         override suspend fun getAll() = rows.value.values.toList()
@@ -236,6 +236,7 @@ class OfflineRecipesViewModelTest {
         override suspend fun serverRecipeCount(): Either<Unit, Int> = SERVER_COUNT.right()
         override suspend fun plannedAndFavorites(refresh: Boolean): Set<String> = setOf("p1", "p2")
         override suspend fun downloadDetails(recipeId: String): Either<Unit, Long> = 1L.right()
+        override suspend fun photoKey(recipeId: String): String? = null
         override suspend fun downloadPhoto(recipeId: String, size: OfflinePhotos): Either<Unit, ByteArray?> = null.right()
     }
 

@@ -41,7 +41,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
 internal fun RecipeEntity.toDomain(host: String?): RecipeSummary = RecipeSummary(
     id = id,
     name = name,
-    image = createRecipeImageUrl(host, id, RecipeImageSize.Thumbnail),
+    image = recipeImageUrl(host, id, image, RecipeImageSize.Thumbnail),
     tags = listOf(),
     rating = rating,
     totalTime = abbreviateNullableTime(totalTime),
@@ -54,7 +54,7 @@ internal fun ListRecipeWithTags.toDomain(host: String?, isFavorite: Boolean = fa
     RecipeSummary(
         id = recipe.id,
         name = recipe.name,
-        image = createRecipeImageUrl(host, recipe.id, RecipeImageSize.Thumbnail),
+        image = recipeImageUrl(host, recipe.id, recipe.image, RecipeImageSize.Thumbnail),
         tags = tags.map { it.toDomain() },
         categories = categories.map { it.toDomain() },
         rating = recipe.rating,
@@ -87,7 +87,7 @@ internal fun RecipeDetailWithRelations.toDomain(
         householdId = recipe.householdId,
         groupId = recipe.groupId,
         name = recipe.name,
-        image = createRecipeImageUrl(host, recipe.id),
+        image = recipeImageUrl(host, recipe.id, recipe.image),
         servings = recipe.servings,
         recipeYieldQuantity = recipe.yieldQuantity,
         recipeYield = recipe.yield,
@@ -382,12 +382,6 @@ internal fun Settings.toDto(): SettingsDto = SettingsDto(
     locked = locked
 )
 
-
-private fun createRecipeImageUrl(
-    host: String?,
-    id: String,
-    size: RecipeImageSize = RecipeImageSize.Original,
-): String = recipeImageUrl(host, id, size)
 
 private val imgTagRegex =
     Regex("""<img\b[^>]*?\bsrc\s*=\s*(["'])(.*?)\1[^>]*>""", RegexOption.IGNORE_CASE)
