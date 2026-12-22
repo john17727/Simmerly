@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +65,9 @@ import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoriesAndTags
@@ -87,6 +91,7 @@ fun RecipeListScreen(
     /** New cookbook from All cookbooks: open the Filters sheet, then Save makes it. */
     openFilters: Boolean = false,
     onOpenFiltersHandled: () -> Unit = {},
+    imports: RecipeImports? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
     viewModel: RecipeListViewModel = koinViewModel(),
     cookbooksViewModel: CookbooksViewModel = koinViewModel(),
@@ -97,6 +102,7 @@ fun RecipeListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     CollectListEffects(viewModel, snackbarHostState, onOpenCookbook)
     DeletedCookbookSnackbar(deletedCookbook, snackbarHostState, cookbooksViewModel::onEvent, onDeletedCookbookShown)
+    imports?.let { ImportedSnackbar(it, snackbarHostState) }
     // The shelf is for browsing: it steps aside while anything is filtered or sorted.
     val shelf: (@Composable () -> Unit)? = if (cookbooks.loaded && !cookbooks.isEmpty && state.query.isDefault) {
         { CookbookShelf(cookbooks.shelf, onOpen = { onOpenCookbook(it.id) }, onSeeAll = onSeeAllCookbooks) }
@@ -110,11 +116,28 @@ fun RecipeListScreen(
         onSearchClicked = onSearchClicked,
         snackbarHostState = snackbarHostState,
         shelf = shelf,
+        imports = imports,
         openFilters = openFilters,
         onOpenFiltersHandled = onOpenFiltersHandled,
         sharedTransitionScope = sharedTransitionScope,
         modifier = modifier
     )
+}
+
+/** Says when an import finished out of sight. The recipe is already in the list by then. */
+@Composable
+private fun ImportedSnackbar(imports: RecipeImports, snackbar: SnackbarHostState) {
+    val scope = rememberCoroutineScope()
+    val done = imports.state.jobs.firstOrNull { it.phase is ImportPhase.Done }
+    LaunchedEffect(done?.id) {
+        val recipe = (done?.phase as? ImportPhase.Done)?.recipe ?: return@LaunchedEffect
+        imports.onEvent(ImportHubIntent.Dismissed(done.id))
+        // Dismissing changes this effect's key, which would take the message away with it.
+        scope.launch {
+            val result = snackbar.showSnackbar("Imported “${recipe.name}”.", actionLabel = "Open", duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) imports.onOpenImported(recipe.id)
+        }
+    }
 }
 
 /** Messages from the list: saved cookbooks, shuffles, and shortcut changes with their Undo. */
@@ -179,6 +202,7 @@ private fun Content(
     onSearchClicked: () -> Unit,
     snackbarHostState: SnackbarHostState,
     shelf: (@Composable () -> Unit)?,
+    imports: RecipeImports?,
     openFilters: Boolean,
     onOpenFiltersHandled: () -> Unit,
     modifier: Modifier = Modifier,
@@ -218,6 +242,7 @@ private fun Content(
             lazyGridState = lazyGridState,
             snackbarHostState = snackbarHostState,
             shelf = shelf,
+            imports = imports,
             openFilters = openFilters,
             onOpenFiltersHandled = onOpenFiltersHandled,
             modifier = modifier

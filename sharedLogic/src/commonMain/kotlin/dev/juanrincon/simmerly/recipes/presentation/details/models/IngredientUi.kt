@@ -30,6 +30,10 @@ data class IngredientUi(
         display
     }
 
+    /** A whole line as text, which the editor offers to match: a line with an amount but no food isn't one. */
+    val isPlainText: Boolean
+        get() = food == null && unit == null && (baseQuantity ?: 0.0) == 0.0 && display.isNotBlank()
+
     /** [formattedDisplay] without the markdown an unparsed line may carry, for chips and checklists. */
     val plainDisplay: String get() = formattedDisplay.markdownToPlainText()
 

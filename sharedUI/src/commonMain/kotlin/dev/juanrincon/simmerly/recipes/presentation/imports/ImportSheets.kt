@@ -1,0 +1,260 @@
+package dev.juanrincon.simmerly.recipes.presentation.imports
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.plainText
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ImportBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp).semantics { heading() },
+            )
+            content()
+        }
+    }
+}
+
+/** "Import a recipe": every way in that works with this group's AI settings. */
+@Composable
+internal fun ImportWaysSheet(
+    ai: ImportAi,
+    onDismiss: () -> Unit,
+    onPick: (way: ImportWay, url: String?) -> Unit,
+    onSetUpAi: () -> Unit,
+) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    var nothingCopied by remember { mutableStateOf(false) }
+    ImportBottomSheet("Import a recipe", onDismiss) {
+        ImportWays(
+            ai = ai,
+            nothingCopied = nothingCopied,
+            onPaste = {
+                scope.launch {
+                    val link = clipboard.getClipEntry()?.plainText()?.let(ImportLinks::first)
+                    if (link == null) nothingCopied = true else onPick(ImportWay.Link, link)
+                }
+            },
+            onPick = { onPick(it, null) },
+            onSetUpAi = onSetUpAi,
+        )
+    }
+}
+
+@Composable
+private fun ImportWays(
+    ai: ImportAi,
+    nothingCopied: Boolean,
+    onPaste: () -> Unit,
+    onPick: (ImportWay) -> Unit,
+    onSetUpAi: () -> Unit,
+) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+        ) {
+            PrimaryAction("Paste copied link", onPaste, icon = Icons.Outlined.ContentPaste)
+            if (nothingCopied) SmallText("There’s no link in what you copied last.")
+        }
+        WayRow(Icons.Outlined.Link, "From a link", "A recipe page or a cooking video") { onPick(ImportWay.Link) }
+        if (ai.enabled) {
+            if (ai.canReadPhotos) {
+                WayRow(Icons.Outlined.PhotoCamera, "From photos", "A cookbook page, a recipe card, a screenshot") { onPick(ImportWay.Photos) }
+            }
+            WayRow(Icons.AutoMirrored.Outlined.Notes, "From text", "Paste it from a message or an email") { onPick(ImportWay.Text) }
+            WayRow(Icons.Outlined.Description, "From a file", "PDF, Word, or a Mealie export") { onPick(ImportWay.File) }
+        } else {
+            WayRow(Icons.Outlined.Code, "From page code", "HTML or JSON you copied from a site") { onPick(ImportWay.Text) }
+            WayRow(Icons.Outlined.FolderZip, "From a Mealie export", "A .zip saved from another Mealie") { onPick(ImportWay.File) }
+        }
+        WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, "Several links", "Bring over a whole list at once") { onPick(ImportWay.Several) }
+        if (ai.loaded && !ai.enabled) {
+            val missing = "Photos, plain text, documents and videos need an AI provider. Your group doesn’t have one yet."
+            ImportBanner(
+                icon = Icons.Outlined.AutoAwesome,
+                text = if (ai.canSetUp) missing else "$missing Ask a group admin to set one up.",
+                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                action = if (ai.canSetUp) {
+                    { TextButton(onClick = onSetUpAi) { Text("Set up AI") } }
+                } else null,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WayRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    ListItem(
+        onClick = onClick,
+        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        supportingContent = { Text(sub) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.padding(horizontal = 8.dp),
+    ) { Text(title, fontWeight = FontWeight.Medium) }
+}
+
+/** The links kept while the server was out of reach, to look at or drop. */
+@Composable
+internal fun WaitingLinksSheet(
+    waiting: List<ImportJob>,
+    onOpen: (ImportJob) -> Unit,
+    onRemove: (ImportJob) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ImportBottomSheet("Waiting to import", onDismiss) {
+        SmallText(
+            "These import the next time Simmerly is open and reaches your server.",
+            Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
+        )
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            waiting.forEach { job ->
+                val source = job.source.text()
+                ListItem(
+                    onClick = { onOpen(job) },
+                    supportingContent = { Text(source.sub, maxLines = 1) },
+                    trailingContent = {
+                        IconButton(onClick = { onRemove(job) }) {
+                            Icon(Icons.Default.Close, contentDescription = "Don’t import ${source.sub}")
+                        }
+                    },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) { Text(source.title) }
+            }
+        }
+    }
+}
+
+/** Tags or categories to put on every recipe in a list of links. */
+@Composable
+internal fun OrganizerPickerSheet(
+    title: String,
+    searchLabel: String,
+    options: List<Organizer>,
+    chosen: List<Organizer>,
+    onToggle: (Organizer) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = options.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    ImportBottomSheet(title, onDismiss) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(searchLabel) },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+        )
+        Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+            if (shown.isEmpty()) {
+                SmallText(
+                    if (options.isEmpty()) "There are none on your server yet." else "Nothing matches.",
+                    Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                )
+            }
+            shown.forEach { option ->
+                val checked = chosen.any { it.id == option.id }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                        .toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle(option) })
+                        .heightIn(min = 48.dp).padding(horizontal = 24.dp),
+                ) {
+                    Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(end = 16.dp).size(24.dp))
+                    Text(option.name, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        Button(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(horizontal = 24.dp, vertical = 8.dp)) { Text("Done") }
+    }
+}
+
+@Preview
+@Composable
+private fun ImportWaysPreview() {
+    SimmerlyTheme {
+        ImportWays(ImportAi(loaded = true, enabled = true, canReadPhotos = true), false, {}, {}, {})
+    }
+}
+
+@Preview
+@Composable
+private fun ImportWaysWithoutAiPreview() {
+    SimmerlyTheme {
+        ImportWays(ImportAi(loaded = true, canSetUp = true), false, {}, {}, {})
+    }
+}

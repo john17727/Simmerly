@@ -61,8 +61,11 @@ sealed interface ImportPhase {
     /** Saved while the server was out of reach; sent once it answers. */
     data object Waiting : ImportPhase
 
-    /** [message] is the server's own progress text, in the device's language where it has it. */
-    data class Running(val message: String? = null) : ImportPhase
+    /**
+     * [message] is the server's own progress text, in the device's language where it has it, and
+     * [finished] the ones before it.
+     */
+    data class Running(val message: String? = null, val finished: List<String> = emptyList()) : ImportPhase
 
     /** The connection dropped after the import was sent. The server carries on; its recipe is looked for. */
     data object Reconnecting : ImportPhase

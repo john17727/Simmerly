@@ -49,9 +49,9 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AppContent(
+    modifier: Modifier = Modifier,
     profileViewModel: ProfileViewModel = koinViewModel(),
     appStartViewModel: AppStartViewModel = koinViewModel(),
-    modifier: Modifier = Modifier,
 ) {
     // The start screen is read from local data only, so this blank moment is a frame or two.
     val start = appStartViewModel.start.collectAsState().value
@@ -160,11 +160,7 @@ private fun AppShell(
                     onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
                     onNavigate = { request ->
                         pendingRequest = request
-                        currentDestination = when (request) {
-                            is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-                            is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
-                            is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
-                        }
+                        currentDestination = request.destination()
                     },
                     request = pendingRequest as? AppNavRequest.OpenRecipe,
                     onRequestHandled = { pendingRequest = null },
@@ -176,11 +172,7 @@ private fun AppShell(
                     onRequestHandled = { pendingRequest = null },
                     onNavigate = { request ->
                         pendingRequest = request
-                        currentDestination = when (request) {
-                            is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-                            is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
-                            is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
-                        }
+                        currentDestination = request.destination()
                     },
                     modifier = Modifier.fillMaxSize()
                 )
@@ -195,6 +187,8 @@ private fun AppShell(
 
                 AppDestinations.PROFILE -> ProfileContent(
                     onAtRootChanged = { isAtProfileRoot = it },
+                    request = pendingRequest as? AppNavRequest.OpenGroupSettings,
+                    onRequestHandled = { pendingRequest = null },
                     modifier = Modifier.fillMaxSize()
                 )
             }
@@ -221,6 +215,7 @@ private fun AppNavRequest.destination(): AppDestinations = when (this) {
     is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
     is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
     is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
+    AppNavRequest.OpenGroupSettings -> AppDestinations.PROFILE
 }
 
 private fun StartDestination.request(): AppNavRequest? = when (this) {

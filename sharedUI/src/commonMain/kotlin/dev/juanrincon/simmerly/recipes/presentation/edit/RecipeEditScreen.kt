@@ -49,6 +49,7 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -80,6 +81,8 @@ fun RecipeEditScreen(
     recipeId: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens on the ingredients and matches the plain text ones to foods, as its button would. */
+    startMatching: Boolean = false,
     viewModel: RecipeEditViewModel = koinViewModel { parametersOf(recipeId) },
 ) {
     val state by viewModel.collectAsState()
@@ -99,7 +102,15 @@ fun RecipeEditScreen(
             RecipeEditSideEffect.Close -> onClose()
         }
     }
-    RecipeEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier)
+    var matchPending by rememberSaveable { mutableStateOf(startMatching) }
+    val ready = !state.isLoading && state.loadError == null
+    LaunchedEffect(ready) {
+        if (ready && matchPending) {
+            matchPending = false
+            if (state.draft.plainTextCount > 0) viewModel.onEvent(RecipeEditIntent.MatchPlainText)
+        }
+    }
+    RecipeEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier, startOnIngredients = startMatching)
 }
 
 @Composable
@@ -109,10 +120,11 @@ internal fun RecipeEditContent(
     onClose: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    startOnIngredients: Boolean = false,
 ) {
     val layout = rememberEditLayout()
-    var tab by rememberSaveable { mutableStateOf(EditTab.Details) }
-    var wideTab by rememberSaveable { mutableStateOf(WideEditTab.Details) }
+    var tab by rememberSaveable { mutableStateOf(if (startOnIngredients) EditTab.Ingredients else EditTab.Details) }
+    var wideTab by rememberSaveable { mutableStateOf(if (startOnIngredients) WideEditTab.Cook else WideEditTab.Details) }
     var selectedStep by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<EditSheet?>(null) }

@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.recipes.presentation.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 
 @Serializable
 sealed interface RecipeDestinations : NavKey {
@@ -9,7 +10,11 @@ sealed interface RecipeDestinations : NavKey {
     data object List : RecipeDestinations
 
     @Serializable
-    data class Detail(val recipeId: String) : RecipeDestinations
+    data class Detail(
+        val recipeId: String,
+        /** Shows the "Give it a quick look" card. */
+        val justImported: Boolean = false,
+    ) : RecipeDestinations
 
     @Serializable
     data class Comments(val recipeId: String) : RecipeDestinations
@@ -21,7 +26,25 @@ sealed interface RecipeDestinations : NavKey {
     data class TimelineEdit(val recipeId: String, val eventId: String) : RecipeDestinations
 
     @Serializable
-    data class Edit(val recipeId: String) : RecipeDestinations
+    data class Edit(
+        val recipeId: String,
+        /** Goes straight to matching the plain text ingredients to foods. */
+        val startMatching: Boolean = false,
+    ) : RecipeDestinations
+
+    /** One way of importing. [jobId] opens an import that already exists, from its card. */
+    @Serializable
+    data class Import(
+        val way: ImportWay,
+        val url: String? = null,
+        val jobId: String? = null,
+        /** Starts with the link's page open on this device. */
+        val openPage: Boolean = false,
+    ) : RecipeDestinations
+
+    /** How a list of links went. */
+    @Serializable
+    data class ImportReport(val reportId: String) : RecipeDestinations
 
     @Serializable
     data object Search : RecipeDestinations

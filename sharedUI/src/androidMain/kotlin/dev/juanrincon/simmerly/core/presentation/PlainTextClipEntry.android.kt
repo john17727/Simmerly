@@ -15,3 +15,6 @@ actual fun plainTextClipEntry(text: String, sensitive: Boolean): ClipEntry {
     }
     return ClipEntry(clip)
 }
+
+actual fun ClipEntry.plainText(): String? =
+    clipData.takeIf { it.itemCount > 0 }?.getItemAt(0)?.let { it.text ?: it.uri?.toString() }?.toString()

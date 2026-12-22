@@ -1,0 +1,190 @@
+package dev.juanrincon.simmerly.recipes.presentation.imports
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Notes
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Screenshot
+import androidx.compose.material.icons.outlined.TravelExplore
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportSource
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIntent
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import kotlin.time.Clock
+
+/** The import being watched, step by step in the server's own words. */
+@Composable
+internal fun ImportProgress(job: ImportJob, onHide: () -> Unit, modifier: Modifier = Modifier) {
+    val [finished, current] = when (val phase = job.phase) {
+        is ImportPhase.Running -> phase.finished to (phase.message ?: "Sending it to your server")
+        ImportPhase.Reconnecting -> emptyList<String>() to "The connection dropped. Looking for the recipe on your server"
+        else -> emptyList<String>() to "Finishing up"
+    }
+    ImportScaffold(
+        title = "",
+        onBack = onHide,
+        backIcon = Icons.Default.Close,
+        backLabel = "Hide, the import keeps going",
+        modifier = modifier,
+        footer = {
+            FooterNote(Icons.Outlined.CloudDone, "You can leave. Your server finishes the import even if you close Simmerly.")
+            OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to recipes") }
+        },
+    ) {
+        Text("Importing your recipe", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        SourceCard(job.source.text())
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            finished.forEach { Step(it, done = true) }
+            Step(current, done = false)
+        }
+    }
+}
+
+@Composable
+private fun Step(label: String, done: Boolean) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.heightIn(min = 40.dp),
+    ) {
+        if (done) Icon(Icons.Default.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(22.dp))
+        else CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (done) FontWeight.Normal else FontWeight.SemiBold,
+            color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/** A link that gave no recipe, with the other ways to get at it. */
+@Composable
+internal fun LinkFailure(
+    state: RecipeImportState,
+    onEvent: (RecipeImportIntent) -> Unit,
+    onBack: () -> Unit,
+    onOpenPage: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val error = state.error ?: return
+    // Another way in only helps when the site is what got in the way.
+    val site = error == ImportError.NoRecipe || error == ImportError.SiteUnreachable || error is ImportError.Rejected
+    ImportScaffold(title = "Import from a link", onBack = onBack, modifier = modifier) {
+        state.parsedUrl?.let { SourceCard(linkText(it)) }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (site || error == ImportError.Lost) "No recipe came back" else "This link wasn’t imported",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            val body = when {
+                !site -> error.text(ImportWay.Link)
+                PAGE_BROWSER_SUPPORTED ->
+                    "Some sites block servers like yours but open fine on a phone. Open the page here and Simmerly sends your server what you see."
+                else -> "Some sites block servers like yours. You can still bring the recipe over from the page itself."
+            }
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            (error as? ImportError.Rejected)?.message?.let { SmallText("Your server said: $it") }
+        }
+        if (!site) {
+            PrimaryAction("Try again", onClick = { onEvent(RecipeImportIntent.ImportClicked) }, enabled = state.canImport)
+            return@ImportScaffold
+        }
+        if (PAGE_BROWSER_SUPPORTED) PrimaryAction("Open the page here", onOpenPage, icon = Icons.Outlined.TravelExplore)
+        Column {
+            SectionHeading("Other ways in", Modifier.padding(bottom = 8.dp))
+            if (state.ai.enabled) {
+                OtherWay(Icons.AutoMirrored.Outlined.Notes, "Paste the recipe’s text", "Copy it from the page, and AI sorts it out") {
+                    onEvent(RecipeImportIntent.WayChanged(ImportWay.Text))
+                }
+            } else {
+                OtherWay(Icons.Outlined.Code, "Paste the page’s code", "Its HTML, or the recipe’s JSON") {
+                    onEvent(RecipeImportIntent.WayChanged(ImportWay.Text))
+                }
+            }
+            if (state.ai.canReadPhotos) {
+                OtherWay(Icons.Outlined.Screenshot, "Use screenshots", "AI reads them together as one recipe") {
+                    onEvent(RecipeImportIntent.WayChanged(ImportWay.Photos))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OtherWay(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
+    HorizontalDivider()
+    ListItem(
+        onClick = onClick,
+        leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        supportingContent = { Text(sub) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    ) { Text(title, fontWeight = FontWeight.Medium) }
+}
+
+@Preview
+@Composable
+private fun ImportProgressPreview() = SimmerlyTheme {
+    ImportProgress(
+        ImportJob(
+            "1",
+            ImportSource.Link("https://www.example.com/gochujang-noodles"),
+            Clock.System.now(),
+            ImportPhase.Running("Extracting recipe data", finished = listOf("Fetching webpage")),
+        ),
+        onHide = {},
+    )
+}
+
+@Preview
+@Composable
+private fun LinkFailurePreview() = SimmerlyTheme {
+    LinkFailure(
+        RecipeImportState(
+            url = "https://www.example.org/family-lasagna",
+            error = ImportError.NoRecipe,
+            ai = ImportAi(loaded = true, enabled = true, canReadPhotos = true),
+        ),
+        onEvent = {}, onBack = {}, onOpenPage = {},
+    )
+}

@@ -178,6 +178,8 @@ class DefaultRecipeImporterTest {
         channel.writeStringUtf8("event: prog")
         channel.writeStringUtf8("ress\ndata: {\"message\": \"Getting the page\"}\n\n")
         importer.await(id) { it == ImportPhase.Running("Getting the page") }
+        channel.writeStringUtf8("event: progress\ndata: {\"message\": \"Reading it\"}\n\n")
+        importer.await(id) { it == ImportPhase.Running("Reading it", finished = listOf("Getting the page")) }
 
         channel.writeStringUtf8(done("soup"))
         assertThat(importer.awaitEnd(id)).isInstanceOf<ImportPhase.Done>()

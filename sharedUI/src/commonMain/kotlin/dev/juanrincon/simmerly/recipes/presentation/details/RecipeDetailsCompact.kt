@@ -113,6 +113,8 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsI
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeTab
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.label
+import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
+import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLookCard
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoriesAndTags
 import dev.juanrincon.simmerly.recipes.presentation.shared.HeroCategoryTagChips
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingInput
@@ -346,6 +348,8 @@ internal fun CompactRecipeDetails(
     commentsOpen: Boolean = false,
     sharedTransitionScope: SharedTransitionScope? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    /** The card on a recipe that was just imported. */
+    quickLook: QuickLook? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val wideWindow = isMediumWidthOrWider()
@@ -471,6 +475,7 @@ internal fun CompactRecipeDetails(
             ) {
                 CompactContent(
                     state = state,
+                    quickLook = quickLook,
                     onEvent = onEvent,
                     paddingValues = paddingValues,
                     sharedTransitionScope = sharedTransitionScope,
@@ -495,6 +500,7 @@ private fun CompactContent(
     /** Whether Start cooking floats over the content (wide windows) rather than sitting in a bottom bar. */
     floatingFab: Boolean = medium,
     topBarState: TopAppBarState? = null,
+    quickLook: QuickLook? = null,
 ) {
     val recipe = state.recipe
     val tabs = state.mobileTabs
@@ -566,6 +572,8 @@ private fun CompactContent(
         if (medium) {
             // Hero beside the description + meta: stacked, each would stretch across the window.
             item {
+                // Shares the item: the section tabs count on the ones after it.
+                quickLook?.let { QuickLookCard(it, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) }
                 HeroBesideSummary(
                     hero = {
                         RecipeHero(
@@ -601,6 +609,8 @@ private fun CompactContent(
 
             // Description + meta
             item {
+                // Shares the item: the section tabs count on the ones after it.
+                quickLook?.let { QuickLookCard(it, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) }
                 RecipeSummary(
                     state,
                     onRatingClick = { showRateSheet = true },
