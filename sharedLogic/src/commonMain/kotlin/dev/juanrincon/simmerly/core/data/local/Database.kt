@@ -50,6 +50,8 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.RecipeEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.TagEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.ToolEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UnitEntity
+import dev.juanrincon.simmerly.recipes.imports.data.local.RecipeImportDao
+import dev.juanrincon.simmerly.recipes.imports.data.local.RecipeImportEntity
 import dev.juanrincon.simmerly.profile.data.local.AccountDao
 import dev.juanrincon.simmerly.profile.data.local.AccountEntity
 import dev.juanrincon.simmerly.profile.data.local.ApiTokenEntity
@@ -120,8 +122,9 @@ import kotlinx.coroutines.IO
         RecipeQueryMetaEntity::class,
         CookbookEntity::class,
         RecipeDraftEntity::class,
+        RecipeImportEntity::class,
     ],
-    version = 22,
+    version = 23,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -141,6 +144,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 19, to = 20),
         AutoMigration(from = 20, to = 21),
         AutoMigration(from = 21, to = 22),
+        AutoMigration(from = 22, to = 23),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -149,6 +153,8 @@ internal abstract class SimmerlyDatabase : RoomDatabase() {
     abstract fun recipeDao(): RecipeDao
 
     abstract fun recipeDraftDao(): RecipeDraftDao
+
+    abstract fun recipeImportDao(): RecipeImportDao
 
     abstract fun ingredientDao(): IngredientDao
 

@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.recipes.presentation.di
 
+import androidx.lifecycle.SavedStateHandle
 import dev.juanrincon.simmerly.recipes.edit.presentation.RecipeEditViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportReportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookTimerAlerts
@@ -21,6 +25,15 @@ val recipePresentationModule = module {
     viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get()) }
     viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> RecipeEditViewModel(recipeId, get()) }
+    viewModel { params ->
+        RecipeImportViewModel(
+            params.get(), get(), get(), get(), get(), get(),
+            // Android and desktop hand one in; SwiftUI has none.
+            saved = params.getOrNull<SavedStateHandle>() ?: SavedStateHandle(),
+        )
+    }
+    viewModel { [reportId: String] -> ImportReportViewModel(reportId, get()) }
+    viewModelOf(::ImportHubViewModel)
     viewModelOf(::RecipeSearchViewModel)
 
     single<CookTimerAlerts> { defaultCookTimerAlerts() }

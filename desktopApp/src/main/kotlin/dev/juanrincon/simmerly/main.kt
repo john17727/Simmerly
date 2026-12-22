@@ -11,6 +11,7 @@ import androidx.compose.ui.window.rememberWindowState
 import dev.juanrincon.simmerly.di.initKoin
 import dev.juanrincon.simmerly.di.simmerlyKoin
 import dev.juanrincon.simmerly.offline.domain.OfflineRecipes
+import dev.juanrincon.simmerly.recipes.imports.domain.RecipeImporter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +25,9 @@ import java.util.prefs.Preferences
 fun main() {
     initKoin()
     // Offline copies sync in-process on desktop, for as long as the app runs.
-    simmerlyKoin.koin.get<OfflineRecipes>().start(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    simmerlyKoin.koin.get<OfflineRecipes>().start(appScope)
+    simmerlyKoin.koin.get<RecipeImporter>().start(appScope)
     application {
         val prefs = remember { Preferences.userRoot().node("dev.juanrincon.simmerly.window") }
         val initialSize = remember {
