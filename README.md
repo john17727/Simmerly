@@ -125,7 +125,7 @@ For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xc
   [Material 3 Adaptive](https://developer.android.com/develop/ui/compose/layouts/adaptive)
 - [Navigation 3](https://developer.android.com/guide/navigation/navigation-3) for navigation
 - [Coil](https://github.com/coil-kt/coil) for images
-- [Compose Rich Text](https://github.com/MohamedRejeb/compose-rich-editor) for recipe text
+- [Multiplatform Markdown Renderer](https://github.com/mikepenz/multiplatform-markdown-renderer) for recipe text
 - [FileKit](https://github.com/vinceglb/FileKit) for picking photos
 - [QRCode-Kotlin](https://github.com/g0dkar/qrcode-kotlin) for invite QR codes
 - [Splashify](https://github.com/sudarshanmhasrup/splashify) for the desktop splash screen

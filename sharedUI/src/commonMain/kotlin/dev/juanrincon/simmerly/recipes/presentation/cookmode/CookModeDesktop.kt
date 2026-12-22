@@ -61,9 +61,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
-import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichText
+import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.VerticalScrollbar
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookStepUi
@@ -395,7 +393,7 @@ private fun StepRailRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            // Only steps whose text actually names a duration get a meta line — the app has no
+            // Only steps with a timer, set or named in the text, get a meta line — the app has no
             // per-step estimate to fall back on, and inventing one would be worse than silence.
             step.detectedDurations.firstOrNull()?.let { detected ->
                 Text(
@@ -452,7 +450,6 @@ private fun formatElapsed(millis: Long): String {
     }
 }
 
-@OptIn(ExperimentalRichTextApi::class)
 @Composable
 private fun DesktopStepStage(
     state: CookModeState,
@@ -461,9 +458,6 @@ private fun DesktopStepStage(
     onEvent: (CookModeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val richTextState = rememberRichTextState()
-    LaunchedEffect(step.instruction.text) { richTextState.setMarkdown(step.instruction.text) }
-
     val firstDetected = step.detectedDurations.firstOrNull()
     // Same dedup rule as CookStepView: a detected timer already running for this step means the
     // callout has done its job and should get out of the way.
@@ -517,14 +511,13 @@ private fun DesktopStepStage(
                     }
                 }
 
-                RichText(
-                    state = richTextState,
-                    style = MaterialTheme.typography.bodyLarge.copy(
+                SimmerlyMarkdown(
+                    step.instruction.text,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 21.sp,
                         lineHeight = 34.sp,
                         letterSpacing = 0.1.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.widthIn(max = STAGE_TEXT_MAX_WIDTH)
                 )
 
@@ -532,6 +525,7 @@ private fun DesktopStepStage(
                     DetectedTimerCallout(
                         label = state.selectedRangeOptionOrDefault?.let { formatTimerLength(it) }
                             ?: formatTimerLength(firstDetected.duration),
+                        setByHand = step.hasSetTimer,
                         onStart = {
                             onEvent(CookModeIntent.StartSelectedRangeTimer(step.instruction.summary))
                         },
@@ -601,6 +595,7 @@ private fun DesktopStepStage(
 @Composable
 private fun DetectedTimerCallout(
     label: String,
+    setByHand: Boolean,
     onStart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -622,7 +617,7 @@ private fun DetectedTimerCallout(
         Column(modifier = Modifier.weight(1f)) {
             Text("$label timer", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Detected in this step",
+                timerSourceText(setByHand),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -655,7 +650,7 @@ private fun UpNextCard(step: CookStepUi, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
-            step.instruction.text,
+            step.instruction.plainText,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 3,

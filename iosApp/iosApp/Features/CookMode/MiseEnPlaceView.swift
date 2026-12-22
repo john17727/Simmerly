@@ -158,13 +158,13 @@ private struct CheckableIngredientRow: View {
                                 .strikethrough(checked)
                                 .foregroundStyle(checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.primary)
                         }
-                        Text(ingredient.formattedDisplay)
+                        Text(ingredient.plainDisplay)
                             .strikethrough(checked)
                             .foregroundStyle(checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
                     }
                     .font(SimmerlyFont.recipeBodyLarge)
 
-                    if let note = ingredient.note, !note.isEmpty {
+                    if let note = ingredient.plainNote, !note.isEmpty {
                         Text(note)
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -296,7 +296,8 @@ private struct ServingStepperButton: View {
             text: "Bring a large pot of salted water to a boil. Cook the spaghetti for 15–17 minutes, until al dente.",
             images: [],
             hasOwnSummary: false,
-            ingredientIds: ["ingredient-1"]
+            ingredientIds: ["ingredient-1"],
+            timerSeconds: nil
         ),
         InstructionUi(
             id: "step-2",
@@ -305,7 +306,8 @@ private struct ServingStepperButton: View {
             text: "Cut the guanciale into short batons. Cook for 8 minutes, until the fat has run clear and the edges are crisp.",
             images: [],
             hasOwnSummary: false,
-            ingredientIds: ["ingredient-2"]
+            ingredientIds: ["ingredient-2"],
+            timerSeconds: nil
         ),
         InstructionUi(
             id: "step-3",
@@ -314,7 +316,8 @@ private struct ServingStepperButton: View {
             text: "Whisk the eggs and grated pecorino into a thick paste. Grind in the pepper.",
             images: [],
             hasOwnSummary: false,
-            ingredientIds: ["ingredient-3", "ingredient-4"]
+            ingredientIds: ["ingredient-3", "ingredient-4"],
+            timerSeconds: nil
         ),
     ],
     tools: [

@@ -283,13 +283,13 @@ private fun CheckableIngredientRow(
                     )
                 }
                 Text(
-                    ingredient.formattedDisplay,
+                    ingredient.plainDisplay,
                     style = MaterialTheme.typography.bodyLarge,
                     textDecoration = if (checked) TextDecoration.LineThrough else null,
                     color = if (checked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                 )
             }
-            ingredient.note?.let {
+            ingredient.plainNote?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

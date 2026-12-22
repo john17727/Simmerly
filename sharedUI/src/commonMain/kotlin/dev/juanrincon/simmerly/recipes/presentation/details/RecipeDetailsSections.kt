@@ -21,10 +21,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,9 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
-import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichText
+import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.recipes.domain.model.Note
@@ -173,11 +169,17 @@ private fun IngredientEntry(
                 modifier = Modifier.width(INGREDIENT_QUANTITY_WIDTH)
             )
             Column {
-                Text(ingredient.formattedDisplay, style = MaterialTheme.typography.bodyMedium.scaledForRecipe())
-                ingredient.note?.let { note ->
-                    Text(
+                val nameStyle = MaterialTheme.typography.bodyMedium.scaledForRecipe()
+                if (ingredient.food == null) {
+                    // A line Mealie couldn't parse shows as typed, markdown included.
+                    SimmerlyMarkdown(ingredient.formattedDisplay, textStyle = nameStyle)
+                } else {
+                    Text(ingredient.formattedDisplay, style = nameStyle)
+                }
+                ingredient.note?.takeIf { it.isNotBlank() }?.let { note ->
+                    SimmerlyMarkdown(
                         note,
-                        style = MaterialTheme.typography.bodySmall,
+                        textStyle = MaterialTheme.typography.bodySmall,
                         color = Simmerly.Neutral500
                     )
                 }
@@ -224,7 +226,6 @@ internal fun InstructionView(
     }
 }
 
-@OptIn(ExperimentalRichTextApi::class)
 @Composable
 private fun InstructionEntry(
     stepNumber: Int,
@@ -234,10 +235,6 @@ private fun InstructionEntry(
     hasDivider: Boolean = true,
     imagesOnSide: Boolean = false
 ) {
-    val richTextState = rememberRichTextState()
-    LaunchedEffect(instruction.text) {
-        richTextState.setMarkdown(instruction.text)
-    }
     Column(modifier = modifier) {
         if (hasDivider) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -277,17 +274,12 @@ private fun InstructionEntry(
                         )
                     }
                     IngredientChipRow(ingredients, modifier = Modifier.fillMaxWidth())
-                    // RichText picks its style up from LocalTextStyle; providing it that way keeps
-                    // us off the experimental `style` parameter while still applying DM Sans and the
-                    // design's 16/27 step metrics.
-                    ProvideTextStyle(
-                        MaterialTheme.typography.bodyLarge.copy(lineHeight = 27.sp).scaledForRecipe()
-                    ) {
-                        RichText(
-                            state = richTextState,
-                            modifier = Modifier.widthIn(max = INSTRUCTION_TEXT_MAX_WIDTH)
-                        )
-                    }
+                    SimmerlyMarkdown(
+                        instruction.text,
+                        // The design's 16/27 step metrics.
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 27.sp).scaledForRecipe(),
+                        modifier = Modifier.widthIn(max = INSTRUCTION_TEXT_MAX_WIDTH)
+                    )
                     if (!imagesOnSide) {
                         InstructionImages(instruction.images)
                     }
@@ -359,7 +351,7 @@ private fun NoteEntry(note: Note, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.secondary
             )
         }
-        Text(note.text, style = MaterialTheme.typography.bodyMedium)
+        SimmerlyMarkdown(note.text, textStyle = MaterialTheme.typography.bodyMedium)
     }
 }
 

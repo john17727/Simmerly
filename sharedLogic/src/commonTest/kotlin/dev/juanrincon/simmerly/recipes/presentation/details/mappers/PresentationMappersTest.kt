@@ -122,6 +122,12 @@ class PresentationMappersTest {
     // region Instruction.toInstructionUi
 
     @Test
+    fun instructionToInstructionUiKeepsOnlyARealTimer() {
+        assertThat(anInstruction().copy(durationSeconds = 900).toInstructionUi(step = 1).timerSeconds).isEqualTo(900)
+        assertThat(anInstruction().copy(durationSeconds = 0).toInstructionUi(step = 1).timerSeconds).isEqualTo(null)
+    }
+
+    @Test
     fun instructionToInstructionUiWithBlankSummaryUsesStepNumber() {
         val instruction = anInstruction(summary = "  ")
 

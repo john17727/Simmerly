@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
+
 data class InstructionUi(
     val id: String,
     val title: String?,
@@ -16,5 +18,10 @@ data class InstructionUi(
      * Ids of the ingredients this step uses. They are resolved against the recipe's ingredient list
      * at render time so the quantities stay in sync when the servings are scaled.
      */
-    val ingredientIds: List<String> = emptyList()
-)
+    val ingredientIds: List<String> = emptyList(),
+    /** The timer set on this step in the editor. Null when there is none. */
+    val timerSeconds: Int? = null,
+) {
+    /** [text] without its markdown, for short previews of the step. */
+    val plainText: String get() = text.markdownToPlainText()
+}

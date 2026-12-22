@@ -191,7 +191,7 @@ fun IngredientChipRow(ingredients: List<IngredientUi>, modifier: Modifier = Modi
 @Composable
 fun IngredientChip(ingredient: IngredientUi, modifier: Modifier = Modifier) {
     SimmerlyChip(
-        label = ingredient.formattedDisplay,
+        label = ingredient.plainDisplay,
         emphasis = ingredient.formattedQuantity(LocalAmountFormat.current),
         bordered = false,
         modifier = modifier,

@@ -38,7 +38,6 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
-import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichText
+import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.ParsedDuration
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookStepUi
@@ -220,7 +217,6 @@ private fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier
     }
 }
 
-@OptIn(ExperimentalRichTextApi::class)
 @Composable
 private fun StepBody(
     step: CookStepUi,
@@ -232,11 +228,6 @@ private fun StepBody(
     onStartSelectedRangeTimer: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val richTextState = rememberRichTextState()
-    LaunchedEffect(step.instruction.text) {
-        richTextState.setMarkdown(step.instruction.text)
-    }
-
     val firstDetected = step.detectedDurations.firstOrNull()
     val alreadyStarted = remember(timers, step.instruction.summary) {
         timers.any { it.origin == TimerOrigin.DETECTED && it.label == step.instruction.summary }
@@ -272,11 +263,12 @@ private fun StepBody(
             item { IngredientChipRow(step.ingredients, modifier = Modifier.fillMaxWidth()) }
         }
         item {
-            RichText(
-                state = richTextState,
-                fontSize = 18.sp * LocalRecipeTextScale.current,
-                lineHeight = 28.sp * LocalRecipeTextScale.current,
-                color = MaterialTheme.colorScheme.onSurface,
+            SimmerlyMarkdown(
+                step.instruction.text,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 18.sp * LocalRecipeTextScale.current,
+                    lineHeight = 28.sp * LocalRecipeTextScale.current,
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -293,6 +285,7 @@ private fun StepBody(
                 } else {
                     DetectedTimerCard(
                         duration = firstDetected,
+                        setByHand = step.hasSetTimer,
                         onStart = { onStartDetectedTimer(firstDetected) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -392,9 +385,14 @@ private fun DetectedRangeCard(
     }
 }
 
+/** Says where a suggested timer came from. */
+internal fun timerSourceText(setByHand: Boolean): String =
+    if (setByHand) "Set for this step" else "Detected in this step"
+
 @Composable
 private fun DetectedTimerCard(
     duration: ParsedDuration,
+    setByHand: Boolean,
     onStart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -416,7 +414,7 @@ private fun DetectedTimerCard(
         Column(modifier = Modifier.weight(1f)) {
             Text("${formatPresetLength(duration.duration)} timer", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Detected in this step",
+                timerSourceText(setByHand),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

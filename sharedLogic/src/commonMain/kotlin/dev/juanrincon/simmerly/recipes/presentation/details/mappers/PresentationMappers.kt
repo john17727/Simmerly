@@ -75,7 +75,8 @@ fun Instruction.toInstructionUi(step: Int): InstructionUi = InstructionUi(
     hasOwnSummary = summary.isNotBlank(),
     text = text,
     images = images,
-    ingredientIds = associatedIngredients.map { it.referenceId }
+    ingredientIds = associatedIngredients.map { it.referenceId },
+    timerSeconds = durationSeconds?.takeIf { it > 0 },
 )
 
 fun Nutrition.toNutritionUi(): NutritionUi = NutritionUi(

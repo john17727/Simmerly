@@ -360,13 +360,13 @@ private fun SidebarIngredientRow(
                     )
                 }
                 Text(
-                    ingredient.formattedDisplay,
+                    ingredient.plainDisplay,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (checked) Simmerly.Neutral500 else MaterialTheme.colorScheme.onSurface,
                     textDecoration = if (checked) TextDecoration.LineThrough else null
                 )
             }
-            ingredient.note?.takeIf { it.isNotBlank() }?.let { note ->
+            ingredient.plainNote?.takeIf { it.isNotBlank() }?.let { note ->
                 Text(
                     note,
                     style = MaterialTheme.typography.bodySmall,

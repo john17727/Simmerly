@@ -172,7 +172,7 @@ private struct StepBody: View {
                 }
             }
 
-            MarkdownText(markdown: step.instruction.text)
+            MarkdownBlocks(markdown: step.instruction.text)
                 .font(SimmerlyFont.recipeBodyLarge)
                 .foregroundStyle(SimmerlyColor.onSurface)
 
@@ -185,7 +185,7 @@ private struct StepBody: View {
                         onStart: onStartSelectedRangeTimer
                     )
                 } else {
-                    DetectedTimerCard(durationMillis: firstDetected.durationMillis) {
+                    DetectedTimerCard(durationMillis: firstDetected.durationMillis, setByHand: step.hasSetTimer) {
                         onStartDetectedTimer(firstDetected)
                     }
                 }
@@ -202,7 +202,7 @@ private struct StepIngredientChip: View {
             if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                 Text(quantity).fontWeight(.bold)
             }
-            Text(ingredient.formattedDisplay)
+            Text(ingredient.plainDisplay)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)
@@ -272,6 +272,8 @@ private struct DetectedRangeCard: View {
 
 private struct DetectedTimerCard: View {
     let durationMillis: Int64
+    /// Whether the cook set this timer in the editor, rather than the app finding it in the text.
+    let setByHand: Bool
     let onStart: () -> Void
 
     var body: some View {
@@ -282,7 +284,7 @@ private struct DetectedTimerCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(formatPresetLength(millis: durationMillis)) timer")
                     .font(SimmerlyFont.titleMedium)
-                Text("Detected in this step")
+                Text(setByHand ? "Set for this step" : "Detected in this step")
                     .font(SimmerlyFont.bodySmall)
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             }
