@@ -16,6 +16,7 @@ import dev.juanrincon.simmerly.core.data.CacheKeys
 import dev.juanrincon.simmerly.core.data.CacheTtl
 import dev.juanrincon.simmerly.core.data.Freshness
 import dev.juanrincon.simmerly.core.data.optimistic
+import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.domain.ResettableCache
 import dev.juanrincon.simmerly.initialload.domain.UserRepository
@@ -23,6 +24,8 @@ import dev.juanrincon.simmerly.recipes.data.local.recent.RecentSearchQueryEntity
 import dev.juanrincon.simmerly.recipes.data.local.recent.RecentlyViewedEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.UserRecipePreferenceEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.InstructionIngredientCrossRef
+import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeCategoryCrossRef
+import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeTagCrossRef
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.junction.RecipeToolCrossRef
 import dev.juanrincon.simmerly.recipes.data.mappers.toDomain
 import dev.juanrincon.simmerly.recipes.data.mappers.toDto
@@ -30,6 +33,7 @@ import dev.juanrincon.simmerly.recipes.data.mappers.toEntity
 import dev.juanrincon.simmerly.recipes.data.mappers.toEntityWithRelations
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipePatchDto
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
@@ -38,6 +42,8 @@ import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
+import dev.juanrincon.simmerly.recipes.imports.data.ImportedRecipeStore
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportedRecipe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -59,7 +65,7 @@ internal class SimmerlyRecipeRepository(
     private val sessionDataStore: SessionDataStore,
     private val userRepository: UserRepository,
     private val freshness: Freshness,
-) : RecipeRepository, ResettableCache {
+) : RecipeRepository, ResettableCache, ImportedRecipeStore {
     private val recipeDao = database.recipeDao()
     private val ingredientDao = database.ingredientDao()
     private val instructionsDao = database.instructionDao()
@@ -204,6 +210,28 @@ internal class SimmerlyRecipeRepository(
         persistRecipeData(dto)
         freshness.markSynced(CacheKeys.recipeDetail(id))
         sizeJson.encodeToString(RecipeDetailDto.serializer(), dto).encodeToByteArray().size.toLong()
+    }
+
+    override suspend fun addBySlug(slug: String): Either<RecipesError, ImportedRecipe> = either {
+        val dto = networkClient.getRecipe(slug).mapLeft { RecipesError.FetchError }.bind()
+        persistRecipeData(dto)
+        // The list shows tags, which a details refresh leaves to the list's own sync.
+        database.tagDao().upsertAll(dto.tags.map { it.toEntity() })
+        database.recipeTagDao().insertAll(dto.tags.map { RecipeTagCrossRef(recipeId = dto.id, tagId = it.id) })
+        database.categoryDao().upsertAll(dto.recipeCategory.map { it.toEntity() })
+        database.categoryDao().insertCrossRefs(
+            dto.recipeCategory.map { RecipeCategoryCrossRef(recipeId = dto.id, categoryId = it.id) }
+        )
+        freshness.markSynced(CacheKeys.recipeDetail(dto.id))
+        activePagingSource?.invalidate()
+        ImportedRecipe(dto.id, dto.name, recipeImageUrl(sessionDataStore.getServerAddress(), dto.id, dto.image))
+    }
+
+    override suspend fun addSummaries(recipes: List<RecipeSummaryDto>) {
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction { database.writeRecipeSummaries(recipes) }
+        }
+        activePagingSource?.invalidate()
     }
 
     /** Fetches a recipe's details into Room and records the sync for [Freshness]. */

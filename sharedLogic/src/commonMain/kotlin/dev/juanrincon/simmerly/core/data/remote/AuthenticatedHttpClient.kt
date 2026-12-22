@@ -46,7 +46,11 @@ internal fun createAuthenticatedHttpClient(
             logger = Logger.SIMPLE
             level = LogLevel.ALL
             // Backup files run to tens of megabytes: logging them would hold each in memory.
-            filter { request -> UNLOGGED_PATHS.none { request.url.encodedPath.endsWith(it) } }
+            // Imports carry photos and whole pages, and answer with a stream that logging holds back.
+            filter { request ->
+                val path = request.url.encodedPath
+                UNLOGGED_PATHS.none { path.endsWith(it) } && IMPORT_PATH !in path
+            }
         }
         install(ContentNegotiation) {
             json(
@@ -91,3 +95,5 @@ internal fun createAuthenticatedHttpClient(
 
 /** Requests whose bodies are files, left out of logging. */
 private val UNLOGGED_PATHS = listOf("/api/utils/download", "/api/admin/backups/upload")
+
+private const val IMPORT_PATH = "/api/recipes/create/"

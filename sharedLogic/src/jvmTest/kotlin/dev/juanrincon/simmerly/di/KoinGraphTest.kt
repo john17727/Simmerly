@@ -42,6 +42,9 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanAddViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.MealPlanCartViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 
@@ -98,6 +101,7 @@ class KoinGraphTest {
             withParameter<String> { "id" }
             withParameter<MealPlanCartViewModel> { MealPlanCartArgs(date = LocalDate(2026, 1, 1)) }
             withParameter<MealPlanAddViewModel> { MealPlanAddArgs(date = LocalDate(2026, 1, 1)) }
+            withParameter<RecipeImportViewModel> { RecipeImportArgs(ImportWay.Link) }
         }
     }
 

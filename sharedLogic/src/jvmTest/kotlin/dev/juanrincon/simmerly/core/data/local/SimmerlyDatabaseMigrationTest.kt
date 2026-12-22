@@ -196,6 +196,19 @@ class SimmerlyDatabaseMigrationTest {
     }
 
     @Test
+    fun migrating22To23AddsRecipeImports() = runTest {
+        val helper = helper()
+        helper.createDatabase(22).use { it.insertVersion5Data() }
+
+        val migrated = helper.runMigrationsAndValidate(23, emptyList())
+
+        migrated.use {
+            assertThat(it.tableExists("recipe_imports")).isEqualTo(true)
+            assertThat(it.count("user_recipe_preferences")).isEqualTo(1L)
+        }
+    }
+
+    @Test
     fun aVersion5DatabaseOpensThroughTheRealBuilderWithoutLosingData() = runTest {
         helper().createDatabase(5).use { it.insertVersion5Data() }
 

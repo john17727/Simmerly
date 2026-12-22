@@ -121,6 +121,17 @@ class SimmerlyRecipeRepositoryDetailsTest {
     }
 
     @Test
+    fun anImportedRecipeIsStoredUnderItsIdAndCountsAsFresh() = runTest {
+        val imported = repository.addBySlug("test-recipe").getOrNull()
+
+        assertThat(imported?.id).isEqualTo("recipe-1")
+        assertThat(imported?.name).isEqualTo("Test Recipe")
+        // Opening it right after the import shows the stored copy without asking again.
+        assertThat(results().single()).isInstanceOf<LoadingResult.Loaded<*>>()
+        assertThat(detailRequests).isEqualTo(1)
+    }
+
+    @Test
     fun explicitRefreshRefetchesEvenWhileTheCachedCopyIsFresh() = runTest {
         results()
         assertThat(detailRequests).isEqualTo(1)

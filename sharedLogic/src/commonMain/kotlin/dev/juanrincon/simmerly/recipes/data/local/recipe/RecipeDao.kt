@@ -12,6 +12,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.model.RecipeDetailWithR
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlin.time.Instant
 
 @Dao
 internal interface RecipeDao {
@@ -50,6 +51,13 @@ internal interface RecipeDao {
     @Query("SELECT image FROM recipes WHERE id = :id")
     suspend fun getImageKey(id: String): String?
 
+    /** Cached recipes whose source address contains [hostAndPath], for spotting a repeated import. */
+    @Query(
+        "SELECT id, name, image, original_url AS originalUrl, created_at AS createdAt FROM recipes " +
+            "WHERE instr(lower(original_url), lower(:hostAndPath)) > 0"
+    )
+    suspend fun getFromAddress(hostAndPath: String): List<RecipeSource>
+
     @Query("SELECT id, image FROM recipes")
     fun observeImageKeyRows(): Flow<List<RecipeImageKey>>
 
@@ -79,6 +87,15 @@ internal interface RecipeDao {
     @Query("DELETE FROM recipes WHERE id NOT IN (:keepIds)")
     suspend fun deleteAllExcept(keepIds: List<String>)
 }
+
+/** Where a cached recipe came from. */
+internal data class RecipeSource(
+    val id: String,
+    val name: String,
+    val image: String,
+    val originalUrl: String,
+    val createdAt: Instant,
+)
 
 /** A cached recipe's `image` field, which changes with every new photo. */
 internal data class RecipeImageKey(val id: String, val image: String)
