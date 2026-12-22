@@ -26,19 +26,23 @@ struct IngredientsSection: View {
                     )
                 }
 
-                let rows = stride(from: 0, to: recipe.ingredients.count, by: columns).map {
-                    Array(recipe.ingredients[$0..<min($0 + columns, recipe.ingredients.count)])
-                }
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                        HStack(alignment: .top, spacing: 24) {
-                            ForEach(row, id: \.referenceId) { ingredient in
-                                IngredientEntry(ingredient: ingredient)
-                            }
-                            ForEach(0..<(columns - row.count), id: \.self) { _ in
-                                Color.clear.frame(maxWidth: .infinity)
-                            }
+                    ForEach(Array(recipe.ingredientSections.enumerated()), id: \.offset) { index, section in
+                        if let title = section.title {
+                            // The darkest primary tone (lightest in dark mode), so headings stand
+                            // apart from ingredient text.
+                            Text(title)
+                                .font(SimmerlyFont.titleMedium)
+                                .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.top, index == 0 ? 0 : 20)
+                                .padding(.bottom, 4)
                         }
+                        IngredientRows(
+                            ingredients: section.ingredients,
+                            columns: columns,
+                            dividerOnTop: section.title == nil
+                        )
                     }
                 }
                 .padding(.top, 12)
@@ -118,11 +122,36 @@ struct StepperPill: View {
     }
 }
 
+/// One section's ingredients, filled row by row, so with several columns they read left to right.
+private struct IngredientRows: View {
+    let ingredients: [IngredientUi]
+    let columns: Int
+    /// Off under a section heading, which already sets its first row apart.
+    let dividerOnTop: Bool
+
+    var body: some View {
+        let rows = stride(from: 0, to: ingredients.count, by: columns).map {
+            Array(ingredients[$0..<min($0 + columns, ingredients.count)])
+        }
+        ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+            HStack(alignment: .top, spacing: 24) {
+                ForEach(row, id: \.referenceId) { ingredient in
+                    IngredientEntry(ingredient: ingredient, hasDivider: index != 0 || dividerOnTop)
+                }
+                ForEach(0..<(columns - row.count), id: \.self) { _ in
+                    Color.clear.frame(maxWidth: .infinity)
+                }
+            }
+        }
+    }
+}
+
 /// Two columns: the quantity in a fixed-width gutter so every ingredient name starts on the same
 /// vertical line, then the name with its note underneath. Matches IngredientEntry in
 /// recipes/presentation/details/RecipeDetailsSections.kt.
 private struct IngredientEntry: View {
     let ingredient: IngredientUi
+    let hasDivider: Bool
 
     /// Wider than the design's 78px: that artboard used abbreviated units ("1 tbsp"), but Mealie
     /// spells them out when a unit has useAbbreviation off, and "2 tablespoons" has to fit.
@@ -130,7 +159,7 @@ private struct IngredientEntry: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Divider().overlay(SimmerlyColor.surfaceContainer)
+            if hasDivider { Divider().overlay(SimmerlyColor.surfaceContainer) }
             HStack(alignment: .top, spacing: 10) {
                 Text(ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) ?? "")
                     .font(SimmerlyFont.titleSmall)
@@ -171,15 +200,27 @@ struct InstructionsSection: View {
                     .font(SimmerlyFont.headlineSmall)
 
                 ForEach(Array(instructions.enumerated()), id: \.element.id) { index, instruction in
+                    // A step's title is the heading of the section it starts, the same way Mealie
+                    // stores ingredient sections on their first ingredient.
+                    let section = instruction.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if !section.isEmpty {
+                        if index != 0 { Divider().overlay(SimmerlyColor.outlineVariant) }
+                        Text(section)
+                            .font(SimmerlyFont.titleMedium)
+                            .foregroundStyle(SimmerlyColor.secondary)
+                            .accessibilityAddTraits(.isHeader)
+                            .padding(.top, index == 0 ? 16 : 24)
+                    }
                     InstructionEntry(
                         stepNumber: index + 1,
                         instruction: instruction,
                         ingredients: instruction.ingredientIds.compactMap { ingredientsById[$0] },
-                        imagesOnSide: imagesOnSide
+                        imagesOnSide: imagesOnSide,
+                        hasDivider: section.isEmpty
                     )
                     // Only the first step clears the heading; the rest butt up against the
-                    // divider that closes the step above them.
-                    .padding(.top, index == 0 ? 12 : 0)
+                    // divider that closes the step above them. A section heading already draws it.
+                    .padding(.top, index == 0 && section.isEmpty ? 12 : 0)
                 }
             }
         }
@@ -191,6 +232,7 @@ private struct InstructionEntry: View {
     let instruction: InstructionUi
     let ingredients: [IngredientUi]
     let imagesOnSide: Bool
+    let hasDivider: Bool
 
     /// Step photos are cropped to a consistent band rather than each taking whatever height its
     /// aspect ratio implies, matching the design.
@@ -198,7 +240,7 @@ private struct InstructionEntry: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Divider().overlay(SimmerlyColor.outlineVariant)
+            if hasDivider { Divider().overlay(SimmerlyColor.outlineVariant) }
             HStack(alignment: .top, spacing: 20) {
                 Text("\(stepNumber)")
                     .font(SimmerlyFont.titleSmall)
