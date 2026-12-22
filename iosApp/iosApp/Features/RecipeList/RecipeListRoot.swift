@@ -69,7 +69,9 @@ final class RecipeListModel {
         }
         // Cached recipes stay on screen; a failed refresh just says so, like Android's snackbar.
         guard let pages else { return }
-        let succeeded = (try? await pages.refresh()) ?? false
+        // In a task of its own: SwiftUI cancels the pull-to-refresh task when the list redraws, which
+        // the refresh itself causes, and a refresh that's still going would count as failed.
+        let succeeded = await Task { (try? await pages.refresh()) ?? false }.value
         if !succeeded { snackbar = SnackbarMessage(text: String(localized: "Couldn't refresh recipes")) }
     }
 
