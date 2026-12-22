@@ -160,6 +160,20 @@ class DefaultRecipeEditRepositoryTest {
         assertThat(recipes.refreshedRecipeIds).containsExactly("recipe-1")
     }
 
+    /** iOS moves the app's folder on every update; the draft still holds the old full path. */
+    @Test
+    fun aDraftPhotoIsFoundAfterTheAppFolderMoved() = runTest {
+        val stored = repository.storePhoto("recipe-1", byteArrayOf(1, 2, 3), "jpg")
+        val original = anEditableRecipe()
+        val draft = original.copy(photo = stored.copy(path = "/old/app/folder/recipe-1.jpg"))
+        repository.saveDraft(EditSession("recipe-1", original, draft, "2026-12-20T10:00:00Z", null, resumed = false, offline = false), draft)
+
+        val reopened = opened()
+
+        assertThat(reopened.resumed).isTrue()
+        assertThat(reopened.draft.photo).isEqualTo(stored)
+    }
+
     @Test
     fun aRecipeChangedOnTheServerIsAConflict() = runTest {
         val session = opened()

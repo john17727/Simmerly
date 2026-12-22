@@ -24,8 +24,14 @@ open class DraftPhotoStore(directory: String) {
         target.toString()
     }
 
+    /**
+     * Where the photo stored as [path] is now. iOS moves the app's folder on every update, so the
+     * full path a draft remembers can be out of date; only its file name is relied on.
+     */
+    fun currentPath(path: String): String = Path(dir, Path(path).name).toString()
+
     open suspend fun read(path: String): ByteArray? = withContext(Dispatchers.IO) {
-        val p = Path(path)
+        val p = Path(currentPath(path))
         if (!SystemFileSystem.exists(p)) null else SystemFileSystem.source(p).buffered().use { it.readByteArray() }
     }
 

@@ -58,7 +58,7 @@ internal class DefaultRecipeEditRepository(
                 return EditSession(
                     recipeId = recipeId,
                     original = original,
-                    draft = draft,
+                    draft = draft.withCurrentPhotoPath(),
                     baseDateUpdated = row.baseDateUpdated,
                     photoUrl = cached?.image?.takeIf { it.isNotBlank() },
                     resumed = original != draft,
@@ -97,6 +97,11 @@ internal class DefaultRecipeEditRepository(
             resumed = false,
             offline = remote.isLeft(),
         ).right()
+    }
+
+    private fun EditableRecipe.withCurrentPhotoPath(): EditableRecipe = when (val photo = photo) {
+        is PhotoEdit.File -> copy(photo = photo.copy(path = photos.currentPath(photo.path)))
+        else -> this
     }
 
     private suspend fun cachedRecipe(recipeId: String): RecipeDetail? =

@@ -12,6 +12,10 @@ struct OutlinedInput<Supporting: View>: View {
     @Binding var text: String
     var placeholder: String? = nil
     var prefix: String? = nil
+    /// A unit after the text, like "kcal".
+    var suffix: String? = nil
+    /// Starts this many lines tall and grows with the text; nil for a single line.
+    var minLines: Int? = nil
     var enabled = true
     /// Filled grey with a lock: the value belongs to the SSO or LDAP provider.
     var locked = false
@@ -47,6 +51,9 @@ struct OutlinedInput<Supporting: View>: View {
                     .autocorrectionDisabled(!autocapitalize || secure)
                     .submitLabel(.done)
                     .onSubmit(onSubmit)
+                if let suffix {
+                    Text(suffix).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                }
                 if showError {
                     Image(systemName: "exclamationmark.circle.fill").foregroundStyle(SimmerlyColor.error)
                 } else if locked {
@@ -63,6 +70,7 @@ struct OutlinedInput<Supporting: View>: View {
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, minLines == nil ? 0 : 16)
             .frame(minHeight: 56)
             .background(locked ? SimmerlyColor.surfaceContainerHigh : Color.clear, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: showError ? 2 : 1))
@@ -95,6 +103,8 @@ struct OutlinedInput<Supporting: View>: View {
     private var field: some View {
         if secure && !revealed {
             SecureField(placeholder ?? "", text: $text)
+        } else if let minLines {
+            TextField(placeholder ?? "", text: $text, axis: .vertical).lineLimit(minLines...)
         } else {
             TextField(placeholder ?? "", text: $text)
         }
@@ -107,6 +117,8 @@ extension OutlinedInput where Supporting == EmptyView {
         text: Binding<String>,
         placeholder: String? = nil,
         prefix: String? = nil,
+        suffix: String? = nil,
+        minLines: Int? = nil,
         enabled: Bool = true,
         locked: Bool = false,
         secure: Bool = false,
@@ -120,7 +132,7 @@ extension OutlinedInput where Supporting == EmptyView {
         onSubmit: @escaping () -> Void = {}
     ) {
         self.init(
-            label: label, text: text, placeholder: placeholder, prefix: prefix, enabled: enabled,
+            label: label, text: text, placeholder: placeholder, prefix: prefix, suffix: suffix, minLines: minLines, enabled: enabled,
             locked: locked, secure: secure, error: error, isError: isError, help: help,
             contentType: contentType, keyboard: keyboard, autocapitalize: autocapitalize,
             fill: fill, onSubmit: onSubmit, supporting: { EmptyView() }

@@ -9,6 +9,8 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a recipe to show on its page.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>dm_sans_variablefont.ttf</string>
