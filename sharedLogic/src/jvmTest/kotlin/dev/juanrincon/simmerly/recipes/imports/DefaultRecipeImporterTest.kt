@@ -50,8 +50,6 @@ import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.utils.io.ByteChannel
-import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.close
 import io.ktor.utils.io.writeStringUtf8
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -304,7 +302,9 @@ class DefaultRecipeImporterTest {
         val id = first.import(link)
         first.awaitEnd(id)
         session.emitAuthState(AuthState.Authenticated)
-        withTimeout(5.seconds) { while (db.recipeImportDao().getAll().single().status != "Failed") kotlinx.coroutines.delay(10) }
+        withTimeout(5.seconds) { while (db.recipeImportDao().getAll().single().status != "Failed") kotlinx.coroutines.delay(
+            10.milliseconds
+        ) }
 
         val restarted = importer()
         restarted.start(scope)
@@ -395,7 +395,7 @@ class DefaultRecipeImporterTest {
         db.recipeImportDao().delete(id)
         channel.writeStringUtf8(done("soup"))
         channel.close()
-        kotlinx.coroutines.delay(150)
+        kotlinx.coroutines.delay(150.milliseconds)
 
         assertThat(importer.jobs.value).isEmpty()
         assertThat(store.added).isEmpty()

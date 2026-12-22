@@ -43,7 +43,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 internal data class ImportTimings(
@@ -278,11 +277,11 @@ internal class DefaultRecipeImporter(
         if (!sendingWaiting.tryLock()) return
         try {
             val waiting = _jobs.value.filter { it.phase == ImportPhase.Waiting }.sortedBy { it.startedAt }
-            for (job in waiting) {
-                if (!isLive(job.id)) continue
+            for ([id, source] in waiting) {
+                if (!isLive(id)) continue
                 // The wait doesn't count towards giving up.
-                _jobs.update { jobs -> jobs.map { if (it.id == job.id) it.copy(startedAt = clock.now()) else it } }
-                if (!run(job.id, job.source, wasWaiting = true)) break
+                _jobs.update { jobs -> jobs.map { if (it.id == id) it.copy(startedAt = clock.now()) else it } }
+                if (!run(id, source, wasWaiting = true)) break
             }
         } finally {
             sendingWaiting.unlock()
@@ -300,7 +299,6 @@ internal class DefaultRecipeImporter(
         }
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     private suspend fun add(source: ImportSource, phase: ImportPhase, tracked: Tracking = Tracking()): ImportJob {
         val job = ImportJob(Uuid.random().toString(), source, clock.now(), phase)
         tracking.update { it + (job.id to tracked) }

@@ -36,6 +36,7 @@ import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.blockingIntent
 import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlin.time.Duration.Companion.milliseconds
 
 private typealias ImportSyntax = Syntax<RecipeImportState, RecipeImportSideEffect>
 
@@ -330,7 +331,7 @@ class RecipeImportViewModel(
         if (onlineJob?.isActive == true) return
         onlineJob = viewModelScope.launch {
             while (true) {
-                delay(onlineCheckMillis)
+                delay(onlineCheckMillis.milliseconds)
                 if (importer.isServerReachable()) break
             }
             intent { reduce { state.copy(isOffline = false) } }
@@ -342,7 +343,7 @@ class RecipeImportViewModel(
     private fun checkDuplicates() {
         duplicateJob?.cancel()
         duplicateJob = viewModelScope.launch {
-            delay(duplicateCheckMillis)
+            delay(duplicateCheckMillis.milliseconds)
             val current = stateFlow.value
             val links = (listOfNotNull(current.parsedUrl) + current.parsedLinks).distinct().filterNot { it in checked }
             for (link in links) {

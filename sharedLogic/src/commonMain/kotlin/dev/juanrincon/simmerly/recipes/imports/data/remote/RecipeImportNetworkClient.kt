@@ -40,6 +40,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /** How sending an import ended. */
@@ -157,7 +158,7 @@ internal class RecipeImportNetworkClient(
         val data = StringBuilder()
         while (true) {
             // Not every engine applies the socket timeout, hence the second watch on silence.
-            val line = withTimeoutOrNull(stallMillis) { channel.readLine() } ?: return SendResult.Dropped
+            val line = withTimeoutOrNull(stallMillis.milliseconds) { channel.readLine() } ?: return SendResult.Dropped
             when {
                 line.startsWith("event:") -> event = line.removePrefix("event:").trim()
                 line.startsWith("data:") -> {
