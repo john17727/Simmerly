@@ -45,6 +45,9 @@ data class RecipeDetailUi(
         "${servings.format(1)} serving"
     }
 
+    /** [ingredients] grouped under their headings. A member so Swift can reach it. */
+    val ingredientSections: List<IngredientSection> get() = ingredients.sections()
+
     companion object {
         val emptyRecipe = RecipeDetailUi(
             id = "",
@@ -103,7 +106,7 @@ fun RecipeDetailUi.withServings(newServings: Double): RecipeDetailUi {
     if (clamped == servings) return this
 
     // A recipe without a servings count can still be scaled, relative to where it is now.
-    val (from, base) = if (baseServings > 0.0) baseServings to true else servings to false
+    val [from, base] = if (baseServings > 0.0) baseServings to true else servings to false
     val factor = clamped / from
     return copy(
         servings = clamped,
