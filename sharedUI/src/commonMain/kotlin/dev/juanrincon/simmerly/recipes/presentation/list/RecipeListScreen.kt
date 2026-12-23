@@ -351,8 +351,9 @@ fun RecipeCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(10.dp)
                 ) {
-                    val animatedScope = LocalNavAnimatedContentScope.current
                     val sharedModifier = if (sharedTransitionScope != null) {
+                        // Only here: it throws outside a NavDisplay, as in previews.
+                        val animatedScope = LocalNavAnimatedContentScope.current
                         with(sharedTransitionScope) {
                             Modifier.sharedElement(
                                 sharedContentState = rememberSharedContentState(key = "recipe-image-${recipe.id}"),

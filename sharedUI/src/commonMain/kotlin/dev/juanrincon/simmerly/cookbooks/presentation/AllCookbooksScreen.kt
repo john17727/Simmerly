@@ -33,11 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksSideEffect
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksState
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -79,9 +82,29 @@ fun AllCookbooksRoute(
     }
     CollectCookbooksEffects(viewModel, snackbar)
     DeletedCookbookSnackbar(deleted, snackbar, viewModel::onEvent, onDeletedShown)
+    AllCookbooksScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onOpenCookbook = onOpenCookbook,
+        onNewCookbook = onNewCookbook,
+        onNavigateBack = onNavigateBack,
+        snackbarHostState = snackbar,
+        modifier = modifier,
+    )
+}
 
+@Composable
+internal fun AllCookbooksScreen(
+    state: CookbooksState,
+    onEvent: (CookbooksIntent) -> Unit,
+    onOpenCookbook: (String) -> Unit,
+    onNewCookbook: () -> Unit,
+    onNavigateBack: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {},
@@ -92,11 +115,11 @@ fun AllCookbooksRoute(
                 },
                 actions = {
                     if (state.isReordering) {
-                        Button(onClick = { viewModel.onEvent(CookbooksIntent.OnDoneReorder) }, modifier = Modifier.padding(end = 8.dp)) {
+                        Button(onClick = { onEvent(CookbooksIntent.OnDoneReorder) }, modifier = Modifier.padding(end = 8.dp)) {
                             Text(stringResource(Res.string.common_done))
                         }
                     } else if (state.mine.size > 1) {
-                        TextButton(onClick = { viewModel.onEvent(CookbooksIntent.OnStartReorder) }) {
+                        TextButton(onClick = { onEvent(CookbooksIntent.OnStartReorder) }) {
                             Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(18.dp))
                             Box(Modifier.width(6.dp))
                             Text(stringResource(Res.string.cookbooks_reorder))
@@ -109,7 +132,7 @@ fun AllCookbooksRoute(
     ) { padding ->
         AllCookbooksList(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onOpenCookbook = onOpenCookbook,
             onNewCookbook = onNewCookbook,
             contentPadding = padding,
@@ -262,3 +285,47 @@ internal fun DeletedCookbookSnackbar(
         }
     }
 }
+
+@Preview
+@Composable
+private fun AllCookbooksPreview() = AllCookbooksPreview(previewCookbooks)
+
+@Preview
+@Composable
+private fun AllCookbooksReorderPreview() = AllCookbooksPreview(previewCookbooks.copy(isReordering = true))
+
+@Preview
+@Composable
+private fun AllCookbooksEmptyPreview() = AllCookbooksPreview(CookbooksState(loaded = true))
+
+@Composable
+private fun AllCookbooksPreview(state: CookbooksState) = SimmerlyTheme {
+    AllCookbooksScreen(
+        state = state,
+        onEvent = {}, onOpenCookbook = {}, onNewCookbook = {}, onNavigateBack = {},
+        snackbarHostState = remember { SnackbarHostState() },
+    )
+}
+
+private val previewCookbooks = CookbooksState(
+    loaded = true,
+    mine = listOf(previewCookbook(), previewCookbook(id = "2", name = "Sunday baking").copy(isNew = true)),
+    others = listOf(previewCookbook(id = "3", name = "Grandma's favorites").copy(isMine = false)),
+)
+
+/** A cookbook for this package's previews. */
+internal fun previewCookbook(id: String = "1", name: String = "Quick dinners") = Cookbook(
+    id = id,
+    slug = id,
+    name = name,
+    description = "On the table in half an hour",
+    public = false,
+    position = 0,
+    householdId = "h",
+    householdName = "Home",
+    isMine = true,
+    filters = RecipeFilters(favoritesOnly = true),
+    total = 9,
+    coverImages = emptyList(),
+    isNew = false,
+)
