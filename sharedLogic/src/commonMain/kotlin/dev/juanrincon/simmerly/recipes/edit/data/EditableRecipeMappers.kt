@@ -44,6 +44,7 @@ internal fun RecipeDetailDto.toEditable(): EditableRecipe = EditableRecipe(
     ingredients = recipeIngredient.toEditRows(
         quantity = { it.quantity }, unit = { it.unit?.toEdit() }, food = { it.food?.toEdit() },
         note = { it.note }, display = { it.display }, title = { it.title }, referenceId = { it.referenceId },
+        linkedRecipe = { it.referencedRecipe?.let { recipe -> recipe.name.orEmpty() } },
     ),
     steps = recipeInstructions.map { step ->
         EditStep(
@@ -81,6 +82,7 @@ internal fun RecipeDetail.toEditable(): EditableRecipe = EditableRecipe(
     ingredients = ingredients.toEditRows(
         quantity = { it.quantity }, unit = { it.unit?.toEdit() }, food = { it.food?.toEdit() },
         note = { it.note }, display = { it.display }, title = { it.title }, referenceId = { it.referenceId },
+        linkedRecipe = { it.linkedRecipe },
     ),
     steps = instructions.map { step ->
         val pictures = step.images.joinToString("") { "\n<img src=\"$it\">" }
@@ -109,6 +111,7 @@ private inline fun <T> List<T>.toEditRows(
     display: (T) -> String,
     title: (T) -> String?,
     referenceId: (T) -> String,
+    linkedRecipe: (T) -> String?,
 ): List<EditIngredient> = flatMap { ing ->
     val ref = referenceId(ing)
     val section = title(ing)?.takeIf { it.isNotBlank() }?.let { EditIngredient.Section("s-$ref", it) }
@@ -116,12 +119,13 @@ private inline fun <T> List<T>.toEditRows(
     val u = unit(ing)
     val q = quantity(ing)
     val n = note(ing).orEmpty()
+    val recipe = linkedRecipe(ing)
     // No food, unit or amount: Mealie keeps the whole line in the note. That's plain text.
-    val plain = f == null && u == null && (q == null || q == 0.0)
+    val plain = f == null && recipe == null && u == null && (q == null || q == 0.0)
     val item = if (plain) {
         EditIngredient.Item(key = ref, raw = n.ifBlank { display(ing) })
     } else {
-        EditIngredient.Item(key = ref, quantity = formatQuantity(q), unit = u, food = f, note = n)
+        EditIngredient.Item(key = ref, quantity = formatQuantity(q), unit = u, food = f, note = n, linkedRecipe = recipe)
     }
     listOfNotNull(section, item)
 }

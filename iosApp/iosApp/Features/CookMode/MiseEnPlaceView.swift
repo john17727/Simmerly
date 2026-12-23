@@ -169,6 +169,11 @@ private struct CheckableIngredientRow: View {
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
+                    if let substitutions = ingredient.substitutionText {
+                        Text(substitutions)
+                            .font(SimmerlyFont.bodySmall)
+                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    }
                 }
             }
             .padding(.horizontal, 24)
@@ -252,7 +257,9 @@ private struct ServingStepperButton: View {
             note: nil,
             baseQuantity: 200.0,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-2",
@@ -260,10 +267,12 @@ private struct ServingStepperButton: View {
             display: "100 g Guanciale",
             food: nil,
             unit: nil,
-            note: "pancetta works too",
+            note: "cut into lardons",
             baseQuantity: 100.0,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: "or pancetta, or any fatty bacon",
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-3",
@@ -274,7 +283,9 @@ private struct ServingStepperButton: View {
             note: nil,
             baseQuantity: 2.0,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-4",
@@ -285,7 +296,9 @@ private struct ServingStepperButton: View {
             note: nil,
             baseQuantity: 50.0,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
     ],
     instructions: [

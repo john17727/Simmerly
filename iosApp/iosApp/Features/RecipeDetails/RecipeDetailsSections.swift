@@ -174,6 +174,11 @@ private struct IngredientEntry: View {
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyPalette.neutral500)
                     }
+                    if let substitutions = ingredient.substitutionText {
+                        Text(substitutions)
+                            .font(SimmerlyFont.bodySmall)
+                            .foregroundStyle(SimmerlyPalette.neutral500)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -319,7 +324,7 @@ private struct IngredientChip: View {
                 Text(quantity)
                     .fontWeight(.bold)
             }
-            Text(ingredient.plainDisplay)
+            Text(ingredient.chipLabel)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)

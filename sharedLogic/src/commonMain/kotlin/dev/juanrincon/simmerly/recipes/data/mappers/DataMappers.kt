@@ -5,6 +5,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CategoryEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CommentEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.FoodEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.IngredientEntity
+import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.StoredSubstitution
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.InstructionEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.NoteEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.NutritionEntity
@@ -162,7 +163,11 @@ internal fun IngredientDto.toEntity(recipeId: String) = IngredientEntity(
     note = note,
     display = display,
     title = title,
-    originalText = originalText
+    originalText = originalText,
+    substitutions = substitutions?.map {
+        StoredSubstitution(it.substituteFoodId, it.substituteFood?.name, it.note.orEmpty())
+    },
+    linkedRecipe = referencedRecipe?.let { it.name.orEmpty() },
 )
 
 internal fun UnitDto.toEntity() = UnitEntity(

@@ -4,6 +4,7 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.PrimaryKey
+import kotlinx.serialization.Serializable
 
 @Entity(
     tableName = "ingredients",
@@ -38,4 +39,15 @@ internal data class IngredientEntity(
     val display: String,
     val title: String?,
     @ColumnInfo(name = "original_text") val originalText: String?,
+    /** Null until the recipe is fetched by a version of the app that reads them. */
+    val substitutions: List<StoredSubstitution>? = null,
+    @ColumnInfo(name = "linked_recipe") val linkedRecipe: String? = null,
+)
+
+/** One substitution as kept, in JSON, on its ingredient's row. */
+@Serializable
+internal data class StoredSubstitution(
+    val foodId: String? = null,
+    val foodName: String? = null,
+    val note: String = "",
 )

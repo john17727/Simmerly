@@ -95,8 +95,14 @@ sealed interface EditIngredient {
         val food: EditFood? = null,
         val note: String = "",
         val raw: String = "",
+        /** The name of the recipe this ingredient stands for. It has no food, but isn't plain text. */
+        val linkedRecipe: String? = null,
     ) : EditIngredient {
-        val isPlainText: Boolean get() = food == null && raw.isNotBlank()
+        val isPlainText: Boolean get() = food == null && linkedRecipe == null && raw.isNotBlank()
+
+        /** The row's main text. */
+        val label: String
+            get() = if (isPlainText) raw else food?.name ?: linkedRecipe?.ifBlank { null } ?: note.ifBlank { raw }
     }
 }
 

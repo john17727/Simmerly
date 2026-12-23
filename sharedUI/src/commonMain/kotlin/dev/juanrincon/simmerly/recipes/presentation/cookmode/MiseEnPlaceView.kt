@@ -292,6 +292,9 @@ private fun CheckableIngredientRow(
             ingredient.plainNote?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            ingredient.substitutionText?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }
@@ -356,7 +359,8 @@ internal val previewCookRecipe = RecipeDetailUi(
             display = "100 g Guanciale",
             food = null,
             unit = null,
-            note = "pancetta works too"
+            note = "cut into lardons",
+            substitutionText = "or pancetta, or any fatty bacon"
         ),
         IngredientUi(
             referenceId = "ingredient-3",

@@ -6,6 +6,7 @@ import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CategoryEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.CommentEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.FoodEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.IngredientEntity
+import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.StoredSubstitution
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.InstructionEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.NoteEntity
 import dev.juanrincon.simmerly.recipes.data.local.recipe.entity.NutritionEntity
@@ -26,6 +27,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.Food
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
+import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
 import dev.juanrincon.simmerly.recipes.domain.model.Instruction
 import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.domain.model.Nutrition
@@ -141,7 +143,9 @@ internal fun IngredientWithRelations.toDomain(): Ingredient = Ingredient(
     display = ingredient.display,
     title = ingredient.title,
     originalText = ingredient.originalText,
-    referenceId = ingredient.id
+    referenceId = ingredient.id,
+    substitutions = ingredient.substitutions?.map { IngredientSubstitution(it.foodId, it.foodName, it.note) },
+    linkedRecipe = ingredient.linkedRecipe,
 )
 
 internal fun UnitEntity.toDomain(): Unit = Unit(
@@ -315,7 +319,9 @@ internal fun Ingredient.toEntity(recipeId: String): IngredientEntity = Ingredien
     note = note,
     display = display,
     title = title,
-    originalText = originalText
+    originalText = originalText,
+    substitutions = substitutions?.map { StoredSubstitution(it.foodId, it.foodName, it.note) },
+    linkedRecipe = linkedRecipe,
 )
 
 internal fun Unit.toEntity(): UnitEntity = UnitEntity(

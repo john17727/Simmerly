@@ -313,7 +313,7 @@ private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.It
 
 /** An ingredient's name for chips and checklists: the food, or the typed line. */
 internal fun EditIngredient.Item.shortLabel(): String =
-    food?.name ?: raw.ifBlank { note }.ifBlank { "Ingredient" }
+    label.ifBlank { "Ingredient" }
 
 /** "5 min", "1 hr", "1 hr 30 min". */
 internal fun timerText(minutes: Int): String {

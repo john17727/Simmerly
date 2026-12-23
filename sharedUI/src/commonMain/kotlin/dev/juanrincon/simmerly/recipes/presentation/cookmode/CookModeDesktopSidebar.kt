@@ -373,6 +373,9 @@ private fun SidebarIngredientRow(
                     color = Simmerly.Neutral500
                 )
             }
+            ingredient.substitutionText?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = Simmerly.Neutral500)
+            }
         }
         if (usedInThisStep) {
             Text(

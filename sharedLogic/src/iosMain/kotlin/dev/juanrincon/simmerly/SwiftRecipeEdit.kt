@@ -46,9 +46,9 @@ val RecipeEditState.ingredientRows: List<EditIngredientRow>
                 key = row.key,
                 isSection = false,
                 isPlainText = row.isPlainText,
-                title = if (row.isPlainText) row.raw else row.food?.name ?: row.note.ifBlank { row.raw },
+                title = row.label,
                 amount = if (row.isPlainText) "" else row.amountText(),
-                note = if (row.food != null) row.note else "",
+                note = if (row.food != null || row.linkedRecipe != null) row.note else "",
             )
         }
     }
@@ -60,7 +60,7 @@ val RecipeEditState.linkRows: List<EditLinkRow>
     get() = draft.items.map { item ->
         EditLinkRow(
             key = item.key,
-            label = item.food?.name ?: item.raw.ifBlank { item.note }.ifBlank { "Ingredient" },
+            label = item.label.ifBlank { "Ingredient" },
             amount = if (item.isPlainText) "" else item.amountText(),
         )
     }
@@ -134,7 +134,8 @@ val IngredientEditor.food: EditFood? get() = item.food
 val IngredientEditor.note: String get() = item.note
 val IngredientEditor.importedText: String get() = item.raw
 val IngredientEditor.showsAs: String get() = item.displayText()
-val IngredientEditor.canCommit: Boolean get() = item.food != null || item.raw.isNotBlank() || item.note.isNotBlank()
+val IngredientEditor.canCommit: Boolean
+    get() = item.food != null || item.linkedRecipe != null || item.raw.isNotBlank() || item.note.isNotBlank()
 
 /** One line to check after pasting or matching. */
 class ParseReviewRow internal constructor(
