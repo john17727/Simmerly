@@ -94,6 +94,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -121,6 +122,7 @@ import dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsIntent
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsSideEffect
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerDetailsState
 import dev.juanrincon.simmerly.server.presentation.orbit.UnreachableReason
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.welcome.presentation.sageTextColor
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
@@ -252,6 +254,28 @@ fun ServerDetailsRoute(
     val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     CollectEmailSent(viewModel, snackbar)
+    ServerDetailsScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onSwitchServer = onSwitchServer,
+        onOpenPage = onOpenPage,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with the test email sheet. */
+@Composable
+internal fun ServerDetailsScreen(
+    state: ServerDetailsState,
+    onEvent: (ServerDetailsIntent) -> Unit,
+    onBack: () -> Unit,
+    onSwitchServer: () -> Unit,
+    onOpenPage: (String) -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.server_title),
         onBack = onBack,
@@ -260,7 +284,7 @@ fun ServerDetailsRoute(
     ) { padding ->
         ServerDetailsBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onSwitchServer = onSwitchServer,
             onOpenPage = onOpenPage,
             snackbar = snackbar,
@@ -272,7 +296,7 @@ fun ServerDetailsRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
-    state.emailTest?.let { EmailTestSheet(it, viewModel::onEvent) }
+    state.emailTest?.let { EmailTestSheet(it, onEvent) }
 }
 
 /**
@@ -304,7 +328,7 @@ fun ServerPane(
             if (page == SERVER_STORAGE_PAGE) {
                 ServerStoragePaneRoute(snackbar = snackbar, onOpenBackups = { open(SERVER_BACKUPS_PAGE) })
             } else {
-                ServerBackupsPaneRoute(snackbar = snackbar, pane = true)
+                ServerBackupsPaneRoute(snackbar = snackbar)
             }
         }
         else -> {
@@ -1039,3 +1063,22 @@ private fun EmailFailure(failure: EmailTestFailure) {
 }
 
 // endregion
+
+@Preview
+@Composable
+private fun ServerDetailsPreview() = SimmerlyTheme(darkTheme = false) {
+    ServerDetailsScreen(
+        state = ServerDetailsState(
+            address = "https://mealie.example.com",
+            host = "mealie.example.com",
+            connection = ServerConnection.Connected,
+            details = ServerDetails("3.32.0", passwordLogin = true, ssoName = null, allowSignup = false, tokenHours = 48, admin = null),
+            accountName = "Robin Vale",
+        ),
+        onEvent = {},
+        onBack = {},
+        onSwitchServer = {},
+        onOpenPage = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

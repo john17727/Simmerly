@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
@@ -44,6 +45,7 @@ import dev.juanrincon.simmerly.settings.domain.AmountFormat
 import dev.juanrincon.simmerly.settings.domain.NumberStyle
 import dev.juanrincon.simmerly.settings.domain.UnitStyle
 import dev.juanrincon.simmerly.settings.presentation.AmountsViewModel
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -58,14 +60,38 @@ fun AmountsRoute(
     modifier: Modifier = Modifier,
     viewModel: AmountsViewModel = koinViewModel(),
 ) {
+    val format by viewModel.format.collectAsState()
+    AmountsScreen(
+        format = format,
+        onNumbers = viewModel::onNumberStyleSelected,
+        onUnits = viewModel::onUnitStyleSelected,
+        onRound = viewModel::onRoundWhenScaledChanged,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state. */
+@Composable
+internal fun AmountsScreen(
+    format: AmountFormat,
+    onNumbers: (NumberStyle) -> Unit,
+    onUnits: (UnitStyle) -> Unit,
+    onRound: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_amounts),
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        AmountsPaneRoute(
-            viewModel,
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        AmountsBody(
+            format = format,
+            onNumbers = onNumbers,
+            onUnits = onUnits,
+            onRound = onRound,
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         )
     }
 }
@@ -215,4 +241,10 @@ private fun AmountsPreview(format: AmountFormat) {
 internal fun NumberStyle.label(): StringResource = when (this) {
     NumberStyle.Fractions -> Res.string.amounts_numbers_fractions
     NumberStyle.Decimals -> Res.string.amounts_numbers_decimals
+}
+
+@Preview
+@Composable
+private fun AmountsScreenPreview() = SimmerlyTheme(darkTheme = false) {
+    AmountsScreen(format = AmountFormat(), onNumbers = {}, onUnits = {}, onRound = {}, onBack = {})
 }

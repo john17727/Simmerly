@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -96,6 +97,8 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.MembersMessage
 import dev.juanrincon.simmerly.profile.presentation.orbit.MembersState
 import dev.juanrincon.simmerly.profile.presentation.orbit.MoveDialog
 import dev.juanrincon.simmerly.profile.presentation.orbit.has
+import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.Res
@@ -118,6 +121,28 @@ fun MembersRoute(
     val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     SendOpenedOnce(viewModel)
+    MembersScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onInvite = onInvite,
+        onOpenWeb = onOpenWeb,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its sheets and snackbars. */
+@Composable
+internal fun MembersScreen(
+    state: MembersState,
+    onEvent: (MembersIntent) -> Unit,
+    onBack: () -> Unit,
+    onInvite: () -> Unit,
+    onOpenWeb: (String) -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_members),
         onBack = onBack,
@@ -126,7 +151,7 @@ fun MembersRoute(
     ) { padding ->
         MembersBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onInvite = onInvite,
             onOpenWeb = onOpenWeb,
             touch = true,
@@ -137,7 +162,7 @@ fun MembersRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
-    MembersOverlays(state, viewModel::onEvent, snackbar, asSheet = true)
+    MembersOverlays(state, onEvent, snackbar, asSheet = true)
 }
 
 /** Members in the foldable and desktop detail pane; the caller scrolls and places [snackbar]'s host. */
@@ -771,3 +796,26 @@ private fun DeleteAccountDialog(
 }
 
 // endregion
+
+@Preview
+@Composable
+private fun MembersPreview() = SimmerlyTheme(darkTheme = false) {
+    MembersScreen(
+        state = MembersState(
+            loaded = true,
+            householdName = "Lakeside",
+            members = listOf("Robin Vale", "Sam Reyes").mapIndexed { index, name ->
+                HouseholdMember("$index", name, name.substringBefore(' ').lowercase(), "", index == 0, UserPermissions(), detailed = true)
+            },
+            meId = "0",
+            isAdmin = true,
+            canManageGroup = true,
+            canInvite = true,
+        ),
+        onEvent = {},
+        onBack = {},
+        onInvite = {},
+        onOpenWeb = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

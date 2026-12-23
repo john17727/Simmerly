@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
@@ -62,12 +63,15 @@ import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsSection
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.server.domain.CleanTarget
+import dev.juanrincon.simmerly.server.domain.Cleanable
 import dev.juanrincon.simmerly.server.domain.ServerActionError
+import dev.juanrincon.simmerly.server.domain.StorageReport
 import dev.juanrincon.simmerly.server.domain.StorageUsage
 import dev.juanrincon.simmerly.server.domain.formatServerSize
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageIntent
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageSideEffect
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerStorageState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.welcome.presentation.sageTextColor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
@@ -129,17 +133,39 @@ fun ServerStorageRoute(
     modifier: Modifier = Modifier,
     viewModel: ServerStorageViewModel = koinViewModel(),
 ) {
+    val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    CollectStorageEffects(viewModel, snackbar, onOpenBackups)
+    ServerStorageScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onOpenBackups = onOpenBackups,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its confirmation. */
+@Composable
+internal fun ServerStorageScreen(
+    state: ServerStorageState,
+    onEvent: (ServerStorageIntent) -> Unit,
+    onBack: () -> Unit,
+    onOpenBackups: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.server_storage),
         onBack = onBack,
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        ServerStoragePaneRoute(
-            snackbar = snackbar,
+        ServerStorageBody(
+            state = state,
+            onEvent = onEvent,
             onOpenBackups = onOpenBackups,
-            viewModel = viewModel,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -147,9 +173,10 @@ fun ServerStorageRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
+    state.confirming?.let { CleanConfirmDialog(it, state, onEvent) }
 }
 
-/** The body without a header, for the phone screen and the two-pane layout. */
+/** The body without a header, for the two-pane layout. */
 @Composable
 fun ServerStoragePaneRoute(
     snackbar: SnackbarHostState,
@@ -158,6 +185,17 @@ fun ServerStoragePaneRoute(
     viewModel: ServerStorageViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsState()
+    CollectStorageEffects(viewModel, snackbar, onOpenBackups)
+    ServerStorageBody(state, viewModel::onEvent, onOpenBackups, modifier)
+    state.confirming?.let { CleanConfirmDialog(it, state, viewModel::onEvent) }
+}
+
+@Composable
+private fun CollectStorageEffects(
+    viewModel: ServerStorageViewModel,
+    snackbar: SnackbarHostState,
+    onOpenBackups: () -> Unit,
+) {
     val currentOpenBackups by rememberUpdatedState(onOpenBackups)
     LaunchedEffect(viewModel) {
         val effectScope = this
@@ -180,8 +218,6 @@ fun ServerStoragePaneRoute(
             }
         }
     }
-    ServerStorageBody(state, viewModel::onEvent, onOpenBackups, modifier)
-    state.confirming?.let { CleanConfirmDialog(it, state, viewModel::onEvent) }
 }
 
 @Composable
@@ -454,4 +490,21 @@ internal fun actionErrorText(error: ServerActionError): String = when (error) {
             else -> stringResource(Res.string.server_error_unknown)
         }
     }
+}
+
+@Preview
+@Composable
+private fun ServerStoragePreview() = SimmerlyTheme(darkTheme = false) {
+    ServerStorageScreen(
+        state = ServerStorageState(
+            host = "mealie.example.com",
+            loading = false,
+            report = StorageReport(StorageUsage(420_000_000, 96_000_000, 2_000_000, 8_000_000, 1_000_000), Cleanable(images = 12, folders = 0)),
+            backupCount = 2,
+        ),
+        onEvent = {},
+        onBack = {},
+        onOpenBackups = {},
+        snackbar = remember { SnackbarHostState() },
+    )
 }

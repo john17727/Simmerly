@@ -102,6 +102,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
@@ -121,6 +122,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.PasswordError
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileAccount
 import dev.juanrincon.simmerly.profile.presentation.orbit.SignInMethod
 import dev.juanrincon.simmerly.profile.presentation.orbit.TokenDialog
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.timeline.presentation.rememberCameraCapture
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -147,6 +149,22 @@ fun EditProfileRoute(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendOpenedOnce(viewModel)
+    EditProfileScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its dialogs. */
+@Composable
+internal fun EditProfileScreen(
+    state: EditProfileState,
+    onEvent: (EditProfileIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.edit_profile_title),
         onBack = onBack,
@@ -159,10 +177,10 @@ fun EditProfileRoute(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         ) {
-            EditProfileBody(state, viewModel::onEvent)
+            EditProfileBody(state, onEvent)
         }
     }
-    EditProfileDialogs(state, viewModel::onEvent, tokenAsSheet = true)
+    EditProfileDialogs(state, onEvent, tokenAsSheet = true)
 }
 
 /**
@@ -177,15 +195,26 @@ fun EditProfilePaneRoute(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendOpenedOnce(viewModel)
+    EditProfilePane(state, viewModel::onEvent, onBack, modifier)
+}
+
+/** The detail pane drawn from state, with its header and dialogs. */
+@Composable
+internal fun EditProfilePane(
+    state: EditProfileState,
+    onEvent: (EditProfileIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier.fillMaxWidth()) {
         SubScreenHeader(
             breadcrumb = stringResource(Res.string.edit_profile_breadcrumb),
             title = stringResource(Res.string.edit_profile_title),
             onBack = onBack,
         )
-        EditProfileBody(state, viewModel::onEvent)
+        EditProfileBody(state, onEvent)
     }
-    EditProfileDialogs(state, viewModel::onEvent, tokenAsSheet = false)
+    EditProfileDialogs(state, onEvent, tokenAsSheet = false)
 }
 
 /** Once per opening, surviving rotation (so typing isn't wiped) but not closing and reopening. */
@@ -981,4 +1010,18 @@ private fun SignInMethod.label(): String = when (this) {
     else stringResource(Res.string.edit_profile_provider_oidc, provider)
     SignInMethod.Ldap -> stringResource(Res.string.edit_profile_provider_ldap)
     SignInMethod.ReverseProxy -> stringResource(Res.string.edit_profile_provider_proxy)
+}
+
+@Preview
+@Composable
+private fun EditProfilePreview() = SimmerlyTheme(darkTheme = false) {
+    EditProfileScreen(
+        state = EditProfileState(
+            loaded = true, initials = "RV",
+            savedFullName = "Robin Vale", savedUsername = "robin", savedEmail = "robin@example.com",
+            fullName = "Robin Vale", username = "robin", email = "robin@example.com",
+        ),
+        onEvent = {},
+        onBack = {},
+    )
 }

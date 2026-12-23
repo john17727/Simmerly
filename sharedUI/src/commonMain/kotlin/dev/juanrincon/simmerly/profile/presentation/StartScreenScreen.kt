@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +59,7 @@ import dev.juanrincon.simmerly.settings.domain.ResolveStartDestination
 import dev.juanrincon.simmerly.settings.domain.ShoppingStart
 import dev.juanrincon.simmerly.settings.domain.StartScreen
 import dev.juanrincon.simmerly.settings.presentation.StartScreenViewModel
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -72,14 +74,48 @@ fun StartScreenRoute(
     modifier: Modifier = Modifier,
     viewModel: StartScreenViewModel = koinViewModel(),
 ) {
+    val settings by viewModel.settings.collectAsState()
+    val recentList by viewModel.recentListName.collectAsState()
+    StartScreenScreen(
+        start = settings.startScreen,
+        mealPlanStart = settings.mealPlanStart,
+        shoppingStart = settings.shoppingStart,
+        recentListName = recentList,
+        onStart = viewModel::onStartScreenSelected,
+        onMealPlanStart = viewModel::onMealPlanStartSelected,
+        onShoppingStart = viewModel::onShoppingStartSelected,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state. */
+@Composable
+internal fun StartScreenScreen(
+    start: StartScreen,
+    mealPlanStart: MealPlanStart,
+    shoppingStart: ShoppingStart,
+    recentListName: String?,
+    onStart: (StartScreen) -> Unit,
+    onMealPlanStart: (MealPlanStart) -> Unit,
+    onShoppingStart: (ShoppingStart) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_start_screen),
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        StartScreenPaneRoute(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            viewModel
+        StartScreenBody(
+            start = start,
+            mealPlanStart = mealPlanStart,
+            shoppingStart = shoppingStart,
+            recentListName = recentListName,
+            onStart = onStart,
+            onMealPlanStart = onMealPlanStart,
+            onShoppingStart = onShoppingStart,
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         )
     }
 }
@@ -361,4 +397,16 @@ private fun StartScreen.sub(): StringResource = when (this) {
     StartScreen.Recipes -> Res.string.start_screen_recipes_sub
     StartScreen.ShoppingList -> Res.string.start_screen_shopping_sub
     StartScreen.LastScreen -> Res.string.start_screen_last_sub
+}
+
+@Preview
+@Composable
+private fun StartScreenPreview() = SimmerlyTheme(darkTheme = false) {
+    StartScreenScreen(
+        start = StartScreen.entries.first(),
+        mealPlanStart = MealPlanStart.entries.first(),
+        shoppingStart = ShoppingStart.entries.first(),
+        recentListName = "Weekly shop",
+        onStart = {}, onMealPlanStart = {}, onShoppingStart = {}, onBack = {},
+    )
 }

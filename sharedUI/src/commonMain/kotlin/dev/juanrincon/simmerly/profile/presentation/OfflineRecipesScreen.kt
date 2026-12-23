@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -97,6 +98,7 @@ import dev.juanrincon.simmerly.settings.domain.OfflinePhotos
 import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesIntent
 import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesState
 import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesViewModel
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -123,7 +125,25 @@ fun OfflineRecipesRoute(
         if (intent == OfflineRecipesIntent.SeeAllOpened) onSeeAll() else viewModel.onIntent(intent)
     }
     RemovedSnackbar(state.removingAll, snackbar, viewModel::onIntent)
-    if (state.confirmingAll) ConfirmDownloadAllDialog(state, viewModel::onIntent)
+    OfflineRecipesScreen(
+        state = state,
+        onIntent = onIntent,
+        onBack = onBack,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its confirmation. */
+@Composable
+internal fun OfflineRecipesScreen(
+    state: OfflineRecipesState,
+    onIntent: (OfflineRecipesIntent) -> Unit,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
+    if (state.confirmingAll) ConfirmDownloadAllDialog(state, onIntent)
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_offline_recipes),
         onBack = onBack,
@@ -146,6 +166,22 @@ fun SavedRecipesRoute(
     viewModel: OfflineRecipesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    SavedRecipesScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** Every saved recipe as a phone screen drawn from state. */
+@Composable
+internal fun SavedRecipesScreen(
+    state: OfflineRecipesState,
+    onIntent: (OfflineRecipesIntent) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.offline_all_title),
         subtitle = savedSummary(state),
@@ -154,7 +190,7 @@ fun SavedRecipesRoute(
     ) { padding ->
         SavedRecipesList(
             state = state,
-            onIntent = viewModel::onIntent,
+            onIntent = onIntent,
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         )
     }
@@ -173,8 +209,18 @@ fun OfflineRecipesPaneRoute(
     viewModel: OfflineRecipesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
-    val onIntent = viewModel::onIntent
-    RemovedSnackbar(state.removingAll, snackbar, onIntent)
+    RemovedSnackbar(state.removingAll, snackbar, viewModel::onIntent)
+    OfflineRecipesPane(state, viewModel::onIntent, breadcrumb, onBack)
+}
+
+/** The detail pane drawn from state: the setting, or every saved recipe once "See all" is open. */
+@Composable
+internal fun OfflineRecipesPane(
+    state: OfflineRecipesState,
+    onIntent: (OfflineRecipesIntent) -> Unit,
+    breadcrumb: String,
+    onBack: () -> Unit,
+) {
     if (state.confirmingAll) ConfirmDownloadAllDialog(state, onIntent)
 
     if (state.showingAll) {
@@ -696,4 +742,20 @@ private fun RemovedSnackbar(
             else OfflineRecipesIntent.RemoveAllCommitted
         )
     }
+}
+
+@Preview
+@Composable
+private fun OfflineRecipesPreview() = SimmerlyTheme(darkTheme = false) {
+    OfflineRecipesScreen(
+        state = OfflineRecipesState(
+            saved = listOf("Miso Salmon", "Shakshuka").map {
+                OfflineRecipe(it, it, OfflineRecipeStatus.Saved, textBytes = 12_000, photoBytes = 900_000, image = "")
+            },
+            serverCount = 42,
+        ),
+        onIntent = {},
+        onBack = {},
+        snackbar = remember { SnackbarHostState() },
+    )
 }
