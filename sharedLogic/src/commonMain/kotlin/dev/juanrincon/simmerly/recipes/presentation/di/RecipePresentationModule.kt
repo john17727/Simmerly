@@ -13,6 +13,7 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.defaultCookTimerAle
 import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchViewModel
+import dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
@@ -23,6 +24,7 @@ val recipePresentationModule = module {
         RecipeListViewModel(get(), get(), get(), get(), get(), get(), cookbookId = params.getOrNull<String>())
     }
     viewModel { [recipeId: String] -> RecipeDetailsViewModel(recipeId, get(), get(), get(), get()) }
+    viewModel { [recipeId: String] -> RecipeShareViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get()) }
     viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> RecipeEditViewModel(recipeId, get(), get(), get(), get()) }
