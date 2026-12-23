@@ -39,7 +39,7 @@ import dev.juanrincon.simmerly.recipes.imports.domain.way
 import dev.juanrincon.simmerly.recipes.presentation.imports.ImportSceneStrategy
 import dev.juanrincon.simmerly.recipes.presentation.imports.rememberImportSceneStrategy
 import dev.juanrincon.simmerly.recipes.presentation.library.rememberRecipeLibraryState
-import dev.juanrincon.simmerly.recipes.presentation.library.RecipeLibrary
+import dev.juanrincon.simmerly.recipes.presentation.library.RecipeLibraryRoute
 import dev.juanrincon.simmerly.recipes.presentation.library.LibraryDetailPlaceholder
 import dev.juanrincon.simmerly.core.presentation.navigation.recipeLibraryPaneWidth
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
@@ -230,7 +230,7 @@ fun RecipesContent(
                     ) + ListDetailSceneStrategy.preferredPaneSize(width = libraryPaneWidth)
                 ) {
                     if (libraryWidth) {
-                        RecipeLibrary(
+                        RecipeLibraryRoute(
                             library = library,
                             selectedRecipeId = selectedRecipeId,
                             onRecipeSelected = openRecipe,

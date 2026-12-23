@@ -577,27 +577,32 @@ internal fun EmptyCookbook(
 
 @Preview
 @Composable
-private fun CookbookPreview() = CookbookPreview(listOf("Miso Salmon", "Shakshuka"))
+private fun CookbookPreview() = CookbookPreview("Miso Salmon", "Shakshuka")
 
 @Preview
 @Composable
-private fun CookbookEmptyPreview() = CookbookPreview(emptyList())
+private fun CookbookEmptyPreview() = CookbookPreview(names = emptyArray())
 
 @Composable
-private fun CookbookPreview(names: List<String>) = SimmerlyTheme {
-    val loaded = LoadState.NotLoading(endOfPaginationReached = true)
-    // A state flow: paging reads its value at once, where a cold flow would preview as loading.
-    val recipes = remember {
-        MutableStateFlow(PagingData.from(names.map(::previewRecipe), LoadStates(refresh = loaded, prepend = loaded, append = loaded)))
-    }.collectAsLazyPagingItems()
+private fun CookbookPreview(vararg names: String) = SimmerlyTheme {
     CookbookScreen(
         state = CookbookState(cookbook = previewCookbook(), loaded = true),
         listState = RecipeListState(libraryCount = names.size),
-        recipes = recipes,
+        recipes = previewRecipePages(*names),
         onEvent = {}, onListEvent = {}, onNavigateBack = {}, onRecipeSelected = {},
         onChangeFilters = {}, onReorder = {}, onIngredientsOffline = {},
         snackbarHostState = remember { SnackbarHostState() },
     )
+}
+
+/** Loaded recipes for previews of this and the other recipe lists. */
+@Composable
+internal fun previewRecipePages(vararg names: String): LazyPagingItems<RecipeSummary> {
+    val loaded = LoadState.NotLoading(endOfPaginationReached = true)
+    // A state flow: paging reads its value at once, where a cold flow would preview as loading.
+    return remember {
+        MutableStateFlow(PagingData.from(names.map(::previewRecipe), LoadStates(refresh = loaded, prepend = loaded, append = loaded)))
+    }.collectAsLazyPagingItems()
 }
 
 private fun previewRecipe(name: String) = RecipeSummary(
