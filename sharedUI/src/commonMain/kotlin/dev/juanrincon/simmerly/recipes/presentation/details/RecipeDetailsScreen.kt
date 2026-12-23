@@ -126,7 +126,8 @@ fun RecipeDetailsScreen(
         onDismiss = { quickLookOpen = false },
     ) else null
     var shareOpen by rememberSaveable { mutableStateOf(false) }
-    if (shareOpen) RecipeShareModal(state.recipe, onDismiss = { shareOpen = false })
+    // A restored screen can have this open before the recipe is back.
+    if (shareOpen && state.recipe.id.isNotEmpty()) RecipeShareModal(state.recipe, onDismiss = { shareOpen = false })
     var mealPlanSheetOpen by remember { mutableStateOf(false) }
     if (mealPlanSheetOpen) {
         RecipeMealPlanSheet(
