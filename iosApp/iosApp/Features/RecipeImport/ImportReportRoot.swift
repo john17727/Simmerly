@@ -107,11 +107,11 @@ struct ImportReportView: View {
                 .frame(minHeight: 44)
             }
         }
-        .foregroundStyle(ImportAmber.content)
-        .tint(ImportAmber.content)
+        .foregroundStyle(SimmerlyAmber.content)
+        .tint(SimmerlyAmber.content)
         .padding(EdgeInsets(top: 12, leading: 16, bottom: result.url == nil ? 12 : 4, trailing: 12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ImportAmber.container, in: RoundedRectangle(cornerRadius: 12))
+        .background(SimmerlyAmber.container, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func imported(_ report: ImportReport) -> some View {

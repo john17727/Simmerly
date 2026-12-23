@@ -26,10 +26,10 @@ struct DuplicateCard<Photo: View>: View {
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
         }
-        .foregroundStyle(ImportAmber.content)
-        .tint(ImportAmber.content)
+        .foregroundStyle(SimmerlyAmber.content)
+        .tint(SimmerlyAmber.content)
         .padding(12)
-        .background(ImportAmber.container, in: RoundedRectangle(cornerRadius: 12))
+        .background(SimmerlyAmber.container, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var day: String {

@@ -73,12 +73,6 @@ func importCount(_ count: Int, _ one: String) -> String {
     count == 1 ? "1 \(one)" : "\(count) \(one)s"
 }
 
-/// The theme has no warning colour. The same amber as theme/Amber.kt.
-enum ImportAmber {
-    static let container = Color(light: Color(hex: 0xFFF3D6), dark: Color(hex: 0x4A3800))
-    static let content = Color(light: Color(hex: 0x5C3D00), dark: Color(hex: 0xFFDEA6))
-}
-
 /// What is being imported: a link, a file, some photos.
 struct ImportSourceCard<Action: View>: View {
     let source: ImportSourceText
