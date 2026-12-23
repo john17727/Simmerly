@@ -22,6 +22,9 @@ internal interface ShoppingListDao {
     @Query("SELECT * FROM shopping_lists WHERE id = :id")
     suspend fun get(id: String): ShoppingListWithRelations?
 
+    @Query("SELECT COUNT(*) FROM shopping_lists")
+    suspend fun count(): Int
+
     /** An upsert, not a replace: replacing the row would cascade away its items and recipes. */
     @Upsert
     suspend fun upsertList(list: ShoppingListEntity)
