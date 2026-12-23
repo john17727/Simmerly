@@ -21,6 +21,7 @@ import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookScreen
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -28,9 +29,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.core.presentation.navigation.BottomSheetSceneStrategy
 import dev.juanrincon.simmerly.core.presentation.navigation.PaneWidths
+import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
+import dev.juanrincon.simmerly.recipes.imports.domain.way
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportSceneStrategy
+import dev.juanrincon.simmerly.recipes.presentation.imports.rememberImportSceneStrategy
 import dev.juanrincon.simmerly.recipes.presentation.library.rememberRecipeLibraryState
 import dev.juanrincon.simmerly.recipes.presentation.library.RecipeLibrary
 import dev.juanrincon.simmerly.recipes.presentation.library.LibraryDetailPlaceholder
@@ -59,6 +66,7 @@ import dev.juanrincon.simmerly.timeline.presentation.TimelineScreen
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class, ExperimentalSerializationApi::class)
 @Composable
@@ -68,8 +76,10 @@ fun RecipesContent(
     /** The recipe open in the detail pane, or null; remembered for "Where I left off". */
     onOpenRecipeChanged: (String?) -> Unit = {},
     onNavigate: (AppNavRequest) -> Unit = {},
-    /** A recipe to open on top of the list, e.g. from a meal plan card. */
-    request: AppNavRequest.OpenRecipe? = null,
+    /** While a recipe is being edited, which takes dropped pictures itself. */
+    onEditingChanged: (Boolean) -> Unit = {},
+    /** A recipe to open on top of the list, e.g. from a meal plan card, or an import to start. */
+    request: AppNavRequest? = null,
     onRequestHandled: () -> Unit = {},
     importHubViewModel: ImportHubViewModel = koinViewModel(),
 ) {
@@ -121,6 +131,11 @@ fun RecipesContent(
         }
         seenReportId = openReportId
     }
+    // What was dropped, for the form being opened. Files are too big for the back stack.
+    var drop by remember { mutableStateOf<ImportDrop?>(null) }
+    val importOpen = backStack.any { it is RecipeDestinations.Import }
+    LaunchedEffect(importOpen) { if (!importOpen) drop = null }
+    val closeReport: () -> Unit = { backStack.removeAll { it is RecipeDestinations.ImportReport } }
     val imports = RecipeImports(
         state = importHub,
         onEvent = importHubViewModel::onEvent,
@@ -156,21 +171,47 @@ fun RecipesContent(
     }
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
     LaunchedEffect(selectedRecipeId) { onOpenRecipeChanged(selectedRecipeId.ifEmpty { null }) }
+    val isEditing = backStack.any { it is RecipeDestinations.Edit }
+    LaunchedEffect(isEditing) { onEditingChanged(isEditing) }
     LaunchedEffect(request) {
-        if (request != null) {
-            backStack.removeAll { it !is RecipeDestinations.List }
-            backStack.add(RecipeDestinations.Detail(request.recipeId))
-            onRequestHandled()
+        when (request) {
+            is AppNavRequest.OpenRecipe -> {
+                backStack.removeAll { it !is RecipeDestinations.List }
+                backStack.add(RecipeDestinations.Detail(request.recipeId))
+            }
+            is AppNavRequest.StartImport -> {
+                backStack.removeAll { it is RecipeDestinations.Import }
+                drop = request.drop
+                backStack.add(RecipeDestinations.Import(request.drop.way))
+            }
+            else -> return@LaunchedEffect
         }
+        onRequestHandled()
     }
+
+    // The results outlive their own entry, which a foldable doesn't use: folding keeps what was retried.
+    val tabViewModels = checkNotNull(LocalViewModelStoreOwner.current)
+    val importReport = @Composable { reportId: String, reportModifier: Modifier ->
+        ImportReportScreen(
+            viewModel = koinViewModel(key = "import-report-$reportId", viewModelStoreOwner = tabViewModels) { parametersOf(reportId) },
+            onNavigateBack = closeReport,
+            onOpenRecipe = openRecipe,
+            onOpenPage = { backStack.add(RecipeDestinations.Import(ImportWay.Link, it, openPage = true)) },
+            modifier = reportModifier,
+        )
+    }
+    // On a foldable the results take the place of the recipes, with the library still beside them.
+    val reportInLibrary = libraryWidth && !isTwoPaneWidth()
+    val shownBackStack = if (reportInLibrary) backStack.filterNot { it is RecipeDestinations.ImportReport } else backStack
 
     val libraryPaneWidth = recipeLibraryPaneWidth()
     SharedTransitionLayout {
         NavDisplay(
-            backStack = backStack,
+            backStack = shownBackStack,
+            onBack = { backStack.removeLastOrNull() },
             // BottomSheetSceneStrategy is an overlay strategy and must run before any non-overlay
             // one (ListDetailSceneStrategy here) — see its KDoc.
-            sceneStrategies = listOf(BottomSheetSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
+            sceneStrategies = listOf(BottomSheetSceneStrategy(), rememberImportSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
             modifier = modifier.fillMaxSize(),
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -192,6 +233,14 @@ fun RecipesContent(
                             onSearchClicked = { backStack.add(RecipeDestinations.Search) },
                             deletedCookbook = deletedCookbook,
                             onDeletedCookbookShown = { deletedCookbook = null },
+                            imports = imports,
+                            importReport = if (reportInLibrary && openReportId != null) {
+                                { reportModifier ->
+                                    BackHandler(onBack = closeReport)
+                                    importReport(openReportId, reportModifier)
+                                }
+                            } else null,
+                            onCloseImportReport = closeReport,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -306,9 +355,9 @@ fun RecipesContent(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                entry<RecipeDestinations.Import> { key ->
+                entry<RecipeDestinations.Import>(metadata = ImportSceneStrategy.import()) { key ->
                     RecipeImportScreen(
-                        args = RecipeImportArgs(key.way, key.url, key.jobId),
+                        args = RecipeImportArgs(key.way, key.url, key.jobId, drop),
                         openPage = key.openPage,
                         onClose = { backStack.remove(key) },
                         onImported = { recipeId ->
@@ -322,14 +371,8 @@ fun RecipesContent(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                entry<RecipeDestinations.ImportReport> { key ->
-                    ImportReportScreen(
-                        reportId = key.reportId,
-                        onNavigateBack = { backStack.remove(key) },
-                        onOpenRecipe = openRecipe,
-                        onOpenPage = { backStack.add(RecipeDestinations.Import(ImportWay.Link, it, openPage = true)) },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                entry<RecipeDestinations.ImportReport>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+                    importReport(key.reportId, Modifier.fillMaxSize())
                 }
                 entry<RecipeDestinations.TimelineEdit> { key ->
                     TimelineEditScreen(

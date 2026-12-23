@@ -8,6 +8,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
 import dev.juanrincon.simmerly.timeline.presentation.rememberCameraCapture
@@ -57,8 +58,18 @@ internal fun rememberImportFilePicker(
     return { picker.launch() }
 }
 
+/** A web page saved from a browser. */
+@Composable
+internal fun rememberSavedPagePicker(onPage: (ImportFile) -> Unit, onProblem: (String) -> Unit): () -> Unit {
+    val scope = rememberCoroutineScope()
+    val picker = rememberFilePickerLauncher(type = FileKitType.File(extensions = SAVED_PAGE)) { file ->
+        if (file != null) scope.launch { file.toImportFile(onProblem)?.let(onPage) }
+    }
+    return { picker.launch() }
+}
+
 /** The file in memory, or null after telling [onProblem] why not. */
-private suspend fun PlatformFile.toImportFile(onProblem: (String) -> Unit, fallbackExtension: String? = null): ImportFile? = try {
+internal suspend fun PlatformFile.toImportFile(onProblem: (String) -> Unit, fallbackExtension: String? = null): ImportFile? = try {
     if (size() > MAX_BYTES) {
         onProblem("$name is too big to send. The limit is 100 MB.")
         null
@@ -73,6 +84,10 @@ private suspend fun PlatformFile.toImportFile(onProblem: (String) -> Unit, fallb
     null
 }
 
+/** Everything [rememberImportFilePicker] can offer. */
+internal val DOCUMENT_EXTENSIONS: Set<String> get() = WITHOUT_AI + WITH_AI
+
+private val SAVED_PAGE = setOf("html", "htm")
 private val WITHOUT_AI = setOf("zip", "html", "htm", "json")
 private val WITH_AI = setOf("pdf", "doc", "docx", "odt", "rtf", "md", "txt")
 
@@ -80,11 +95,11 @@ private val WITH_AI = setOf("pdf", "doc", "docx", "odt", "rtf", "md", "txt")
 private const val MAX_BYTES = 100_000_000L
 
 /** The outline of a place to add something. Compose's own border can't be dashed. */
-internal fun Modifier.dashedBorder(color: Color): Modifier = drawBehind {
+internal fun Modifier.dashedBorder(color: Color, radius: Dp = 12.dp): Modifier = drawBehind {
     val width = 1.dp.toPx()
     drawRoundRect(
         color = color,
-        cornerRadius = CornerRadius(12.dp.toPx()),
+        cornerRadius = CornerRadius(radius.toPx()),
         style = Stroke(width * 2, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))),
     )
 }

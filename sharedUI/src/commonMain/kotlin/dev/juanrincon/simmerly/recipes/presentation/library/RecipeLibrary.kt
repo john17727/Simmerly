@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,8 +64,10 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -92,7 +95,16 @@ import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
+import dev.juanrincon.simmerly.recipes.presentation.imports.DESKTOP_IMPORT
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportJobCards
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportMenuButton
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
+import dev.juanrincon.simmerly.recipes.presentation.imports.copiedLink
+import dev.juanrincon.simmerly.recipes.presentation.imports.haveCards
 import dev.juanrincon.simmerly.recipes.presentation.list.CollectListEffects
+import dev.juanrincon.simmerly.recipes.presentation.list.ImportedSnackbar
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeList
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.SelectableList
@@ -133,6 +145,10 @@ fun RecipeLibrary(
     /** A cookbook deleted on the phone layout before the window grew: offer its Undo here. */
     deletedCookbook: DeletedCookbook? = null,
     onDeletedCookbookShown: () -> Unit = {},
+    imports: RecipeImports? = null,
+    /** The results of a list of links, in place of the recipes (foldable). */
+    importReport: (@Composable (Modifier) -> Unit)? = null,
+    onCloseImportReport: () -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
     allViewModel: RecipeListViewModel = koinViewModel(),
     cookbooksViewModel: CookbooksViewModel = koinViewModel(),
@@ -195,6 +211,7 @@ fun RecipeLibrary(
             onFiltersSaved = library::stopEditing,
         )
     }
+    imports?.let { ImportedSnackbar(it, snackbar) }
     DeletedCookbookSnackbar(deleted, snackbar, cookbooksViewModel::onEvent) { deleted = null }
     DeletedCookbookSnackbar(deletedCookbook, snackbar, cookbooksViewModel::onEvent, onDeletedCookbookShown)
 
@@ -256,6 +273,15 @@ fun RecipeLibrary(
         if (cookbooks.isReordering) cookbooksViewModel.onEvent(CookbooksIntent.OnDoneReorder) else library.back()
     }
 
+    val clipboard = LocalClipboard.current
+    val pasteLink: () -> Unit = {
+        scope.launch {
+            val link = clipboard.copiedLink()
+            if (link != null) imports?.onOpen(RecipeImportArgs(ImportWay.Link, link))
+            else snackbar.showSnackbar("There’s no link in what you copied last.")
+        }
+    }
+
     // Ctrl K (⌘K on a Mac) goes to search, from anywhere in the library.
     val focus = remember { FocusRequester() }
     LaunchedEffect(desktop) {
@@ -276,6 +302,13 @@ fun RecipeLibrary(
                     onSearchClicked()
                     true
                 } else false
+            }
+            // Ctrl V imports the copied link. Not a preview: a text field with the focus pastes it instead.
+            .onKeyEvent { event ->
+                val pastes = DESKTOP_IMPORT && imports != null && event.type == KeyEventType.KeyDown &&
+                    event.key == Key.V && (event.isCtrlPressed || event.isMetaPressed)
+                if (pastes) pasteLink()
+                pastes
             },
     ) {
         Row(
@@ -297,9 +330,13 @@ fun RecipeLibrary(
                         cookbooks = cookbooks,
                         selection = selection,
                         libraryCount = allState.libraryCount,
-                        onSelect = library::select,
+                        onSelect = {
+                            onCloseImportReport()
+                            library.select(it)
+                        },
                         onEvent = cookbooksViewModel::onEvent,
                         onNewCookbook = {
+                            onCloseImportReport()
                             library.select(null)
                             library.pane = LibraryPane.Filters
                         },
@@ -354,7 +391,8 @@ fun RecipeLibrary(
                 }
             }
             if (desktop) VerticalDivider() else Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f).fillMaxHeight()) {
+            if (importReport != null) importReport(Modifier.weight(1f).fillMaxHeight())
+            else Column(Modifier.weight(1f).fillMaxHeight()) {
                 LibraryHeader(
                     title = cookbook?.name ?: "All recipes",
                     cookbook = cookbook,
@@ -366,6 +404,9 @@ fun RecipeLibrary(
                     },
                     desktop = desktop,
                     onSearch = onSearchClicked,
+                    importButton = if (imports != null && cookbook == null) {
+                        { ImportMenuButton(imports) }
+                    } else null,
                     more = if (cookbook != null && editing == null) {
                         {
                             Box {
@@ -413,6 +454,9 @@ fun RecipeLibrary(
                     onSave = { dialog = LibraryDialog.Save },
                     onClear = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) },
                 )
+                if (imports != null && imports.state.jobs.haveCards) {
+                    ImportJobCards(imports, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+                }
                 key(selection, editing) {
                     LibraryRecipes(
                         recipes = recipes,
@@ -470,6 +514,24 @@ private fun LibraryHeader(
     summary: String?,
     desktop: Boolean,
     onSearch: () -> Unit,
+    importButton: (@Composable () -> Unit)?,
+    more: (@Composable () -> Unit)?,
+) = BoxWithConstraints {
+    // Beside the title there's only room for search on a fully open foldable.
+    val searchBelow = desktop || (importButton != null && maxWidth < 560.dp)
+    Column { HeaderRows(title, cookbook, editing, summary, desktop, searchBelow, onSearch, importButton, more) }
+}
+
+@Composable
+private fun HeaderRows(
+    title: String,
+    cookbook: Cookbook?,
+    editing: Boolean,
+    summary: String?,
+    desktop: Boolean,
+    searchBelow: Boolean,
+    onSearch: () -> Unit,
+    importButton: (@Composable () -> Unit)?,
     more: (@Composable () -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -496,10 +558,11 @@ private fun LibraryHeader(
                 }
             }
         }
-        if (!desktop) SearchPill(onSearch, showShortcut = false, modifier = Modifier.width(232.dp).padding(start = 12.dp))
+        if (!searchBelow) SearchPill(onSearch, showShortcut = false, modifier = Modifier.width(232.dp).padding(start = 12.dp))
+        importButton?.let { Box(Modifier.padding(horizontal = 8.dp)) { it() } }
         more?.invoke()
     }
-    if (desktop) SearchPill(onSearch, showShortcut = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+    if (searchBelow) SearchPill(onSearch, showShortcut = desktop, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
 }
 
 @Composable

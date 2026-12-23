@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.recipes.imports.presentation.orbit
 
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.imports.domain.ExistingRecipe
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
@@ -10,8 +11,16 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportOptions
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportReport
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 
-/** [jobId] opens an import that is already running, waiting or failed, from its card. */
-data class RecipeImportArgs(val way: ImportWay, val url: String? = null, val jobId: String? = null)
+/**
+ * [jobId] opens an import that is already running, waiting or failed, from its card. [drop] fills
+ * the form in with what was dragged onto the window.
+ */
+data class RecipeImportArgs(
+    val way: ImportWay,
+    val url: String? = null,
+    val jobId: String? = null,
+    val drop: ImportDrop? = null,
+)
 
 /** What the group's AI providers allow. */
 data class ImportAi(
@@ -116,6 +125,10 @@ sealed interface RecipeImportIntent {
     data class PhotosAdded(val files: List<ImportFile>) : RecipeImportIntent
     data class PhotoRemoved(val key: Long) : RecipeImportIntent
     data class FilePicked(val file: ImportFile) : RecipeImportIntent
+    data object FileRemoved : RecipeImportIntent
+
+    /** Dragged onto the form: opens the way in that takes it, keeping what was typed. */
+    data class Dropped(val drop: ImportDrop) : RecipeImportIntent
     data class SwitchToggled(val switch: ImportSwitch) : RecipeImportIntent
     data class TagToggled(val tag: Organizer) : RecipeImportIntent
     data class CategoryToggled(val category: Organizer) : RecipeImportIntent

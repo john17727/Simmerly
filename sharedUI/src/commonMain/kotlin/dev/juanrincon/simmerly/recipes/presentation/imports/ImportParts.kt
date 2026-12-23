@@ -44,7 +44,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** An import screen: a title, a scrolling form, and the button that sends it, which stays above the keyboard. */
+/**
+ * An import step: a title, a scrolling form, and the button that sends it. It fills the screen on a
+ * phone, where the button stays above the keyboard, and is the inside of [ImportDialog] elsewhere.
+ */
 @Composable
 internal fun ImportScaffold(
     title: String,
@@ -52,10 +55,20 @@ internal fun ImportScaffold(
     modifier: Modifier = Modifier,
     backIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
     backLabel: String = "Back",
+    /** Dialog only: its corner button, or null for none. */
+    onClose: (() -> Unit)? = onBack,
+    /** Dialog only: the button beside [action] that does the same as going back, or null for none. */
+    dismissLabel: String? = "Cancel",
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
-    footer: (@Composable ColumnScope.() -> Unit)? = null,
+    /** The small print that goes with [action]. */
+    note: (@Composable () -> Unit)? = null,
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalInImportDialog.current) {
+        ImportDialogScaffold(title, onClose, snackbar, dismissLabel, onBack, note, action, modifier, content)
+        return
+    }
     Scaffold(
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -65,7 +78,12 @@ internal fun ImportScaffold(
                 navigationIcon = { IconButton(onClick = onBack) { Icon(backIcon, contentDescription = backLabel) } },
             )
         },
-        bottomBar = { footer?.let { ImportFooter(content = it) } },
+        bottomBar = {
+            if (action != null) ImportFooter {
+                note?.invoke()
+                action()
+            }
+        },
     ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -112,7 +130,8 @@ internal fun PrimaryAction(
     icon: ImageVector? = null,
     busy: Boolean = false,
 ) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    val size = if (LocalInImportDialog.current) Modifier else Modifier.fillMaxWidth().heightIn(min = 48.dp)
+    Button(onClick = onClick, enabled = enabled, modifier = size) {
         when {
             busy -> CircularProgressIndicator(Modifier.padding(end = 8.dp).size(18.dp), strokeWidth = 2.dp)
             icon != null -> Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))

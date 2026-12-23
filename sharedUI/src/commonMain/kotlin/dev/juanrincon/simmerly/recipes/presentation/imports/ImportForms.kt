@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.imports
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
@@ -50,10 +52,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -70,8 +77,8 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIn
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.theme.amber
-import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun LinkForm(
@@ -79,6 +86,7 @@ internal fun LinkForm(
     onEvent: (RecipeImportIntent) -> Unit,
     onBack: () -> Unit,
     onOpenRecipe: (recipeId: String) -> Unit,
+    snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     val clipboard = LocalClipboard.current
@@ -86,8 +94,9 @@ internal fun LinkForm(
     ImportScaffold(
         title = "Import from a link",
         onBack = onBack,
+        snackbar = snackbar,
         modifier = modifier,
-        footer = {
+        action = {
             if (state.isOffline) {
                 PrimaryAction(
                     "Save link for later",
@@ -210,8 +219,8 @@ internal fun PhotosForm(
         onBack = onBack,
         snackbar = snackbar,
         modifier = modifier,
-        footer = {
-            AiNote(state)
+        note = { AiNote(state) },
+        action = {
             PrimaryAction(
                 if (state.photos.isEmpty()) "Add a photo first" else "Read ${count(state.photos.size, "photo")}",
                 onClick = { onEvent(RecipeImportIntent.ImportClicked) },
@@ -221,32 +230,53 @@ internal fun PhotosForm(
         },
     ) {
         FormStatus(state)
-        Text(
-            "Add every page of one recipe. They’re read together, and the first photo becomes the cover.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            state.photos.withIndex().chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { [index, photo] ->
-                        PhotoTile(photo, index + 1, onRemove = { onEvent(RecipeImportIntent.PhotoRemoved(photo.key)) }, Modifier.weight(1f))
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pickers.camera?.let { AddTile(Icons.Outlined.PhotoCamera, "Take a photo", it, Modifier.weight(1f)) }
-                AddTile(Icons.Outlined.PhotoLibrary, "Choose photos", pickers.choose, Modifier.weight(1f))
-            }
+        if (state.ai.loaded && !state.ai.canReadPhotos) {
+            NeedsAiBanner("Reading photos needs an AI provider that can see them, and your group doesn’t have one yet.")
         }
-        NoteField(
-            state.note,
-            placeholder = "Call it Nana’s lemon bars. The smudged line says 1 cup sugar.",
-            onChange = { onEvent(RecipeImportIntent.NoteChanged(it)) },
+        FormColumns(
+            start = {
+                Text(
+                    "Add every page of one recipe. They’re read together, and the first photo becomes the cover.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.photos.withIndex().chunked(2).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { [index, photo] ->
+                                PhotoTile(photo, index + 1, onRemove = { onEvent(RecipeImportIntent.PhotoRemoved(photo.key)) }, Modifier.weight(1f))
+                            }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    if (DESKTOP_IMPORT) {
+                        DropTile(
+                            Icons.Outlined.AddPhotoAlternate,
+                            if (state.photos.isEmpty()) "Drop photos here, or" else "Drop more photos here, or",
+                            "choose files",
+                            pickers.choose,
+                        )
+                    } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        pickers.camera?.let { AddTile(Icons.Outlined.PhotoCamera, "Take a photo", it, Modifier.weight(1f)) }
+                        AddTile(Icons.Outlined.PhotoLibrary, "Choose photos", pickers.choose, Modifier.weight(1f))
+                    }
+                }
+            },
+            end = {
+                NoteField(
+                    state.note,
+                    placeholder = "Call it Nana’s lemon bars. The smudged line says 1 cup sugar.",
+                    onChange = { onEvent(RecipeImportIntent.NoteChanged(it)) },
+                )
+                AiSwitches(state, onEvent)
+            },
         )
-        AiSwitches(state, onEvent)
     }
+}
+
+@Composable
+private fun NeedsAiBanner(text: String) {
+    ImportBanner(icon = Icons.Outlined.AutoAwesome, text = text, iconTint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -290,19 +320,47 @@ private fun AddTile(icon: ImageVector, label: String, onClick: () -> Unit, modif
     }
 }
 
+/** A place to drop files on desktop, which also opens the file picker. */
+@Composable
+internal fun DropTile(icon: ImageVector, text: String, link: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        modifier = modifier.fillMaxWidth().heightIn(min = 96.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(scheme.surfaceContainerLow)
+            .dashedBorder(scheme.outline)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+        Text(
+            buildAnnotatedString {
+                append("$text ")
+                withStyle(SpanStyle(color = scheme.primary, fontWeight = FontWeight.SemiBold)) { append(link) }
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
 @Composable
 internal fun TextForm(
     state: RecipeImportState,
     onEvent: (RecipeImportIntent) -> Unit,
     onBack: () -> Unit,
+    snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     ImportScaffold(
         title = "Import from text",
         onBack = onBack,
+        snackbar = snackbar,
         modifier = modifier,
-        footer = {
-            AiNote(state)
+        note = { AiNote(state) },
+        action = {
             PrimaryAction(
                 "Import recipe",
                 onClick = { onEvent(RecipeImportIntent.ImportClicked) },
@@ -312,23 +370,30 @@ internal fun TextForm(
         },
     ) {
         FormStatus(state)
-        OutlinedTextField(
-            value = state.text,
-            onValueChange = { onEvent(RecipeImportIntent.TextChanged(it)) },
-            label = { Text("Recipe text") },
-            placeholder = { Text(if (state.ai.enabled) "Paste a recipe from a message, an email or a web page" else "Paste a page’s HTML or JSON") },
-            supportingText = {
-                Text(
-                    if (state.ai.enabled) "Any layout works. Page code (HTML or JSON) works too."
-                    else "Paste a page’s HTML or its recipe JSON. Plain text needs AI."
+        FormColumns(
+            startWeight = 1.4f,
+            start = {
+                OutlinedTextField(
+                    value = state.text,
+                    onValueChange = { onEvent(RecipeImportIntent.TextChanged(it)) },
+                    label = { Text("Recipe text") },
+                    placeholder = { Text(if (state.ai.enabled) "Paste a recipe from a message, an email or a web page" else "Paste a page’s HTML or JSON") },
+                    supportingText = {
+                        Text(
+                            if (state.ai.enabled) "Any layout works. Page code (HTML or JSON) works too."
+                            else "Paste a page’s HTML or its recipe JSON. Plain text needs AI."
+                        )
+                    },
+                    minLines = if (LocalInImportDialog.current) 14 else 12,
+                    maxLines = 16,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             },
-            minLines = 12,
-            maxLines = 16,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.fillMaxWidth(),
+            end = if (state.showAiOptions) {
+                { AiSwitches(state, onEvent) }
+            } else null,
         )
-        AiSwitches(state, onEvent)
     }
 }
 
@@ -339,6 +404,8 @@ internal fun FileForm(
     onBack: () -> Unit,
     onProblem: (String) -> Unit,
     snackbar: SnackbarHostState,
+    askForFile: Boolean,
+    onAsked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val pick = rememberImportFilePicker(
@@ -347,11 +414,10 @@ internal fun FileForm(
         onProblem = onProblem,
     )
     // Coming here means choosing a file, so the picker opens by itself, once.
-    var asked by rememberSaveable { mutableStateOf(state.file != null) }
     LaunchedEffect(Unit) {
-        if (!asked) {
-            asked = true
-            pick()
+        if (askForFile) {
+            onAsked()
+            if (state.file == null) pick()
         }
     }
     ImportScaffold(
@@ -359,8 +425,8 @@ internal fun FileForm(
         onBack = onBack,
         snackbar = snackbar,
         modifier = modifier,
-        footer = {
-            AiNote(state)
+        note = { AiNote(state) },
+        action = {
             PrimaryAction(
                 if (state.file == null) "Choose a file first" else "Import recipe",
                 onClick = { onEvent(RecipeImportIntent.ImportClicked) },
@@ -371,14 +437,20 @@ internal fun FileForm(
     ) {
         FormStatus(state)
         val file = state.file
-        if (file == null) AddTile(Icons.Outlined.UploadFile, "Choose a file", pick, Modifier.fillMaxWidth())
+        if (DESKTOP_IMPORT) {
+            if (file != null) SourceCard(file.text()) {
+                IconButton(onClick = { onEvent(RecipeImportIntent.FileRemoved) }) { Icon(Icons.Default.Close, contentDescription = "Remove file") }
+            }
+            DropTile(
+                Icons.Outlined.UploadFile,
+                if (file == null) "Drop a file here, or" else "Drop a different file here, or",
+                "choose one",
+                pick,
+            )
+        } else if (file == null) AddTile(Icons.Outlined.UploadFile, "Choose a file", pick, Modifier.fillMaxWidth())
         else SourceCard(file.text()) { TextButton(onClick = pick) { Text("Change") } }
         if (state.needsAi && state.ai.loaded && !state.ai.enabled) {
-            ImportBanner(
-                icon = Icons.Outlined.AutoAwesome,
-                text = "Reading this kind of file needs an AI provider, and your group doesn’t have one yet.",
-                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NeedsAiBanner("Reading this kind of file needs an AI provider, and your group doesn’t have one yet.")
         }
         if (state.showAiOptions) {
             NoteField(
@@ -411,6 +483,7 @@ internal fun SeveralForm(
     state: RecipeImportState,
     onEvent: (RecipeImportIntent) -> Unit,
     onBack: () -> Unit,
+    snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf<OrganizerPick?>(null) }
@@ -431,9 +504,10 @@ internal fun SeveralForm(
     ImportScaffold(
         title = "Import several links",
         onBack = onBack,
+        snackbar = snackbar,
         modifier = modifier,
-        footer = {
-            FooterNote(Icons.Outlined.CloudDone, "Your server works through the list. You can close Simmerly.")
+        note = { FooterNote(Icons.Outlined.CloudDone, "Your server works through the list. You can close Simmerly.") },
+        action = {
             PrimaryAction(
                 if (links == 0) "Add a link first" else "Import ${count(links, "link")}",
                 onClick = { onEvent(RecipeImportIntent.ImportClicked) },
@@ -443,39 +517,46 @@ internal fun SeveralForm(
         },
     ) {
         FormStatus(state)
-        OutlinedTextField(
-            value = state.links,
-            onValueChange = { onEvent(RecipeImportIntent.LinksChanged(it)) },
-            label = { Text("Links, one per line") },
-            minLines = 8,
-            maxLines = 12,
-            textStyle = MaterialTheme.typography.bodyMedium,
-            // Turning autocorrect off isn't enough: only on an address field do keyboards leave site names alone.
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
-            modifier = Modifier.fillMaxWidth(),
+        FormColumns(
+            startWeight = 1.4f,
+            start = {
+                OutlinedTextField(
+                    value = state.links,
+                    onValueChange = { onEvent(RecipeImportIntent.LinksChanged(it)) },
+                    label = { Text("Links, one per line") },
+                    minLines = if (LocalInImportDialog.current) 11 else 8,
+                    maxLines = 12,
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    // Turning autocorrect off isn't enough: only on an address field do keyboards leave site names alone.
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            end = {
+                val [amberContainer, amberContent] = amber()
+                state.duplicates.forEach { [url, recipe] ->
+                    ImportBanner(
+                        icon = Icons.Outlined.ContentCopy,
+                        text = "You already have ${recipe.name} from one of these links.",
+                        container = amberContainer,
+                        content = amberContent,
+                        action = {
+                            TextButton(onClick = { onEvent(RecipeImportIntent.LinkRemoved(url)) }) { Text("Leave it out", color = amberContent) }
+                        },
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeading("Add to all of them")
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.tags.forEach { tag -> ChosenChip(tag) { onEvent(RecipeImportIntent.TagToggled(tag)) } }
+                        state.categories.forEach { category -> ChosenChip(category) { onEvent(RecipeImportIntent.CategoryToggled(category)) } }
+                        AddChip("Tag") { picking = OrganizerPick.Tags }
+                        AddChip("Category") { picking = OrganizerPick.Categories }
+                    }
+                    SmallText("The sites’ own tags aren’t brought along when you import several.")
+                }
+            },
         )
-        val [amberContainer, amberContent] = amber()
-        state.duplicates.forEach { [url, recipe] ->
-            ImportBanner(
-                icon = Icons.Outlined.ContentCopy,
-                text = "You already have ${recipe.name} from one of these links.",
-                container = amberContainer,
-                content = amberContent,
-                action = {
-                    TextButton(onClick = { onEvent(RecipeImportIntent.LinkRemoved(url)) }) { Text("Leave it out", color = amberContent) }
-                },
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionHeading("Add to all of them")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.tags.forEach { tag -> ChosenChip(tag) { onEvent(RecipeImportIntent.TagToggled(tag)) } }
-                state.categories.forEach { category -> ChosenChip(category) { onEvent(RecipeImportIntent.CategoryToggled(category)) } }
-                AddChip("Tag") { picking = OrganizerPick.Tags }
-                AddChip("Category") { picking = OrganizerPick.Categories }
-            }
-            SmallText("The sites’ own tags aren’t brought along when you import several.")
-        }
     }
 }
 

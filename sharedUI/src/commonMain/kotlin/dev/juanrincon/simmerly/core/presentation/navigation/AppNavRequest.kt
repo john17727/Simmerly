@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.core.presentation.navigation
 
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
+
 /**
  * A request for the app shell to go somewhere in another tab. Tabs keep their own back stacks, so
  * one tab asks with one of these rather than reaching into another's navigation; the shell switches
@@ -17,6 +19,9 @@ sealed interface AppNavRequest {
      * also opens that day's add-to-list sheet, for a reminder's "Add to list".
      */
     data class OpenMealPlan(val date: kotlinx.datetime.LocalDate, val openCart: Boolean = false) : AppNavRequest
+
+    /** Fill in an import in the Recipes tab with something dropped on the window. */
+    data class StartImport(val drop: ImportDrop) : AppNavRequest
 
     /** Open the group's settings in the Profile tab, to set up an AI provider. */
     data object OpenGroupSettings : AppNavRequest
