@@ -52,6 +52,18 @@ import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.DuplicateState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.duplicate_title
+import simmerly.shared.generated.resources.duplicate_name
+import simmerly.shared.generated.resources.duplicate_name_missing
+import simmerly.shared.generated.resources.duplicate_name_help
+import simmerly.shared.generated.resources.duplicate_explanation
+import simmerly.shared.generated.resources.duplicate_failed
+import simmerly.shared.generated.resources.duplicate_cancel
+import simmerly.shared.generated.resources.duplicate_confirm
+import simmerly.shared.generated.resources.duplicate_retry
+import simmerly.shared.generated.resources.duplicate_submitting
 
 /** Names the copy before it's made. The same dialog on every device, wider where there's room. */
 @Composable
@@ -90,7 +102,7 @@ internal fun DuplicateRecipeContent(
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
     ) {
         Text(
-            "Duplicate recipe",
+            stringResource(Res.string.duplicate_title),
             style = MaterialTheme.typography.headlineSmall.copy(
                 fontFamily = dmSerifDisplayFontFamily(),
                 fontSize = if (wide) 28.sp else 24.sp,
@@ -104,9 +116,9 @@ internal fun DuplicateRecipeContent(
                 field = new.copy(text = new.text.replace('\n', ' '))
                 onEvent(RecipeDetailsIntent.DuplicateNameChanged(field.text))
             },
-            label = { Text("Name") },
+            label = { Text(stringResource(Res.string.duplicate_name)) },
             supportingText = {
-                Text(if (state.isNameMissing) "Give the copy a name" else "You can change this later")
+                Text(stringResource(if (state.isNameMissing) Res.string.duplicate_name_missing else Res.string.duplicate_name_help))
             },
             isError = state.isNameMissing,
             enabled = !state.isSubmitting,
@@ -130,7 +142,7 @@ internal fun DuplicateRecipeContent(
                 },
         )
         Text(
-            "The copy keeps the photo, ingredients, steps, tags and notes. Comments and the timeline stay with the original.",
+            stringResource(Res.string.duplicate_explanation),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -146,7 +158,7 @@ internal fun DuplicateRecipeContent(
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    "Couldn’t duplicate the recipe. Your server didn’t answer.",
+                    stringResource(Res.string.duplicate_failed),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -156,14 +168,16 @@ internal fun DuplicateRecipeContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            TextButton(onClick = onDismiss, enabled = !state.isSubmitting) { Text("Cancel") }
+            TextButton(onClick = onDismiss, enabled = !state.isSubmitting) { Text(stringResource(Res.string.duplicate_cancel)) }
             Button(onClick = { onEvent(RecipeDetailsIntent.ConfirmDuplicate) }, enabled = canConfirm) {
                 Text(
-                    when {
-                        state.isSubmitting -> "Duplicating…"
-                        state.failed -> "Try again"
-                        else -> "Duplicate"
-                    }
+                    stringResource(
+                        when {
+                            state.isSubmitting -> Res.string.duplicate_submitting
+                            state.failed -> Res.string.duplicate_retry
+                            else -> Res.string.duplicate_confirm
+                        }
+                    )
                 )
             }
         }
