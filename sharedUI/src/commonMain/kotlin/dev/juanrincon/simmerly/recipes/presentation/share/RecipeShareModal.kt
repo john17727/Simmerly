@@ -315,9 +315,9 @@ internal fun ShareDialogContent(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                 ) {
                     BannerLine(state.banner)
-                    when {
-                        state.step == ShareStep.Ready && current != null -> ReadyWide(current, recipe, isDesktop)
-                        state.step == ShareStep.List -> LinkList(state, onEvent, isDesktop)
+                    when (state.step) {
+                        ShareStep.Ready if current != null -> ReadyWide(current, recipe, isDesktop)
+                        ShareStep.List -> LinkList(state, onEvent, isDesktop)
                         else -> NewLinkForm(state, onEvent, onPickDate = {}, wide = true, isDesktop = isDesktop)
                     }
                 }

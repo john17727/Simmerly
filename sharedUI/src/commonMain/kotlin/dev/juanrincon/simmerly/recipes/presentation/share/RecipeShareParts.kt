@@ -61,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -158,7 +159,7 @@ import simmerly.shared.generated.resources.share_works_until
 @Stable
 internal class Copier(private val clipboard: Clipboard, private val scope: CoroutineScope) {
     /** Counts copies rather than being a flag, so copying again restarts the two seconds. */
-    var count by mutableStateOf(0)
+    var count by mutableIntStateOf(0)
         private set
     var copied by mutableStateOf(false)
 
