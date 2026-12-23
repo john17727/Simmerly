@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import dev.juanrincon.simmerly.core.presentation.displayName
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
@@ -179,7 +180,7 @@ internal fun HouseholdSettingsBody(
                     icon = Icons.Rounded.CalendarMonth,
                     title = stringResource(Res.string.household_week_start),
                     subtitle = stringResource(Res.string.household_week_start_sub),
-                    value = state.preferences.firstDayOfWeek.fullName(),
+                    value = state.preferences.firstDayOfWeek.displayName(),
                     trailing = if (state.canEdit) Icons.Rounded.ChevronRight else null,
                     enabled = state.canEdit,
                     onClick = { onEvent(HouseholdSettingsIntent.WeekPickerOpened) },
@@ -372,7 +373,7 @@ private fun HouseholdChange.failureMessage(householdName: String): String = when
         if (on) stringResource(Res.string.household_save_failed_off, title)
         else stringResource(Res.string.household_save_failed_on, title)
     }
-    is HouseholdChange.WeekStart -> stringResource(Res.string.household_save_failed_week, previous.fullName())
+    is HouseholdChange.WeekStart -> stringResource(Res.string.household_save_failed_week, previous.displayName())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -458,7 +459,7 @@ private fun WeekStartContent(
                         .padding(horizontal = 24.dp),
                 ) {
                     RadioButton(selected = selected, onClick = null)
-                    Text(day.fullName(), style = MaterialTheme.typography.bodyLarge)
+                    Text(day.displayName(), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }

@@ -100,7 +100,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.clockLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
+import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
@@ -126,6 +129,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_date_time
 import simmerly.shared.generated.resources.profile_cancel
 import simmerly.shared.generated.resources.profile_row_switch_server
 import simmerly.shared.generated.resources.server_address
@@ -857,12 +861,9 @@ private fun MaintenanceSection(state: ServerDetailsState, admin: AdminDetails, o
 }
 
 /** "Dec 14, 3:00 AM", in the server's own time. */
-internal fun formatBackupTime(at: LocalDateTime): String {
-    val month = at.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-    val hour12 = (at.hour % 12).let { if (it == 0) 12 else it }
-    val minute = at.minute.toString().padStart(2, '0')
-    return "$month ${at.day}, $hour12:$minute ${if (at.hour < 12) "AM" else "PM"}"
-}
+@Composable
+internal fun formatBackupTime(at: LocalDateTime): String =
+    stringResource(Res.string.common_date_time, at.date.monthDayLabel(), at.time.clockLabel(rememberIs24HourClock()))
 
 // endregion
 

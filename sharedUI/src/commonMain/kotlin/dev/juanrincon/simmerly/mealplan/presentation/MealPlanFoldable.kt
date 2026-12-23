@@ -42,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.dayTitle
+import dev.juanrincon.simmerly.core.presentation.weekRangeLabel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource

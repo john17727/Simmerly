@@ -42,8 +42,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import dev.juanrincon.simmerly.core.presentation.dayTitle
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.core.presentation.weekRangeLabel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartScope
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import kotlinx.coroutines.launch

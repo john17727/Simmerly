@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.core.presentation.shortDayLabel
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddIntent

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.dayTitle
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import androidx.compose.foundation.rememberScrollState
@@ -74,6 +76,8 @@ import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.core.presentation.shortDayLabel
+import dev.juanrincon.simmerly.core.presentation.weekRangeLabel
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.AddTab

@@ -47,14 +47,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.juanrincon.simmerly.core.presentation.clockLabel
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.profile.presentation.components.RadioOption
 import dev.juanrincon.simmerly.profile.presentation.components.RadioSection
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.settings.domain.MealPlanStart
+import dev.juanrincon.simmerly.settings.domain.ResolveStartDestination
 import dev.juanrincon.simmerly.settings.domain.ShoppingStart
 import dev.juanrincon.simmerly.settings.domain.StartScreen
 import dev.juanrincon.simmerly.settings.presentation.StartScreenViewModel
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -150,6 +154,7 @@ internal fun StartScreenBody(
             }
         }
 
+        val evening = LocalTime(ResolveStartDestination.EVENING_HOUR, 0).clockLabel(rememberIs24HourClock())
         AnimatedContent(
             targetState = start,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
@@ -160,7 +165,7 @@ internal fun StartScreenBody(
                     heading = stringResource(Res.string.start_screen_meal_heading),
                     options = listOf(
                         RadioOption(MealPlanStart.Today, Res.string.start_screen_meal_today, stringResource(Res.string.start_screen_meal_today_sub)),
-                        RadioOption(MealPlanStart.NextPlannedMeal, Res.string.start_screen_meal_next, stringResource(Res.string.start_screen_meal_next_sub)),
+                        RadioOption(MealPlanStart.NextPlannedMeal, Res.string.start_screen_meal_next, stringResource(Res.string.start_screen_meal_next_sub, evening)),
                     ),
                     selected = mealPlanStart,
                     onSelect = onMealPlanStart,

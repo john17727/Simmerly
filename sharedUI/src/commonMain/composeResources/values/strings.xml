@@ -62,7 +62,6 @@
     <string name="share_date_cancel">Cancel</string>
     <string name="share_previous_month">Previous month</string>
     <string name="share_next_month">Next month</string>
-    <string name="share_weekday_letters">SMTWTFS</string>
     <string name="share_create_link">Create link</string>
     <string name="share_creating">Creating…</string>
     <string name="share_try_again">Try again</string>
@@ -205,7 +204,7 @@
     <string name="start_screen_meal_today">Today</string>
     <string name="start_screen_meal_today_sub">Jump straight to today’s meals</string>
     <string name="start_screen_meal_next">Next planned meal</string>
-    <string name="start_screen_meal_next_sub">After 8 PM, skips ahead to tomorrow’s first meal</string>
+    <string name="start_screen_meal_next_sub">After %1$s, skips ahead to tomorrow’s first meal</string>
     <string name="start_screen_list_heading">Open shopping to</string>
     <string name="start_screen_list_recent">Most recent list</string>
     <string name="start_screen_list_recent_sub">The last list you opened on this device</string>
@@ -763,7 +762,7 @@
     <string name="reminders_cook_tonight">Tonight that’s a nudge at %1$s. %2$s takes %3$s. Recipes without a total time don’t get this reminder.</string>
     <string name="reminders_cook_none">Recipes without a total time don’t get this reminder.</string>
     <string name="reminders_plan_title">Plan next week</string>
-    <string name="reminders_plan_sub">%1$s at %2$s</string>
+    <string name="reminders_plan_sub">%1$ss at %2$s</string>
     <string name="reminders_plan_week_start">Starts on your household’s first day of the week</string>
     <string name="reminders_pick_time">Pick a time</string>
     <string name="reminders_ok">OK</string>
@@ -1203,6 +1202,7 @@
         <item quantity="one">%1$s recipe</item>
         <item quantity="other">%1$s recipes</item>
     </plurals>
+    <string name="common_date_time">%1$s, %2$s</string>
     <string name="common_view_list">View list</string>
     <string name="common_undo">Undo</string>
     <plurals name="common_servings">

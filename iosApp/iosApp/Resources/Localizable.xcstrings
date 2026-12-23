@@ -3598,7 +3598,7 @@
     "Advanced" : {
 
     },
-    "After 8 PM, skips ahead to tomorrow’s first meal" : {
+    "After %@, skips ahead to tomorrow’s first meal" : {
 
     },
     "AFTER SAVING" : {

@@ -1,7 +1,10 @@
 package dev.juanrincon.simmerly.profile.presentation
 
 import androidx.compose.runtime.Composable
-import kotlinx.datetime.DayOfWeek
+import dev.juanrincon.simmerly.core.presentation.clockLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayYearLabel
+import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -11,35 +14,24 @@ import simmerly.shared.generated.resources.profile_today_at
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** "9:41 AM". */
-fun formatSyncTime(instant: Instant): String {
-    val time = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-    val hour12 = (time.hour % 12).let { if (it == 0) 12 else it }
-    val minute = time.minute.toString().padStart(2, '0')
-    return "$hour12:$minute ${if (time.hour < 12) "AM" else "PM"}"
-}
+/** "9:41 AM" or "09:41". */
+@Composable
+fun formatSyncTime(instant: Instant): String =
+    instant.toLocalDateTime(TimeZone.currentSystemDefault()).time.clockLabel(rememberIs24HourClock())
 
 /** "today at 9:41 AM", or "Nov 28 at 9:41 AM" for an older sync. */
 @Composable
 fun formatSyncMoment(instant: Instant): String {
     val zone = TimeZone.currentSystemDefault()
-    val date = instant.toLocalDateTime(zone)
-    val today = Clock.System.now().toLocalDateTime(zone)
+    val date = instant.toLocalDateTime(zone).date
     val clock = formatSyncTime(instant)
-    return if (date.date == today.date) {
+    return if (date == Clock.System.now().toLocalDateTime(zone).date) {
         stringResource(Res.string.profile_today_at, clock)
     } else {
-        val month = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-        stringResource(Res.string.profile_date_at, "$month ${date.day}", clock)
+        stringResource(Res.string.profile_date_at, date.monthDayLabel(), clock)
     }
 }
 
 /** "Oct 3, 2026". */
-fun formatShortDate(instant: Instant): String {
-    val date = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-    val month = date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-    return "$month ${date.day}, ${date.year}"
-}
-
-/** "Monday". */
-internal fun DayOfWeek.fullName(): String = name.lowercase().replaceFirstChar { it.uppercase() }
+fun formatShortDate(instant: Instant): String =
+    instant.toLocalDateTime(TimeZone.currentSystemDefault()).date.monthDayYearLabel()

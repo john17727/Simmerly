@@ -8,7 +8,6 @@ import dev.juanrincon.simmerly.reminders.domain.ReminderKind
 import dev.juanrincon.simmerly.reminders.domain.ReminderPlanner
 import dev.juanrincon.simmerly.reminders.domain.ReminderSchedule
 import dev.juanrincon.simmerly.reminders.domain.WordedReminder
-import dev.juanrincon.simmerly.reminders.domain.formatClock
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +19,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -35,9 +33,6 @@ import platform.Foundation.NSCalendarUnitMonth
 import platform.Foundation.NSCalendarUnitYear
 import platform.Foundation.NSDate
 import platform.Foundation.NSDateComponents
-import platform.Foundation.NSDateFormatter
-import platform.Foundation.NSDateFormatterNoStyle
-import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.dateWithTimeIntervalSince1970
 import platform.Foundation.dateWithTimeIntervalSinceNow
 import platform.UserNotifications.UNCalendarNotificationTrigger
@@ -93,19 +88,6 @@ class IosReminderAlarms : ReminderAlarms {
             }
         }
         scheduleRefresh(syncDaily)
-    }
-
-    /** The device's own short time, "18:30" or "6:30 PM". */
-    override fun formatTime(time: LocalTime): String {
-        val components = NSDateComponents().apply {
-            setHour(time.hour.toLong())
-            setMinute(time.minute.toLong())
-        }
-        val date = NSCalendar.currentCalendar.dateFromComponents(components) ?: return formatClock(time)
-        return NSDateFormatter().apply {
-            dateStyle = NSDateFormatterNoStyle
-            timeStyle = NSDateFormatterShortStyle
-        }.stringFromDate(date)
     }
 
     private fun content(reminder: ReminderContent, photo: UNNotificationAttachment?) = UNMutableNotificationContent().apply {

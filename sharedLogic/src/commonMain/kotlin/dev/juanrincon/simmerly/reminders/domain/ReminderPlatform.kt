@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.reminders.domain
 
+import dev.juanrincon.simmerly.core.presentation.clockLabel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.LocalTime
@@ -23,7 +24,7 @@ interface ReminderAlarms {
     fun applyWorded(reminders: List<WordedReminder>, syncDaily: Boolean) = Unit
 
     /** How a time reads in a notification, e.g. "Start now to eat by 6:30 PM". */
-    fun formatTime(time: LocalTime): String = formatClock(time)
+    fun formatTime(time: LocalTime): String = time.clockLabel()
 }
 
 /** A notification worded ahead of time, to show at [at]. [id] is the same for the same day and kind. */

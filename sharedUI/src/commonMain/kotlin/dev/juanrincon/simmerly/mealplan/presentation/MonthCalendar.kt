@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.monthYearLabel
+import dev.juanrincon.simmerly.core.presentation.narrowName
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -71,7 +73,7 @@ fun MonthCalendar(
         Row(Modifier.fillMaxWidth()) {
             weekDays.forEach { d ->
                 Text(
-                    d.dayOfWeek.shortName().take(1),
+                    d.dayOfWeek.narrowName(),
                     style = MaterialTheme.typography.labelMedium,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

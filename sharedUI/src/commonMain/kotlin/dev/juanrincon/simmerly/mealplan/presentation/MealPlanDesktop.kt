@@ -79,6 +79,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
+import dev.juanrincon.simmerly.core.presentation.dayTitle
+import dev.juanrincon.simmerly.core.presentation.shortName
+import dev.juanrincon.simmerly.core.presentation.weekRangeLabel
+import dev.juanrincon.simmerly.core.presentation.weekRangeYearLabel
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
@@ -224,7 +228,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                 TextButton(onClick = { calendar = true }) {
                     Icon(Icons.Rounded.CalendarMonth, null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("${weekRangeLabel(days.first(), days.last())}, ${days.last().year}", style = MaterialTheme.typography.titleMedium)
+                    Text(weekRangeYearLabel(days.first(), days.last()), style = MaterialTheme.typography.titleMedium)
                     Icon(Icons.Rounded.KeyboardArrowDown, null)
                 }
                 DropdownMenu(expanded = calendar, onDismissRequest = { calendar = false }) {

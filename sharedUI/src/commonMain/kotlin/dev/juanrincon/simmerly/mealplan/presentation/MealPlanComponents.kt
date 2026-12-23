@@ -56,6 +56,7 @@ import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.core.presentation.shortName
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
