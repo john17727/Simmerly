@@ -380,7 +380,7 @@ class RecipeEditViewModelTest {
     }
 
     @Test
-    fun aRememberedAiReaderFallsBackWhenAiIsOff() = test { viewModel, _ ->
+    fun aRememberedAiReaderFallsBackWhenAiIsOff() = test { _, _ ->
         readers.chosen.value = IngredientReader.Ai
         assertThat(awaitStateMatching { it.checkSetup.reader == IngredientReader.Ai }.checkSetup.aiProvider).isNotNull()
 
@@ -415,7 +415,7 @@ class RecipeEditViewModelTest {
         viewModel.onEvent(RecipeEditIntent.CommitIngredient)
         repository.saveResult = RecipeEditError.Failed.left()
         repository.resolveOnSave = { draft ->
-            draft.copy(ingredients = draft.items.map { it.copy(food = it.food?.copy(id = it.food?.id ?: "made")) })
+            draft.copy(ingredients = draft.items.map { it.copy(food = it.food?.copy(id = it.food.id ?: "made")) })
         }
 
         viewModel.onEvent(RecipeEditIntent.Save)

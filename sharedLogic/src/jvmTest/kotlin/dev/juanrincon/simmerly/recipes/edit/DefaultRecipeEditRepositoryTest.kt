@@ -66,7 +66,7 @@ class DefaultRecipeEditRepositoryTest {
     private var putBody: JsonObject? = null
     private var serverDateUpdated = "2026-12-20T10:00:00Z"
     private var putStatus = HttpStatusCode.OK
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     private fun serverRecipe(): JsonObject {
         val base = json.parseToJsonElement(EDIT_SERVER_RECIPE).jsonObject
@@ -340,8 +340,8 @@ class DefaultRecipeEditRepositoryTest {
         val rice = EditFood(null, "Rice")
         val draft = session.draft.copy(ingredients = session.draft.ingredients.map {
             when ((it as? EditIngredient.Item)?.key) {
-                "ref-1" -> (it as EditIngredient.Item).copy(substitutions = listOf(EditSubstitution(rice)))
-                "ref-2" -> (it as EditIngredient.Item).copy(raw = "", food = rice)
+                "ref-1" -> it.copy(substitutions = listOf(EditSubstitution(rice)))
+                "ref-2" -> it.copy(raw = "", food = rice)
                 else -> it
             }
         })
@@ -363,7 +363,7 @@ class DefaultRecipeEditRepositoryTest {
         )
         assertThat(repository.save(session, draft, force = false).isLeft()).isTrue()
 
-        val stored = Json { explicitNulls = false }.decodeFromString(EditableRecipe.serializer(), db.recipeDraftDao().get("recipe-1")!!.draftJson)
+        val stored = json.decodeFromString(EditableRecipe.serializer(), db.recipeDraftDao().get("recipe-1")!!.draftJson)
         assertThat(stored.tags.last().id).isEqualTo("tag-new")
         repository.save(session, stored.copy(tools = emptyList()), force = false)
 

@@ -116,7 +116,7 @@ class RecipeJsonMergeTest {
         assertThat(added[1]).isEqualTo(JsonObject(mapOf("substituteFoodId" to JsonNull, "note" to JsonPrimitive("paprika"))))
         assertThat(sent(with(emptyList())).size).isEqualTo(0)
         // A draft from before the app read them knows of none.
-        assertThat(sent(with(null), from = with(null).let { old -> old.copy(name = "Old") })).isEqualTo(server.ingredient(0)["substitutions"])
+        assertThat(sent(with(null), from = with(null).copy(name = "Old"))).isEqualTo(server.ingredient(0)["substitutions"])
         assertThat(sent(with(null))).isEqualTo(server.ingredient(0)["substitutions"])
     }
 
