@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.settings.domain
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -14,7 +15,7 @@ class ResolveStartDestination(
     private val memory: LaunchMemory,
     private val checks: StartChecks,
     private val clock: Clock = Clock.System,
-    private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ) {
     suspend operator fun invoke(): StartDestination {
         val prefs = settings.observe().first()

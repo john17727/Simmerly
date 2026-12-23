@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -38,7 +39,7 @@ class MealPlanAddViewModel(
     private val repository: MealPlanRepository,
     private val recipeRepository: RecipeRepository,
     clock: Clock = Clock.System,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ) : OrbitContainerHost<MealPlanAddState, MealPlanAddState, MealPlanAddSideEffect>, ViewModel() {
 
     private val today = clock.todayIn(zone)

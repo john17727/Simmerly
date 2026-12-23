@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -35,7 +36,7 @@ import kotlin.time.Clock
 class MealPlanViewModel(
     private val repository: MealPlanRepository,
     clock: Clock = Clock.System,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     /** The day to open on, e.g. from a reminder; today when null. */
     initialDate: LocalDate? = null,
 ) : OrbitContainerHost<MealPlanState, MealPlanState, MealPlanSideEffect>, ViewModel() {

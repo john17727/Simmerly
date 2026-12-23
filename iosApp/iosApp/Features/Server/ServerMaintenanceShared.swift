@@ -28,7 +28,7 @@ func actionErrorText(_ error: any ServerActionError) -> String {
 func backupDate(_ at: LocalDateTime) -> Date? {
     var parts = DateComponents()
     parts.year = Int(at.year)
-    parts.month = Int(at.monthNumber)
+    parts.month = Int(at.month.rawValue) + 1 // Kotlin's Month counts from 0
     parts.day = Int(at.day)
     parts.hour = Int(at.hour)
     parts.minute = Int(at.minute)

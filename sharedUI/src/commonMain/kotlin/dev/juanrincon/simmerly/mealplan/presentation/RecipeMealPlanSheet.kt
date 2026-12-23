@@ -57,7 +57,7 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddState
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -88,7 +88,7 @@ fun RecipeMealPlanSheet(
     onAdded: (MealPlanEntry) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
+    val today = remember { Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()) }
     val args = remember(recipeId) { MealPlanAddArgs(date = today, type = MealType.Dinner, recipeId = recipeId) }
     val viewModel: MealPlanAddViewModel = koinViewModel(key = "recipe-meal-plan-${recipeId}") { parametersOf(args) }
     val state by viewModel.collectAsState()

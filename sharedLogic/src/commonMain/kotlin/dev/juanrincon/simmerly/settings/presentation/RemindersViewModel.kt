@@ -26,6 +26,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -52,7 +53,7 @@ class RemindersViewModel(
     private val mealPlan: MealPlanRepository,
     private val notificationAccess: NotificationAccess,
     private val clock: Clock = Clock.System,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val zone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() },
 ) : ViewModel() {
 
     private val today: LocalDate = clock.now().toLocalDateTime(zone()).date

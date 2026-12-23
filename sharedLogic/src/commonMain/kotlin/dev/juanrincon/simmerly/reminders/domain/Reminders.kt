@@ -21,6 +21,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock
@@ -36,7 +37,7 @@ class Reminders(
     private val session: SessionDataStore,
     private val alarms: ReminderAlarms,
     private val clock: Clock = Clock.System,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val zone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() },
 ) {
 
     /**

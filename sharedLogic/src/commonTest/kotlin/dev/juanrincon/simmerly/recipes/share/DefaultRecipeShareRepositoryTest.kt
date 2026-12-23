@@ -22,7 +22,7 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.time.Clock
@@ -54,7 +54,7 @@ class DefaultRecipeShareRepositoryTest {
         clock = object : Clock {
             override fun now() = Instant.parse("2026-12-23T12:00:00Z")
         },
-        zone = { TimeZone.of("UTC-5") },
+        zone = { TimeZoneContext.System.get("UTC-5") },
     )
 
     @Test

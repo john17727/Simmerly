@@ -24,8 +24,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
+import kotlin.time.Instant
 
 class ReminderPlannerTest {
 
@@ -217,5 +219,14 @@ class ReminderPlannerTest {
             firstDay = DayOfWeek.MONDAY, formatTime = { it.toString() },
         )
         assertThat(upcoming).isEmpty()
+    }
+
+    @Test
+    fun `a time skipped by the clocks going forward fires an hour later on the clock`() {
+        val newYork = TimeZoneContext.System.get("America/New_York")
+        // 2027-03-14: 02:00 EST jumps to 03:00 EDT, so 02:30 doesn't exist and becomes 03:30 EDT.
+        val now = Instant.parse("2027-03-14T05:00:00Z")
+        assertThat(ReminderPlanner.nextDaily(now, newYork, LocalTime(2, 30)))
+            .isEqualTo(Instant.parse("2027-03-14T07:30:00Z"))
     }
 }

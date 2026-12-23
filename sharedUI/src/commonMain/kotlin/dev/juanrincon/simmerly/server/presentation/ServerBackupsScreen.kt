@@ -114,7 +114,7 @@ import io.github.vinceglb.filekit.size
 import io.github.vinceglb.filekit.source
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -868,7 +868,7 @@ private fun backupTime(backup: BackupFile): String =
     backup.date?.let { it.time.clockLabel(rememberIs24HourClock()) } ?: backup.name
 
 private fun isToday(date: LocalDateTime): Boolean =
-    date.date == Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    date.date == Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
 // endregion
 
