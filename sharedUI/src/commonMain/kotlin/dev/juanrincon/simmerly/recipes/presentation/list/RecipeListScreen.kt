@@ -126,7 +126,7 @@ fun RecipeListScreen(
 
 /** Says when an import finished out of sight. The recipe is already in the list by then. */
 @Composable
-private fun ImportedSnackbar(imports: RecipeImports, snackbar: SnackbarHostState) {
+internal fun ImportedSnackbar(imports: RecipeImports, snackbar: SnackbarHostState) {
     val scope = rememberCoroutineScope()
     val done = imports.state.jobs.firstOrNull { it.phase is ImportPhase.Done }
     LaunchedEffect(done?.id) {

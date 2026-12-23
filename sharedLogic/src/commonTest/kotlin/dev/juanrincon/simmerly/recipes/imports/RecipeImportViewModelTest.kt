@@ -17,6 +17,7 @@ import dev.juanrincon.simmerly.profile.domain.AiSettings
 import dev.juanrincon.simmerly.recipes.FakeOrganizerRepository
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.imports.domain.ExistingRecipe
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
@@ -93,6 +94,39 @@ class RecipeImportViewModelTest {
         assertThat(awaitSideEffectSkippingStates()).isEqualTo(RecipeImportSideEffect.Imported("r1"))
         // Its card would only repeat what the recipe's own page says.
         assertThat(importer.dismissed).containsExactly(job.id)
+    }
+
+    @Test
+    fun whatWasDroppedOnTheWindowOpensFilledInAndIsNotSent() = test(
+        RecipeImportArgs(ImportWay.Photos, drop = ImportDrop.Photos(listOf(ImportFile("a.jpg", ByteArray(1)))))
+    ) { viewModel ->
+        assertThat(viewModel.stateFlow.value.photos.map { it.key }).containsExactly(0L)
+        assertThat(importer.imported).isEmpty()
+
+        // Later photos can't share a key with the dropped one.
+        viewModel.onEvent(RecipeImportIntent.PhotosAdded(listOf(ImportFile("b.jpg", ByteArray(1)))))
+        assertThat(awaitStateMatching { it.photos.size == 2 }.photos.map { it.key }).containsExactly(0L, 1L)
+    }
+
+    @Test
+    fun aDropOnAnOpenFormMovesToItsWayInAndKeepsWhatWasTyped() = test { viewModel ->
+        viewModel.onEvent(RecipeImportIntent.UrlChanged("https://example.com/soup"))
+        viewModel.onEvent(RecipeImportIntent.Dropped(ImportDrop.Document(ImportFile("curries.pdf", ByteArray(1)))))
+        val file = awaitStateMatching { it.way == ImportWay.File }
+        assertThat(file.file?.name).isEqualTo("curries.pdf")
+        assertThat(file.url).isEqualTo("https://example.com/soup")
+
+        viewModel.onEvent(RecipeImportIntent.FileRemoved)
+        assertThat(awaitStateMatching { it.file == null }.canImport).isFalse()
+    }
+
+    @Test
+    fun aLinkDroppedOnTheListOfLinksJoinsIt() = test(RecipeImportArgs(ImportWay.Several)) { viewModel ->
+        viewModel.onEvent(RecipeImportIntent.LinksChanged("https://example.com/soup\n"))
+        viewModel.onEvent(RecipeImportIntent.Dropped(ImportDrop.Link("https://example.com/stew")))
+        val state = awaitStateMatching { it.parsedLinks.size == 2 }
+        assertThat(state.way).isEqualTo(ImportWay.Several)
+        assertThat(state.links).isEqualTo("https://example.com/soup\nhttps://example.com/stew")
     }
 
     @Test

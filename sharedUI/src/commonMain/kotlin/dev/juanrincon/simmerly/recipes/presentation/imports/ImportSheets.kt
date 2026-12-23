@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -35,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -53,28 +57,25 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.juanrincon.simmerly.core.presentation.plainText
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
-import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 
+/** A bottom sheet on a phone, and a dialog on wide windows, where a sheet would sit far from what opened it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ImportBottomSheet(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        ),
-    ) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+    val body = @Composable { columnModifier: Modifier ->
+        Column(columnModifier.padding(bottom = 16.dp)) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge,
@@ -82,6 +83,23 @@ private fun ImportBottomSheet(title: String, onDismiss: () -> Unit, content: @Co
             )
             content()
         }
+    }
+    if (isRecipeLibraryWidth()) {
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.padding(24.dp).widthIn(max = 480.dp).fillMaxWidth(),
+            ) { body(Modifier.padding(top = 24.dp)) }
+        }
+    } else {
+        ModalBottomSheet(
+            onDismissRequest = onDismiss,
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
+        ) { body(Modifier.navigationBarsPadding()) }
     }
 }
 
@@ -102,7 +120,7 @@ internal fun ImportWaysSheet(
             nothingCopied = nothingCopied,
             onPaste = {
                 scope.launch {
-                    val link = clipboard.getClipEntry()?.plainText()?.let(ImportLinks::first)
+                    val link = clipboard.copiedLink()
                     if (link == null) nothingCopied = true else onPick(ImportWay.Link, link)
                 }
             },
@@ -128,39 +146,58 @@ private fun ImportWays(
             PrimaryAction("Paste copied link", onPaste, icon = Icons.Outlined.ContentPaste)
             if (nothingCopied) SmallText("There’s no link in what you copied last.")
         }
-        WayRow(Icons.Outlined.Link, "From a link", "A recipe page or a cooking video") { onPick(ImportWay.Link) }
-        if (ai.enabled) {
-            if (ai.canReadPhotos) {
-                WayRow(Icons.Outlined.PhotoCamera, "From photos", "A cookbook page, a recipe card, a screenshot") { onPick(ImportWay.Photos) }
-            }
-            WayRow(Icons.AutoMirrored.Outlined.Notes, "From text", "Paste it from a message or an email") { onPick(ImportWay.Text) }
-            WayRow(Icons.Outlined.Description, "From a file", "PDF, Word, or a Mealie export") { onPick(ImportWay.File) }
-        } else {
-            WayRow(Icons.Outlined.Code, "From page code", "HTML or JSON you copied from a site") { onPick(ImportWay.Text) }
-            WayRow(Icons.Outlined.FolderZip, "From a Mealie export", "A .zip saved from another Mealie") { onPick(ImportWay.File) }
-        }
-        WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, "Several links", "Bring over a whole list at once") { onPick(ImportWay.Several) }
-        if (ai.loaded && !ai.enabled) {
-            val missing = "Photos, plain text, documents and videos need an AI provider. Your group doesn’t have one yet."
-            ImportBanner(
-                icon = Icons.Outlined.AutoAwesome,
-                text = if (ai.canSetUp) missing else "$missing Ask a group admin to set one up.",
-                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                action = if (ai.canSetUp) {
-                    { TextButton(onClick = onSetUpAi) { Text("Set up AI") } }
-                } else null,
-            )
-        }
+        ImportWayRows(ai, onPick)
+        if (ai.needsSetUp) SetUpAiBanner(ai, onSetUpAi, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
     }
 }
 
+/** Known to have no AI provider, which half the ways in need. */
+internal val ImportAi.needsSetUp: Boolean get() = loaded && !enabled
+
 @Composable
-private fun WayRow(icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
+internal fun ImportWayRows(ai: ImportAi, onPick: (ImportWay) -> Unit) {
+    WayRow(Icons.Outlined.Link, "From a link", "A recipe page or a cooking video") { onPick(ImportWay.Link) }
+    if (ai.enabled) {
+        if (ai.canReadPhotos) {
+            val icon = if (DESKTOP_IMPORT) Icons.Outlined.PhotoLibrary else Icons.Outlined.PhotoCamera
+            WayRow(icon, "From photos", "A cookbook page, a recipe card, a screenshot") { onPick(ImportWay.Photos) }
+        }
+        WayRow(Icons.AutoMirrored.Outlined.Notes, "From text", "Paste it from a message or an email") { onPick(ImportWay.Text) }
+        WayRow(Icons.Outlined.Description, "From a file", "PDF, Word, or a Mealie export") { onPick(ImportWay.File) }
+    } else {
+        WayRow(Icons.Outlined.Code, "From page code", "HTML or JSON you copied from a site") { onPick(ImportWay.Text) }
+        WayRow(Icons.Outlined.FolderZip, "From a Mealie export", "A .zip saved from another Mealie") { onPick(ImportWay.File) }
+    }
+    WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, "Several links", "Bring over a whole list at once") { onPick(ImportWay.Several) }
+}
+
+@Composable
+internal fun SetUpAiBanner(ai: ImportAi, onSetUpAi: () -> Unit, modifier: Modifier = Modifier) {
+    val missing = "Photos, plain text, documents and videos need an AI provider. Your group doesn’t have one yet."
+    ImportBanner(
+        icon = Icons.Outlined.AutoAwesome,
+        text = if (ai.canSetUp) missing else "$missing Ask a group admin to set one up.",
+        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+        action = if (ai.canSetUp) {
+            { TextButton(onClick = onSetUpAi) { Text("Set up AI") } }
+        } else null,
+    )
+}
+
+@Composable
+internal fun WayRow(
+    icon: ImageVector,
+    title: String,
+    sub: String,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     ListItem(
         onClick = onClick,
         leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-        supportingContent = { Text(sub) },
+        supportingContent = { Text(sub, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(horizontal = 8.dp),
     ) { Text(title, fontWeight = FontWeight.Medium) }

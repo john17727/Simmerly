@@ -49,6 +49,21 @@ sealed interface ImportSource {
     ) : ImportSource
 }
 
+/** Something dragged onto the window. It only fills in a form: nothing is sent until the person says so. */
+sealed interface ImportDrop {
+    data class Link(val url: String) : ImportDrop
+    data class Photos(val files: List<ImportFile>) : ImportDrop
+    data class Document(val file: ImportFile) : ImportDrop
+}
+
+/** The form that takes it. */
+val ImportDrop.way: ImportWay
+    get() = when (this) {
+        is ImportDrop.Link -> ImportWay.Link
+        is ImportDrop.Photos -> ImportWay.Photos
+        is ImportDrop.Document -> ImportWay.File
+    }
+
 /** One import, from the moment it is asked for until its result is dismissed. */
 data class ImportJob(
     val id: String,

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookCover
 import dev.juanrincon.simmerly.cookbooks.presentation.otherHouseholdNote
 import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
+import dev.juanrincon.simmerly.recipes.presentation.imports.DESKTOP_IMPORT
 
 /**
  * The desktop detail pane while no recipe is open: the open cookbook's cover with its main actions,
@@ -73,7 +74,8 @@ private fun PickRecipe(modifier: Modifier) {
             )
             Text("Pick a recipe from your shelf", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Text(
-                "Open one from the list to see it here.",
+                if (DESKTOP_IMPORT) "Or drop a link, photos or a file here to import a new one."
+                else "Open one from the list to see it here.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

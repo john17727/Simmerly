@@ -572,8 +572,6 @@ private fun CompactContent(
         if (medium) {
             // Hero beside the description + meta: stacked, each would stretch across the window.
             item {
-                // Shares the item: the section tabs count on the ones after it.
-                quickLook?.let { QuickLookCard(it, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) }
                 HeroBesideSummary(
                     hero = {
                         RecipeHero(
@@ -584,11 +582,14 @@ private fun CompactContent(
                         )
                     },
                     summary = {
-                        MediumRecipeSummary(
-                            state = state,
-                            onRatingChange = { onEvent(RecipeDetailsIntent.SetRating(it)) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            quickLook?.let { QuickLookCard(it) }
+                            MediumRecipeSummary(
+                                state = state,
+                                onRatingChange = { onEvent(RecipeDetailsIntent.SetRating(it)) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )

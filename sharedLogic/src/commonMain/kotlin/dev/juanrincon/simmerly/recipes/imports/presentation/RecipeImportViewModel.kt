@@ -9,6 +9,7 @@ import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerRepository
 import dev.juanrincon.simmerly.recipes.imports.domain.ExistingRecipe
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
@@ -17,6 +18,7 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportPreferences
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportSource
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.domain.RecipeImporter
+import dev.juanrincon.simmerly.recipes.imports.domain.way
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportFileKind
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportPhoto
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportSwitch
@@ -57,6 +59,9 @@ class RecipeImportViewModel(
     private val onlineCheckMillis: Long = ONLINE_CHECK_MILLIS,
 ) : OrbitContainerHost<RecipeImportState, RecipeImportState, RecipeImportSideEffect>, ViewModel() {
 
+    // Before the container, whose first state may already number photos.
+    private var nextPhotoKey = 0L
+
     override val container: OrbitContainer<RecipeImportState, RecipeImportState, RecipeImportSideEffect> =
         orbitContainer(initialState = initialState()) {
             openJob()
@@ -75,7 +80,6 @@ class RecipeImportViewModel(
     private var duplicateJob: Job? = null
     private var onlineJob: Job? = null
     private var watchJob: Job? = null
-    private var nextPhotoKey = 0L
 
     /** The waiting link this was opened from, replaced by whatever is done with it here. */
     private var openedWaiting: String? = null
@@ -85,7 +89,9 @@ class RecipeImportViewModel(
 
     private fun initialState() = RecipeImportState(
         way = saved.get<String>(KEY_WAY)?.let { name -> ImportWay.entries.firstOrNull { it.name == name } } ?: args.way,
-        url = saved[KEY_URL] ?: args.url.orEmpty(),
+        url = saved[KEY_URL] ?: (args.drop as? ImportDrop.Link)?.url ?: args.url.orEmpty(),
+        photos = (args.drop as? ImportDrop.Photos)?.files.orEmpty().map { ImportPhoto(nextPhotoKey++, it) },
+        file = (args.drop as? ImportDrop.Document)?.file,
         text = saved[KEY_TEXT] ?: "",
         note = saved[KEY_NOTE] ?: "",
         links = saved[KEY_LINKS] ?: "",
@@ -123,6 +129,8 @@ class RecipeImportViewModel(
                 reduce { state.copy(photos = state.photos.filterNot { it.key == event.key }) }
             }
             is RecipeImportIntent.FilePicked -> intent { reduce { state.copy(file = event.file, error = null) } }
+            RecipeImportIntent.FileRemoved -> intent { reduce { state.copy(file = null, error = null) } }
+            is RecipeImportIntent.Dropped -> dropped(event.drop)
             is RecipeImportIntent.SwitchToggled -> intent {
                 preferences.update {
                     when (event.switch) {
@@ -156,6 +164,24 @@ class RecipeImportViewModel(
                 postSideEffect(RecipeImportSideEffect.Close)
             }
         }
+    }
+
+    private fun dropped(drop: ImportDrop) {
+        val current = stateFlow.value
+        if (current.job != null || current.isSending) return
+        // A link dropped on the list of links joins it.
+        if (drop is ImportDrop.Link && current.way == ImportWay.Several) {
+            val typed = current.links.trimEnd()
+            onEvent(RecipeImportIntent.LinksChanged(if (typed.isEmpty()) drop.url else "$typed\n${drop.url}"))
+            return
+        }
+        when (drop) {
+            is ImportDrop.Link -> onEvent(RecipeImportIntent.UrlChanged(drop.url))
+            is ImportDrop.Photos -> onEvent(RecipeImportIntent.PhotosAdded(drop.files))
+            is ImportDrop.Document -> onEvent(RecipeImportIntent.FilePicked(drop.file))
+        }
+        // Last, so the form never shows without what was dropped.
+        onEvent(RecipeImportIntent.WayChanged(drop.way))
     }
 
     private fun type(key: String, text: String, change: RecipeImportState.(String) -> RecipeImportState) {

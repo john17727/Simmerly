@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportDropArea
 import dev.juanrincon.simmerly.settings.domain.AppTab
 import dev.juanrincon.simmerly.settings.domain.StartDestination
 import dev.juanrincon.simmerly.settings.presentation.AppStartViewModel
@@ -105,92 +106,103 @@ private fun AppShell(
     val effectiveNavSuiteType =
         if (!isAtTabRoot && !isRail) NavigationSuiteType.None else baseNavSuiteType
     val saveableStateHolder = rememberSaveableStateHolder()
-    NavigationSuiteScaffold(
+    // The recipe editor takes dropped pictures itself, and a drop that misses its photo shouldn't leave it.
+    var isEditingRecipe by remember { mutableStateOf(false) }
+    ImportDropArea(
+        enabled = currentDestination != AppDestinations.RECIPES || !isEditingRecipe,
+        onDrop = { drop ->
+            pendingRequest = AppNavRequest.StartImport(drop)
+            currentDestination = AppDestinations.RECIPES
+        },
         modifier = modifier,
-        navigationSuiteType = effectiveNavSuiteType,
-        navigationItems = {
-            AppDestinations.entries.forEach { destination ->
-                NavigationSuiteItem(
-                    icon = {
-                        if (destination == AppDestinations.PROFILE) {
-                            BadgedBox(badge = { if (user?.hasUpdate == true) Badge() }) {
-                            SubcomposeAsyncImage(
-                                model = user?.image,
-                                contentDescription = destination.contentDescription.asString(),
-                                error = {
-                                    Icon(
-                                        imageVector = Icons.Default.AccountCircle,
-                                        contentDescription = destination.contentDescription.asString(),
-                                    )
-                                },
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(24.dp).clip(CircleShape),
-                            )
-                            }
-                        } else {
-                            Icon(
-                                painter = destination.icon.painter(),
-                                contentDescription = destination.contentDescription.asString(),
-                            )
-                        }
-                    },
-                    label = {
-                        Text(
-                            if (destination == AppDestinations.PROFILE)
-                                user?.name ?: destination.label.asString()
-                            else
-                                destination.label.asString()
-                        )
-                    },
-                    selected = destination == currentDestination,
-                    onClick = { currentDestination = destination },
-                )
-            }
-        }
     ) {
-        // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
-        // from the composition tree when switching tabs. Without SaveableStateProvider, all
-        // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
-        // and lost when switching away. SaveableStateProvider snapshots and restores that state
-        // per destination, so each tab picks up exactly where it left off.
-        saveableStateHolder.SaveableStateProvider(currentDestination) {
-            when (currentDestination) {
-                AppDestinations.RECIPES -> RecipesContent(
-                    onAtRootChanged = { isAtRecipesRoot = it },
-                    onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
-                    onNavigate = { request ->
-                        pendingRequest = request
-                        currentDestination = request.destination()
-                    },
-                    request = pendingRequest as? AppNavRequest.OpenRecipe,
-                    onRequestHandled = { pendingRequest = null },
-                    modifier = Modifier.fillMaxSize()
-                )
+        NavigationSuiteScaffold(
+            navigationSuiteType = effectiveNavSuiteType,
+            navigationItems = {
+                AppDestinations.entries.forEach { destination ->
+                    NavigationSuiteItem(
+                        icon = {
+                            if (destination == AppDestinations.PROFILE) {
+                                BadgedBox(badge = { if (user?.hasUpdate == true) Badge() }) {
+                                SubcomposeAsyncImage(
+                                    model = user?.image,
+                                    contentDescription = destination.contentDescription.asString(),
+                                    error = {
+                                        Icon(
+                                            imageVector = Icons.Default.AccountCircle,
+                                            contentDescription = destination.contentDescription.asString(),
+                                        )
+                                    },
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(24.dp).clip(CircleShape),
+                                )
+                                }
+                            } else {
+                                Icon(
+                                    painter = destination.icon.painter(),
+                                    contentDescription = destination.contentDescription.asString(),
+                                )
+                            }
+                        },
+                        label = {
+                            Text(
+                                if (destination == AppDestinations.PROFILE)
+                                    user?.name ?: destination.label.asString()
+                                else
+                                    destination.label.asString()
+                            )
+                        },
+                        selected = destination == currentDestination,
+                        onClick = { currentDestination = destination },
+                    )
+                }
+            }
+        ) {
+            // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
+            // from the composition tree when switching tabs. Without SaveableStateProvider, all
+            // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
+            // and lost when switching away. SaveableStateProvider snapshots and restores that state
+            // per destination, so each tab picks up exactly where it left off.
+            saveableStateHolder.SaveableStateProvider(currentDestination) {
+                when (currentDestination) {
+                    AppDestinations.RECIPES -> RecipesContent(
+                        onAtRootChanged = { isAtRecipesRoot = it },
+                        onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
+                        onNavigate = { request ->
+                            pendingRequest = request
+                            currentDestination = request.destination()
+                        },
+                        onEditingChanged = { isEditingRecipe = it },
+                        request = pendingRequest?.takeIf { it is AppNavRequest.OpenRecipe || it is AppNavRequest.StartImport },
+                        onRequestHandled = { pendingRequest = null },
+                        modifier = Modifier.fillMaxSize()
+                    )
 
-                AppDestinations.MEAL_PLAN -> MealPlanTab(
-                    request = pendingRequest as? AppNavRequest.OpenMealPlan,
-                    onRequestHandled = { pendingRequest = null },
-                    onNavigate = { request ->
-                        pendingRequest = request
-                        currentDestination = request.destination()
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
+                    AppDestinations.MEAL_PLAN -> MealPlanTab(
+                        request = pendingRequest as? AppNavRequest.OpenMealPlan,
+                        onRequestHandled = { pendingRequest = null },
+                        onNavigate = { request ->
+                            pendingRequest = request
+                            currentDestination = request.destination()
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
 
-                AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
-                    onAtRootChanged = { isAtShoppingListsRoot = it },
-                    onOpenListChanged = appStartViewModel::onOpenListChanged,
-                    request = pendingRequest as? AppNavRequest.OpenShoppingList,
-                    onRequestHandled = { pendingRequest = null },
-                    modifier = Modifier.fillMaxSize()
-                )
+                    AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
+                        onAtRootChanged = { isAtShoppingListsRoot = it },
+                        onOpenListChanged = appStartViewModel::onOpenListChanged,
+                        request = pendingRequest as? AppNavRequest.OpenShoppingList,
+                        onRequestHandled = { pendingRequest = null },
+                        modifier = Modifier.fillMaxSize()
+                    )
 
-                AppDestinations.PROFILE -> ProfileContent(
-                    onAtRootChanged = { isAtProfileRoot = it },
-                    request = pendingRequest as? AppNavRequest.OpenGroupSettings,
-                    onRequestHandled = { pendingRequest = null },
-                    modifier = Modifier.fillMaxSize()
-                )
+                    AppDestinations.PROFILE -> ProfileContent(
+                        onAtRootChanged = { isAtProfileRoot = it },
+                        request = pendingRequest as? AppNavRequest.OpenGroupSettings,
+                        onRequestHandled = { pendingRequest = null },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
         }
     }
@@ -213,7 +225,7 @@ private fun StartDestination.tab(): AppDestinations = when (this) {
 
 private fun AppNavRequest.destination(): AppDestinations = when (this) {
     is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-    is AppNavRequest.OpenRecipe -> AppDestinations.RECIPES
+    is AppNavRequest.OpenRecipe, is AppNavRequest.StartImport -> AppDestinations.RECIPES
     is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
     AppNavRequest.OpenGroupSettings -> AppDestinations.PROFILE
 }

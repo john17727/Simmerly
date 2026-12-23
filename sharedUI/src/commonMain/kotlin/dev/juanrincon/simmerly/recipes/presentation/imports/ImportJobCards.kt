@@ -38,6 +38,9 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportReport
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportSource
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlin.time.Clock
 
@@ -93,6 +96,16 @@ internal fun ImportJobCards(
         }
     }
 }
+
+/** The cards of every import the Recipes tab knows about. */
+@Composable
+internal fun ImportJobCards(imports: RecipeImports, modifier: Modifier = Modifier) = ImportJobCards(
+    jobs = imports.state.jobs,
+    onOpen = { imports.onOpen(RecipeImportArgs(ImportWay.Link, jobId = it.id)) },
+    onOpenReport = imports.onOpenReport,
+    onRemove = { imports.onEvent(ImportHubIntent.Dismissed(it.id)) },
+    modifier = modifier,
+)
 
 /** Whether [ImportJobCards] has anything to show. */
 internal val List<ImportJob>.haveCards: Boolean get() = any { it.phase !is ImportPhase.Done }

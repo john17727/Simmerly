@@ -14,8 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
-import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
-import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.recipes.presentation.imports.ImportJobCards
 import dev.juanrincon.simmerly.recipes.presentation.imports.ImportWaysSheet
@@ -98,12 +96,7 @@ internal fun CompactRecipeList(
     val jobs = imports?.state?.jobs.orEmpty()
     val jobCards: (@Composable () -> Unit)? = if (imports != null && jobs.haveCards) {
         {
-            ImportJobCards(
-                jobs = jobs,
-                onOpen = { imports.onOpen(RecipeImportArgs(ImportWay.Link, jobId = it.id)) },
-                onOpenReport = imports.onOpenReport,
-                onRemove = { imports.onEvent(ImportHubIntent.Dismissed(it.id)) },
-            )
+            ImportJobCards(imports)
         }
     } else null
     // The grid holds on to the recipe at the top, so a card added above it would be out of sight.

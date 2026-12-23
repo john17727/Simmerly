@@ -217,6 +217,7 @@ private fun Content(
                             if (expanded) {
                                 ExpandedView(
                                     state = state,
+                                    quickLook = quickLook,
                                     onEvent = onEvent,
                                     onToggleComments = onToggleComments,
                                     commentsOpen = commentsOpen,

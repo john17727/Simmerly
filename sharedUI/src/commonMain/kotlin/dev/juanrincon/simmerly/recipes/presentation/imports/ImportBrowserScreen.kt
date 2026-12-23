@@ -1,7 +1,9 @@
 package dev.juanrincon.simmerly.recipes.presentation.imports
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,7 +13,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
 import kotlinx.coroutines.launch
 
@@ -54,6 +60,16 @@ internal fun ImportBrowserScreen(
     var capturing by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val wide = isRecipeLibraryWidth()
+    val importPage = {
+        capturing = true
+        browser.onCapture { html ->
+            capturing = false
+            if (html != null) onImport(html, browser.url)
+            else scope.launch { snackbar.showSnackbar("Couldn’t read this page. Reload it and try again.") }
+        }
+    }
+    val hint = "Sign in or close pop-ups first if the site asks. Import when you can see the recipe."
     BackHandler { if (browser.canGoBack) browser.onGoBack() else onClose() }
     Scaffold(
         modifier = modifier,
@@ -74,31 +90,42 @@ internal fun ImportBrowserScreen(
                     }
                 },
                 navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Close page") } },
-                actions = { IconButton(onClick = { browser.onReload() }) { Icon(Icons.Default.Refresh, contentDescription = "Reload page") } },
+                actions = {
+                    IconButton(onClick = { browser.onReload() }) { Icon(Icons.Default.Refresh, contentDescription = "Reload page") }
+                    // Up here on wide windows, near the thumb that holds them.
+                    if (wide) Button(
+                        onClick = importPage,
+                        enabled = canImport && !capturing,
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        modifier = Modifier.padding(start = 4.dp, end = 12.dp),
+                    ) {
+                        Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
+                        Text("Import this page")
+                    }
+                },
             )
         },
         bottomBar = {
-            ImportFooter {
-                FooterNote(null, "Sign in or close pop-ups first if the site asks. Import when you can see the recipe.")
-                PrimaryAction(
-                    "Import this page",
-                    icon = Icons.Outlined.Download,
-                    enabled = canImport && !capturing,
-                    onClick = {
-                        capturing = true
-                        browser.onCapture { html ->
-                            capturing = false
-                            if (html != null) onImport(html, browser.url)
-                            else scope.launch { snackbar.showSnackbar("Couldn’t read this page. Reload it and try again.") }
-                        }
-                    },
-                )
+            if (!wide) ImportFooter {
+                FooterNote(null, hint)
+                PrimaryAction("Import this page", importPage, icon = Icons.Outlined.Download, enabled = canImport && !capturing)
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            PageBrowser(browser, Modifier.fillMaxSize())
-            if (browser.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            if (wide) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer).padding(horizontal = 20.dp, vertical = 10.dp),
+                ) {
+                    Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    SmallText(hint)
+                }
+            }
+            Box(Modifier.weight(1f)) {
+                PageBrowser(browser, Modifier.fillMaxSize())
+                if (browser.isLoading) LinearProgressIndicator(Modifier.fillMaxWidth()) else HorizontalDivider()
+            }
         }
     }
 }

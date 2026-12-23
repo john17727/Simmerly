@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
+import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLookCard
 import kotlinx.coroutines.launch
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
@@ -85,6 +87,7 @@ internal fun ExpandedView(
     onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    quickLook: QuickLook? = null,
 ) {
     val recipe = state.recipe
     // Same sections as the mobile page, minus the overview: desktop has no hero or summary.
@@ -178,6 +181,8 @@ internal fun ExpandedView(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         item {
+                            // Shares the item: the section tabs count on the ones after it.
+                            quickLook?.let { QuickLookCard(it, cardModifier.padding(bottom = 16.dp)) }
                             RecipeSectionCard(
                                 colors = cardColors,
                                 loadingHeight = if (state.loading) 300.dp else null,

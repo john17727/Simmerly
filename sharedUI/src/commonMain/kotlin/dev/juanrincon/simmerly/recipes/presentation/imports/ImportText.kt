@@ -28,7 +28,7 @@ internal data class SourceText(val icon: ImageVector, val title: String, val sub
 
 internal fun ImportSource.text(): SourceText = when (this) {
     is ImportSource.Link -> linkText(url)
-    is ImportSource.Page -> url?.let { linkText(it).copy(sub = "Page opened on this device") }
+    is ImportSource.Page -> url?.let { linkText(it).copy(sub = if (PAGE_BROWSER_SUPPORTED) "Page opened on this device" else "Page saved from your browser") }
         ?: SourceText(Icons.Outlined.Code, "Page code", "HTML or JSON you copied from a site")
     is ImportSource.Ai -> when {
         photos.isNotEmpty() ->

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,31 +51,42 @@ import kotlin.time.Clock
 /** The import being watched, step by step in the server's own words. */
 @Composable
 internal fun ImportProgress(job: ImportJob, onHide: () -> Unit, modifier: Modifier = Modifier) {
+    val dialog = LocalInImportDialog.current
+    val leaving = @Composable {
+        FooterNote(Icons.Outlined.CloudDone, "You can leave. Your server finishes the import even if you close Simmerly.")
+    }
     val [finished, current] = when (val phase = job.phase) {
         is ImportPhase.Running -> phase.finished to (phase.message ?: "Sending it to your server")
         ImportPhase.Reconnecting -> emptyList<String>() to "The connection dropped. Looking for the recipe on your server"
         else -> emptyList<String>() to "Finishing up"
     }
     ImportScaffold(
-        title = "",
+        title = if (dialog) "Importing your recipe" else "",
         onBack = onHide,
         backIcon = Icons.Default.Close,
         backLabel = "Hide, the import keeps going",
+        onClose = null,
+        dismissLabel = null,
         modifier = modifier,
-        footer = {
-            FooterNote(Icons.Outlined.CloudDone, "You can leave. Your server finishes the import even if you close Simmerly.")
-            OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to recipes") }
+        note = if (dialog) null else leaving,
+        action = {
+            if (dialog) OutlinedButton(onClick = onHide) { Text("Hide") }
+            else OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to recipes") }
         },
     ) {
-        Text("Importing your recipe", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        if (!dialog) {
+            Text("Importing your recipe", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        }
         SourceCard(job.source.text())
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            // Room for the steps to come, so the dialog doesn't grow with each one.
+            modifier = Modifier.heightIn(min = 128.dp).padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
         ) {
             finished.forEach { Step(it, done = true) }
             Step(current, done = false)
         }
+        if (dialog) leaving()
     }
 }
 
@@ -102,35 +114,44 @@ internal fun LinkFailure(
     state: RecipeImportState,
     onEvent: (RecipeImportIntent) -> Unit,
     onBack: () -> Unit,
+    onClose: () -> Unit,
     onOpenPage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dialog = LocalInImportDialog.current
     val error = state.error ?: return
-    // Another way in only helps when the site is what got in the way.
     val site = error == ImportError.NoRecipe || error == ImportError.SiteUnreachable || error is ImportError.Rejected
-    ImportScaffold(title = "Import from a link", onBack = onBack, modifier = modifier) {
+    val headline = if (site || error == ImportError.Lost) "No recipe came back" else "This link wasn’t imported"
+    val action = @Composable {
+        when {
+            !site -> PrimaryAction("Try again", onClick = { onEvent(RecipeImportIntent.ImportClicked) }, enabled = state.canImport)
+            PAGE_BROWSER_SUPPORTED -> PrimaryAction("Open the page here", onOpenPage, icon = Icons.Outlined.TravelExplore)
+            else -> PrimaryAction("Get it from my browser", onOpenPage, icon = Icons.Outlined.OpenInBrowser)
+        }
+    }
+    ImportScaffold(
+        title = if (dialog) headline else "Import from a link",
+        // The dialog closes from here: it has no arrow back to the link.
+        onBack = if (dialog) onClose else onBack,
+        dismissLabel = "Close",
+        action = if (dialog) action else null,
+        modifier = modifier,
+    ) {
         state.parsedUrl?.let { SourceCard(linkText(it)) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                if (site || error == ImportError.Lost) "No recipe came back" else "This link wasn’t imported",
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
+            if (!dialog) Text(headline, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             val body = when {
                 !site -> error.text(ImportWay.Link)
                 PAGE_BROWSER_SUPPORTED ->
-                    "Some sites block servers like yours but open fine on a phone. Open the page here and Simmerly sends your server what you see."
-                else -> "Some sites block servers like yours. You can still bring the recipe over from the page itself."
+                    "Some sites block servers like yours but open fine on your own device. Open the page here and Simmerly sends your server what you see."
+                else -> "Some sites block servers like yours but open fine in your browser. Open the page there, save it, and Simmerly sends your server what you saw."
             }
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             (error as? ImportError.Rejected)?.message?.let { SmallText("Your server said: $it") }
         }
-        if (!site) {
-            PrimaryAction("Try again", onClick = { onEvent(RecipeImportIntent.ImportClicked) }, enabled = state.canImport)
-            return@ImportScaffold
-        }
-        if (PAGE_BROWSER_SUPPORTED) PrimaryAction("Open the page here", onOpenPage, icon = Icons.Outlined.TravelExplore)
-        Column {
+        if (!dialog) action()
+        // Another way in only helps when the site is what got in the way.
+        if (site) Column {
             SectionHeading("Other ways in", Modifier.padding(bottom = 8.dp))
             if (state.ai.enabled) {
                 OtherWay(Icons.AutoMirrored.Outlined.Notes, "Paste the recipe’s text", "Copy it from the page, and AI sorts it out") {
@@ -185,6 +206,6 @@ private fun LinkFailurePreview() = SimmerlyTheme {
             error = ImportError.NoRecipe,
             ai = ImportAi(loaded = true, enabled = true, canReadPhotos = true),
         ),
-        onEvent = {}, onBack = {}, onOpenPage = {},
+        onEvent = {}, onBack = {}, onClose = {}, onOpenPage = {},
     )
 }
