@@ -53,6 +53,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,7 +62,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -314,8 +314,9 @@ private fun Hint(icon: ImageVector, text: String) {
 /** The first two pages, and how many there are on the paper that's usual here. */
 @Composable
 private fun Preview(printout: RecipePrintout, modifier: Modifier, pagesHeight: Modifier) {
-    val [paperWidth, paperHeight] = remember { usualPaper(Locale.current.region) }
-    val layout = remember(printout) { printout.layout(paperWidth, paperHeight) }
+    val region = LocalLocale.current.region
+    val [paperWidth, paperHeight] = remember(region) { usualPaper(region) }
+    val layout = remember(printout, paperWidth, paperHeight) { printout.layout(paperWidth, paperHeight) }
     val shown = layout.pageCount.coerceAtMost(2)
     val description = stringResource(if (shown == 1) Res.string.print_preview_one else Res.string.print_preview_two)
     Column(

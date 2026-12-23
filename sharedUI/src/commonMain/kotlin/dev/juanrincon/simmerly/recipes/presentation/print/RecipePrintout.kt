@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextMotion
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +75,7 @@ class RecipePrintout internal constructor(
     private val bodyFont: FontFamily,
     private val titleFont: FontFamily,
     private val fontResolver: FontFamily.Resolver,
+    private val locales: LocaleList,
 ) {
     /** Lays the recipe out on paper of this size, in 1/96 inch. Safe to call from any thread. */
     internal fun layout(width: Float, height: Float): PrintLayout {
@@ -81,7 +84,7 @@ class RecipePrintout internal constructor(
         fun layout(size: BodySize) = PrintLayout(
             document, photo, labels, width / shrink, height / shrink, size, bodyFont, titleFont,
             // Not shared: a measurer keeps its own cache, which isn't meant for several threads.
-            TextMeasurer(fontResolver, Density(1f), LayoutDirection.Ltr, cacheSize = 0),
+            TextMeasurer(fontResolver, locales, Density(1f), LayoutDirection.Ltr, cacheSize = 0),
         )
         val regular = layout(BodySize.Regular)
         if (regular.pageCount == 1) return regular
@@ -99,9 +102,10 @@ internal fun rememberPrintout(document: PrintDocument, photo: ImageBitmap?): Rec
     val body = dmSansVariableFontFamily()
     val title = dmSerifDisplayFontFamily()
     val resolver = LocalFontFamilyResolver.current
+    val locales = LocalLocaleList.current
     val labels = printLabels()
-    return remember(document, photo, labels, body, title, resolver) {
-        RecipePrintout(document, photo, labels, body, title, resolver)
+    return remember(document, photo, labels, body, title, resolver, locales) {
+        RecipePrintout(document, photo, labels, body, title, resolver, locales)
     }
 }
 
@@ -120,7 +124,7 @@ internal data class PrintLabels(
     /** The file name of a recipe without a usable title. */
     val untitled: String,
 ) {
-    fun pageNumber(page: Int, count: Int): String = pageNumber.replace("%1\$d", "$page").replace("%2\$d", "$count")
+    fun pageNumber(page: Int, count: Int): String = pageNumber.replace($$"%1$d", "$page").replace($$"%2$d", "$count")
 }
 
 @Composable
