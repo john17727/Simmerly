@@ -42,18 +42,14 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportSource
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportText
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIntent
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlin.time.Clock
 
-/** What is going on right now, in the server's own words when it has said something. */
-internal fun ImportPhase.progressText(): String = when (this) {
-    is ImportPhase.Running -> message ?: "Sending it to your server"
-    ImportPhase.Reconnecting -> "The connection dropped. Looking for the recipe on your server"
-    else -> "Finishing up"
-}
+internal fun ImportPhase.progressText(): String = ImportText.progress(this)
 
 /** The import being watched, step by step in the server's own words. */
 @Composable

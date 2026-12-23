@@ -146,7 +146,7 @@ struct EditPhotoBlock: View {
 }
 
 /// The system camera. SwiftUI has no camera view of its own.
-private struct CameraCapture: UIViewControllerRepresentable {
+struct CameraCapture: UIViewControllerRepresentable {
     let onPhoto: @MainActor (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
 

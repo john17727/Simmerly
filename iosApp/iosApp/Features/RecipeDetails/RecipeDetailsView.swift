@@ -24,6 +24,8 @@ struct RecipeDetailsView: View {
     let onSetRating: (Double?) -> Void
     /// Pull-to-refresh; SwiftUI keeps its spinner up until this returns.
     let onRefresh: () async -> Void
+    /// The card on a recipe that was just imported.
+    var quickLook: QuickLook?
 
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -258,6 +260,8 @@ struct RecipeDetailsView: View {
                 }
                 .padding(.horizontal, 16)
 
+            if let quickLook { QuickLookCard(quickLook: quickLook).padding(.horizontal, 16) }
+
             VStack(alignment: .leading, spacing: 8) {
                 FlowLayout(spacing: 12) {
                     RatingPill(rating: recipe.rating) { showRateSheet = true }
@@ -281,6 +285,7 @@ struct RecipeDetailsView: View {
                 .frame(minHeight: 240)
                 .frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 12) {
+                if let quickLook { QuickLookCard(quickLook: quickLook) }
                 RatingInput(rating: recipe.rating) { onSetRating($0) }
                 if let description = recipe.descriptionText?.localized, !description.isEmpty {
                     Text(description)

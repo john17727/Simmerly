@@ -14,6 +14,10 @@ final class TabAccessoryModel {
     /// Non-nil while a recipe's details are on top of the Recipes tab.
     var startCooking: (() -> Void)?
 
+    /// Opens the ways to import a recipe. Non-nil while the iPhone's recipe list is on top of the
+    /// Recipes tab; on iPad the list is always beside a recipe, so its toolbar has the button.
+    var importRecipe: (() -> Void)?
+
     /// Non-nil while the shopping lists overview is on top of the Shopping List tab.
     var shoppingLists: ShoppingListsAccessoryContent?
 

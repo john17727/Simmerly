@@ -5,6 +5,9 @@ import Shared
 /// iPhone: one scrolling column in a NavigationStack with sub-screens pushed on top.
 /// iPad: NavigationSplitView with the account and section list beside the selected section.
 struct ProfileTabView: View {
+    /// A row to open, asked for from another tab. Cleared through `onRequestHandled`.
+    var request: ProfileRow?
+    var onRequestHandled: () -> Void = {}
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.openURL) private var openURL
     @State private var model = ProfileModel()
@@ -27,6 +30,11 @@ struct ProfileTabView: View {
             }
         }
         .task { await model.activate() }
+        .onChange(of: request, initial: true) { _, row in
+            guard let row else { return }
+            onRequestHandled()
+            model.rowToOpen = row
+        }
         .onChange(of: model.rowToOpen) { _, row in
             guard let row else { return }
             model.rowToOpen = nil

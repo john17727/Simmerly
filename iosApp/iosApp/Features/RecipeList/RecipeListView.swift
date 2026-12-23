@@ -9,6 +9,7 @@ struct RecipeListView: View {
     let status: PageStatus
     var selectedRecipeId: String? = nil
     var shelf: [Cookbook] = []
+    var imports: ImportHubModel? = nil
     var onOpenCookbook: (String) -> Void = { _ in }
     var onSeeAllCookbooks: () -> Void = {}
     let onEvent: (RecipeListIntent) -> Void
@@ -31,6 +32,11 @@ struct RecipeListView: View {
     var body: some View {
         let sortByMade = state.query.sort.key == .LastMade
         ScrollView {
+            if let imports, ImportJobCards.hasCards(imports.state.jobs) {
+                ImportJobCards(hub: imports)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+            }
             if !shelf.isEmpty {
                 CookbookShelf(cookbooks: shelf, onOpen: { onOpenCookbook($0.id) }, onSeeAll: onSeeAllCookbooks)
                     .padding(.top, 8)

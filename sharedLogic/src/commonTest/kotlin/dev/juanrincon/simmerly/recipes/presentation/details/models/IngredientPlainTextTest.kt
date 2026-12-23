@@ -17,14 +17,14 @@ class IngredientPlainTextTest {
     )
 
     @Test
-    fun `a line without an amount, unit or food is plain text`() {
+    fun `a line without an amount unit or food is plain text`() {
         assertThat(line(quantity = null).isPlainText).isTrue()
         // Mealie stores "no amount" as zero.
         assertThat(line(quantity = 0.0).isPlainText).isTrue()
     }
 
     @Test
-    fun `a line with an amount is not, even without a food`() {
+    fun `a line with an amount is not even without a food`() {
         assertThat(line(quantity = 2.0).isPlainText).isFalse()
     }
 }

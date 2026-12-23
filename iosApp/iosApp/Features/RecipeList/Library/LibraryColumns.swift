@@ -6,6 +6,8 @@ import SwiftUI
 struct LibraryRecipesColumn: View {
     let library: LibraryModel
     let selectedRecipeId: String?
+    let imports: ImportHubModel
+    let onSetUpAi: () -> Void
     let onRecipeTapped: (RecipeSummary) -> Void
     let onSearch: () -> Void
     let onReorder: () -> Void
@@ -33,6 +35,12 @@ struct LibraryRecipesColumn: View {
                 }
             }
             .padding(.horizontal, 16)
+
+            if ImportJobCards.hasCards(imports.state.jobs) {
+                ImportJobCards(hub: imports)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+            }
 
             LazyVGrid(columns: columns, spacing: 8) {
                 if let cookbook, !editing, !narrowed, settled, (state.libraryCount ?? cookbook.total) == 0 {
@@ -91,6 +99,9 @@ struct LibraryRecipesColumn: View {
         .navigationTitle(cookbook?.name ?? String(localized: "All recipes"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if cookbook == nil {
+                ToolbarItem(placement: .primaryAction) { ImportMenuButton(hub: imports, onSetUpAi: onSetUpAi) }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button("Search recipes", systemImage: "magnifyingglass", action: onSearch)
                     .keyboardShortcut("k", modifiers: .command)

@@ -27,6 +27,10 @@ import dev.juanrincon.simmerly.mealplan.presentation.MealPlanViewModel
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddArgs
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartArgs
 import dev.juanrincon.simmerly.recipes.edit.presentation.RecipeEditViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ImportReportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.simmerly.server.presentation.ServerBackupsViewModel
 import dev.juanrincon.simmerly.server.presentation.ServerDetailsViewModel
@@ -81,6 +85,14 @@ object SimmerlyViewModels {
 
     fun recipeEdit(recipeId: String): RecipeEditViewModel =
         track(simmerlyKoin.koin.get { parametersOf(recipeId) })
+
+    fun importHub(): ImportHubViewModel = track(simmerlyKoin.koin.get())
+
+    fun recipeImport(args: RecipeImportArgs): RecipeImportViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(args) })
+
+    fun importReport(reportId: String): ImportReportViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(reportId) })
 
     fun recipeComments(recipeId: String): RecipeCommentsViewModel =
         track(simmerlyKoin.koin.get { parametersOf(recipeId) })

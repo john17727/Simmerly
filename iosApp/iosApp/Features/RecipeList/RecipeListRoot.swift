@@ -122,6 +122,8 @@ struct RecipeListRoot: View {
     var selectedRecipeId: String? = nil
     /// The shelf's cookbooks; nil leaves the shelf out.
     var cookbooks: CookbooksModel? = nil
+    /// The imports under way, shown above the recipes.
+    var imports: ImportHubModel? = nil
     /// Set to open the Filters sheet (New cookbook on All cookbooks); cleared once it's open.
     var openFilters: Binding<Bool> = .constant(false)
     var onOpenCookbook: (String) -> Void = { _ in }
@@ -136,6 +138,7 @@ struct RecipeListRoot: View {
             status: model.status,
             selectedRecipeId: selectedRecipeId,
             shelf: shelf,
+            imports: imports,
             onOpenCookbook: onOpenCookbook,
             onSeeAllCookbooks: onSeeAllCookbooks,
             onEvent: model.send,

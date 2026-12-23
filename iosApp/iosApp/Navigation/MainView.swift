@@ -88,6 +88,8 @@ private struct MainTabs: View {
     @State private var pendingMealPlanDay: MealPlanRequest?
     /// A recipe the Recipes tab should open; only the start screen sends one today.
     @State private var pendingRecipeId: String?
+    /// Group settings on the Profile tab, from "Set up AI" when importing a recipe.
+    @State private var pendingProfileRow: ProfileRow?
 
     /// The start screen is applied once, when the tabs are first built for this launch.
     init(start: StartDestination, startModel: AppStartModel) {
@@ -130,7 +132,11 @@ private struct MainTabs: View {
                             onRequestHandled: { pendingRecipeId = nil },
                             onOpenRecipeChanged: startModel.openRecipeChanged,
                             onOpenShoppingList: openShoppingList,
-                            onOpenMealPlan: openMealPlan
+                            onOpenMealPlan: openMealPlan,
+                            onSetUpAi: {
+                                pendingProfileRow = .GroupSettings
+                                selectedTab = .profile
+                            }
                         )
                     case .shoppingList:
                         ShoppingListsTabView(
@@ -146,7 +152,7 @@ private struct MainTabs: View {
                             onOpenMealPlan: openMealPlan
                         )
                     case .profile:
-                        ProfileTabView()
+                        ProfileTabView(request: pendingProfileRow, onRequestHandled: { pendingProfileRow = nil })
                     }
                 }
             }
@@ -161,7 +167,9 @@ private struct MainTabs: View {
         .tabViewBottomAccessory(isEnabled: accessoryContent != nil) {
             switch accessoryContent {
             case .startCooking(let action):
-                StartCookingAccessory(action: action)
+                PrimaryActionAccessory(title: "Start Cooking", action: action)
+            case .importRecipe(let action):
+                PrimaryActionAccessory(title: "Import Recipe", action: action)
             case .shoppingLists:
                 ShoppingListsAccessory(model: accessory)
             case .addItem:
@@ -205,7 +213,7 @@ private struct MainTabs: View {
     private var accessoryContent: AccessoryContent? {
         switch selectedTab {
         case .recipes:
-            return accessory.startCooking.map { .startCooking($0) }
+            return accessory.startCooking.map { .startCooking($0) } ?? accessory.importRecipe.map { .importRecipe($0) }
         case .shoppingList:
             // A list's add-item bar wins over the overview's while the list is pushed on top.
             if accessory.addItem != nil { return .addItem }
@@ -219,6 +227,7 @@ private struct MainTabs: View {
 
 private enum AccessoryContent {
     case startCooking(() -> Void)
+    case importRecipe(() -> Void)
     case shoppingLists
     case addItem
 }

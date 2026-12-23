@@ -342,3 +342,31 @@ extension NutritionUi {
         ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.details.models.getEntries(self)
     }
 }
+
+// Recipe import
+typealias ExistingRecipe = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ExistingRecipe
+typealias ImportAi = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
+typealias ImportError = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportError
+typealias ImportFile = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
+typealias ImportHubIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
+typealias ImportHubState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubState
+typealias ImportHubViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
+typealias ImportJob = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
+typealias ImportLinks = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
+typealias ImportOptions = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportOptions
+typealias ImportPhase = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
+typealias ImportPhoto = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportPhoto
+typealias ImportReport = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportReport
+typealias ImportReportIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportReportIntent
+typealias ImportReportState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportReportState
+typealias ImportReportViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.ImportReportViewModel
+typealias ImportResult = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportResult
+typealias ImportSource = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportSource
+typealias ImportSwitch = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportSwitch
+typealias ImportText = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.ImportText
+typealias ImportWay = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
+typealias RecipeImportArgs = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
+typealias RecipeImportIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIntent
+typealias RecipeImportSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportSideEffect
+typealias RecipeImportState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
+typealias RecipeImportViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
