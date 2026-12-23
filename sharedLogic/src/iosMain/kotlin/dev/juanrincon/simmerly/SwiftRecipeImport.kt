@@ -1,3 +1,5 @@
+@file:Suppress("unused") // Used from Swift
+
 package dev.juanrincon.simmerly
 
 import dev.juanrincon.simmerly.di.toByteArray

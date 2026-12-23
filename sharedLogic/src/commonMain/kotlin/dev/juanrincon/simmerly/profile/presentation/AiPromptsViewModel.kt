@@ -10,7 +10,6 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptEditState
 import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptsIntent
 import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptsState
 import dev.juanrincon.simmerly.profile.presentation.orbit.PromptNotice
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -27,9 +26,8 @@ class AiPromptsViewModel(
     override val container: OrbitContainer<AiPromptsState, AiPromptsState, Nothing> =
         orbitContainer(initialState = AiPromptsState()) { observe() }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<AiPromptsState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: AiPromptsIntent) {
         when (event) {
@@ -59,9 +57,8 @@ class AiPromptEditViewModel(
     override val container: OrbitContainer<AiPromptEditState, AiPromptEditState, Nothing> =
         orbitContainer(initialState = AiPromptEditState())
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<AiPromptEditState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: AiPromptEditIntent) {
         when (event) {

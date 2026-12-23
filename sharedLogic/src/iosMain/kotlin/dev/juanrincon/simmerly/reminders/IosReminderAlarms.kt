@@ -147,7 +147,9 @@ object IosReminderNotifications {
     const val CATEGORY_RECIPE = "reminder.recipe"
     const val CATEGORY_LIST = "reminder.list"
     const val CATEGORY_RECIPE_LIST = "reminder.recipe.list"
+    @Suppress("unused") // Used from Swift
     const val ACTION_VIEW_RECIPE = "reminder.view-recipe"
+    @Suppress("unused") // Used from Swift
     const val ACTION_ADD_TO_LIST = "reminder.add-to-list"
     const val KEY_DATE = "reminderDate"
     const val KEY_RECIPE = "recipeId"
@@ -163,5 +165,6 @@ object IosReminderNotifications {
     }
 
     /** True for this app's reminder notifications, as against cook timers. */
+    @Suppress("unused") // Used from Swift
     fun isReminder(identifier: String): Boolean = identifier.startsWith(ReminderPlanner.ID_PREFIX)
 }

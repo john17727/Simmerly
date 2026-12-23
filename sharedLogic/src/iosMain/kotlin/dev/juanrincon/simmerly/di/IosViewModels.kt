@@ -57,6 +57,7 @@ import org.koin.core.parameter.parametersOf
  * [ViewModelStore] so [dispose] can invoke `onCleared()` and cancel `viewModelScope`, mirroring
  * what the Android/Compose ViewModelStoreOwner does automatically.
  */
+@Suppress("unused") // Used from Swift
 object SimmerlyViewModels {
 
     private val stores = mutableMapOf<ViewModel, ViewModelStore>()

@@ -75,6 +75,7 @@ class RecipeImportViewModel(
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
     val stateFlow: StateFlow<RecipeImportState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<RecipeImportSideEffect> get() = container.sideEffectFlow
 
     private var duplicateJob: Job? = null

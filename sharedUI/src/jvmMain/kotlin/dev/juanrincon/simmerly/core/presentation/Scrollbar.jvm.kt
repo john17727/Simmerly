@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.foundation.VerticalScrollbar as FoundationVerticalScrollbar
 
 /** How long the bar lingers after the last scroll before fading out. */
@@ -89,7 +90,7 @@ private fun AutoHidingScrollbar(
             .drop(1)
             .collectLatest {
                 recentlyScrolled = true
-                delay(LINGER_MILLIS)
+                delay(LINGER_MILLIS.milliseconds)
                 recentlyScrolled = false
             }
     }

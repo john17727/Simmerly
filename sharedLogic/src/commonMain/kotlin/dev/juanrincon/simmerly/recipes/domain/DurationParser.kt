@@ -24,6 +24,7 @@ data class ParsedDuration(
     /** [duration] in milliseconds. `Duration` bridges to Swift as an opaque raw Long (Kotlin's
      * internal encoding, not a millisecond count), so Swift can't do arithmetic on [duration]
      * directly — this is the number it actually wants. */
+    @Suppress("unused") // Used from Swift
     val durationMillis: Long get() = duration.inWholeMilliseconds
 }
 

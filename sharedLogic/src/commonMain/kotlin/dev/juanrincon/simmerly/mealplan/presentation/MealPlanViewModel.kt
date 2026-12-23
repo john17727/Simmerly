@@ -54,6 +54,7 @@ class MealPlanViewModel(
 
     // Concrete, non-generic accessors for Swift.
     val stateFlow: StateFlow<MealPlanState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<MealPlanSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: MealPlanIntent) {
@@ -71,6 +72,7 @@ class MealPlanViewModel(
     }
 
     /** For SwiftUI's `.refreshable`; Compose sends [MealPlanIntent.Refresh]. */
+    @Suppress("unused") // Used from Swift
     suspend fun refreshAndAwait() {
         refresh().join()
     }

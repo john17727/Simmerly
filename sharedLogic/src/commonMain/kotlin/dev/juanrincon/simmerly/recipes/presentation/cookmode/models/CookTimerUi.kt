@@ -42,8 +42,10 @@ data class CookTimerUi(
     /** [total] in milliseconds. `Duration` bridges to Swift as an opaque raw Long (Kotlin's
      * internal encoding, not a millisecond count), so Swift can't do arithmetic on [total]
      * directly — this is the number it actually wants. */
+    @Suppress("unused") // Used from Swift
     val totalMillis: Long get() = total.inWholeMilliseconds
 
     /** [remaining] in milliseconds — see [totalMillis] for why this exists. */
+    @Suppress("unused") // Used from Swift
     fun remainingMillis(nowMillis: Long): Long = remaining(nowMillis).inWholeMilliseconds
 }

@@ -14,7 +14,6 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.RenameDialog
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import org.orbitmvi.orbit.OrbitContainer
@@ -33,9 +32,8 @@ class GroupSettingsViewModel(
     override val container: OrbitContainer<GroupSettingsState, GroupSettingsState, Nothing> =
         orbitContainer(initialState = GroupSettingsState()) { observe() }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<GroupSettingsState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: GroupSettingsIntent) {
         when (event) {

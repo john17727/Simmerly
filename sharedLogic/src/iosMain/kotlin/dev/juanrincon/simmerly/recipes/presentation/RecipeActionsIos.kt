@@ -15,6 +15,7 @@ import dev.juanrincon.simmerly.settings.domain.AmountFormat
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 
 /** Swift-side bridge for sharing and printing a recipe, whose Kotlin side is extension functions. */
+@Suppress("unused") // Used from Swift
 object RecipeActionsIos {
     fun text(recipe: RecipeDetailUi, parts: ShareParts, format: AmountFormat): UiText = recipe.shareText(parts, format)
 

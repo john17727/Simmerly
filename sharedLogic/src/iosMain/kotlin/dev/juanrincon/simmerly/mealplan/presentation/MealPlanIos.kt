@@ -13,6 +13,7 @@ import kotlinx.datetime.isoDayNumber
  * opaque classes. Dates cross the boundary as days since 1970-01-01 (UTC), which Swift turns into
  * a `Date` for native, localized formatting.
  */
+@Suppress("unused") // Used from Swift
 object MealPlanIos {
     fun date(epochDay: Int): LocalDate = LocalDate.fromEpochDays(epochDay)
 

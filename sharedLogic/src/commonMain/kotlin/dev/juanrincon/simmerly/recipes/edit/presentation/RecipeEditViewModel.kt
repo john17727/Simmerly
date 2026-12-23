@@ -80,6 +80,7 @@ class RecipeEditViewModel(
         }
 
     val stateFlow: StateFlow<RecipeEditState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<RecipeEditSideEffect> get() = container.sideEffectFlow
 
     private var session: EditSession? = null

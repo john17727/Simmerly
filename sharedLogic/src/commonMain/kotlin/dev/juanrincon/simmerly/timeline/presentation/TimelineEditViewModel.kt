@@ -28,7 +28,9 @@ class TimelineEditViewModel(
     override val container: OrbitContainer<TimelineEditState, TimelineEditState, TimelineEditSideEffect> =
         orbitContainer(initialState = TimelineEditState()) { load() }
 
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<TimelineEditState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<TimelineEditSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: TimelineEditIntent) {

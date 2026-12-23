@@ -9,7 +9,6 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.HouseholdSettingsState
 import dev.juanrincon.simmerly.profile.presentation.orbit.HouseholdSwitch
 import dev.juanrincon.simmerly.profile.presentation.orbit.RenameDialog
 import dev.juanrincon.simmerly.profile.presentation.orbit.with
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import org.orbitmvi.orbit.OrbitContainer
@@ -25,9 +24,8 @@ class HouseholdSettingsViewModel(
     override val container: OrbitContainer<HouseholdSettingsState, HouseholdSettingsState, Nothing> =
         orbitContainer(initialState = HouseholdSettingsState()) { observe() }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<HouseholdSettingsState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: HouseholdSettingsIntent) {
         when (event) {

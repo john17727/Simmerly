@@ -49,5 +49,6 @@ sealed interface CookModeIntent {
  * Long (Kotlin's internal encoding, not a millisecond count) that Swift can't construct
  * arithmetic on. iOS selects by milliseconds instead — exact, since suggested options
  * ([CookModeState.currentStepTimerOptionsMillis]) are always whole seconds or minutes. */
+@Suppress("unused") // Used from Swift
 fun selectRangeOptionMillis(millis: Long): CookModeIntent =
     CookModeIntent.SelectRangeOption(millis.milliseconds)

@@ -35,7 +35,9 @@ class ShoppingListsViewModel(
         }
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<ShoppingListsState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<ShoppingListsSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: ShoppingListsIntent) {

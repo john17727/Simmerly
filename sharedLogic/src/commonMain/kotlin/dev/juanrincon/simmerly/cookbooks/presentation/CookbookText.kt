@@ -20,17 +20,18 @@ object CookbookText {
     /** The count, and whose it is when it's another household's. */
     fun meta(cookbook: Cookbook, withHousehold: Boolean = !cookbook.isMine): UiText = listOfNotNull(
         cookbook.total?.let(::recipeCount),
-        cookbook.householdName?.takeIf { withHousehold && it.isNotEmpty() }?.asUiText(),
+        cookbook.householdName.takeIf { withHousehold && it.isNotEmpty() }?.asUiText(),
     ).joined(" · ")
 
     /** The menu's subtitle: the count, and Public when it is. */
+    @Suppress("unused") // Used from Swift
     fun menuMeta(cookbook: Cookbook): UiText = listOfNotNull(
         cookbook.total?.let(::recipeCount),
         if (cookbook.public) uiText(StringKey.CookbookPublic) else null,
     ).joined(" · ")
 
     fun otherHouseholdNote(cookbook: Cookbook): UiText =
-        uiText(StringKey.CookbookOtherHousehold, cookbook.householdName.toString())
+        uiText(StringKey.CookbookOtherHousehold, cookbook.householdName)
 
     /** What the cookbook shows, in words; a cookbook built in Mealie says so instead. */
     fun summary(cookbook: Cookbook, names: FilterNames): UiText =

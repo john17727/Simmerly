@@ -56,7 +56,9 @@ class MealPlanCartViewModel(
         }
 
     // Concrete, non-generic accessors for Swift.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<MealPlanCartState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<MealPlanCartSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: MealPlanCartIntent) {
