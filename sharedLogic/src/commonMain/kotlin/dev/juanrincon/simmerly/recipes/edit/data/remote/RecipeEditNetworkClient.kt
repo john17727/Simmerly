@@ -8,9 +8,12 @@ import dev.juanrincon.simmerly.core.data.remote.arrowNetworkHandlerNoContent
 import dev.juanrincon.simmerly.core.data.remote.dto.ItemListDto
 import dev.juanrincon.simmerly.core.data.remote.executeTransport
 import dev.juanrincon.simmerly.recipes.data.remote.dto.FoodDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.SubstitutionDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UnitDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData
@@ -109,6 +112,19 @@ internal class RecipeEditNetworkClient(private val client: HttpClient) {
             }
         }
 
+    /** Every food, with how many recipes use it. */
+    suspend fun getAllFoods(): Either<DataError.NetworkError<Unit>, ItemListDto<FoodDto>> = searchFoods("", perPage = -1)
+
+    suspend fun getFood(id: String): Either<DataError.NetworkError<Unit>, FoodDto> =
+        arrowNetworkHandler { client.get("/api/foods/$id") }
+
+    /** The food exactly as the server has it, since [putFood] replaces all of it. */
+    suspend fun getFoodJson(id: String): Either<DataError.NetworkError<Unit>, JsonObject> =
+        arrowNetworkHandler { client.get("/api/foods/$id") }
+
+    suspend fun putFood(id: String, body: JsonObject): Either<DataError.NetworkError<Unit>, Unit> =
+        arrowNetworkHandlerNoContent { client.put("/api/foods/$id") { setBody(body) } }
+
     /** Every unit; servers have a few dozen at most. */
     suspend fun getUnits(): Either<DataError.NetworkError<Unit>, ItemListDto<UnitDto>> =
         arrowNetworkHandler {
@@ -120,11 +136,34 @@ internal class RecipeEditNetworkClient(private val client: HttpClient) {
             }
         }
 
-    suspend fun parseIngredients(lines: List<String>): Either<DataError.NetworkError<Unit>, List<ParsedIngredientDto>> =
+    /** [parser] is `nlp`, `brute` or `openai`. */
+    suspend fun parseIngredients(
+        lines: List<String>,
+        parser: String,
+    ): Either<DataError.NetworkError<Unit>, List<ParsedIngredientDto>> =
         arrowNetworkHandler {
-            client.post("/api/parser/ingredients") { setBody(ParseIngredientsDto(parser = "nlp", ingredients = lines)) }
+            client.post("/api/parser/ingredients") {
+                readingTimeout()
+                setBody(ParseIngredientsDto(parser, lines))
+            }
+        }
+
+    suspend fun parseIngredient(line: String, parser: String): Either<DataError.NetworkError<Unit>, ParsedIngredientDto> =
+        arrowNetworkHandler {
+            client.post("/api/parser/ingredient") {
+                readingTimeout()
+                setBody(ParseIngredientDto(parser, line))
+            }
         }
 }
+
+/** An AI provider can take a while over a whole recipe, well past the client's usual limit. */
+private fun HttpRequestBuilder.readingTimeout() = timeout {
+    requestTimeoutMillis = READING_TIMEOUT_MILLIS
+    socketTimeoutMillis = READING_TIMEOUT_MILLIS
+}
+
+private const val READING_TIMEOUT_MILLIS = 120_000L
 
 @Serializable
 internal data class NameDto(val name: String)
@@ -137,6 +176,9 @@ internal data class ImageUrlDto(val url: String)
 
 @Serializable
 internal data class ParseIngredientsDto(val parser: String, val ingredients: List<String>)
+
+@Serializable
+internal data class ParseIngredientDto(val parser: String, val ingredient: String)
 
 @Serializable
 internal data class ParsedIngredientDto(
@@ -155,6 +197,8 @@ internal data class ParsedIngredientPartsDto(
     val unit: ParsedRefDto? = null,
     val food: ParsedRefDto? = null,
     val note: String? = null,
+    /** A food here comes as an id alone, without its name. */
+    val substitutions: List<SubstitutionDto> = emptyList(),
 )
 
 @Serializable

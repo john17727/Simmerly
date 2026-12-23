@@ -2,18 +2,22 @@ package dev.juanrincon.simmerly.recipes.edit.data
 
 import app.tracktion.core.domain.util.DataError
 import arrow.core.Either
+import arrow.core.flatMap
 import arrow.core.left
 import arrow.core.raise.either
 import arrow.core.raise.ensure
 import arrow.core.right
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
+import dev.juanrincon.simmerly.recipes.data.remote.dto.FoodDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.SubstitutionDto
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerRepository
 import dev.juanrincon.simmerly.recipes.edit.data.local.RecipeDraftEntity
+import dev.juanrincon.simmerly.recipes.edit.data.remote.ParsedIngredientDto
 import dev.juanrincon.simmerly.recipes.edit.data.remote.ParsedRefDto
 import dev.juanrincon.simmerly.recipes.edit.data.remote.PutRecipeError
 import dev.juanrincon.simmerly.recipes.edit.data.remote.RecipeEditNetworkClient
@@ -21,23 +25,36 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditSession
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
+import dev.juanrincon.simmerly.recipes.edit.domain.FoodBook
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReading
+import dev.juanrincon.simmerly.recipes.edit.domain.KnownFood
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.ParsedLine
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
+import dev.juanrincon.simmerly.recipes.edit.domain.ReadLine
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditRepository
+import dev.juanrincon.simmerly.recipes.edit.domain.SavedRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.formatQuantity
 import dev.juanrincon.simmerly.recipes.edit.domain.newEditKey
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
 import dev.juanrincon.simmerly.recipes.edit.domain.withOrganizers
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-import kotlin.time.Clock
-import kotlin.time.Instant
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 internal class DefaultRecipeEditRepository(
     private val client: RecipeEditNetworkClient,
@@ -132,7 +149,9 @@ internal class DefaultRecipeEditRepository(
         photos.delete(recipeId)
     }
 
-    override suspend fun save(session: EditSession, draft: EditableRecipe, force: Boolean): Either<RecipeEditError, String> = either {
+    override suspend fun save(session: EditSession, draft: EditableRecipe, force: Boolean): Either<RecipeEditError, SavedRecipe> = either {
+        // Whatever happens next, the stored draft is what was being saved.
+        saveDraft(session, draft)
         val server = client.getRecipeJson(session.recipeId).mapLeft { it.toEditError() }.bind()
         ensure(
             !(!force && !sameInstant(
@@ -142,8 +161,7 @@ internal class DefaultRecipeEditRepository(
         ) { RecipeEditError.Conflict(server.dateUpdated?.toInstantOrNull()) }
         // New foods, units and organizers are made first. The draft is kept with their ids so a
         // failed save doesn't make them twice.
-        val resolved = createPending(draft).bind()
-        if (resolved != draft) saveDraft(session, resolved)
+        val resolved = createPending(draft) { saveDraft(session, it) }.bind()
 
         val slug = server.slug ?: raise(RecipeEditError.Failed)
         val body = mergeRecipeJson(server, session.original, resolved)
@@ -158,6 +176,7 @@ internal class DefaultRecipeEditRepository(
         // The fields are saved. Should the photo fail, a retry only needs to redo the photo.
         val newSlug = saved.slug ?: slug
         val newBase = saved.dateUpdated ?: session.baseDateUpdated
+        val aliasesSaved = saveAliases(resolved)
         saveDraft(session.copy(original = resolved.copy(photo = PhotoEdit.Keep), baseDateUpdated = newBase), resolved)
         when (val photo = resolved.photo) {
             PhotoEdit.Keep -> Unit
@@ -173,52 +192,77 @@ internal class DefaultRecipeEditRepository(
         if (resolved.photo != PhotoEdit.Keep) offlinePhotos.delete(listOf(session.recipeId))
         recipes.refreshRecipe(session.recipeId)
         // A photo change bumps the recipe again; read the latest so a later save isn't a conflict.
-        if (resolved.photo == PhotoEdit.Keep) newBase
+        val base = if (resolved.photo == PhotoEdit.Keep) newBase
         else client.getRecipeJson(session.recipeId).getOrNull()?.dateUpdated ?: newBase
+        SavedRecipe(base, aliasesSaved)
     }
 
-    /** Creates every organizer, unit and food without an id, each name once. */
-    private suspend fun createPending(draft: EditableRecipe): Either<RecipeEditError, EditableRecipe> = either {
+    /**
+     * Teaches the server the other names picked for foods the recipe still uses. The recipe is
+     * saved by now, so a name that can't be added is reported rather than failing the save.
+     */
+    private suspend fun saveAliases(draft: EditableRecipe): Boolean {
+        val used = draft.items.mapNotNull { it.food?.id }.toSet()
+        var allSaved = true
+        draft.foodAliases.filter { it.foodId in used }.groupBy({ it.foodId }, { it.name.trim() }).forEach { [foodId, names] ->
+            val saved = client.getFoodJson(foodId).flatMap { food ->
+                val aliases = (food["aliases"] as? JsonArray).orEmpty()
+                val known = aliases.map { (it as? JsonObject)?.get("name") } + food["name"] + food["pluralName"]
+                val knownNames = known.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.lowercase() }
+                val added = names.distinctBy { it.lowercase() }.filter { it.lowercase() !in knownNames }
+                if (added.isEmpty()) Unit.right()
+                else client.putFood(foodId, JsonObject(food + ("aliases" to JsonArray(aliases + added.map { JsonObject(mapOf("name" to JsonPrimitive(it))) }))))
+            }
+            if (saved.isLeft()) allSaved = false
+        }
+        return allSaved
+    }
+
+    /**
+     * Creates every organizer, unit and food without an id, each name once. [keep] gets the draft
+     * after each, so whatever fails next, the ones already made aren't made again.
+     */
+    private suspend fun createPending(
+        draft: EditableRecipe,
+        keep: suspend (EditableRecipe) -> Unit,
+    ): Either<RecipeEditError, EditableRecipe> = either {
         var result = draft
+        suspend fun update(next: EditableRecipe) {
+            result = next
+            keep(next)
+        }
         for (kind in OrganizerKind.entries) {
-            val list = result.organizers(kind)
-            if (list.none { it.id == null }) continue
             val path = when (kind) {
                 OrganizerKind.Categories -> "categories"
                 OrganizerKind.Tags -> "tags"
                 OrganizerKind.Tools -> "tools"
             }
-            val made = list.map { o ->
-                if (o.id != null) o
-                else client.createOrganizer(path, o.name.trim()).map { EditOrganizer(it.id, it.name) }
-                    .mapLeft { it.toEditError() }.bind()
+            for (new in result.organizers(kind).filter { it.id == null }) {
+                val made = client.createOrganizer(path, new.name.trim()).mapLeft { it.toEditError() }.bind()
+                val list = result.organizers(kind).map { if (it == new) EditOrganizer(made.id, made.name) else it }
+                update(result.withOrganizers(kind, list))
             }
-            result = result.withOrganizers(kind, made)
         }
-
-        val units = mutableMapOf<String, EditUnit>()
-        val foods = mutableMapOf<String, EditFood>()
-        val ingredients = result.ingredients.map { row ->
-            if (row !is EditIngredient.Item) return@map row
-            val unit = row.unit?.let { u ->
-                if (u.id != null) u
-                else units.getOrPut(u.name.trim().lowercase()) {
-                    client.createUnit(u.name.trim()).mapLeft { it.toEditError() }.bind().let { dto ->
-                        EditUnit(dto.id, dto.name, dto.pluralName, dto.abbreviation, dto.pluralAbbreviation, dto.useAbbreviation)
-                    }
-                }
+        for (name in result.items.mapNotNull { it.unit }.filter { it.id == null }.newNames { it.name }) {
+            val made = client.createUnit(name).mapLeft { it.toEditError() }.bind().let { dto ->
+                EditUnit(dto.id, dto.name, dto.pluralName, dto.abbreviation, dto.pluralAbbreviation, dto.useAbbreviation)
             }
-            val food = row.food?.let { f ->
-                if (f.id != null) f
-                else foods.getOrPut(f.name.trim().lowercase()) {
-                    client.createFood(f.name.trim()).mapLeft { it.toEditError() }.bind().let { dto ->
-                        EditFood(dto.id, dto.name, dto.pluralName)
-                    }
-                }
-            }
-            row.copy(unit = unit, food = food)
+            update(result.mapItems { item ->
+                item.copy(unit = item.unit?.let { if (it.id == null && it.name.trim().equals(name, ignoreCase = true)) made else it })
+            })
         }
-        result.copy(ingredients = ingredients)
+        val foods = result.items.flatMap { item -> listOfNotNull(item.food) + item.substitutions.orEmpty().mapNotNull { it.food } }
+        for (name in foods.filter { it.id == null }.newNames { it.name }) {
+            val made = client.createFood(name).mapLeft { it.toEditError() }.bind().toEdit()
+            fun EditFood.resolved() = if (id == null && this.name.trim().equals(name, ignoreCase = true)) made else this
+            update(result.mapItems { item ->
+                item.copy(
+                    food = item.food?.resolved(),
+                    substitutions = item.substitutions?.map { it.copy(food = it.food?.resolved()) },
+                )
+            })
+        }
+        result
     }
 
     override suspend fun refreshRecipe(recipeId: String) {
@@ -228,7 +272,7 @@ internal class DefaultRecipeEditRepository(
     override suspend fun isOnline(): Boolean = client.ping().isRight()
 
     override suspend fun parseIngredients(lines: List<String>): Either<RecipeEditError, List<ParsedLine>> =
-        client.parseIngredients(lines).mapLeft { it.toEditError() }.map { parsed ->
+        client.parseIngredients(lines, IngredientReader.Standard.apiName).mapLeft { it.toEditError() }.map { parsed ->
             parsed.mapIndexed { i, p ->
                 val input = p.input ?: lines.getOrElse(i) { "" }
                 val parts = p.ingredient
@@ -248,9 +292,50 @@ internal class DefaultRecipeEditRepository(
             }
         }
 
+    override suspend fun readIngredients(
+        lines: List<String>,
+        reader: IngredientReader,
+        book: FoodBook?,
+    ): Either<RecipeEditError, IngredientReading> = coroutineScope {
+        val loading = async { book ?: loadBook() }
+        either {
+            val parsed = (
+                if (lines.size == 1) client.parseIngredient(lines.single(), reader.apiName).map { listOf(it) }
+                else client.parseIngredients(lines, reader.apiName)
+                ).mapLeft { error ->
+                    // A slow reader, usually AI, rather than a server that can't be reached.
+                    if (error == DataError.NetworkError.RequestTimeout) RecipeEditError.Failed else error.toEditError()
+                }.bind()
+            // The results carry no line of ours, so a missing or extra one would pair them wrongly.
+            ensure(parsed.size == lines.size) { RecipeEditError.Failed }
+            val foods = loading.await()
+            val names = substituteFoods(parsed.flatMap { it.ingredient.substitutions }, foods).bind()
+            IngredientReading(parsed.map { it.toReadLine(names) }, foods)
+        }.onLeft { loading.cancel() }
+    }
+
+    /** Null when either list can't be loaded; the pickers then search the server instead. */
+    private suspend fun loadBook(): FoodBook? = coroutineScope {
+        val units = async { units().getOrNull() }
+        val foods = client.getAllFoods().getOrNull()?.items?.map { KnownFood(it.toEdit(), it.recipeCount) }
+        val allUnits = units.await()
+        if (foods == null || allUnits == null) null else FoodBook(foods, allUnits)
+    }
+
+    /** The foods [substitutions] point at, by id: the parser gives no names. */
+    private suspend fun substituteFoods(
+        substitutions: List<SubstitutionDto>,
+        book: FoodBook?,
+    ): Either<RecipeEditError, Map<String, EditFood>> = either {
+        val known = book?.foods.orEmpty().associate { it.food.id to it.food }
+        substitutions.mapNotNull { it.substituteFoodId }.distinct().associateWith { id ->
+            known[id] ?: client.getFood(id).mapLeft { it.toEditError() }.bind().toEdit()
+        }
+    }
+
     override suspend fun searchFoods(query: String): Either<RecipeEditError, List<EditFood>> =
         client.searchFoods(query, perPage = FOOD_RESULTS).mapLeft { it.toEditError() }
-            .map { page -> page.items.map { EditFood(it.id, it.name, it.pluralName) } }
+            .map { page -> page.items.map { it.toEdit() } }
 
     override suspend fun units(): Either<RecipeEditError, List<EditUnit>> =
         client.getUnits().mapLeft { it.toEditError() }.map { page ->
@@ -269,6 +354,22 @@ internal class DefaultRecipeEditRepository(
         const val FOOD_RESULTS = 50
     }
 }
+
+private fun <T> List<T>.newNames(name: (T) -> String): List<String> = map { name(it).trim() }.distinctBy { it.lowercase() }
+
+private fun EditableRecipe.mapItems(change: (EditIngredient.Item) -> EditIngredient.Item): EditableRecipe =
+    copy(ingredients = ingredients.map { if (it is EditIngredient.Item) change(it) else it })
+
+private fun ParsedIngredientDto.toReadLine(substitutes: Map<String, EditFood>) = ReadLine(
+    confidence = confidence.average,
+    quantity = formatQuantity(ingredient.quantity),
+    unit = ingredient.unit?.takeIf { it.name.isNotBlank() }?.toEditUnit(),
+    food = ingredient.food?.takeIf { it.name.isNotBlank() }?.let { EditFood(it.id, it.name, it.pluralName) },
+    note = ingredient.note.orEmpty(),
+    substitutions = ingredient.substitutions.map { EditSubstitution(it.substituteFoodId?.let(substitutes::get), it.note.orEmpty()) },
+)
+
+private fun FoodDto.toEdit() = EditFood(id, name, pluralName)
 
 private fun ParsedRefDto.toEditUnit() = EditUnit(
     id = id,

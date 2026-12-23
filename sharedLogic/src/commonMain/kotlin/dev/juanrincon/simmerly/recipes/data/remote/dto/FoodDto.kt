@@ -13,5 +13,6 @@ internal data class FoodDto(
 //    val householdsWithIngredientFood: List<String>, // Assuming this is a list of strings TODO: Check if this is correct
     val label: LabelDto?,
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    val recipeCount: Int = 0,
 )

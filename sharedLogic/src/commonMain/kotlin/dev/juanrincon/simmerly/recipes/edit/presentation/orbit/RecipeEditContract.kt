@@ -36,6 +36,9 @@ data class RecipeEditState(
     /** Pasted or matched lines waiting for the user to check them. */
     val parseReview: ParseReview? = null,
     val isParsing: Boolean = false,
+    /** Ingredients being read and checked, or null when that isn't open. Replaces [parseReview]. */
+    val check: CheckState? = null,
+    val checkSetup: CheckSetup = CheckSetup(),
 ) {
     val isDirty: Boolean get() = draft != original
     val canSave: Boolean get() = isDirty && !isOffline && !isSaving && !isLoading
@@ -93,6 +96,11 @@ sealed interface RecipeEditIntent {
     /** A unit or food typed in the picker that doesn't exist yet; created on Save. */
     data class EditingUnitCreated(val name: String) : RecipeEditIntent
     data class EditingFoodCreated(val name: String) : RecipeEditIntent
+    data object EditingSubstitutionAdded : RecipeEditIntent
+    data class EditingSubstitutionNoteChanged(val index: Int, val text: String) : RecipeEditIntent
+    /** Null is "No food, just the note". */
+    data class EditingSubstitutionFoodPicked(val index: Int, val food: EditFood?) : RecipeEditIntent
+    data class EditingSubstitutionRemoved(val index: Int) : RecipeEditIntent
     data object CommitIngredient : RecipeEditIntent
     data object CloseIngredient : RecipeEditIntent
     data object DeleteIngredient : RecipeEditIntent
@@ -148,6 +156,8 @@ sealed interface EditMessage {
 
     data object NameRequired : EditMessage
     data object Saved : EditMessage
+    /** Saved, but the server didn't take "Next time, read … as …". */
+    data object SavedWithoutAliases : EditMessage
     data object Resumed : EditMessage
     data object IngredientDeleted : EditMessage { override val undo = true }
     data object StepDeleted : EditMessage { override val undo = true }
@@ -159,6 +169,8 @@ sealed interface EditMessage {
     data object SaveOffline : EditMessage
     data object Forbidden : EditMessage
     data object NeedsConnection : EditMessage
+    /** One ingredient couldn't be read again; its fields stay as they were. */
+    data object ReadFailed : EditMessage
 }
 
 sealed interface RecipeEditSideEffect {

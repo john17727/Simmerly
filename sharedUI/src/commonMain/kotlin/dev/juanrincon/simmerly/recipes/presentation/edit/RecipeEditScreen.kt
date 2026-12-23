@@ -404,6 +404,7 @@ private fun Instant.agoText(now: Instant = Clock.System.now()): String {
 internal fun EditMessage.text(): String = when (this) {
     EditMessage.NameRequired -> "Add a name to save."
     EditMessage.Saved -> "Saved. Everyone in your household sees the changes."
+    EditMessage.SavedWithoutAliases -> "Saved, but your server didn’t keep the new names for foods."
     EditMessage.Resumed -> "Picked up your unsaved changes."
     EditMessage.IngredientDeleted -> "Ingredient deleted."
     EditMessage.StepDeleted -> "Step deleted."
@@ -415,4 +416,5 @@ internal fun EditMessage.text(): String = when (this) {
     EditMessage.SaveOffline -> "You’re offline. Your changes stay on this phone until you can save."
     EditMessage.Forbidden -> "This recipe’s household only lets its own members edit it."
     EditMessage.NeedsConnection -> "That needs your server. Try again when you’re back online."
+    EditMessage.ReadFailed -> "Couldn’t read that again. Nothing changed."
 }

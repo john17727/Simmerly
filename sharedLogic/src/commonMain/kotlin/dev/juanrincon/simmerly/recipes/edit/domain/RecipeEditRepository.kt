@@ -27,9 +27,10 @@ interface RecipeEditRepository {
     /**
      * Sends [draft] to the server. Unless [force], fails with [RecipeEditError.Conflict] when the
      * recipe changed on the server since editing started. On success the draft is gone and the
-     * cached recipe is refreshed. Returns the recipe's new `dateUpdated`, the base for any later save.
+     * cached recipe is refreshed. The draft's new foods, units and organizers
+     * keep the ids they got even when a later part fails, so trying again doesn't make them twice.
      */
-    suspend fun save(session: EditSession, draft: EditableRecipe, force: Boolean): Either<RecipeEditError, String>
+    suspend fun save(session: EditSession, draft: EditableRecipe, force: Boolean): Either<RecipeEditError, SavedRecipe>
 
     /** Reads the recipe from the server into the cache, so the recipe page shows the latest. */
     suspend fun refreshRecipe(recipeId: String)
@@ -40,6 +41,16 @@ interface RecipeEditRepository {
     /** Asks the server to split each line into amount, unit, food and note. */
     suspend fun parseIngredients(lines: List<String>): Either<RecipeEditError, List<ParsedLine>>
 
+    /**
+     * Asks the server to split [lines] with [reader], and loads every food and unit to match against
+     * unless [book] already has them. Gives exactly one result for each line, in order, or fails.
+     */
+    suspend fun readIngredients(
+        lines: List<String>,
+        reader: IngredientReader,
+        book: FoodBook? = null,
+    ): Either<RecipeEditError, IngredientReading>
+
     /** Foods for the picker, matching [query]. */
     suspend fun searchFoods(query: String): Either<RecipeEditError, List<EditFood>>
 
@@ -49,6 +60,12 @@ interface RecipeEditRepository {
     /** Categories, tags or tools for the picker, as last synced, with how many recipes use each. */
     fun organizers(kind: OrganizerKind): Flow<List<EditOrganizer>>
 }
+
+/**
+ * [dateUpdated] is the recipe's new one, the base for any later save. [aliasesSaved] is false when
+ * the recipe was saved but the server didn't take a food's other name.
+ */
+data class SavedRecipe(val dateUpdated: String, val aliasesSaved: Boolean = true)
 
 /**
  * An edit in progress. [original] is the starting copy, compared with the draft to know what
