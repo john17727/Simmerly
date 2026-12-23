@@ -21,6 +21,9 @@ final class AppSettings {
     /// How amounts are written (the Amounts setting); read when ingredient quantities are drawn.
     var amountFormat = AmountFormat(numbers: .Fractions, units: .Short, roundWhenScaled: true)
 
+    /// Whether a printed recipe has its photo.
+    var printPhoto = false
+
     func apply(_ settings: DeviceSettings) {
         themeMode = settings.themeMode
         pureBlack = settings.pureBlack
@@ -30,6 +33,7 @@ final class AppSettings {
         checkedToBottom = settings.checkedToBottom
         haptics = settings.haptics
         amountFormat = settings.amountFormat
+        printPhoto = settings.printPhoto
     }
 
     var colorScheme: ColorScheme? {

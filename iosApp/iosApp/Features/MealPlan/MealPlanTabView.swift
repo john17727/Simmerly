@@ -42,7 +42,8 @@ struct MealPlanTabView: View {
                             path = []
                             onOpenMealPlan(day)
                         },
-                        onDeleted: { if !path.isEmpty { path.removeLast() } }
+                        onDeleted: { if !path.isEmpty { path.removeLast() } },
+                        onOpenCopy: { path.append(.detail(recipeId: $0)) }
                     )
                 case .comments(let recipeId):
                     RecipeCommentsRoot(recipeId: recipeId)

@@ -17,6 +17,10 @@ struct RecipeDetailsView: View {
     let onAddToList: () -> Void
     let onAddToMealPlan: () -> Void
     let onDelete: () -> Void
+    let onMarkMade: () -> Void
+    let onShare: () -> Void
+    let onDuplicate: () -> Void
+    let onPrint: () -> Void
     let onNavigateToComments: () -> Void
     let onNavigateToTimeline: () -> Void
     let onToggleFavorite: () -> Void
@@ -109,6 +113,14 @@ struct RecipeDetailsView: View {
                             .disabled(isUnavailable)
                     }
                     Button("Add to meal plan", systemImage: "calendar.badge.plus", action: onAddToMealPlan)
+                        .disabled(isUnavailable)
+                    Button("Mark as made today", systemImage: "calendar.badge.checkmark", action: onMarkMade)
+                        .disabled(isUnavailable || state.isMarkingMade)
+                    Button("Share", systemImage: "square.and.arrow.up", action: onShare)
+                        .disabled(isUnavailable)
+                    Button("Duplicate", systemImage: "plus.square.on.square", action: onDuplicate)
+                        .disabled(isUnavailable)
+                    Button("Print", systemImage: "printer", action: onPrint)
                         .disabled(isUnavailable)
                     Button("Recipe Settings", systemImage: "gearshape", action: onShowSettings)
                     if !isWide {
@@ -592,6 +604,10 @@ private struct RecipeDetailsSkeleton: View {
             onAddToList: {},
             onAddToMealPlan: {},
             onDelete: {},
+            onMarkMade: {},
+            onShare: {},
+            onDuplicate: {},
+            onPrint: {},
             onNavigateToComments: {},
             onNavigateToTimeline: {},
             onToggleFavorite: {},
@@ -628,6 +644,10 @@ private struct RecipeDetailsSkeleton: View {
             onAddToList: {},
             onAddToMealPlan: {},
             onDelete: {},
+            onMarkMade: {},
+            onShare: {},
+            onDuplicate: {},
+            onPrint: {},
             onNavigateToComments: {},
             onNavigateToTimeline: {},
             onToggleFavorite: {},

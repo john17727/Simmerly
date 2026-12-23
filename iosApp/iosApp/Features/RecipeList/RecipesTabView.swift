@@ -102,7 +102,8 @@ private struct RecipesStackView: View {
                         onNavigateToTimeline: { path.append(.timeline(recipeId: $0)) },
                         onNavigateToShoppingList: onOpenShoppingList,
                         onOpenMealPlan: onOpenMealPlan,
-                        onDeleted: { if !path.isEmpty { path.removeLast() } }
+                        onDeleted: { if !path.isEmpty { path.removeLast() } },
+                        onOpenCopy: { path.append(.detail(recipeId: $0)) }
                     )
                 case .comments(let recipeId):
                     RecipeCommentsRoot(recipeId: recipeId)
@@ -382,7 +383,8 @@ private struct RecipesSplitView: View {
             onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
             onNavigateToShoppingList: onOpenShoppingList,
             onOpenMealPlan: onOpenMealPlan,
-            onDeleted: onDeleted
+            onDeleted: onDeleted,
+            onOpenCopy: open
         )
     }
 

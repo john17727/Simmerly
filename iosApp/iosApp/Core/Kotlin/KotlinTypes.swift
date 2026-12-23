@@ -385,3 +385,20 @@ typealias ShareImportIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.rec
 typealias ShareImportState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportState
 typealias ShareImportViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.ShareImportViewModel
 typealias ShareOpenRequests = ExportedKotlinPackages.dev.juanrincon.simmerly.share.ShareOpenRequests
+
+// Recipe menu: duplicate, share and print.
+typealias DuplicateState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.details.orbit.DuplicateState
+typealias RecipeActionsIos = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.RecipeActionsIos
+typealias PrintBlock = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.print.PrintBlock
+typealias PrintDocument = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.print.PrintDocument
+typealias PrintPage = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.print.PrintPage
+typealias PrintSlice = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.print.PrintSlice
+typealias RecipeShareIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareIntent
+typealias RecipeShareState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareState
+typealias RecipeShareViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareViewModel
+typealias ShareBanner = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareBanner
+typealias ShareLinkUi = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareLinkUi
+typealias ShareParts = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareParts
+typealias ShareSpan = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareSpan
+typealias ShareStep = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareStep
+typealias ShareTab = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.share.presentation.ShareTab

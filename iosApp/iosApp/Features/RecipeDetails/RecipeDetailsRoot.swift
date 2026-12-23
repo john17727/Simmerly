@@ -9,12 +9,15 @@ final class RecipeDetailsModel {
     var snackbar: SnackbarMessage?
     private let onNavigateToShoppingList: (String) -> Void
     private let onDeleted: () -> Void
+    private let onOpenCopy: (String) -> Void
 
     init(
         recipeId: String,
         onNavigateToShoppingList: @escaping (String) -> Void,
-        onDeleted: @escaping () -> Void
+        onDeleted: @escaping () -> Void,
+        onOpenCopy: @escaping (String) -> Void
     ) {
+        self.onOpenCopy = onOpenCopy
         self.onNavigateToShoppingList = onNavigateToShoppingList
         self.onDeleted = onDeleted
         vm = SimmerlyViewModels.shared.recipeDetails(recipeId: recipeId)
@@ -38,9 +41,19 @@ final class RecipeDetailsModel {
                     snackbar = SnackbarMessage(text: message.message.localized)
                 case .recipeDeleted:
                     onDeleted()
-                case .markedMade, .recipeDuplicated:
-                    // Nothing on iOS sends these yet: the menu items come with the iOS port.
-                    break
+                case .markedMade(let markedBox):
+                    let marked = markedBox.value
+                    let made = marked.made
+                    AppHaptics.confirm()
+                    snackbar = SnackbarMessage(
+                        text: marked.message.localized,
+                        actionLabel: String(localized: "Undo"),
+                        action: { [weak self] in self?.send(RecipeDetailsIntent.UndoMadeToday(made: made)) }
+                    )
+                case .recipeDuplicated(let duplicatedBox):
+                    let copyId = duplicatedBox.value.recipeId
+                    NewRecipeCopy.id = copyId
+                    onOpenCopy(copyId)
                 case .itemsAdded(let addedBox):
                     let added = addedBox.value
                     let listId = added.listId
@@ -65,6 +78,13 @@ final class RecipeDetailsModel {
     }
 }
 
+/// The copy that was just made, until its page has said so. Not part of the route: going back to the
+/// page later shouldn't say it again.
+@MainActor
+enum NewRecipeCopy {
+    static var id: String?
+}
+
 struct RecipeDetailsRoot: View {
     @State private var model: RecipeDetailsModel
     let onNavigateToComments: (String) -> Void
@@ -72,6 +92,10 @@ struct RecipeDetailsRoot: View {
     /// "View plan" after adding the recipe to the meal plan; gets the entry's first day (epoch day).
     let onOpenMealPlan: (Int) -> Void
     @State private var showMealPlan = false
+    @State private var showShare = false
+    @State private var showPrint = false
+    /// Chosen in the preview, and handed to the system once that has closed.
+    @State private var pendingPrint: RecipePrintout?
     @State private var editing: EditStart?
     /// Just imported: shows the "Give it a quick look" card until it's dismissed.
     let justImported: Bool
@@ -91,7 +115,8 @@ struct RecipeDetailsRoot: View {
         onNavigateToTimeline: @escaping (String) -> Void,
         onNavigateToShoppingList: @escaping (String) -> Void,
         onOpenMealPlan: @escaping (Int) -> Void,
-        onDeleted: @escaping () -> Void
+        onDeleted: @escaping () -> Void,
+        onOpenCopy: @escaping (String) -> Void
     ) {
         self.justImported = justImported
         self.onQuickLookDismissed = onQuickLookDismissed
@@ -100,7 +125,8 @@ struct RecipeDetailsRoot: View {
             initialValue: RecipeDetailsModel(
                 recipeId: recipeId,
                 onNavigateToShoppingList: onNavigateToShoppingList,
-                onDeleted: onDeleted
+                onDeleted: onDeleted,
+                onOpenCopy: onOpenCopy
             )
         )
         self.onNavigateToComments = onNavigateToComments
@@ -117,6 +143,10 @@ struct RecipeDetailsRoot: View {
             onAddToList: { model.send(RecipeDetailsIntent.OpenAddToList.shared) },
             onAddToMealPlan: { showMealPlan = true },
             onDelete: { model.send(RecipeDetailsIntent.RequestDelete.shared) },
+            onMarkMade: { model.send(RecipeDetailsIntent.MarkMadeToday.shared) },
+            onShare: { showShare = true },
+            onDuplicate: { model.send(RecipeDetailsIntent.RequestDuplicate.shared) },
+            onPrint: print,
             onNavigateToComments: { onNavigateToComments(model.state.recipe.id) },
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
             onToggleFavorite: { model.send(RecipeDetailsIntent.ToggleFavorite.shared) },
@@ -147,6 +177,38 @@ struct RecipeDetailsRoot: View {
         }
         .keepsScreenAwake()
         .task { await model.activate() }
+        .onChange(of: model.state.loading, initial: true) { _, loading in
+            guard !loading, NewRecipeCopy.id == model.state.recipe.id else { return }
+            NewRecipeCopy.id = nil
+            model.snackbar = SnackbarMessage(
+                text: String(localized: "This is your copy"),
+                actionLabel: String(localized: "Edit"),
+                action: { edit(.plain) }
+            )
+        }
+        .sheet(isPresented: $showShare) {
+            RecipeShareRoot(recipe: model.state.recipe, onClose: { showShare = false })
+        }
+        .sheet(isPresented: $showPrint, onDismiss: startPendingPrint) {
+            RecipePrintSheet(
+                recipe: model.state.recipe,
+                onPrint: { printout in
+                    pendingPrint = printout
+                    showPrint = false
+                },
+                onClose: { showPrint = false }
+            )
+        }
+        .sheet(
+            isPresented: Binding(
+                get: { model.state.duplicate != nil },
+                set: { if !$0 { model.send(RecipeDetailsIntent.DismissDuplicate.shared) } }
+            )
+        ) {
+            if let duplicate = model.state.duplicate {
+                DuplicateRecipeSheet(state: duplicate, onEvent: model.send)
+            }
+        }
         .fullScreenCover(item: $editing) { start in
             RecipeEditRoot(recipeId: model.state.recipe.id, startMatching: start == .matching, onClose: { editing = nil })
         }
@@ -199,6 +261,28 @@ struct RecipeDetailsRoot: View {
                     onEvent: model.send
                 )
             }
+        }
+    }
+
+    /// Without a photo there is nothing to choose, so the system's print screen opens right away.
+    private func print() {
+        let recipe = model.state.recipe
+        if RecipeActionsIos.shared.hasPhoto(recipe: recipe) {
+            showPrint = true
+        } else {
+            present(RecipePrintout(recipe: recipe, photo: nil))
+        }
+    }
+
+    private func startPendingPrint() {
+        guard let printout = pendingPrint else { return }
+        pendingPrint = nil
+        present(printout)
+    }
+
+    private func present(_ printout: RecipePrintout) {
+        RecipePrinter.present(printout) {
+            model.snackbar = SnackbarMessage(text: String(localized: "Couldn't print the recipe"))
         }
     }
 
