@@ -57,6 +57,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
+import dev.juanrincon.simmerly.recipes.imports.data.local.RecipeImportDao
+import dev.juanrincon.simmerly.share.SharedImportFiles
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.IOException
@@ -125,7 +127,17 @@ class DefaultRecipeImporterTest {
         defaultRequest { contentType(ContentType.Application.Json) }
     }
 
-    private fun importer(giveUp: kotlin.time.Duration = 10.minutes) = DefaultRecipeImporter(
+    private val shared = SharedImportFiles(java.nio.file.Files.createTempDirectory("simmerly-share").toString() + "/imports")
+
+    /** The iOS share extension's importer: its jobs go in the shared folder. */
+    private fun extensionImporter() = importer(dao = shared, inbox = null, handsOver = true)
+
+    private fun importer(
+        giveUp: kotlin.time.Duration = 10.minutes,
+        dao: RecipeImportDao = db.recipeImportDao(),
+        inbox: RecipeImportDao? = shared,
+        handsOver: Boolean = false,
+    ) = DefaultRecipeImporter(
         client = RecipeImportNetworkClient(http, language = { DeviceLanguage("es-CO", "Spanish") }, stallMillis = 2_000),
         recipes = RecipeNetworkClient(http),
         store = store,
@@ -133,6 +145,9 @@ class DefaultRecipeImporterTest {
         session = session,
         users = FakeUsers,
         timings = ImportTimings(poll = 20.milliseconds, retryWaiting = 30.milliseconds, giveUp = giveUp),
+        dao = dao,
+        inbox = inbox,
+        handsOver = handsOver,
         scope = scope,
     )
 
@@ -295,6 +310,58 @@ class DefaultRecipeImporterTest {
 
         assertThat(awaitJob(restarted) { it.phase is ImportPhase.Done }.id).isEqualTo(id)
         assertThat(calls).containsExactly("/api/recipes/create/url/stream")
+    }
+
+    @Test
+    fun aLinkSavedInTheShareExtensionGoesOutFromTheApp() = runBlocking {
+        online = false
+        extensionImporter().saveForLater(link)
+        session.emitAuthState(AuthState.Authenticated)
+        session.setToken("token")
+        val app = importer()
+        app.start(scope)
+        val waiting = awaitJob(app) { it.phase == ImportPhase.Waiting }
+        assertThat(waiting.source).isEqualTo(link)
+        assertThat(shared.getAll()).isEmpty()
+
+        online = true
+        assertThat(app.awaitEnd(waiting.id)).isInstanceOf<ImportPhase.Done>()
+        assertThat(calls).containsExactly("/api/recipes/create/url/stream")
+    }
+
+    @Test
+    fun aRecipeThatArrivedInTheShareExtensionUnseenIsAnnouncedByTheApp() = runBlocking {
+        session.emitAuthState(AuthState.Authenticated)
+        session.setToken("token")
+        val app = importer()
+        app.start(scope)
+        val extension = extensionImporter()
+        val id = extension.import(link)
+        extension.awaitEnd(id)
+        recipes = listOf(summary("new", link.url, Clock.System.now()))
+
+        // Back in the app, which was already running.
+        withTimeout(5.seconds) { while (shared.getAll().isEmpty()) kotlinx.coroutines.delay(10.milliseconds) }
+        app.sendWaiting()
+
+        assertThat(awaitJob(app) { it.phase is ImportPhase.Done }.id).isEqualTo(id)
+        assertThat(calls).containsExactly("/api/recipes/create/url/stream")
+    }
+
+    @Test
+    fun whatWasSeenInTheShareExtensionLeavesNothingBehind() = runBlocking {
+        val extension = extensionImporter()
+        val id = extension.import(link)
+        extension.awaitEnd(id)
+        extension.dismiss(id)
+        assertThat(shared.getAll()).isEmpty()
+    }
+
+    @Test
+    fun signingOutForgetsSharedImportsToo() = runBlocking {
+        extensionImporter().saveForLater(link)
+        importer().reset()
+        assertThat(shared.getAll()).isEmpty()
     }
 
     @Test

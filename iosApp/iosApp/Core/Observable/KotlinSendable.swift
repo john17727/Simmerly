@@ -12,6 +12,7 @@ import Shared
 // background tasks in AppDelegate.
 extension ExportedKotlinPackages.androidx.lifecycle.ViewModel: @retroactive @unchecked Sendable {}
 extension IosBackgroundServices: @retroactive @unchecked Sendable {}
+extension ShareExtension: @retroactive @unchecked Sendable {}
 // The recipe list's pager is the same: its `refresh` runs on the main dispatcher and its state is
 // in StateFlows.
 extension RecipePages: @retroactive @unchecked Sendable {}

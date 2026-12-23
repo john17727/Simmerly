@@ -4,6 +4,7 @@ import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
+import dev.juanrincon.simmerly.auth.domain.isSignedIn
 import dev.juanrincon.simmerly.auth.domain.observeSignedIn
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.core.data.remote.recipeImageUrl
@@ -12,6 +13,7 @@ import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import dev.juanrincon.simmerly.recipes.data.query.RecipeQueryParams
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
+import dev.juanrincon.simmerly.recipes.imports.data.local.RecipeImportDao
 import dev.juanrincon.simmerly.recipes.imports.data.local.RecipeImportEntity
 import dev.juanrincon.simmerly.recipes.imports.data.local.StoredImportStatus
 import dev.juanrincon.simmerly.recipes.imports.data.remote.ImportReportDto
@@ -69,9 +71,14 @@ internal class DefaultRecipeImporter(
     private val clock: Clock = Clock.System,
     private val timings: ImportTimings = ImportTimings(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    /** Where unfinished link imports are kept. */
+    private val dao: RecipeImportDao = database.recipeImportDao(),
+    /** Imports started outside the app's process, by the iOS share extension, to take over. */
+    private val inbox: RecipeImportDao? = null,
+    /** Keeps recipes nobody saw arrive, for the app to find and announce. */
+    private val handsOver: Boolean = false,
 ) : RecipeImporter, ResettableCache {
 
-    private val dao = database.recipeImportDao()
     private val _jobs = MutableStateFlow<List<ImportJob>>(emptyList())
     override val jobs: StateFlow<List<ImportJob>> = _jobs.asStateFlow()
 
@@ -81,11 +88,13 @@ internal class DefaultRecipeImporter(
     private val tracking = MutableStateFlow<Map<String, Tracking>>(emptyMap())
     private val sendingWaiting = Mutex()
     private val storing = Mutex()
+    private val takingOver = Mutex()
 
     override fun start(scope: CoroutineScope) {
         scope.launch {
             session.observeSignedIn().collectLatest { signedIn ->
                 if (!signedIn) return@collectLatest
+                takeOverShared()
                 restore()
                 while (true) {
                     sendWaitingLinks()
@@ -98,6 +107,7 @@ internal class DefaultRecipeImporter(
     override suspend fun reset() {
         _jobs.value = emptyList()
         tracking.value = emptyMap()
+        inbox?.run { getAll().forEach { delete(it.id) } }
     }
 
     override suspend fun import(source: ImportSource): String {
@@ -119,7 +129,10 @@ internal class DefaultRecipeImporter(
     override suspend fun saveForLater(link: ImportSource.Link): String = add(link, ImportPhase.Waiting).id
 
     override fun sendWaiting() {
-        scope.launch { sendWaitingLinks() }
+        scope.launch {
+            if (takeOverShared()) restore()
+            sendWaitingLinks()
+        }
     }
 
     override suspend fun dismiss(jobId: String) = storing.withLock {
@@ -288,6 +301,21 @@ internal class DefaultRecipeImporter(
         }
     }
 
+    /**
+     * Moves the imports left in the [inbox] to this device's list, for [restore] to pick up. One
+     * can be here already, taken over while it was still running there: then only its failure is news.
+     */
+    private suspend fun takeOverShared(): Boolean = takingOver.withLock {
+        val shared = inbox?.getAll().orEmpty()
+        if (shared.isEmpty() || !session.isSignedIn()) return false
+        for (row in shared) {
+            if (!isLive(row.id)) dao.upsert(row)
+            else if (row.status == StoredImportStatus.Failed.name) setPhase(row.id, row.toJob().phase)
+            inbox?.delete(row.id)
+        }
+        return true
+    }
+
     private suspend fun restore() {
         val stored = dao.getAll().filterNot { isLive(it.id) }
         if (stored.isEmpty()) return
@@ -348,7 +376,7 @@ internal class DefaultRecipeImporter(
             // The server keeps the report: asking for it again brings the results back.
             is ImportPhase.Finished -> StoredImportStatus.Running
             is ImportPhase.Failed -> StoredImportStatus.Failed
-            is ImportPhase.Done -> return null
+            is ImportPhase.Done -> if (handsOver) StoredImportStatus.Running else return null
         }
         return RecipeImportEntity(
             id = id,

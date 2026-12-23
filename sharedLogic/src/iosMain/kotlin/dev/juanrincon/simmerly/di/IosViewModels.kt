@@ -47,6 +47,8 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.list.ShoppingListsView
 import dev.juanrincon.simmerly.timeline.presentation.TimelineEditViewModel
 import dev.juanrincon.simmerly.timeline.presentation.TimelineViewModel
 import dev.juanrincon.simmerly.welcome.presentation.WelcomeViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ShareImportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportArgs
 import org.koin.core.parameter.parametersOf
 
 /**
@@ -89,6 +91,9 @@ object SimmerlyViewModels {
     fun importHub(): ImportHubViewModel = track(simmerlyKoin.koin.get())
 
     fun recipeImport(args: RecipeImportArgs): RecipeImportViewModel =
+        track(simmerlyKoin.koin.get { parametersOf(args) })
+
+    fun shareImport(args: ShareImportArgs): ShareImportViewModel =
         track(simmerlyKoin.koin.get { parametersOf(args) })
 
     fun importReport(reportId: String): ImportReportViewModel =

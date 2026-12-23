@@ -9,6 +9,9 @@ struct RecipesTabView: View {
     /// A recipe to open, e.g. from the start screen. Cleared through `onRequestHandled` once shown.
     let request: String?
     let onRequestHandled: () -> Void
+    /// Where the share extension asked to go. Cleared through `onImportRequestHandled`.
+    let importRequest: SharedImportRoute?
+    let onImportRequestHandled: () -> Void
     /// The recipe open in this tab, or nil; remembered for "Where I left off".
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
@@ -51,6 +54,11 @@ struct RecipesTabView: View {
         .task { await cookbooks.activate() }
         .task { await imports.activate() }
         .sheet(item: $imports.open) { RecipeImportRoot(request: $0, hub: imports) }
+        .onChange(of: importRequest, initial: true) { _, route in
+            guard let route else { return }
+            onImportRequestHandled()
+            imports.follow(route)
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { imports.resumed() }
             if phase == .background { imports.backgrounded() }
