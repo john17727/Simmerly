@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudOff
@@ -80,12 +82,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -117,8 +121,10 @@ import dev.juanrincon.simmerly.theme.amber
 import kotlin.math.roundToInt
 
 /**
- * Checking what the server read, over the editor. Not a bottom sheet: a swipe or a tap outside
- * would throw the checking away, and back goes up one screen before it closes anything.
+ * Checking what the server read, over the editor: a panel on a phone, a dialog with the list beside
+ * the ingredient on wider layouts. Where it is lives in [state], so folding keeps the place. Neither
+ * closes on a swipe or a tap outside, which would throw the checking away, and back goes up one
+ * screen before it closes anything.
  *
  * [onClose] leaves without changing the recipe; [onDone] follows adding the ingredients.
  */
@@ -131,6 +137,19 @@ internal fun CheckIngredients(
     onDone: () -> Unit,
 ) {
     val check = state.check
+    val back = {
+        when {
+            check == null -> Unit
+            check.picker != null -> onEvent(CheckIntent.PickerClosed)
+            check.current != null -> onEvent(CheckIntent.BackToList)
+            else -> onClose(check.mode)
+        }
+    }
+    if (LocalEditLayout.current.wide) {
+        if (check != null) CheckDialog(state, check, onEvent, snackbarHostState, onBack = back, onClose = { onClose(check.mode) }, onDone = onDone)
+        return
+    }
+    BackHandler(enabled = check != null, onBack = back)
     // Still drawn while it slides away.
     var last by remember { mutableStateOf(check) }
     SideEffect { if (check != null) last = check }
@@ -147,7 +166,7 @@ internal fun CheckIngredients(
             Surface(
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                modifier = Modifier.widthIn(max = 640.dp).fillMaxSize().pointerInput(Unit) { detectTapGestures {} }
+                modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }
                     .semantics { paneTitle = "Check ingredients" },
             ) {
                 Box {
@@ -171,25 +190,16 @@ private fun CheckPanel(
     onClose: (ParseMode) -> Unit,
     onDone: () -> Unit,
 ) {
-    // Which "Read again" sheet is open: true for all of them, false for the current one.
-    var rereadAll by remember { mutableStateOf<Boolean?>(null) }
     val listState = rememberLazyListState()
     val close = { onClose(check.mode) }
-    BackHandler(enabled = state.check != null) {
-        when {
-            check.picker != null -> onEvent(CheckIntent.PickerClosed)
-            check.current != null -> onEvent(CheckIntent.BackToList)
-            else -> close()
-        }
-    }
     Column(Modifier.fillMaxSize().padding(top = 12.dp).navigationBarsPadding().imePadding()) {
         val line = check.current
         when {
             check.phase == CheckPhase.Reading -> ReadingScreen(check, close)
             check.phase == CheckPhase.Failed -> FailedScreen(
                 check = check,
-                onRetry = { onEvent(CheckIntent.ReadAllAgain()) },
-                onOtherReader = { rereadAll = true },
+                setup = state.checkSetup,
+                onEvent = onEvent,
                 onAddAsText = {
                     onEvent(CheckIntent.AddAsText)
                     onDone()
@@ -197,8 +207,7 @@ private fun CheckPanel(
                 onClose = close,
             )
             line == null -> LineList(
-                check, onEvent, listState,
-                onReadAgain = { rereadAll = true },
+                check, state.checkSetup, onEvent, listState,
                 onApply = {
                     onEvent(CheckIntent.Apply)
                     onDone()
@@ -207,21 +216,9 @@ private fun CheckPanel(
             )
             check.picker != null -> CheckPickerScreen(state, check, check.picker!!, onEvent)
             else -> key(line.key) {
-                OneLine(check, line, state.checkSetup, onEvent, onReadAgain = { rereadAll = false })
+                OneLine(state, check, line, onEvent)
             }
         }
-    }
-    rereadAll?.let { all ->
-        ReaderSheet(
-            all = all,
-            setup = state.checkSetup,
-            current = check.reader,
-            onPick = { reader ->
-                rereadAll = null
-                onEvent(if (all) CheckIntent.ReadAllAgain(reader) else CheckIntent.ReadOneAgain(reader))
-            },
-            onDismiss = { rereadAll = null },
-        )
     }
 }
 
@@ -251,7 +248,7 @@ private fun Footer(content: @Composable FlowRowScope.() -> Unit) {
     )
 }
 
-private val CheckState.closeLabel: String get() = if (mode == ParseMode.Paste) "Back" else "Cancel"
+internal val CheckState.closeLabel: String get() = if (mode == ParseMode.Paste) "Back" else "Cancel"
 
 private fun ingredients(count: Int) = "$count ${if (count == 1) "ingredient" else "ingredients"}"
 
@@ -260,35 +257,27 @@ private fun ingredients(count: Int) = "$count ${if (count == 1) "ingredient" els
 @Composable
 private fun ColumnScope.ReadingScreen(check: CheckState, onClose: () -> Unit) {
     PanelTitle("Check ingredients")
-    Message(
-        title = "Reading ${ingredients(check.sources.size)}",
-        text = "Your server is splitting each line into amount, unit and food.",
-        icon = { CircularProgressIndicator(Modifier.size(40.dp)) },
-    )
+    ReadingMessage(check)
     Footer { TextButton(onClick = onClose) { Text(check.closeLabel) } }
 }
 
 @Composable
+internal fun ColumnScope.ReadingMessage(check: CheckState) = Message(
+    title = "Reading ${ingredients(check.sources.size)}",
+    text = "Your server is splitting each line into amount, unit and food.",
+    icon = { CircularProgressIndicator(Modifier.size(40.dp)) },
+)
+
+@Composable
 private fun ColumnScope.FailedScreen(
     check: CheckState,
-    onRetry: () -> Unit,
-    onOtherReader: () -> Unit,
+    setup: CheckSetup,
+    onEvent: (RecipeEditIntent) -> Unit,
     onAddAsText: () -> Unit,
     onClose: () -> Unit,
 ) {
     PanelTitle("Check ingredients")
-    Message(
-        title = "The ingredients couldn’t be read",
-        text = "Your server didn’t finish. Nothing in your recipe changed. Try again, or read them another way.",
-        icon = {
-            Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(40.dp))
-        },
-    ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-            OutlinedButton(onClick = onOtherReader) { Text("Read another way") }
-            Button(onClick = onRetry) { Text("Try again") }
-        }
-    }
+    FailedMessage(check, setup, onEvent)
     Footer {
         TextButton(onClick = onClose) { Text(check.closeLabel) }
         Spacer(Modifier.weight(1f))
@@ -297,7 +286,21 @@ private fun ColumnScope.FailedScreen(
 }
 
 @Composable
-private fun ColumnScope.Message(title: String, text: String, icon: @Composable () -> Unit, actions: @Composable () -> Unit = {}) {
+internal fun ColumnScope.FailedMessage(check: CheckState, setup: CheckSetup, onEvent: (RecipeEditIntent) -> Unit) = Message(
+    title = "The ingredients couldn’t be read",
+    text = "Your server didn’t finish. Nothing in your recipe changed. Try again, or read them another way.",
+    icon = {
+        Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(40.dp))
+    },
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        ReadAgain(all = true, check, setup, onEvent) { open -> OutlinedButton(onClick = open) { Text("Read another way") } }
+        Button(onClick = { onEvent(CheckIntent.ReadAllAgain()) }) { Text("Try again") }
+    }
+}
+
+@Composable
+internal fun ColumnScope.Message(title: String?, text: String, icon: @Composable () -> Unit, actions: @Composable () -> Unit = {}) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -306,7 +309,7 @@ private fun ColumnScope.Message(title: String, text: String, icon: @Composable (
     ) {
         icon()
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            if (title != null) Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
@@ -324,30 +327,22 @@ private fun ColumnScope.Message(title: String, text: String, icon: @Composable (
 @Composable
 private fun ColumnScope.LineList(
     check: CheckState,
+    setup: CheckSetup,
     onEvent: (RecipeEditIntent) -> Unit,
     listState: LazyListState,
-    onReadAgain: () -> Unit,
     onApply: () -> Unit,
     onClose: () -> Unit,
 ) {
     val left = check.leftToCheck
-    PanelTitle("Check ingredients") { ReadAgainButton(onReadAgain) }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp)) {
-        val scheme = MaterialTheme.colorScheme
-        CountChip("${check.lines.size - left} ready", Icons.Outlined.CheckCircle, scheme.tertiaryContainer, scheme.onTertiaryContainer)
-        if (left > 0) {
-            val [container, content] = amber()
-            CountChip("$left to check", Icons.Outlined.ErrorOutline, container, content)
-        }
-    }
+    PanelTitle("Check ingredients") { ReadAgain(all = true, check, setup, onEvent) { open -> ReadAgainButton("Read again", open) } }
+    CheckCounts(check, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 16.dp),
         modifier = Modifier.weight(1f).fillMaxWidth(),
     ) {
-        lines(if (left > 0) "Needs a look" else "You checked these", check.flagged, onEvent)
-        lines("Read without problems", check.ready, onEvent)
+        lines(check, onEvent)
     }
     Footer {
         TextButton(onClick = onClose) { Text(check.closeLabel) }
@@ -356,20 +351,45 @@ private fun ColumnScope.LineList(
             TextButton(onClick = onApply) { Text("Skip the rest") }
             Button(onClick = { onEvent(CheckIntent.Start) }) { Text("Check $left") }
         } else {
-            Button(onClick = onApply) {
-                Text(
-                    when {
-                        check.keptCount == 0 -> "Done"
-                        check.mode == ParseMode.Paste -> "Add ${ingredients(check.keptCount)}"
-                        else -> "Use these ${check.keptCount}"
-                    }
-                )
-            }
+            Button(onClick = onApply) { Text(check.applyLabel) }
         }
     }
 }
 
-private fun LazyListScope.lines(title: String, lines: List<CheckLine>, onEvent: (RecipeEditIntent) -> Unit) {
+internal val CheckState.applyLabel: String
+    get() = when {
+        keptCount == 0 -> "Done"
+        mode == ParseMode.Paste -> "Add ${ingredients(keptCount)}"
+        else -> "Use these $keptCount"
+    }
+
+@Composable
+internal fun CheckCounts(check: CheckState, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val left = check.leftToCheck
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
+        CountChip("${check.lines.size - left} ready", Icons.Outlined.CheckCircle, scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        if (left > 0) {
+            val [container, content] = amber()
+            CountChip("$left to check", Icons.Outlined.ErrorOutline, container, content)
+        }
+    }
+}
+
+/** Both groups of lines. With [selecting] the open one is marked, as it shows beside the list. */
+internal fun LazyListScope.lines(check: CheckState, onEvent: (RecipeEditIntent) -> Unit, selecting: Boolean = false) {
+    val open = if (selecting) check.current?.key else null
+    lines(if (check.leftToCheck > 0) "Needs a look" else "You checked these", check.flagged, onEvent, selecting, open)
+    lines("Read without problems", check.ready, onEvent, selecting, open)
+}
+
+private fun LazyListScope.lines(
+    title: String,
+    lines: List<CheckLine>,
+    onEvent: (RecipeEditIntent) -> Unit,
+    selecting: Boolean,
+    open: String?,
+) {
     if (lines.isEmpty()) return
     item(key = title) {
         Text(
@@ -379,14 +399,16 @@ private fun LazyListScope.lines(title: String, lines: List<CheckLine>, onEvent: 
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
         )
     }
-    items(lines, key = { it.key }) { line -> LineRow(line) { onEvent(CheckIntent.Open(line.key)) } }
+    items(lines, key = { it.key }) { line ->
+        LineRow(line, selected = if (selecting) line.key == open else null) { onEvent(CheckIntent.Open(line.key)) }
+    }
 }
 
 @Composable
-private fun ReadAgainButton(onClick: () -> Unit) {
+internal fun ReadAgainButton(label: String, onClick: () -> Unit) {
     TextButton(onClick = onClick) {
         Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("Read again", Modifier.padding(start = 6.dp))
+        Text(label, Modifier.padding(start = 6.dp))
     }
 }
 
@@ -404,8 +426,9 @@ private fun CountChip(text: String, icon: ImageVector, container: Color, content
     }
 }
 
+/** [selected] is null where rows open a screen of their own. */
 @Composable
-private fun LineRow(line: CheckLine, onClick: () -> Unit) {
+private fun LineRow(line: CheckLine, selected: Boolean?, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val [amberContainer, amberContent] = amber()
     val needsCheck = line.needsCheck
@@ -420,8 +443,13 @@ private fun LineRow(line: CheckLine, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        color = if (needsCheck) amberContainer.copy(alpha = 0.5f) else Color.Transparent,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        color = when {
+            selected == true -> scheme.primaryContainer.copy(alpha = 0.6f)
+            needsCheck -> amberContainer.copy(alpha = 0.5f)
+            else -> Color.Transparent
+        },
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            .semantics { if (selected != null) this.selected = selected },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -452,7 +480,9 @@ private fun LineRow(line: CheckLine, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = scheme.outline, modifier = Modifier.size(20.dp))
+            if (selected == null) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = scheme.outline, modifier = Modifier.size(20.dp))
+            }
         }
     }
 }
@@ -472,18 +502,17 @@ private fun CheckLine.status(): String = when {
 
 @Composable
 private fun ColumnScope.OneLine(
+    state: RecipeEditState,
     check: CheckState,
     line: CheckLine,
-    setup: CheckSetup,
     onEvent: (RecipeEditIntent) -> Unit,
-    onReadAgain: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val flagged = check.flagged
     val out = line.asText || line.removed
-    PickerHeader(if (line.flagged) "Check ingredient" else "Edit ingredient", backLabel = "Back to all ingredients", onBack = { onEvent(CheckIntent.BackToList) }) {
+    PickerHeader(line.title, backLabel = "Back to all ingredients", onBack = { onEvent(CheckIntent.BackToList) }) {
         if (line.flagged) Text(
-            "${flagged.indexOfFirst { it.key == line.key } + 1} of ${flagged.size}",
+            check.position(line),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -501,33 +530,43 @@ private fun ColumnScope.OneLine(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
     ) {
-        SourceCard(line, check.isRereading, onReadAgain)
+        SourceCard(check, line, state.checkSetup, onEvent)
         if (out) OutCard(line, onRestore = { onEvent(CheckIntent.Restore) })
-        else LineFields(check, line, setup, onEvent)
+        else LineFields(state, check, line, onEvent)
     }
     Footer {
         if (!out) {
-            TextButton(onClick = { onEvent(CheckIntent.KeepAsText) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
-                Icon(Icons.Outlined.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Keep as text", Modifier.padding(start = 6.dp))
-            }
-            TextButton(
-                onClick = { onEvent(CheckIntent.Remove) },
-                colors = ButtonDefaults.textButtonColors(contentColor = scheme.error),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-            ) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Remove", Modifier.padding(start = 6.dp))
-            }
+            LeaveOutButtons(onEvent)
         }
         Spacer(Modifier.weight(1f))
         Button(onClick = { onEvent(CheckIntent.Next) }) { Text(if (check.hasNext) "Next" else "Done") }
     }
 }
 
+internal val CheckLine.title: String get() = if (flagged) "Check ingredient" else "Edit ingredient"
+
+/** "2 of 4", among the ones that needed a look. */
+internal fun CheckState.position(line: CheckLine): String = "${flagged.indexOfFirst { it.key == line.key } + 1} of ${flagged.size}"
+
+@Composable
+internal fun LeaveOutButtons(onEvent: (RecipeEditIntent) -> Unit) {
+    TextButton(onClick = { onEvent(CheckIntent.KeepAsText) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
+        Icon(Icons.Outlined.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text("Keep as text", Modifier.padding(start = 6.dp))
+    }
+    TextButton(
+        onClick = { onEvent(CheckIntent.Remove) },
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text("Remove", Modifier.padding(start = 6.dp))
+    }
+}
+
 /** The line as it was written, and how sure the server is about it. */
 @Composable
-private fun SourceCard(line: CheckLine, rereading: Boolean, onReadAgain: () -> Unit) {
+internal fun SourceCard(check: CheckState, line: CheckLine, setup: CheckSetup, onEvent: (RecipeEditIntent) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -543,17 +582,17 @@ private fun SourceCard(line: CheckLine, rereading: Boolean, onReadAgain: () -> U
                     Text("${(confidence * 100).roundToInt()}% sure", style = MaterialTheme.typography.bodySmall, color = color)
                 }
                 Spacer(Modifier.weight(1f))
-                if (rereading) {
+                if (check.isRereading) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                     Text("Reading…", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
-                } else ReadAgainButton(onReadAgain)
+                } else ReadAgain(all = false, check, setup, onEvent) { open -> ReadAgainButton("Read again", open) }
             }
         }
     }
 }
 
 @Composable
-private fun OutCard(line: CheckLine, onRestore: () -> Unit) {
+internal fun OutCard(line: CheckLine, onRestore: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(12.dp),
@@ -571,41 +610,67 @@ private fun OutCard(line: CheckLine, onRestore: () -> Unit) {
     }
 }
 
+/**
+ * The fields of one line. On wide layouts the pickers open under their fields, which needs the
+ * whole [state]; on desktop the first three share a row, unless large text needs the room.
+ */
 @Composable
-private fun LineFields(check: CheckState, line: CheckLine, setup: CheckSetup, onEvent: (RecipeEditIntent) -> Unit) {
+internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLine, onEvent: (RecipeEditIntent) -> Unit) {
+    val setup = state.checkSetup
+    val fontScale = LocalDensity.current.fontScale
+    val oneRow = LocalEditLayout.current == EditLayout.Desk && fontScale <= 1.3f
     if (!line.isUnsettled && !line.done) {
         if (line.food == null) Notice("Your server didn’t find a food in this one. Choose one, or keep it as text.")
         else if (line.isUnsure) Notice("Your server wasn’t sure how to split this one. Check each field.")
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val amount = @Composable { modifier: Modifier ->
         OutlinedTextField(
             value = line.quantity,
             onValueChange = { onEvent(CheckIntent.QuantityChanged(it)) },
-            label = { Text("Amount") },
+            label = { Text("Amount", maxLines = 1) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
-            modifier = Modifier.width(112.dp),
+            modifier = modifier,
         )
-        PickerField(
-            label = if (line.unit != null && line.unit?.id == null) "Unit (new)" else "Unit",
-            value = line.unit?.name ?: if (line.unitIsMissing) "Choose a unit" else "No unit",
-            modifier = Modifier.weight(1f),
-            attention = line.unitIsMissing,
-        ) {
-            onEvent(RecipeEditIntent.LoadUnits)
-            onEvent(CheckIntent.PickerOpened(CheckPicker.Unit))
+    }
+    val unit = @Composable { modifier: Modifier ->
+        PickerAnchor(state, check, CheckPicker.Unit, onEvent, modifier, width = 280.dp) {
+            PickerField(
+                label = if (line.unit != null && line.unit?.id == null) "Unit (new)" else "Unit",
+                value = line.unit?.name ?: if (line.unitIsMissing) "Choose a unit" else "No unit",
+                modifier = Modifier.fillMaxWidth(),
+                attention = line.unitIsMissing,
+            ) {
+                onEvent(RecipeEditIntent.LoadUnits)
+                onEvent(CheckIntent.PickerOpened(CheckPicker.Unit))
+            }
+        }
+    }
+    val food = @Composable { modifier: Modifier ->
+        PickerAnchor(state, check, CheckPicker.Food, onEvent, modifier) {
+            PickerField(
+                label = if (line.food != null && line.food?.id == null) "Food (new)" else "Food",
+                value = line.food?.name ?: "Choose a food",
+                modifier = Modifier.fillMaxWidth(),
+                attention = line.food == null,
+            ) { onEvent(CheckIntent.PickerOpened(CheckPicker.Food)) }
+        }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (oneRow) {
+            amount(Modifier.width(104.dp))
+            unit(Modifier.width(216.dp))
+            food(Modifier.weight(1f))
+        } else {
+            amount(Modifier.width(112.dp * fontScale.coerceIn(1f, 1.4f)))
+            unit(Modifier.weight(1f))
         }
     }
     if (line.unitIsMissing) Notice("“${line.missingUnit}” isn’t one of your units yet.") {
         if (setup.canCreate) NoticeButton("Create unit", create = true) { onEvent(CheckIntent.UnitCreated()) }
         NoticeButton("Use no unit") { onEvent(CheckIntent.UnitPicked(null)) }
     }
-    PickerField(
-        label = if (line.food != null && line.food?.id == null) "Food (new)" else "Food",
-        value = line.food?.name ?: "Choose a food",
-        modifier = Modifier.fillMaxWidth(),
-        attention = line.food == null,
-    ) { onEvent(CheckIntent.PickerOpened(CheckPicker.Food)) }
+    if (!oneRow) food(Modifier.fillMaxWidth())
     if (line.foodIsMissing) {
         val suggestion = check.suggestion
         Notice("“${line.missingFood}” isn’t one of your foods yet.") {
@@ -643,6 +708,10 @@ private fun LineFields(check: CheckState, line: CheckLine, setup: CheckSetup, on
         onPickFood = { onEvent(CheckIntent.PickerOpened(CheckPicker.Substitute(it))) },
         onNoteChange = { index, text -> onEvent(CheckIntent.SubstitutionNoteChanged(index, text)) },
         onRemove = { onEvent(CheckIntent.SubstitutionRemoved(it)) },
+        // Upwards, away from the end of the dialog.
+        foodAnchor = { index, modifier, field ->
+            PickerAnchor(state, check, CheckPicker.Substitute(index), onEvent, modifier, width = 320.dp, above = true) { field() }
+        },
     )
     ShowsAs(line.preview())
 }
@@ -686,21 +755,35 @@ private fun ColumnScope.CheckPickerScreen(
     picker: CheckPicker,
     onEvent: (RecipeEditIntent) -> Unit,
 ) {
+    PickerHeader(picker.title, onBack = { onEvent(CheckIntent.PickerClosed) })
+    PickerContent(state, check, picker, onEvent)
+}
+
+internal val CheckPicker.title: String
+    get() = when (this) {
+        CheckPicker.Unit -> "Choose a unit"
+        CheckPicker.Food -> "Choose a food"
+        is CheckPicker.Substitute -> "Substitute food"
+    }
+
+/** The search field, what it finds and "Create …", for the phone's screen and the dropdowns. */
+@Composable
+internal fun ColumnScope.PickerContent(
+    state: RecipeEditState,
+    check: CheckState,
+    picker: CheckPicker,
+    onEvent: (RecipeEditIntent) -> Unit,
+    searchModifier: Modifier = Modifier.padding(horizontal = 24.dp),
+) {
     val line = check.current ?: return
+    val wide = LocalEditLayout.current.wide
     val typed = check.query.isNotBlank()
-    PickerHeader(
-        when (picker) {
-            CheckPicker.Unit -> "Choose a unit"
-            CheckPicker.Food -> "Choose a food"
-            is CheckPicker.Substitute -> "Substitute food"
-        },
-        onBack = { onEvent(CheckIntent.PickerClosed) },
-    )
     SearchField(
         value = check.query,
         onChange = { onEvent(CheckIntent.QueryChanged(it)) },
         placeholder = if (picker == CheckPicker.Unit) "Search units" else "Search foods",
         loading = check.book == null && picker != CheckPicker.Unit && state.isSearchingFoods,
+        modifier = searchModifier,
     )
     // Without the full list, a name the server just found isn't new either.
     val known = if (picker == CheckPicker.Unit) state.units.map { it.name } else state.foodResults.map { it.name }
@@ -711,12 +794,12 @@ private fun ColumnScope.CheckPickerScreen(
         if (picker == CheckPicker.Unit) {
             pickerTitle(if (typed) "Results" else "All units")
             if (!typed) item {
-                PickRow("No unit", "For things you count, like 2 lemons", line.unit == null && !line.unitIsMissing) {
+                PickOption("No unit", "For things you count, like 2 lemons".takeUnless { wide }, line.unit == null && !line.unitIsMissing) {
                     onEvent(CheckIntent.UnitPicked(null))
                 }
             }
             items(check.units(state.units)) { unit ->
-                PickRow(unit.name, unit.abbreviation.takeIf { it.isNotBlank() && it != unit.name }, line.unit == unit) {
+                PickOption(unit.name, unit.abbreviation.takeIf { it.isNotBlank() && it != unit.name }, line.unit == unit) {
                     onEvent(CheckIntent.UnitPicked(unit))
                 }
             }
@@ -730,21 +813,42 @@ private fun ColumnScope.CheckPickerScreen(
             }
             if (picker is CheckPicker.Substitute && !typed || choices.others.isNotEmpty()) pickerTitle(if (typed) "Results" else "All foods")
             if (picker is CheckPicker.Substitute && !typed) item {
-                PickRow("No food, just the note", null, selected == null) { onEvent(CheckIntent.FoodPicked(null)) }
+                PickOption("No food, just the note", null, selected == null) { onEvent(CheckIntent.FoodPicked(null)) }
             }
             items(choices.others) { FoodRow(it, it.food == selected, pick) }
         }
     }
     if (creatable != null) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (picker == CheckPicker.Unit) CreateRow(creatable, "Adds a unit for everyone when you save") { onEvent(CheckIntent.UnitCreated(creatable)) }
-        else CreateRow(creatable, "Adds a food for everyone when you save") { onEvent(CheckIntent.FoodCreated(creatable)) }
+        val kind = if (picker == CheckPicker.Unit) "unit" else "food"
+        CreateRow(creatable, "Adds a $kind for everyone when you save".takeUnless { wide }) {
+            onEvent(if (picker == CheckPicker.Unit) CheckIntent.UnitCreated(creatable) else CheckIntent.FoodCreated(creatable))
+        }
     }
 }
 
 /** The units to pick from: the ones read with the ingredients, or the editor's own if those didn't load. */
 private fun CheckState.units(loaded: List<EditUnit>): List<EditUnit> =
     if (book != null) unitChoices else loaded.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
+
+/** A [PickRow], or on wide layouts a single line that fits more of them in a dropdown. */
+@Composable
+private fun PickOption(label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+    if (!LocalEditLayout.current.wide) {
+        PickRow(label, sub, selected, onClick)
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().selectable(selected, onClick = onClick).heightIn(min = 48.dp)
+            .padding(horizontal = 24.dp, vertical = 4.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected) Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+    }
+}
 
 private fun LazyListScope.pickerTitle(title: String) = item {
     Text(
@@ -758,24 +862,47 @@ private fun LazyListScope.pickerTitle(title: String) = item {
 @Composable
 private fun FoodRow(known: KnownFood, selected: Boolean, onPick: (KnownFood) -> Unit) {
     val count = known.recipeCount
-    PickRow(known.food.name, if (count > 0) "$count ${if (count == 1) "recipe" else "recipes"}" else null, selected) { onPick(known) }
+    PickOption(known.food.name, if (count > 0) "$count ${if (count == 1) "recipe" else "recipes"}" else null, selected) { onPick(known) }
 }
 
 // Reading again
 
+/**
+ * [button] with the ways to read again: a sheet on a phone, a menu beside the button on wide
+ * layouts. [all] starts over; otherwise only the current line is replaced.
+ */
 @Composable
-private fun ReaderSheet(
+internal fun ReadAgain(
     all: Boolean,
+    check: CheckState,
     setup: CheckSetup,
-    current: IngredientReader,
-    onPick: (IngredientReader) -> Unit,
-    onDismiss: () -> Unit,
+    onEvent: (RecipeEditIntent) -> Unit,
+    button: @Composable (open: () -> Unit) -> Unit,
 ) {
-    EditBottomSheet(onDismiss) {
-        SheetTitle(
-            if (all) "Read all again" else "Read this one again",
-            if (all) "Starts over, so changes you made here are replaced." else "Replaces what’s in the fields for this ingredient.",
-        )
+    var open by remember { mutableStateOf(false) }
+    val title = if (all) "Read all again" else "Read this one again"
+    val text = if (all) "Starts over, so changes you made here are replaced." else "Replaces what’s in the fields for this ingredient."
+    val options = @Composable {
+        ReaderOptions(setup, check.reader) { reader ->
+            open = false
+            onEvent(if (all) CheckIntent.ReadAllAgain(reader) else CheckIntent.ReadOneAgain(reader))
+        }
+    }
+    Box {
+        button { open = true }
+        if (open) {
+            if (LocalEditLayout.current.wide) ReaderMenu(title, text, onDismiss = { open = false }) { options() }
+            else EditBottomSheet(onDismiss = { open = false }) {
+                SheetTitle(title, text)
+                options()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderOptions(setup: CheckSetup, current: IngredientReader, onPick: (IngredientReader) -> Unit) {
+    Column {
         setup.readers.forEach { reader ->
             val [icon, label, text] = when (reader) {
                 IngredientReader.Standard ->

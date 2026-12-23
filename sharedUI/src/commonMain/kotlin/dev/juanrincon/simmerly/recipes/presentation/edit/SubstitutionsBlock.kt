@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.recipes.presentation.edit
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -42,6 +43,9 @@ internal fun SubstitutionsBlock(
     onNoteChange: (index: Int, note: String) -> Unit,
     onRemove: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
+    /** Wraps a food field on wide layouts, to open its picker beside it. */
+    foodAnchor: @Composable (index: Int, modifier: Modifier, field: @Composable () -> Unit) -> Unit =
+        { _, fieldModifier, field -> Box(fieldModifier) { field() } },
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -54,21 +58,38 @@ internal fun SubstitutionsBlock(
             }
         }
         substitutions.forEachIndexed { index, substitution ->
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp, color = scheme.outlineVariant)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PickerField("Food (optional)", substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedTextField(
-                            value = substitution.note,
-                            onValueChange = { onNoteChange(index, it) },
-                            label = { Text("Note") },
-                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
-                            singleLine = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        IconButton(onClick = { onRemove(index) }, modifier = Modifier.padding(top = 8.dp)) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Remove substitution ${index + 1}", tint = scheme.onSurfaceVariant)
+            val food = @Composable {
+                PickerField("Food (optional)", substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
+            }
+            val note = @Composable { fieldModifier: Modifier ->
+                OutlinedTextField(
+                    value = substitution.note,
+                    onValueChange = { onNoteChange(index, it) },
+                    label = { Text("Note") },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                    singleLine = true,
+                    modifier = fieldModifier,
+                )
+            }
+            val delete = @Composable {
+                IconButton(onClick = { onRemove(index) }, modifier = Modifier.padding(top = 8.dp)) {
+                    Icon(Icons.Outlined.Delete, contentDescription = "Remove substitution ${index + 1}", tint = scheme.onSurfaceVariant)
+                }
+            }
+            if (LocalEditLayout.current.wide) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    foodAnchor(index, Modifier.weight(1f), food)
+                    note(Modifier.weight(1f))
+                    delete()
+                }
+            } else {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp, color = scheme.outlineVariant)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        food()
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            note(Modifier.weight(1f))
+                            delete()
                         }
                     }
                 }

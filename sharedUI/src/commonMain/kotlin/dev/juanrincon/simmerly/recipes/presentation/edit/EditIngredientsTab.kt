@@ -90,9 +90,8 @@ internal fun EditIngredientsTab(
         if (plain > 0) item(key = "plain-banner") {
             PlainTextBanner(
                 count = plain,
-                matching = state.isParsing,
-                enabled = !state.isOffline && !state.isParsing,
-                onMatch = { onEvent(matchIntent(wide)) },
+                enabled = !state.isOffline,
+                onMatch = { onEvent(CheckIntent.ReadPlainText(openFirst = wide)) },
                 modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
             )
         }
@@ -140,7 +139,7 @@ internal fun EditIngredientsTab(
 }
 
 @Composable
-private fun PlainTextBanner(count: Int, matching: Boolean, enabled: Boolean, onMatch: () -> Unit, modifier: Modifier) {
+private fun PlainTextBanner(count: Int, enabled: Boolean, onMatch: () -> Unit, modifier: Modifier) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -152,7 +151,7 @@ private fun PlainTextBanner(count: Int, matching: Boolean, enabled: Boolean, onM
                 )
             }
             TextButton(onClick = onMatch, enabled = enabled, modifier = Modifier.align(Alignment.End)) {
-                Text(if (matching) "Matching…" else "Match $count to foods")
+                Text("Match $count to foods")
             }
         }
     }
@@ -232,6 +231,3 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
         }
     }
 }
-
-/** The phone goes through ingredients one by one; the wide layouts still use the older review. */
-internal fun matchIntent(wide: Boolean): RecipeEditIntent = if (wide) RecipeEditIntent.MatchPlainText else CheckIntent.ReadPlainText()

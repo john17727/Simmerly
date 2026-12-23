@@ -111,7 +111,7 @@ fun RecipeEditScreen(
     LaunchedEffect(ready) {
         if (ready && matchPending) {
             matchPending = false
-            if (state.draft.plainTextCount > 0) viewModel.onEvent(matchIntent(wide))
+            if (state.draft.plainTextCount > 0) viewModel.onEvent(CheckIntent.ReadPlainText(openFirst = wide))
         }
     }
     RecipeEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier, startOnIngredients = startMatching)

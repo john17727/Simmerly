@@ -1,13 +1,11 @@
 package dev.juanrincon.simmerly.recipes.presentation.edit
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +22,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Segment
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -57,7 +54,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,7 +67,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -92,8 +87,6 @@ import dev.juanrincon.simmerly.recipes.edit.domain.sameAs
 import dev.juanrincon.simmerly.recipes.edit.domain.takenFoods
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.IngredientEditor
-import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
-import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseReview
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import dev.juanrincon.simmerly.theme.amber
@@ -105,7 +98,7 @@ import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
 
-/** The sheets the screen opens itself. The ingredient editor and the parse review are opened by the view model. */
+/** The sheets the screen opens itself. The ingredient editor is opened by the view model. */
 internal sealed interface EditSheet {
     data object Photo : EditSheet
     /** The web address form on its own, from the wide layouts' photo menu. */
@@ -138,7 +131,6 @@ internal fun EditSheets(
         null -> Unit
     }
     state.ingredientEditor?.let { IngredientSheet(state, it, onEvent) }
-    state.parseReview?.let { ParseReviewSheet(it, onEvent) }
 }
 
 /** A bottom sheet on a phone; on the foldable and desktop, a centered dialog with the same content. */
@@ -426,7 +418,7 @@ internal fun PickerField(label: String, value: String, modifier: Modifier, atten
             value = value,
             onValueChange = {},
             readOnly = true,
-            label = { Text(label) },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = if (attention) {
                 { Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = amberContent, modifier = Modifier.size(20.dp)) }
             } else null,
@@ -470,10 +462,10 @@ internal fun PickRow(label: String, sub: String?, selected: Boolean, onClick: ()
 }
 
 @Composable
-internal fun CreateRow(name: String, note: String, onClick: () -> Unit) {
+internal fun CreateRow(name: String, note: String?, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
-        supportingContent = { Text(note) },
+        supportingContent = note?.let { { Text(it) } },
         leadingContent = { Icon(Icons.Outlined.AddCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(horizontal = 8.dp),
@@ -557,7 +549,13 @@ private fun SubstitutePicker(
 }
 
 @Composable
-internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, loading: Boolean = false) {
+internal fun SearchField(
+    value: String,
+    onChange: (String) -> Unit,
+    placeholder: String,
+    loading: Boolean = false,
+    modifier: Modifier = Modifier.padding(horizontal = 24.dp),
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -567,11 +565,11 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder:
             { CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) }
         } else null,
         singleLine = true,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
     )
 }
 
-// Paste and review
+// Paste
 
 @Composable
 private fun PasteSheet(
@@ -587,8 +585,6 @@ private fun PasteSheet(
         onDismiss()
     }
     val lines = text.lines().count { it.isNotBlank() }
-    // The review takes over once the server has split the lines.
-    LaunchedEffect(state.parseReview) { if (state.parseReview != null) onClose() }
     EditBottomSheet(onClose) {
         SheetTitle(
             "Paste ingredients",
@@ -605,94 +601,14 @@ private fun PasteSheet(
             TextButton(onClick = onClose) { Text("Cancel") }
             Button(
                 onClick = {
-                    if (wide) onEvent(RecipeEditIntent.ReadPaste(text))
-                    else {
-                        onEvent(CheckIntent.ReadPasted(text))
-                        // The text stays, for coming back from checking.
-                        onDismiss()
-                    }
+                    onEvent(CheckIntent.ReadPasted(text, openFirst = wide))
+                    // The text stays, for coming back from checking.
+                    onDismiss()
                 },
-                enabled = lines > 0 && !state.isParsing && !state.isOffline,
+                enabled = lines > 0 && !state.isOffline,
             ) {
-                if (state.isParsing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                else Text("Read $lines ${if (lines == 1) "line" else "lines"}")
+                Text("Read $lines ${if (lines == 1) "line" else "lines"}")
             }
-        }
-    }
-}
-
-@Composable
-private fun ParseReviewSheet(review: ParseReview, onEvent: (RecipeEditIntent) -> Unit) {
-    val match = review.mode == ParseMode.Match
-    val count = review.rows.size
-    EditBottomSheet(onDismiss = { onEvent(RecipeEditIntent.DismissParsed) }, width = 560.dp) {
-        SheetTitle(
-            "Check before adding",
-            if (match) "Your server split these into amount, unit and food. Check the highlighted ones."
-            else "Your server split each line. Check the highlighted ones, then add them to the end of the list.",
-        )
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        ) {
-            review.rows.forEachIndexed { index, row ->
-                val line = row.line
-                val flagged = line.needsCheck && !row.asText
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (flagged) MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, if (flagged) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("“${line.input}”", style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (row.asText) {
-                            Hint("Kept as plain text. It won’t scale or group on shopping lists.")
-                        } else {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                line.item.amountText().takeIf { it.isNotBlank() }?.let { Part("Amount", it) }
-                                line.item.food?.let { Part(if (line.newFood) "New food" else "Food", it.name, highlight = line.newFood) }
-                                line.item.note.takeIf { it.isNotBlank() }?.let { Part("Note", it) }
-                            }
-                            if (flagged) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
-                                    Text(
-                                        when {
-                                            line.newFood -> "New food. Keep as text if it’s not a real ingredient"
-                                            line.item.quantity.isBlank() -> "Not sure about the amount"
-                                            else -> "Check this one"
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                }
-                            }
-                        }
-                        TextButton(
-                            onClick = { onEvent(RecipeEditIntent.ToggleParsedAsText(index)) },
-                            contentPadding = PaddingValues(horizontal = 0.dp),
-                        ) { Text(if (row.asText) "Split it up" else "Keep as text") }
-                    }
-                }
-            }
-        }
-        SheetActions {
-            TextButton(onClick = { onEvent(RecipeEditIntent.DismissParsed) }) { Text(if (match) "Cancel" else "Back") }
-            Button(onClick = { onEvent(RecipeEditIntent.ApplyParsed) }, enabled = count > 0) {
-                Text(if (match) "Update $count" else "Add $count ${if (count == 1) "ingredient" else "ingredients"}")
-            }
-        }
-    }
-}
-
-@Composable
-private fun Part(key: String, value: String, highlight: Boolean = false) {
-    Surface(
-        color = if (highlight) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(8.dp),
-    ) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(key, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
         }
     }
 }
