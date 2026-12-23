@@ -136,7 +136,7 @@ internal enum class EditTab(val label: StringResource) {
  * it changes, so closing the app loses nothing. Closing with changes asks first.
  */
 @Composable
-fun RecipeEditScreen(
+fun RecipeEditRoute(
     recipeId: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -170,11 +170,11 @@ fun RecipeEditScreen(
             if (state.draft.plainTextCount > 0) viewModel.onEvent(CheckIntent.ReadPlainText(openFirst = wide))
         }
     }
-    RecipeEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier, startOnIngredients = startMatching)
+    RecipeEditScreen(state, viewModel::onEvent, onClose, snackbarHostState, modifier, startOnIngredients = startMatching)
 }
 
 @Composable
-internal fun RecipeEditContent(
+internal fun RecipeEditScreen(
     state: RecipeEditState,
     onEvent: (RecipeEditIntent) -> Unit,
     onClose: () -> Unit,

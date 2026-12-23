@@ -104,7 +104,7 @@ import simmerly.shared.generated.resources.welcome_server_unreachable
  * confirm step is a dialog, and "Go to sign in" closes this for the new server's sign-in.
  */
 @Composable
-fun SwitchServerScreen(
+fun SwitchServerRoute(
     asDialog: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -119,11 +119,11 @@ fun SwitchServerScreen(
             }
         }
     }
-    SwitchServerLayout(state, viewModel::onEvent, asDialog, onClose, modifier)
+    SwitchServerScreen(state, viewModel::onEvent, asDialog, onClose, modifier)
 }
 
 @Composable
-internal fun SwitchServerLayout(
+internal fun SwitchServerScreen(
     state: SwitchServerState,
     onEvent: (SwitchServerIntent) -> Unit,
     asDialog: Boolean,

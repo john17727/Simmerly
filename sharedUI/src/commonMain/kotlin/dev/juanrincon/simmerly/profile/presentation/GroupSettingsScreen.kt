@@ -125,7 +125,7 @@ private val ChipShape = RoundedCornerShape(6.dp)
 
 /** Group settings as its own phone screen; pickers and the provider editor are bottom sheets here. */
 @Composable
-fun GroupSettingsScreen(
+fun GroupSettingsRoute(
     onBack: () -> Unit,
     onOpenPrompts: () -> Unit,
     modifier: Modifier = Modifier,
@@ -159,7 +159,7 @@ fun GroupSettingsScreen(
  * scrolls and places [snackbar]'s host; pickers and the provider editor are centred dialogs.
  */
 @Composable
-fun GroupSettingsContent(
+fun GroupSettingsPaneRoute(
     snackbar: SnackbarHostState,
     onOpenPrompts: () -> Unit,
     modifier: Modifier = Modifier,
@@ -188,7 +188,7 @@ fun GroupSettingsPane(
         prompt != null -> {
             val close = { page = PROMPTS_PAGE }
             BackHandler(onBack = close)
-            AiPromptEditPane(name = prompt, onClose = close, snackbar = snackbar)
+            AiPromptEditPaneRoute(name = prompt, onClose = close, snackbar = snackbar)
         }
         page == PROMPTS_PAGE -> {
             val close = { page = null }
@@ -198,7 +198,7 @@ fun GroupSettingsPane(
                 title = stringResource(Res.string.group_prompts),
                 onBack = close,
             )
-            AiPromptsContent(onOpenPrompt = { page = promptPage(it) })
+            AiPromptsPaneRoute(onOpenPrompt = { page = promptPage(it) })
         }
         else -> {
             SubScreenHeader(
@@ -206,7 +206,7 @@ fun GroupSettingsPane(
                 title = stringResource(Res.string.profile_row_group_settings),
                 onBack = onBack,
             )
-            GroupSettingsContent(snackbar = snackbar, onOpenPrompts = { page = PROMPTS_PAGE })
+            GroupSettingsPaneRoute(snackbar = snackbar, onOpenPrompts = { page = PROMPTS_PAGE })
         }
     }
 }

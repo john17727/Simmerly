@@ -128,7 +128,7 @@ internal enum class CookbookSheet { Menu, Edit, Delete }
  * a cookbook-scoped recipe list, so sorting and filtering work as they do on Recipes.
  */
 @Composable
-fun CookbookScreen(
+fun CookbookRoute(
     cookbookId: String,
     onNavigateBack: () -> Unit,
     onRecipeSelected: (String) -> Unit,

@@ -33,7 +33,7 @@ import org.orbitmvi.orbit.compose.collectSideEffect
  * pushed like a normal destination — see that file for why.
  */
 @Composable
-fun CookModeScreen(
+fun CookModeRoute(
     recipeId: String,
     onExit: () -> Unit,
     viewModel: CookModeViewModel = koinViewModel { parametersOf(recipeId) },
@@ -65,11 +65,11 @@ fun CookModeScreen(
         }
     }
 
-    Content(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier)
+    CookModeScreen(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier)
 }
 
 @Composable
-private fun Content(
+internal fun CookModeScreen(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,

@@ -57,7 +57,7 @@ import simmerly.shared.generated.resources.import_translate_to
  * [ImportSceneStrategy] keeps in place. Folding the device moves between the two with the input kept.
  */
 @Composable
-fun RecipeImportScreen(
+fun RecipeImportRoute(
     args: RecipeImportArgs,
     onClose: () -> Unit,
     onImported: (recipeId: String) -> Unit,

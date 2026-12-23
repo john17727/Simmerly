@@ -179,7 +179,7 @@ import kotlin.time.Clock
 
 /** Backups on a phone, full screen. */
 @Composable
-fun ServerBackupsScreen(
+fun ServerBackupsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ServerBackupsViewModel = koinViewModel(),
@@ -191,7 +191,7 @@ fun ServerBackupsScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        ServerBackupsContent(
+        ServerBackupsPaneRoute(
             snackbar = snackbar,
             pane = false,
             viewModel = viewModel,
@@ -209,7 +209,7 @@ fun ServerBackupsScreen(
  * the wording says "this device".
  */
 @Composable
-fun ServerBackupsContent(
+fun ServerBackupsPaneRoute(
     snackbar: SnackbarHostState,
     pane: Boolean,
     modifier: Modifier = Modifier,

@@ -67,7 +67,7 @@ import simmerly.shared.generated.resources.*
 
 /** Start screen as its own phone screen. */
 @Composable
-fun StartScreenScreen(
+fun StartScreenRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: StartScreenViewModel = koinViewModel(),
@@ -77,7 +77,7 @@ fun StartScreenScreen(
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        StartScreenContent(
+        StartScreenPaneRoute(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             viewModel
         )
@@ -86,7 +86,7 @@ fun StartScreenScreen(
 
 /** The Start screen setting without a header, so the two-pane layout can supply its own. */
 @Composable
-fun StartScreenContent(
+fun StartScreenPaneRoute(
     modifier: Modifier = Modifier,
     viewModel: StartScreenViewModel = koinViewModel()
 ) {

@@ -95,7 +95,7 @@ import simmerly.shared.generated.resources.recipes_removed_from_shortcuts
 import simmerly.shared.generated.resources.recipes_shuffled_pull_down_on_the_list
 
 @Composable
-fun RecipeListScreen(
+fun RecipeListRoute(
     selectedRecipeId: String,
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
@@ -124,7 +124,7 @@ fun RecipeListScreen(
     val shelf: (@Composable () -> Unit)? = if (cookbooks.loaded && !cookbooks.isEmpty && state.query.isDefault) {
         { CookbookShelf(cookbooks.shelf, onOpen = { onOpenCookbook(it.id) }, onSeeAll = onSeeAllCookbooks) }
     } else null
-    Content(
+    RecipeListScreen(
         lazyPagingItems = lazyPagingItems,
         state = state,
         selectedRecipeId = selectedRecipeId,
@@ -210,7 +210,7 @@ internal val LazyPagingItems<*>.isRefreshingExistingItems: Boolean
     get() = loadState.refresh is LoadState.Loading && itemCount > 0
 
 @Composable
-private fun Content(
+internal fun RecipeListScreen(
     lazyPagingItems: LazyPagingItems<RecipeSummary>,
     state: RecipeListState,
     selectedRecipeId: String,

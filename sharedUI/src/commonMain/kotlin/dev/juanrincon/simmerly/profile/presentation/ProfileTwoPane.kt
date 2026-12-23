@@ -294,13 +294,13 @@ private fun SubPane(
 ) {
     // Edit profile brings its own header (under "Account") and back handling.
     if (row == ProfileRow.EditProfile) {
-        EditProfilePane(onBack = onBack)
+        EditProfilePaneRoute(onBack = onBack)
         return
     }
     val breadcrumb = section?.title() ?: stringResource(Res.string.profile)
     // Offline recipes also brings its own: its saved list opens in this pane, under its own header.
     if (row == ProfileRow.OfflineRecipes) {
-        OfflineRecipesPane(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
+        OfflineRecipesPaneRoute(breadcrumb = breadcrumb, onBack = onBack, snackbar = snackbar)
         return
     }
     // So does Server details: Storage and Backups open inside this pane.
@@ -315,31 +315,31 @@ private fun SubPane(
     }
     // So do Licenses: a project's license opens inside this pane.
     if (row == ProfileRow.Licenses) {
-        LicensesPane(breadcrumb = breadcrumb, onBack = onBack)
+        LicensesPaneRoute(breadcrumb = breadcrumb, onBack = onBack)
         return
     }
     SubScreenHeader(breadcrumb = breadcrumb, title = row.title(state), onBack = onBack)
     when (row) {
         ProfileRow.SendFeedback -> {
-            SendFeedbackContent(snackbar = snackbar)
+            SendFeedbackPaneRoute(snackbar = snackbar)
         }
         ProfileRow.Appearance -> {
-            AppearanceContent()
+            AppearancePaneRoute()
         }
         ProfileRow.StartScreen -> {
-            StartScreenContent()
+            StartScreenPaneRoute()
         }
         ProfileRow.Amounts -> {
-            AmountsContent()
+            AmountsPaneRoute()
         }
         ProfileRow.Reminders -> {
-            RemindersContent()
+            RemindersPaneRoute()
         }
         ProfileRow.HouseholdSettings -> {
-            HouseholdSettingsContent(snackbar = snackbar)
+            HouseholdSettingsPaneRoute(snackbar = snackbar)
         }
         ProfileRow.Members -> {
-            MembersContent(snackbar = snackbar, onInvite = onInvite, onOpenWeb = onOpenWeb)
+            MembersPaneRoute(snackbar = snackbar, onInvite = onInvite, onOpenWeb = onOpenWeb)
         }
         else -> {
             ComingSoon(Modifier.fillMaxWidth().heightIn(min = 360.dp))

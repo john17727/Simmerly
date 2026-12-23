@@ -123,7 +123,7 @@ import simmerly.shared.generated.resources.storage_temp_sub
 
 /** Storage and cleanup on a phone, full screen. */
 @Composable
-fun ServerStorageScreen(
+fun ServerStorageRoute(
     onBack: () -> Unit,
     onOpenBackups: () -> Unit,
     modifier: Modifier = Modifier,
@@ -136,7 +136,7 @@ fun ServerStorageScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        ServerStorageContent(
+        ServerStoragePaneRoute(
             snackbar = snackbar,
             onOpenBackups = onOpenBackups,
             viewModel = viewModel,
@@ -151,7 +151,7 @@ fun ServerStorageScreen(
 
 /** The body without a header, for the phone screen and the two-pane layout. */
 @Composable
-fun ServerStorageContent(
+fun ServerStoragePaneRoute(
     snackbar: SnackbarHostState,
     onOpenBackups: () -> Unit,
     modifier: Modifier = Modifier,

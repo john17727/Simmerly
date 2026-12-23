@@ -53,7 +53,7 @@ import simmerly.shared.generated.resources.Res
 
 /** Amounts as its own phone screen. */
 @Composable
-fun AmountsScreen(
+fun AmountsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AmountsViewModel = koinViewModel(),
@@ -63,7 +63,7 @@ fun AmountsScreen(
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        AmountsContent(
+        AmountsPaneRoute(
             viewModel,
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         )
@@ -72,7 +72,7 @@ fun AmountsScreen(
 
 /** The Amounts setting without a header, so the two-pane layout can supply its own. */
 @Composable
-fun AmountsContent(
+fun AmountsPaneRoute(
     viewModel: AmountsViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
 ) {

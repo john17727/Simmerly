@@ -70,7 +70,7 @@ import simmerly.shared.generated.resources.Res
 
 /** Appearance as its own phone screen: back arrow, serif title, then the settings. */
 @Composable
-fun AppearanceScreen(
+fun AppearanceRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
@@ -80,7 +80,7 @@ fun AppearanceScreen(
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        AppearanceContent(
+        AppearancePaneRoute(
             Modifier.padding(padding).verticalScroll(rememberScrollState()),
             viewModel
         )
@@ -89,7 +89,7 @@ fun AppearanceScreen(
 
 /** The Appearance settings without a header, so the two-pane layout can supply its own. */
 @Composable
-fun AppearanceContent(
+fun AppearancePaneRoute(
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
 ) {

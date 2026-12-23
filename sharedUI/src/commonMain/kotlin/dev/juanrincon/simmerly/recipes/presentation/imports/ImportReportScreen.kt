@@ -69,7 +69,7 @@ import kotlin.time.Clock
 
 /** How a list of links went. */
 @Composable
-fun ImportReportScreen(
+fun ImportReportRoute(
     viewModel: ImportReportViewModel,
     onNavigateBack: () -> Unit,
     onOpenRecipe: (recipeId: String) -> Unit,
@@ -77,11 +77,11 @@ fun ImportReportScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.collectAsState()
-    ImportReportContent(state, viewModel::onEvent, onNavigateBack, onOpenRecipe, onOpenPage, modifier)
+    ImportReportScreen(state, viewModel::onEvent, onNavigateBack, onOpenRecipe, onOpenPage, modifier)
 }
 
 @Composable
-internal fun ImportReportContent(
+internal fun ImportReportScreen(
     state: ImportReportState,
     onEvent: (ImportReportIntent) -> Unit,
     onNavigateBack: () -> Unit,
@@ -271,7 +271,7 @@ private fun ImportedRow(result: ImportResult, onOpenRecipe: (recipeId: String) -
 @Composable
 private fun ImportReportPreview() = SimmerlyTheme {
     fun ok(name: String) = ImportResult(true, name, null, "", ImportedRecipe(name, name, ""))
-    ImportReportContent(
+    ImportReportScreen(
         ImportReportState(
             isLoading = false,
             report = ImportReport(

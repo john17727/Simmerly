@@ -16,9 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksScreen
-import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersScreen
-import dev.juanrincon.simmerly.cookbooks.presentation.CookbookScreen
+import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksRoute
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersRoute
+import dev.juanrincon.simmerly.cookbooks.presentation.CookbookRoute
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -50,19 +50,19 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsPanel
-import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeScreen
-import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsScreen
-import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListScreen
+import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeRoute
+import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsRoute
+import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListRoute
 import dev.juanrincon.simmerly.recipes.presentation.navigation.RecipeDestinations
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchScreen
-import dev.juanrincon.simmerly.timeline.presentation.TimelineEditScreen
-import dev.juanrincon.simmerly.recipes.presentation.edit.RecipeEditScreen
-import dev.juanrincon.simmerly.recipes.presentation.imports.ImportReportScreen
-import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImportScreen
+import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchRoute
+import dev.juanrincon.simmerly.timeline.presentation.TimelineEditRoute
+import dev.juanrincon.simmerly.recipes.presentation.edit.RecipeEditRoute
+import dev.juanrincon.simmerly.recipes.presentation.imports.ImportReportRoute
+import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImportRoute
 import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
-import dev.juanrincon.simmerly.timeline.presentation.TimelineScreen
+import dev.juanrincon.simmerly.timeline.presentation.TimelineRoute
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -196,7 +196,7 @@ fun RecipesContent(
     // The results outlive their own entry, which a foldable doesn't use: folding keeps what was retried.
     val tabViewModels = checkNotNull(LocalViewModelStoreOwner.current)
     val importReport = @Composable { reportId: String, reportModifier: Modifier ->
-        ImportReportScreen(
+        ImportReportRoute(
             viewModel = koinViewModel(key = "import-report-$reportId", viewModelStoreOwner = tabViewModels) { parametersOf(reportId) },
             onNavigateBack = closeReport,
             onOpenRecipe = openRecipe,
@@ -248,7 +248,7 @@ fun RecipesContent(
                             sharedTransitionScope = this@SharedTransitionLayout,
                             modifier = Modifier.fillMaxSize(),
                         )
-                    } else RecipeListScreen(
+                    } else RecipeListRoute(
                         selectedRecipeId = selectedRecipeId,
                         modifier = Modifier.fillMaxSize(),
                         sharedTransitionScope = this@SharedTransitionLayout,
@@ -265,7 +265,7 @@ fun RecipesContent(
                 }
                 // Phone layouts only: wider windows show cookbooks in the library instead.
                 entry<RecipeDestinations.Cookbooks> { key ->
-                    AllCookbooksScreen(
+                    AllCookbooksRoute(
                         startReordering = key.reorder,
                         onOpenCookbook = openCookbook,
                         onNewCookbook = {
@@ -279,7 +279,7 @@ fun RecipesContent(
                     )
                 }
                 entry<RecipeDestinations.Cookbook> { key ->
-                    CookbookScreen(
+                    CookbookRoute(
                         cookbookId = key.cookbookId,
                         // Removes this entry only: a deleted cookbook is closed both by onDeleted
                         // and by the screen noticing it's gone, and a second plain pop would take
@@ -301,14 +301,14 @@ fun RecipesContent(
                     )
                 }
                 entry<RecipeDestinations.CookbookFilters> { key ->
-                    CookbookFiltersScreen(
+                    CookbookFiltersRoute(
                         cookbookId = key.cookbookId,
                         onClose = { backStack.remove(key) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }
                 entry<RecipeDestinations.Search> {
-                    RecipeSearchScreen(
+                    RecipeSearchRoute(
                         onRecipeSelected = openRecipe,
                         onNavigateBack = { backStack.removeLastOrNull() },
                         sharedTransitionScope = this@SharedTransitionLayout,
@@ -318,7 +318,7 @@ fun RecipesContent(
                 entry<RecipeDestinations.Detail>(
                     metadata = ListDetailSceneStrategy.detailPane()
                 ) { key ->
-                    RecipeDetailsScreen(
+                    RecipeDetailsRoute(
                         recipeId = key.recipeId,
                         sharedTransitionScope = this@SharedTransitionLayout,
                         onNavigateBack = { backStack.removeLastOrNull() },
@@ -345,7 +345,7 @@ fun RecipesContent(
                 }
                 // Full screen at every width: it replaces the recipe rather than sitting beside it.
                 entry<RecipeDestinations.Timeline> { key ->
-                    TimelineScreen(
+                    TimelineRoute(
                         recipeId = key.recipeId,
                         onNavigateBack = { backStack.removeLastOrNull() },
                         onEditEvent = { backStack.add(RecipeDestinations.TimelineEdit(key.recipeId, it)) },
@@ -354,7 +354,7 @@ fun RecipesContent(
                 }
                 // Full screen on a phone; on wider windows it sits beside the rail with its own layouts.
                 entry<RecipeDestinations.Edit> { key ->
-                    RecipeEditScreen(
+                    RecipeEditRoute(
                         recipeId = key.recipeId,
                         startMatching = key.startMatching,
                         onClose = { backStack.remove(key) },
@@ -362,7 +362,7 @@ fun RecipesContent(
                     )
                 }
                 entry<RecipeDestinations.Import>(metadata = ImportSceneStrategy.import()) { key ->
-                    RecipeImportScreen(
+                    RecipeImportRoute(
                         args = RecipeImportArgs(key.way, key.url, key.jobId, drop),
                         openPage = key.openPage,
                         onClose = { backStack.remove(key) },
@@ -381,7 +381,7 @@ fun RecipesContent(
                     importReport(key.reportId, Modifier.fillMaxSize())
                 }
                 entry<RecipeDestinations.TimelineEdit> { key ->
-                    TimelineEditScreen(
+                    TimelineEditRoute(
                         recipeId = key.recipeId,
                         eventId = key.eventId,
                         onClose = { backStack.removeLastOrNull() },
@@ -391,7 +391,7 @@ fun RecipesContent(
                 entry<RecipeDestinations.CookMode>(
                     metadata = BottomSheetSceneStrategy.bottomSheet()
                 ) { key ->
-                    CookModeScreen(
+                    CookModeRoute(
                         recipeId = key.recipeId,
                         onExit = { backStack.removeLastOrNull() },
                         modifier = Modifier.fillMaxSize()

@@ -108,7 +108,7 @@ internal const val MEALIE_USERS_PATH = "/admin/manage/users"
 
 /** Members as its own phone screen. The member sheet, move picker and snackbars are phone-sized. */
 @Composable
-fun MembersScreen(
+fun MembersRoute(
     onBack: () -> Unit,
     onInvite: () -> Unit,
     onOpenWeb: (String) -> Unit,
@@ -142,7 +142,7 @@ fun MembersScreen(
 
 /** Members in the foldable and desktop detail pane; the caller scrolls and places [snackbar]'s host. */
 @Composable
-fun MembersContent(
+fun MembersPaneRoute(
     snackbar: SnackbarHostState,
     onInvite: () -> Unit,
     onOpenWeb: (String) -> Unit,

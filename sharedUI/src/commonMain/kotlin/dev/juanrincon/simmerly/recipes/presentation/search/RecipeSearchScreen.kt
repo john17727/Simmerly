@@ -55,7 +55,7 @@ import simmerly.shared.generated.resources.search_recently_viewed
 import simmerly.shared.generated.resources.search_search_recipes
 
 @Composable
-fun RecipeSearchScreen(
+fun RecipeSearchRoute(
     onRecipeSelected: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -63,7 +63,7 @@ fun RecipeSearchScreen(
     viewModel: RecipeSearchViewModel = koinViewModel()
 ) {
     val state by viewModel.collectAsState()
-    RecipeSearchContent(
+    RecipeSearchScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onRecipeSelected = onRecipeSelected,
@@ -75,7 +75,7 @@ fun RecipeSearchScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun RecipeSearchContent(
+internal fun RecipeSearchScreen(
     state: RecipeSearchState,
     onEvent: (RecipeSearchIntent) -> Unit,
     onRecipeSelected: (String) -> Unit,
@@ -250,7 +250,7 @@ private fun RecipeSearchLoadingPreview() =
 
 @Composable
 private fun SearchPreview(state: RecipeSearchState) = SimmerlyTheme {
-    RecipeSearchContent(state = state, onEvent = {}, onRecipeSelected = {}, onNavigateBack = {})
+    RecipeSearchScreen(state = state, onEvent = {}, onRecipeSelected = {}, onNavigateBack = {})
 }
 
 private val previewRecipes = listOf("Miso Salmon", "Salmon Tacos", "Shakshuka").map { name ->

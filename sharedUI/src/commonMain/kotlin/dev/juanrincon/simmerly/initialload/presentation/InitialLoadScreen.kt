@@ -25,16 +25,20 @@ import simmerly.shared.generated.resources.common_simmerly_logo
 import simmerly.shared.generated.resources.simmerly_logo
 
 @Composable
-fun InitialLoadScreen(
+fun InitialLoadRoute(
     onLoadComplete: () -> Unit,
     viewModel: InitialLoadViewModel = koinViewModel(),
 ) {
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { onLoadComplete() }
     }
+    InitialLoadScreen()
+}
 
+@Composable
+internal fun InitialLoadScreen(modifier: Modifier = Modifier) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface),
         verticalArrangement = Arrangement.Center,

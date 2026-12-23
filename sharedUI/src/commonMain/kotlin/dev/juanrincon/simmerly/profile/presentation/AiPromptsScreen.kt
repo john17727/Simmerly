@@ -165,7 +165,7 @@ private fun List<AiPrompt>.inDesignOrder(): List<AiPrompt> {
 
 /** The list of AI prompts as its own phone screen. */
 @Composable
-fun AiPromptsScreen(
+fun AiPromptsRoute(
     onBack: () -> Unit,
     onOpenPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -193,7 +193,7 @@ fun AiPromptsScreen(
 
 /** The list in the detail pane, under the caller's header; the caller scrolls. */
 @Composable
-fun AiPromptsContent(
+fun AiPromptsPaneRoute(
     onOpenPrompt: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AiPromptsViewModel = koinViewModel(),
@@ -388,7 +388,7 @@ private fun Chip(label: String, container: Color, content: Color, icon: ImageVec
 
 /** One prompt as its own phone screen. Closing without Save discards the edits. */
 @Composable
-fun AiPromptEditScreen(
+fun AiPromptEditRoute(
     name: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -424,7 +424,7 @@ fun AiPromptEditScreen(
  * and Save. The caller scrolls and places [snackbar]'s host.
  */
 @Composable
-fun AiPromptEditPane(
+fun AiPromptEditPaneRoute(
     name: String,
     onClose: () -> Unit,
     snackbar: SnackbarHostState,

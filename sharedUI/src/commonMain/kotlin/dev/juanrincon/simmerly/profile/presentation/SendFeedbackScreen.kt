@@ -84,7 +84,7 @@ import simmerly.shared.generated.resources.Res
 
 /** Send feedback as a full-window phone screen, closed with ×; the buttons stay pinned at the bottom. */
 @Composable
-fun SendFeedbackScreen(
+fun SendFeedbackRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FeedbackViewModel = koinViewModel(),
@@ -127,7 +127,7 @@ fun SendFeedbackScreen(
 
 /** Send feedback inside the two-pane layout's detail pane, under its header; buttons end the content. */
 @Composable
-fun SendFeedbackContent(
+fun SendFeedbackPaneRoute(
     snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
     viewModel: FeedbackViewModel = koinViewModel(),

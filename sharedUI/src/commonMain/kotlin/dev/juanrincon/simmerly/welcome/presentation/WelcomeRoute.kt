@@ -35,7 +35,7 @@ import simmerly.shared.generated.resources.welcome_switch_close
 import simmerly.shared.generated.resources.welcome_try_again
 
 @Composable
-fun WelcomeContent(
+fun WelcomeRoute(
     viewModel: WelcomeViewModel = koinViewModel(),
     modifier: Modifier = Modifier,
 ) {

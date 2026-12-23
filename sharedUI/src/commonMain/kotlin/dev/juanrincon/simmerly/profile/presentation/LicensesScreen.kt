@@ -93,7 +93,7 @@ internal fun licensePage(id: String) = LICENSE_PAGE_PREFIX + id
 
 /** The licenses list as a phone screen. */
 @Composable
-fun LicensesScreen(
+fun LicensesRoute(
     onBack: () -> Unit,
     onOpenProject: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -119,7 +119,7 @@ fun LicensesScreen(
 
 /** One project's license as a phone screen. */
 @Composable
-fun LicenseDetailScreen(
+fun LicenseDetailRoute(
     id: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -145,7 +145,7 @@ fun LicenseDetailScreen(
  * with its own back arrow, like Server details' Storage and Backups.
  */
 @Composable
-fun LicensesPane(
+fun LicensesPaneRoute(
     breadcrumb: String,
     onBack: () -> Unit,
     viewModel: LicensesViewModel = koinViewModel(),

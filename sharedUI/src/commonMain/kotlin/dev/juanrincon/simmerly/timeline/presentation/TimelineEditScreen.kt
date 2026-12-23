@@ -99,7 +99,7 @@ import simmerly.shared.generated.resources.timeline_what_happened_this_time
  * form; desktop widths get a dialog with the preview aside. Leaving without saving discards edits.
  */
 @Composable
-fun TimelineEditScreen(
+fun TimelineEditRoute(
     recipeId: String,
     eventId: String,
     onClose: () -> Unit,
@@ -114,11 +114,11 @@ fun TimelineEditScreen(
             TimelineEditSideEffect.Finished -> onClose()
         }
     }
-    TimelineEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier)
+    TimelineEditScreen(state, viewModel::onEvent, onClose, snackbarHostState, modifier)
 }
 
 @Composable
-internal fun TimelineEditContent(
+internal fun TimelineEditScreen(
     state: TimelineEditState,
     onEvent: (TimelineEditIntent) -> Unit,
     onClose: () -> Unit,

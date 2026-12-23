@@ -90,7 +90,7 @@ import simmerly.shared.generated.resources.Res
 
 /** Reminders as its own phone screen. */
 @Composable
-fun RemindersScreen(
+fun RemindersRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RemindersViewModel = koinViewModel(),
@@ -100,7 +100,7 @@ fun RemindersScreen(
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        RemindersContent(
+        RemindersPaneRoute(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
             viewModel,
         )
@@ -109,7 +109,7 @@ fun RemindersScreen(
 
 /** The Reminders setting without a header, so the two-pane layout can supply its own. */
 @Composable
-fun RemindersContent(
+fun RemindersPaneRoute(
     modifier: Modifier = Modifier,
     viewModel: RemindersViewModel = koinViewModel(),
 ) {

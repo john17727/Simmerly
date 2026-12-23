@@ -61,7 +61,7 @@ import simmerly.shared.generated.resources.cookbooks_use_the_arrows_to_move_them
 import simmerly.shared.generated.resources.cookbooks_your_household
 
 @Composable
-fun AllCookbooksScreen(
+fun AllCookbooksRoute(
     startReordering: Boolean,
     onOpenCookbook: (String) -> Unit,
     onNewCookbook: () -> Unit,

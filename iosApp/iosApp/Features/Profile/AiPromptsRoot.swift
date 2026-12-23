@@ -1,7 +1,7 @@
 import SwiftUI
 import Shared
 
-/// Bridges `AiPromptsViewModel` into SwiftUI, mirroring `AiPromptsScreen` in AiPromptsScreen.kt.
+/// Bridges `AiPromptsViewModel` into SwiftUI, mirroring `AiPromptsRoute` in AiPromptsScreen.kt.
 @MainActor
 @Observable
 final class AiPromptsModel {
@@ -31,7 +31,7 @@ final class AiPromptsModel {
     }
 }
 
-/// Bridges `AiPromptEditViewModel` for one prompt, mirroring `AiPromptEditScreen`.
+/// Bridges `AiPromptEditViewModel` for one prompt, mirroring `AiPromptEditRoute`.
 @MainActor
 @Observable
 final class AiPromptEditModel {
