@@ -119,7 +119,7 @@ class EditProfileViewModel(
 
     private fun observe() = intent {
         combine(repository.observeUser(), repository.observeAccount()) { user, account -> user to account }
-            .collect { (user, account) ->
+            .collect { [user, account] ->
                 if (user == null) return@collect
                 reduce { state.withUser(user, account) }
             }

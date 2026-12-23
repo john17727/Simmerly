@@ -56,7 +56,7 @@ internal fun ExpandedWelcome(
 ) {
     val tint = welcomeTint()
     val surface = MaterialTheme.colorScheme.surface
-    val (tintEnd, surfaceStart) = if (desktop) 0.4f to 0.72f else 0.3f to 0.54f
+    val [tintEnd, surfaceStart] = if (desktop) 0.4f to 0.72f else 0.3f to 0.54f
     Surface(color = surface, modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier

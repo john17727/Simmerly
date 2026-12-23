@@ -301,7 +301,7 @@ private fun StorageCard(state: OfflineRecipesState, onIntent: (OfflineRecipesInt
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
                     Text(countLabel(state), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                    val (line, isError) = statusLine(state)
+                    val [line, isError] = statusLine(state)
                     Text(
                         line,
                         style = MaterialTheme.typography.bodySmall,
@@ -464,7 +464,7 @@ private fun PhotoSizeChoice(state: OfflineRecipesState, onIntent: (OfflineRecipe
             selected = state.settings.photos,
             onSelect = { onIntent(OfflineRecipesIntent.PhotosPicked(it)) },
         ) { photos ->
-            val (icon, label) = when (photos) {
+            val [icon, label] = when (photos) {
                 OfflinePhotos.Full -> Icons.Rounded.Image to Res.string.offline_photos_full
                 OfflinePhotos.Smaller -> Icons.Rounded.PhotoSizeSelectSmall to Res.string.offline_photos_smaller
                 OfflinePhotos.None -> Icons.Rounded.HideImage to Res.string.offline_photos_none
@@ -533,7 +533,7 @@ private fun SavedRecipeRow(
                 maxLines = if (trailing == null) 1 else 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            val (meta, isError) = rowMeta(recipe, photosOff)
+            val [meta, isError] = rowMeta(recipe, photosOff)
             Text(
                 meta,
                 style = MaterialTheme.typography.bodySmall,

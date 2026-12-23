@@ -117,7 +117,7 @@ fun ShoppingList.toSections(
 
 private fun ShoppingList.aisleSections(shown: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val labelNames = items.mapNotNull { it.label }.associate { it.id to it.name }
-    val (labelled, unlabelled) = shown.partition { it.labelId != null && it.labelId in labelNames }
+    val [labelled, unlabelled] = shown.partition { it.labelId != null && it.labelId in labelNames }
     val byLabel = labelled.groupBy { it.labelId!! }
     val orderedIds = labelOrder.filter { it in byLabel } +
         byLabel.keys.filterNot { it in labelOrder }.sortedBy { labelNames.getValue(it).lowercase() }
@@ -137,7 +137,7 @@ private fun ShoppingList.aisleSections(shown: List<ShoppingListItem>, format: Am
 
 private fun ShoppingList.recipeSections(shown: List<ShoppingListItem>, format: AmountFormat): List<ItemSectionUi> {
     val recipeIds = recipes.map { it.recipeId }.toSet()
-    val (fromRecipes, byHand) = shown.partition { item ->
+    val [fromRecipes, byHand] = shown.partition { item ->
         item.recipeRefs.any { it.recipeId in recipeIds }
     }
     val byRecipe = fromRecipes.groupBy { item -> item.recipeRefs.first { it.recipeId in recipeIds }.recipeId }
@@ -217,7 +217,7 @@ private fun ShoppingListItem.attributionText(list: ShoppingList): String? {
             if (recipe.quantity > 1) "${recipe.name} ×${formatQuantity(recipe.quantity)}" else recipe.name
         }
 
-        else -> sources.joinToString { (ref, recipe) -> "${recipe.name} (${formatQuantity(ref.quantity)})" }
+        else -> sources.joinToString { [ref, recipe] -> "${recipe.name} (${formatQuantity(ref.quantity)})" }
     }
 }
 
@@ -274,7 +274,7 @@ fun formatQuantity(quantity: Double): String {
     val whole = quantity.toLong()
     val fraction = quantity - whole
     if (abs(fraction) < 0.01) return whole.toString()
-    FRACTIONS.firstOrNull { abs(it.first - fraction) < 0.01 }?.let { (_, glyph) ->
+    FRACTIONS.firstOrNull { abs(it.first - fraction) < 0.01 }?.let { [_, glyph] ->
         return if (whole == 0L) glyph else "$whole$glyph"
     }
     return formatEditableQuantity(quantity)

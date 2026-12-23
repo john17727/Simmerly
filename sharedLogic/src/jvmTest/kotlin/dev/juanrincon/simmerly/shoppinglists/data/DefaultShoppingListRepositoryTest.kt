@@ -69,7 +69,7 @@ class DefaultShoppingListRepositoryTest {
         writeBody: String = ShoppingListNetworkClientTest.COLLECTION_JSON,
     ): DefaultShoppingListRepository {
         val engine = MockEngine { req ->
-            val (status, body) = when (req.method) {
+            val [status, body] = when (req.method) {
                 HttpMethod.Get -> HttpStatusCode.OK to ShoppingListNetworkClientTest.LIST_JSON
                 else -> writeStatus to writeBody
             }

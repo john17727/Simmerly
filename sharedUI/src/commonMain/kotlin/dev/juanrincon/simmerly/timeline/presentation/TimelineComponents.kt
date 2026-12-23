@@ -60,7 +60,7 @@ internal fun TimelineEventType.label(): String = when (this) {
 
 @Composable
 internal fun TypeDot(type: TimelineEventType, modifier: Modifier = Modifier) {
-    val (icon, container, content) = type.dotStyle()
+    val [icon, container, content] = type.dotStyle()
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier.size(32.dp).clip(CircleShape).background(container)

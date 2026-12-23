@@ -130,7 +130,7 @@ data class MealPlanCartState(
                 if (c.entry.recipeScale != 1.0) a.scaled = true
             }
         }
-        val rows = acc.map { (key, a) ->
+        val rows = acc.map { [key, a] ->
             CartRow(
                 key = key,
                 quantity = a.qty,

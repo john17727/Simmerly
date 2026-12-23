@@ -429,7 +429,7 @@ private fun WeekBoard(state: MealPlanState, actions: PlanActions) {
                     }
                 }
             }
-            BoardRows.forEachIndexed { rowIndex, (label, types) ->
+            BoardRows.forEachIndexed { rowIndex, [label, types] ->
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),

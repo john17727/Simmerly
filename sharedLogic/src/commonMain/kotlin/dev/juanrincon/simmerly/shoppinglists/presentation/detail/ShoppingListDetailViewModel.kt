@@ -232,7 +232,7 @@ class ShoppingListDetailViewModel(
 
     private fun observeAmountFormat() = intent {
         settings.observe().map { it.amountFormat to it.checkedToBottom }.distinctUntilChanged()
-            .collect { (format, toBottom) ->
+            .collect { [format, toBottom] ->
                 if (format == amountFormat && toBottom == state.checkedToBottom) return@collect
                 amountFormat = format
                 reduce { state.copy(checkedToBottom = toBottom).withList(list) }
