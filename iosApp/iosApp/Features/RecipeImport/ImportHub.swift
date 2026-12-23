@@ -263,6 +263,12 @@ struct ImportWaysView: View {
                         action: ai.canSetUp ? (String(localized: "Set up AI"), onSetUpAi) : nil
                     )
                     .padding(.top, 8)
+                } else {
+                    ImportBanner(
+                        icon: "square.and.arrow.up",
+                        text: String(localized: "Reading a recipe in your browser? Share the page and pick Simmerly.")
+                    )
+                    .padding(.top, 8)
                 }
             }
             .padding(.horizontal, 16)
