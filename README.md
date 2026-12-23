@@ -64,6 +64,20 @@ business logic.
 Simmerly needs a running [Mealie](https://docs.mealie.io/) server that you can reach from your
 device.
 
+### Single sign-on
+
+If your Mealie server uses OIDC, add these callback URLs to its client in your identity provider,
+next to the one Mealie's website uses:
+
+| App          | Callback URL                |
+|--------------|-----------------------------|
+| Android, iOS | `simmerly://oauth/callback` |
+| Desktop      | `http://127.0.0.1/callback` |
+
+The desktop app listens on a different port for each sign-in, so the provider has to accept any port
+on `127.0.0.1`. Some do when the URL has no port, as above. Others need a wildcard, such as
+`http://127.0.0.1:*/callback`.
+
 ## Building from source
 
 You'll need a recent JDK (17 or newer), Android Studio or IntelliJ IDEA with the Kotlin
