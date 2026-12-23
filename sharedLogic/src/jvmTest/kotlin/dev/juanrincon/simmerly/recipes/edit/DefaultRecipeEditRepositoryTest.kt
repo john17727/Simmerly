@@ -15,16 +15,21 @@ import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.recipes.FakeOrganizerRepository
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
+import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.edit.data.DefaultRecipeEditRepository
 import dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore
-import dev.juanrincon.simmerly.recipes.edit.data.toEditable
-import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.simmerly.recipes.edit.data.remote.RecipeEditNetworkClient
+import dev.juanrincon.simmerly.recipes.edit.data.toEditable
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditSession
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
+import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
+import dev.juanrincon.simmerly.recipes.edit.domain.FoodAlias
+import dev.juanrincon.simmerly.recipes.edit.domain.FoodBook
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -39,6 +44,10 @@ import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import java.nio.file.Files
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -47,10 +56,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import java.nio.file.Files
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 class DefaultRecipeEditRepositoryTest {
 
@@ -100,6 +105,22 @@ class DefaultRecipeEditRepositoryTest {
                         HttpStatusCode.Created, jsonHeaders,
                     )
 
+                HttpMethod.Get if path == "/api/foods" -> respond("""{"page":1,"per_page":-1,"total":1,"total_pages":1,"next":null,"previous":null,"items":[${foodJson("parsley", "Parsley")}]}""", HttpStatusCode.OK, jsonHeaders)
+
+                HttpMethod.Get if path == "/api/units" -> respond("""{"page":1,"per_page":-1,"total":1,"total_pages":1,"next":null,"previous":null,"items":[]}""", HttpStatusCode.OK, jsonHeaders)
+
+                HttpMethod.Get if path == "/api/foods/basil" -> respond(foodJson("basil", "Basil"), HttpStatusCode.OK, jsonHeaders)
+
+                HttpMethod.Get if path == "/api/foods/food-1" -> respond(foodJson("food-1", "Black pepper"), HttpStatusCode.OK, jsonHeaders)
+
+                HttpMethod.Put if path == "/api/foods/food-1" -> {
+                    val text = (req.body as OutgoingContent.ByteArrayContent).bytes().decodeToString()
+                    foodBody = json.parseToJsonElement(text).jsonObject
+                    respond("{}", foodPutStatus, jsonHeaders)
+                }
+
+                HttpMethod.Post if path.startsWith("/api/parser/") -> respond(parserJson, HttpStatusCode.OK, jsonHeaders)
+
                 HttpMethod.Post if path == "/api/organizers/tags" ->
                     respond(buildJsonObject { put("id", "tag-new"); put("name", "Weeknight") }.toString(), HttpStatusCode.Created, jsonHeaders)
 
@@ -127,6 +148,14 @@ class DefaultRecipeEditRepositoryTest {
     fun tearDown() {
         db.close()
     }
+
+    private var foodBody: JsonObject? = null
+    private var foodPutStatus = HttpStatusCode.OK
+    private var parserJson = "[]"
+
+    private fun foodJson(id: String, name: String) =
+        """{"id":"$id","name":"$name","pluralName":null,"description":"","labelId":null,"label":null,"recipeCount":3,
+            "aliases":[{"name":"Peppercorn"}],"extras":{"k":"v"},"createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z"}"""
 
     private suspend fun opened(): EditSession = repository.open("recipe-1").getOrNull()!!
 
@@ -160,7 +189,7 @@ class DefaultRecipeEditRepositoryTest {
 
         val newBase = repository.save(session, session.draft.copy(name = "Better Chicken"), force = false)
 
-        assertThat(newBase.getOrNull()).isEqualTo("2026-12-21T09:00:00Z")
+        assertThat(newBase.getOrNull()?.dateUpdated).isEqualTo("2026-12-21T09:00:00Z")
         val body = putBody!!
         assertThat(body["name"]).isEqualTo(JsonPrimitive("Better Chicken"))
         assertThat(body["extras"]).isEqualTo(serverRecipe()["extras"])
@@ -268,5 +297,101 @@ class DefaultRecipeEditRepositoryTest {
 
         assertThat(result.leftOrNull()).isEqualTo(RecipeEditError.Forbidden)
         assertThat(db.recipeDraftDao().get("recipe-1")).isNotNull()
+    }
+
+    private fun parsed(name: String, substitutions: String = "[]") =
+        """{"input":"normalised","confidence":{"average":0.9},"ingredient":{"quantity":2.0,"unit":null,
+            "food":{"id":"$name","name":"$name"},"note":"","substitutions":$substitutions}}"""
+
+    @Test
+    fun readingNamesTheSubstitutesTheParserOnlyGivesIdsFor() = runTest {
+        parserJson = """[${parsed("cilantro", """[{"substituteFoodId":"parsley","note":null},{"substituteFoodId":"basil","note":null},{"substituteFoodId":null,"note":"dill"}]""")},${parsed("salt")}]"""
+
+        val reading = repository.readIngredients(listOf("2 cilantro", "salt"), IngredientReader.Standard).getOrNull()!!
+
+        // Basil isn't in the list, so it's asked for on its own.
+        assertThat(reading.lines[0].substitutions).containsExactly(
+            EditSubstitution(EditFood("parsley", "Parsley")), EditSubstitution(EditFood("basil", "Basil")), EditSubstitution(note = "dill"),
+        )
+        assertThat(reading.lines[0].quantity).isEqualTo("2")
+        assertThat(reading.book!!.foods.single().recipeCount).isEqualTo(3)
+    }
+
+    @Test
+    fun oneLineIsReadOnItsOwnWithoutLoadingTheFoodsAgain() = runTest {
+        parserJson = parsed("salt")
+
+        val reading = repository.readIngredients(listOf("salt"), IngredientReader.Ai, FoodBook(emptyList(), emptyList()))
+
+        assertThat(reading.isRight()).isTrue()
+        assertThat(calls).containsExactly("POST /api/parser/ingredient")
+    }
+
+    @Test
+    fun aDifferentNumberOfLinesBackIsAFailedRead() = runTest {
+        parserJson = "[${parsed("salt")}]"
+        val reading = repository.readIngredients(listOf("salt", "pepper"), IngredientReader.Standard)
+        assertThat(reading.leftOrNull()).isEqualTo(RecipeEditError.Failed)
+    }
+
+    @Test
+    fun aNewFoodUsedAsASubstituteGetsTheSameId() = runTest {
+        val session = opened()
+        val rice = EditFood(null, "Rice")
+        val draft = session.draft.copy(ingredients = session.draft.ingredients.map {
+            when ((it as? EditIngredient.Item)?.key) {
+                "ref-1" -> (it as EditIngredient.Item).copy(substitutions = listOf(EditSubstitution(rice)))
+                "ref-2" -> (it as EditIngredient.Item).copy(raw = "", food = rice)
+                else -> it
+            }
+        })
+
+        repository.save(session, draft, force = false)
+
+        assertThat(calls.count { it == "POST /api/foods" }).isEqualTo(1)
+        val sub = putBody!!["recipeIngredient"]!!.jsonArray[0].jsonObject["substitutions"]!!.jsonArray.single().jsonObject
+        assertThat(sub["substituteFoodId"]).isEqualTo(JsonPrimitive("food-new"))
+    }
+
+    @Test
+    fun whatWasMadeBeforeAFailedSaveIsNotMadeAgain() = runTest {
+        val session = opened()
+        // This server can make the tag but not the tool, so the save stops between them.
+        val draft = session.draft.copy(
+            tags = session.draft.tags + EditOrganizer(null, "Weeknight"),
+            tools = listOf(EditOrganizer(null, "Wok")),
+        )
+        assertThat(repository.save(session, draft, force = false).isLeft()).isTrue()
+
+        val stored = Json { explicitNulls = false }.decodeFromString(EditableRecipe.serializer(), db.recipeDraftDao().get("recipe-1")!!.draftJson)
+        assertThat(stored.tags.last().id).isEqualTo("tag-new")
+        repository.save(session, stored.copy(tools = emptyList()), force = false)
+
+        assertThat(calls.count { it == "POST /api/organizers/tags" }).isEqualTo(1)
+    }
+
+    @Test
+    fun anotherNameForAFoodIsAddedToAllOfItAfterTheRecipe() = runTest {
+        val session = opened()
+        val names = listOf(FoodAlias("food-1", "peppercorn"), FoodAlias("food-1", "Tellicherry"), FoodAlias("unused", "x"))
+
+        val saved = repository.save(session, session.draft.copy(foodAliases = names), force = false).getOrNull()!!
+
+        assertThat(saved.aliasesSaved).isTrue()
+        assertThat(foodBody!!["aliases"].toString()).isEqualTo("""[{"name":"Peppercorn"},{"name":"Tellicherry"}]""")
+        assertThat(foodBody!!["extras"].toString()).isEqualTo("""{"k":"v"}""")
+        assertThat(calls.indexOf("PUT /api/recipes/sheet-pan-chicken") < calls.indexOf("PUT /api/foods/food-1")).isTrue()
+        assertThat(calls.none { "unused" in it }).isTrue()
+    }
+
+    @Test
+    fun aNameTheServerRefusesDoesNotFailTheSave() = runTest {
+        val session = opened()
+        foodPutStatus = HttpStatusCode.Forbidden
+
+        val saved = repository.save(session, session.draft.copy(foodAliases = listOf(FoodAlias("food-1", "Tellicherry"))), force = false)
+
+        assertThat(saved.getOrNull()?.aliasesSaved).isEqualTo(false)
+        assertThat(db.recipeDraftDao().get("recipe-1")).isNull()
     }
 }

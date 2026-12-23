@@ -2,21 +2,37 @@ package dev.juanrincon.simmerly.recipes.edit.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.juanrincon.simmerly.profile.domain.GroupRepository
+import dev.juanrincon.simmerly.profile.domain.ProfileRepository
+import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
+import dev.juanrincon.simmerly.recipes.edit.domain.CheckSource
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditNote
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditSession
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReaderPreference
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditRepository
+import dev.juanrincon.simmerly.recipes.edit.domain.cleaned
 import dev.juanrincon.simmerly.recipes.edit.domain.newEditKey
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
+import dev.juanrincon.simmerly.recipes.edit.domain.toLine
+import dev.juanrincon.simmerly.recipes.edit.domain.withFood
+import dev.juanrincon.simmerly.recipes.edit.domain.withNote
 import dev.juanrincon.simmerly.recipes.edit.domain.withOrganizers
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckPhase
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckPicker
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckSetup
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckState
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ConflictInfo
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.EditMessage
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.IngredientEditor
@@ -26,20 +42,22 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseRow
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditSideEffect
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.blockingIntent
 import org.orbitmvi.orbit.viewmodel.orbitContainer
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The recipe editor. The draft lives here and is copied to the device as it changes, so it
@@ -49,6 +67,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class RecipeEditViewModel(
     private val recipeId: String,
     private val repository: RecipeEditRepository,
+    private val readerPreference: IngredientReaderPreference,
+    private val group: GroupRepository,
+    private val profile: ProfileRepository,
     private val autosaveMillis: Long = AUTOSAVE_MILLIS,
     private val onlineCheckMillis: Long = ONLINE_CHECK_MILLIS,
 ) : OrbitContainerHost<RecipeEditState, RecipeEditState, RecipeEditSideEffect>, ViewModel() {
@@ -57,6 +78,7 @@ class RecipeEditViewModel(
         orbitContainer(initialState = RecipeEditState()) {
             load()
             observeOrganizers()
+            observeCheckSetup()
         }
 
     val stateFlow: StateFlow<RecipeEditState> get() = container.stateFlow
@@ -69,6 +91,7 @@ class RecipeEditViewModel(
     private var onlineJob: Job? = null
     private var foodSearchJob: Job? = null
     private var closed = false
+    private var lastReadId = 0
 
     fun onEvent(event: RecipeEditIntent) {
         when (event) {
@@ -112,7 +135,7 @@ class RecipeEditViewModel(
 
             is RecipeEditIntent.OpenIngredient -> intent {
                 val existing = event.index?.let { state.draft.ingredients.getOrNull(it) as? EditIngredient.Item }
-                val item = existing ?: EditIngredient.Item(key = newEditKey())
+                val item = existing ?: EditIngredient.Item(key = newEditKey(), substitutions = emptyList())
                 reduce { state.copy(ingredientEditor = IngredientEditor(existing?.let { event.index }, item)) }
             }
             is RecipeEditIntent.EditingQuantityChanged -> editIngredient { copy(quantity = event.text) }
@@ -125,10 +148,16 @@ class RecipeEditViewModel(
             is RecipeEditIntent.EditingFoodCreated -> editIngredient {
                 event.name.trim().takeIf { it.isNotEmpty() }?.let { copy(food = EditFood(id = null, name = it)) } ?: this
             }
+            RecipeEditIntent.EditingSubstitutionAdded -> editSubstitutions { it + EditSubstitution() }
+            is RecipeEditIntent.EditingSubstitutionNoteChanged -> editSubstitutions { it.withNote(event.index, event.text) }
+            is RecipeEditIntent.EditingSubstitutionFoodPicked -> editSubstitutions { it.withFood(event.index, event.food) }
+            is RecipeEditIntent.EditingSubstitutionRemoved ->
+                editSubstitutions { list -> list.filterIndexed { i, _ -> i != event.index } }
             RecipeEditIntent.CommitIngredient -> intent {
                 val editor = state.ingredientEditor ?: return@intent
                 // Linked to a food, the line is no longer plain text.
-                val item = if (editor.item.food != null) editor.item.copy(raw = "") else editor.item
+                val item = (if (editor.item.food != null) editor.item.copy(raw = "") else editor.item)
+                    .let { it.copy(substitutions = it.substitutions?.cleaned(it.food)) }
                 reduce { state.copy(ingredientEditor = null) }
                 applyEdit {
                     val list = ingredients.toMutableList()
@@ -178,6 +207,8 @@ class RecipeEditViewModel(
             }
             RecipeEditIntent.ApplyParsed -> applyParsed()
             RecipeEditIntent.DismissParsed -> intent { reduce { state.copy(parseReview = null) } }
+
+            is CheckIntent -> onCheckEvent(event)
 
             RecipeEditIntent.AddStep -> edit { copy(steps = steps + EditStep(key = newEditKey())) }
             is RecipeEditIntent.StepTextChanged -> editStep(event.key) { copy(text = event.text) }
@@ -312,6 +343,9 @@ class RecipeEditViewModel(
         reduce { state.copy(ingredientEditor = editor.copy(item = editor.item.change())) }
     }
 
+    private fun editSubstitutions(change: (List<EditSubstitution>) -> List<EditSubstitution>) =
+        editIngredient { copy(substitutions = substitutions?.let(change)) }
+
     private fun editStep(key: String, change: EditStep.() -> EditStep) = edit {
         copy(steps = steps.map { if (it.key == key) it.change() else it })
     }
@@ -377,6 +411,129 @@ class RecipeEditViewModel(
         postSideEffect(RecipeEditSideEffect.ShowMessage(message))
     }
 
+    // region Checking ingredients
+
+    /** The reader and AI provider to offer, and whether this user may add foods. */
+    private fun observeCheckSetup() = intent {
+        combine(readerPreference.observe(), group.observe(), profile.observeUser()) { reader, details, user ->
+            val ai = details?.ai?.takeIf { it.enabled }
+            CheckSetup(
+                reader = if (reader == IngredientReader.Ai && ai == null) readerPreference.default else reader,
+                aiProvider = ai?.let { it.providers.firstOrNull { provider -> provider.id == it.main }?.name.orEmpty() },
+                canCreate = user?.permissions?.canOrganize == true,
+            )
+        }.distinctUntilChanged().collect { setup -> reduce { state.copy(checkSetup = setup) } }
+    }
+
+    private fun onCheckEvent(event: CheckIntent) {
+        when (event) {
+            is CheckIntent.ReadPasted -> intent {
+                val sources = event.text.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { CheckSource(newEditKey(), it) }
+                read(CheckState(ParseMode.Paste, sources, state.checkSetup.reader, opensFirst = event.openFirst))
+            }
+            is CheckIntent.ReadPlainText -> intent {
+                if (state.isOffline) {
+                    postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.NeedsConnection))
+                    return@intent
+                }
+                val sources = state.draft.items.filter { it.isPlainText }.map { CheckSource(it.key, it.raw.trim()) }
+                read(CheckState(ParseMode.Match, sources, state.checkSetup.reader, opensFirst = event.openFirst))
+            }
+            is CheckIntent.ReadAllAgain -> intent {
+                val check = state.check ?: return@intent
+                event.reader?.let { readerPreference.set(it) }
+                read(check.copy(reader = event.reader ?: check.reader))
+            }
+            is CheckIntent.ReadOneAgain -> readOne(event.reader)
+            CheckIntent.Apply -> applyChecked()
+            CheckIntent.AddAsText -> intent {
+                val check = state.check?.takeIf { it.mode == ParseMode.Paste } ?: return@intent
+                reduce { state.copy(check = check.copy(lines = check.sources.map { CheckLine(it.key, it.text, asText = true) })) }
+                applyChecked()
+            }
+            CheckIntent.Close -> intent { reduce { state.copy(check = null) } }
+            else -> {
+                // Blocking like edit: the amount, note and search fields are typed into.
+                blockingIntent { reduce { state.copy(check = state.check?.after(event)) } }
+                // Without the server's list, the picker shows what a search finds.
+                val check = stateFlow.value.check
+                if (check != null && check.book == null && check.picker != null && check.picker != CheckPicker.Unit) {
+                    val typed = check.query.trim().ifEmpty { check.current?.missingFood.orEmpty() }
+                    if (event is CheckIntent.PickerOpened || event is CheckIntent.QueryChanged) searchFoods(typed)
+                }
+            }
+        }
+    }
+
+    /** Reads every line of [start] from the beginning, showing the reading and failed screens. */
+    private suspend fun read(start: CheckState) = subIntent {
+        if (start.sources.isEmpty()) return@subIntent
+        val id = ++lastReadId
+        reduce {
+            state.copy(
+                check = start.copy(
+                    phase = CheckPhase.Reading, lines = emptyList(), index = null, isRereading = false,
+                    picker = null, query = "", readId = id,
+                )
+            )
+        }
+        val result = repository.readIngredients(start.sources.map { it.text }, start.reader, start.book)
+        // Closed or started again meanwhile: this answer is no longer wanted.
+        if (state.check?.readId != id) return@subIntent
+        result.fold(
+            ifLeft = { error ->
+                reduce { state.copy(check = state.check?.copy(phase = CheckPhase.Failed), isOffline = state.isOffline || error == RecipeEditError.Offline) }
+                if (error == RecipeEditError.Offline) watchForConnection()
+            },
+            ifRight = { reading -> reduce { state.copy(check = state.check?.withReading(reading)) } },
+        )
+    }
+
+    private fun readOne(reader: IngredientReader) = intent {
+        val check = state.check ?: return@intent
+        val line = check.current ?: return@intent
+        val id = ++lastReadId
+        reduce { state.copy(check = check.copy(isRereading = true, reader = reader, readId = id).after(CheckIntent.PickerClosed)) }
+        readerPreference.set(reader)
+        val source = CheckSource(line.key, line.input)
+        val result = repository.readIngredients(listOf(line.input), reader, check.book)
+        if (state.check?.readId != id) return@intent
+        result.fold(
+            ifLeft = {
+                reduce { state.copy(check = state.check?.copy(isRereading = false)) }
+                postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.ReadFailed))
+            },
+            ifRight = { reading ->
+                val fresh = source.toLine(reading.lines.single(), wasFlagged = line.flagged)
+                reduce {
+                    state.copy(
+                        check = state.check?.let { now ->
+                            now.copy(
+                                isRereading = false,
+                                book = now.book ?: reading.book,
+                                lines = now.lines.map { if (it.key == fresh.key) fresh else it },
+                            )
+                        }
+                    )
+                }
+            },
+        )
+    }
+
+    private fun applyChecked() = intent {
+        val check = state.check ?: return@intent
+        if (check.lines.isEmpty()) return@intent
+        reduce { state.copy(check = null) }
+        applyEdit { withChecked(check) }
+        val message = when (check.mode) {
+            ParseMode.Paste -> EditMessage.IngredientsAdded(check.keptCount).takeIf { check.keptCount > 0 }
+            ParseMode.Match -> EditMessage.IngredientsMatched(check.matchedCount).takeIf { check.matchedCount > 0 }
+        }
+        message?.let { postSideEffect(RecipeEditSideEffect.ShowMessage(it)) }
+    }
+
+    // endregion
+
     private fun save(force: Boolean) = intent {
         val current = session ?: return@intent
         if (!state.isDirty || state.isSaving) return@intent
@@ -408,10 +565,11 @@ class RecipeEditViewModel(
                 // the stored draft knows, so pick it up as the new starting point.
                 repository.open(recipeId).onRight { reopened ->
                     session = reopened
-                    reduce { state.copy(original = reopened.original) }
+                    // With the ids of anything it made, unless more was typed while it was saving.
+                    reduce { state.copy(original = reopened.original, draft = if (state.draft == draft) reopened.draft else state.draft) }
                 }
             },
-            ifRight = {
+            ifRight = { saved ->
                 // Read the recipe again: its slug, photo and timestamps may all have changed.
                 val reopened = repository.open(recipeId).getOrNull()
                 session = reopened ?: current.copy(original = draft, draft = draft)
@@ -423,7 +581,7 @@ class RecipeEditViewModel(
                         photoUrl = reopened?.photoUrl ?: state.photoUrl,
                     )
                 }
-                postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.Saved))
+                postSideEffect(RecipeEditSideEffect.ShowMessage(if (saved.aliasesSaved) EditMessage.Saved else EditMessage.SavedWithoutAliases))
             },
         )
     }

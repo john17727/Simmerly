@@ -1,8 +1,10 @@
 package dev.juanrincon.simmerly.recipes.edit.domain
 
+import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
+import dev.juanrincon.simmerly.recipes.domain.model.toText
+import kotlin.uuid.Uuid
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlin.uuid.Uuid
 
 /**
  * Everything the editor can change, as the user typed it. Nothing reaches the server until Save,
@@ -28,6 +30,8 @@ data class EditableRecipe(
     val nutrition: Map<Nutrient, String> = emptyMap(),
     val notes: List<EditNote> = emptyList(),
     val photo: PhotoEdit = PhotoEdit.Keep,
+    /** Other names to teach the server for foods it has, sent on Save. */
+    val foodAliases: List<FoodAlias> = emptyList(),
 ) {
     val items: List<EditIngredient.Item> get() = ingredients.filterIsInstance<EditIngredient.Item>()
 
@@ -69,6 +73,18 @@ data class EditUnit(
 @Serializable
 data class EditFood(val id: String?, val name: String, val pluralName: String? = null)
 
+/** What an ingredient may be replaced with: a food, a note, or both. It has no amount of its own. */
+@Serializable
+data class EditSubstitution(val food: EditFood? = null, val note: String = "")
+
+/** "or parsley, or your favorite soft herb", or null when there is nothing to show. */
+fun List<EditSubstitution>.toText(): String? =
+    map { IngredientSubstitution(it.food?.id, it.food?.name, it.note) }.toText()
+
+/** [name] is another name for the food with [foodId], so the next line that uses it is matched. */
+@Serializable
+data class FoodAlias(val foodId: String, val name: String)
+
 /**
  * A row in the ingredient list. Mealie has no section rows: a section is the title on the first
  * ingredient under it. The editor shows sections as their own rows and folds them back on Save.
@@ -97,8 +113,15 @@ sealed interface EditIngredient {
         val raw: String = "",
         /** The name of the recipe this ingredient stands for. It has no food, but isn't plain text. */
         val linkedRecipe: String? = null,
+        /**
+         * Null when they aren't known: a draft or cached recipe from before the app read them. Save
+         * then leaves the server's alone, and the editor doesn't offer to change them.
+         */
+        val substitutions: List<EditSubstitution>? = null,
     ) : EditIngredient {
         val isPlainText: Boolean get() = food == null && linkedRecipe == null && raw.isNotBlank()
+
+        val substitutionText: String? get() = if (isPlainText) null else substitutions?.toText()
 
         /** The row's main text. */
         val label: String

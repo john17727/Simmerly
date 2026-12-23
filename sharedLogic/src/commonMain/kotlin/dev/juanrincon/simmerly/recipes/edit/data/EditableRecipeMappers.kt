@@ -5,8 +5,10 @@ import dev.juanrincon.simmerly.recipes.data.mappers.formatSeconds
 import dev.juanrincon.simmerly.recipes.data.remote.dto.FoodDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.NutritionDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeDetailDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.SubstitutionDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UnitDto
 import dev.juanrincon.simmerly.recipes.domain.model.Food
+import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
 import dev.juanrincon.simmerly.recipes.domain.model.Nutrition
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
 import dev.juanrincon.simmerly.recipes.domain.model.Unit
@@ -15,6 +17,7 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditNote
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
@@ -45,6 +48,7 @@ internal fun RecipeDetailDto.toEditable(): EditableRecipe = EditableRecipe(
         quantity = { it.quantity }, unit = { it.unit?.toEdit() }, food = { it.food?.toEdit() },
         note = { it.note }, display = { it.display }, title = { it.title }, referenceId = { it.referenceId },
         linkedRecipe = { it.referencedRecipe?.let { recipe -> recipe.name.orEmpty() } },
+        substitutions = { ing -> ing.substitutions?.map { it.toEdit() } },
     ),
     steps = recipeInstructions.map { step ->
         EditStep(
@@ -83,6 +87,7 @@ internal fun RecipeDetail.toEditable(): EditableRecipe = EditableRecipe(
         quantity = { it.quantity }, unit = { it.unit?.toEdit() }, food = { it.food?.toEdit() },
         note = { it.note }, display = { it.display }, title = { it.title }, referenceId = { it.referenceId },
         linkedRecipe = { it.linkedRecipe },
+        substitutions = { ing -> ing.substitutions?.map { it.toEdit() } },
     ),
     steps = instructions.map { step ->
         val pictures = step.images.joinToString("") { "\n<img src=\"$it\">" }
@@ -112,6 +117,7 @@ private inline fun <T> List<T>.toEditRows(
     title: (T) -> String?,
     referenceId: (T) -> String,
     linkedRecipe: (T) -> String?,
+    substitutions: (T) -> List<EditSubstitution>?,
 ): List<EditIngredient> = flatMap { ing ->
     val ref = referenceId(ing)
     val section = title(ing)?.takeIf { it.isNotBlank() }?.let { EditIngredient.Section("s-$ref", it) }
@@ -123,9 +129,12 @@ private inline fun <T> List<T>.toEditRows(
     // No food, unit or amount: Mealie keeps the whole line in the note. That's plain text.
     val plain = f == null && recipe == null && u == null && (q == null || q == 0.0)
     val item = if (plain) {
-        EditIngredient.Item(key = ref, raw = n.ifBlank { display(ing) })
+        EditIngredient.Item(key = ref, raw = n.ifBlank { display(ing) }, substitutions = substitutions(ing))
     } else {
-        EditIngredient.Item(key = ref, quantity = formatQuantity(q), unit = u, food = f, note = n, linkedRecipe = recipe)
+        EditIngredient.Item(
+            key = ref, quantity = formatQuantity(q), unit = u, food = f, note = n, linkedRecipe = recipe,
+            substitutions = substitutions(ing),
+        )
     }
     listOfNotNull(section, item)
 }
@@ -138,6 +147,16 @@ private fun UnitDto.toEdit() = EditUnit(
 private fun Unit.toEdit() = EditUnit(
     id = id, name = name, pluralName = pluralName, abbreviation = abbreviation,
     pluralAbbreviation = pluralAbbreviation, useAbbreviation = useAbbreviation,
+)
+
+private fun SubstitutionDto.toEdit() = EditSubstitution(
+    food = substituteFoodId?.let { EditFood(id = it, name = substituteFood?.name.orEmpty()) },
+    note = note.orEmpty(),
+)
+
+private fun IngredientSubstitution.toEdit() = EditSubstitution(
+    food = foodId?.let { EditFood(id = it, name = foodName.orEmpty()) },
+    note = note,
 )
 
 private fun FoodDto.toEdit() = EditFood(id = id, name = name, pluralName = pluralName)

@@ -99,6 +99,7 @@ extension EditMessage {
         switch sealedType() {
         case .nameRequired: String(localized: "Add a name to save.")
         case .saved: String(localized: "Saved. Everyone in your household sees the changes.")
+        case .savedWithoutAliases: String(localized: "Saved, but your server didn’t keep the new names for foods.")
         case .resumed: String(localized: "Picked up your unsaved changes.")
         case .ingredientDeleted: String(localized: "Ingredient deleted.")
         case .stepDeleted: String(localized: "Step deleted.")
@@ -116,6 +117,7 @@ extension EditMessage {
         case .saveOffline: String(localized: "You’re offline. Your changes stay on this device until you can save.")
         case .forbidden: String(localized: "This recipe’s household only lets its own members edit it.")
         case .needsConnection: String(localized: "That needs your server. Try again when you’re back online.")
+        case .readFailed: String(localized: "Couldn’t read that again. Nothing changed.")
         }
     }
 }

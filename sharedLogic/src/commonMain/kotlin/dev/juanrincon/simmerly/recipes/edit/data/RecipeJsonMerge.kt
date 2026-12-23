@@ -6,10 +6,13 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditNote
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
+import dev.juanrincon.simmerly.recipes.edit.domain.cleaned
 import dev.juanrincon.simmerly.recipes.edit.domain.parseQuantity
+import kotlin.time.Duration
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -18,14 +21,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
-import kotlin.time.Duration
 
 /**
  * Builds the body for `PUT /api/recipes/{slug}`, which replaces the whole recipe.
  *
  * It starts from [server], the recipe exactly as the server just sent it, and writes only the parts
  * the user changed ([original] → [draft]). Everything else, including fields this app doesn't
- * know about (extras, ingredient substitutions, step note references…), goes back untouched.
+ * know about (extras, linked recipes, step note references…), goes back untouched.
  * Ingredients merge by `referenceId` and steps by `id`, so their unknown fields survive too.
  *
  * Every organizer, unit and food in [draft] must have an id by now: new ones are created first.
@@ -59,7 +61,7 @@ internal fun mergeRecipeJson(server: JsonObject, original: EditableRecipe, draft
     if (changed { tags }) out["tags"] = mergeOrganizers(server["tags"], draft.tags)
     if (changed { tools }) out["tools"] = mergeOrganizers(server["tools"], draft.tools)
 
-    if (changed { ingredients }) out["recipeIngredient"] = mergeIngredients(server["recipeIngredient"], draft.ingredients)
+    if (changed { ingredients }) out["recipeIngredient"] = mergeIngredients(server["recipeIngredient"], original.items, draft.ingredients)
     if (changed { steps }) out["recipeInstructions"] = mergeSteps(server["recipeInstructions"], original.steps, draft.steps)
     if (changed { nutrition }) out["nutrition"] = mergeNutrition(server["nutrition"], draft.nutrition)
     if (changed { notes }) out["notes"] = mergeNotes(server["notes"], draft.notes)
@@ -112,7 +114,12 @@ private fun mergeOrganizers(server: JsonElement?, list: List<EditOrganizer>): Js
  * Folds section rows back onto the first item under them as its `title`. A section with nothing
  * under it is dropped: Mealie has nowhere to keep it.
  */
-private fun mergeIngredients(server: JsonElement?, rows: List<EditIngredient>): JsonArray {
+private fun mergeIngredients(
+    server: JsonElement?,
+    original: List<EditIngredient.Item>,
+    rows: List<EditIngredient>,
+): JsonArray {
+    val originalSubstitutions = original.associate { it.key to it.substitutions }
     val byRef = server.objects().associateBy { it.string("referenceId") }
     val result = mutableListOf<JsonObject>()
     var pendingTitle: String? = null
@@ -121,7 +128,13 @@ private fun mergeIngredients(server: JsonElement?, rows: List<EditIngredient>): 
             is EditIngredient.Section -> pendingTitle = row.title.trim()
             is EditIngredient.Item -> {
                 val base = byRef[row.key]
-                result += ingredientJson(base, row, title = pendingTitle)
+                result += ingredientJson(base, row, title = pendingTitle).let { json ->
+                    // Only when known and changed: a draft or cached copy from before the app read
+                    // substitutions doesn't know the server's, and must not erase them.
+                    val list = row.substitutions
+                    if (list == null || list == originalSubstitutions[row.key]) json
+                    else JsonObject(json + ("substitutions" to substitutionsJson(base?.get("substitutions"), list.cleaned(row.food))))
+                }
                 pendingTitle = null
             }
         }
@@ -149,6 +162,19 @@ private fun ingredientJson(base: JsonObject?, item: EditIngredient.Item, title: 
     // Mealie works the display line out again on save; ours is only a preview.
     out.remove("display")
     return JsonObject(out)
+}
+
+private fun substitutionsJson(base: JsonElement?, list: List<EditSubstitution>): JsonArray {
+    val existing = base.objects()
+    return JsonArray(
+        list.map { sub ->
+            existing.firstOrNull { it.string("substituteFoodId") == sub.food?.id && it.string("note").orEmpty() == sub.note }
+                ?: buildJsonObject {
+                    put("substituteFoodId", sub.food?.id)
+                    put("note", sub.note.ifEmpty { null })
+                }
+        }
+    )
 }
 
 private fun unitJson(base: JsonElement?, unit: EditUnit): JsonObject {

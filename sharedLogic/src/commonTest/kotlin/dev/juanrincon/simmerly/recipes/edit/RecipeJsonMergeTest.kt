@@ -12,8 +12,10 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
+import kotlin.test.Test
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -21,7 +23,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlin.test.Test
 
 class RecipeJsonMergeTest {
 
@@ -99,6 +100,32 @@ class RecipeJsonMergeTest {
         assertThat(pepper["title"]).isEqualTo(JsonPrimitive("Chicken"))
         // Mealie writes the display line again itself.
         assertThat(pepper.containsKey("display")).isFalse()
+    }
+
+    @Test
+    fun changedSubstitutionsAreSentAndUnknownOnesLeftAlone() {
+        val white = original.items[0].substitutions!!.single()
+        assertThat(white.food).isEqualTo(EditFood("food-2", "White pepper"))
+        fun with(list: List<EditSubstitution>?) = original.copy(ingredients = original.ingredients.map {
+            if (it is EditIngredient.Item && it.key == "ref-1") it.copy(quantity = "1", substitutions = list) else it
+        })
+        fun sent(draft: EditableRecipe, from: EditableRecipe = original) = mergeRecipeJson(server, from, draft).ingredient(0)["substitutions"]!!.jsonArray
+
+        val added = sent(with(listOf(white, EditSubstitution(note = "paprika"))))
+        assertThat(added[0]).isEqualTo(server.ingredient(0)["substitutions"]!!.jsonArray[0])
+        assertThat(added[1]).isEqualTo(JsonObject(mapOf("substituteFoodId" to JsonNull, "note" to JsonPrimitive("paprika"))))
+        assertThat(sent(with(emptyList())).size).isEqualTo(0)
+        // A draft from before the app read them knows of none.
+        assertThat(sent(with(null), from = with(null).let { old -> old.copy(name = "Old") })).isEqualTo(server.ingredient(0)["substitutions"])
+        assertThat(sent(with(null))).isEqualTo(server.ingredient(0)["substitutions"])
+    }
+
+    @Test
+    fun aDraftStoredByAnOlderVersionStillOpens() {
+        val stored = """{"name":"Soup","ingredients":[{"type":"item","key":"a","raw":"salt"}]}"""
+        val draft = json.decodeFromString(EditableRecipe.serializer(), stored)
+        assertThat(draft.items.single().substitutions).isEqualTo(null)
+        assertThat(draft.foodAliases).isEqualTo(emptyList())
     }
 
     @Test
