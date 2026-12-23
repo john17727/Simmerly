@@ -63,12 +63,17 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookSideEffect
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
@@ -86,6 +91,8 @@ import dev.juanrincon.simmerly.recipes.presentation.list.isRefreshingExistingIte
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -146,8 +153,6 @@ fun CookbookRoute(
     val recipes = listViewModel.recipes.collectAsLazyPagingItems()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var sheet by remember { mutableStateOf<CookbookSheet?>(null) }
-    val filterSheets = rememberFilterSheetState()
 
     // Deleted from another device, or here: nothing left to show.
     LaunchedEffect(state.loaded, state.cookbook) {
@@ -162,15 +167,49 @@ fun CookbookRoute(
         }
     }
 
-    val ingredientsOffline: () -> Unit = {
-        scope.launch {
-            snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
-        }
-    }
+    CookbookScreen(
+        state = state,
+        listState = listState,
+        recipes = recipes,
+        onEvent = viewModel::onEvent,
+        onListEvent = listViewModel::onEvent,
+        onNavigateBack = onNavigateBack,
+        onRecipeSelected = onRecipeSelected,
+        onChangeFilters = onChangeFilters,
+        onReorder = onReorder,
+        onIngredientsOffline = {
+            scope.launch {
+                snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
+            }
+        },
+        snackbarHostState = snackbar,
+        modifier = modifier,
+        sharedTransitionScope = sharedTransitionScope,
+    )
+}
+
+@Composable
+internal fun CookbookScreen(
+    state: CookbookState,
+    listState: RecipeListState,
+    recipes: LazyPagingItems<RecipeSummary>,
+    onEvent: (CookbookIntent) -> Unit,
+    onListEvent: (RecipeListIntent) -> Unit,
+    onNavigateBack: () -> Unit,
+    onRecipeSelected: (String) -> Unit,
+    onChangeFilters: (String) -> Unit,
+    onReorder: () -> Unit,
+    onIngredientsOffline: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+) {
+    var sheet by remember { mutableStateOf<CookbookSheet?>(null) }
+    val filterSheets = rememberFilterSheetState()
     val cookbook = state.cookbook
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {},
@@ -194,7 +233,7 @@ fun CookbookRoute(
         PullToRefreshBox(
             isRefreshing = recipes.isRefreshingExistingItems,
             onRefresh = {
-                if (listState.query.sort.key == RecipeSortKey.Random) listViewModel.onEvent(RecipeListIntent.OnRefresh)
+                if (listState.query.sort.key == RecipeSortKey.Random) onListEvent(RecipeListIntent.OnRefresh)
                 else recipes.refresh()
             },
             modifier = Modifier.fillMaxSize().padding(padding),
@@ -203,7 +242,7 @@ fun CookbookRoute(
                 cookbook = cookbook,
                 listState = listState,
                 recipes = recipes,
-                onListEvent = listViewModel::onEvent,
+                onListEvent = onListEvent,
                 onRecipeSelected = onRecipeSelected,
                 onOpenSort = { filterSheets.open = OpenFilterSheet.Sort },
                 onOpenFilters = { filterSheets.open = OpenFilterSheet.Filters },
@@ -219,14 +258,14 @@ fun CookbookRoute(
             cookbook = cookbook,
             state = state,
             listState = listState,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onChangeFilters = { onChangeFilters(cookbook.id) },
             onReorder = onReorder,
             onOpenSheet = { sheet = it },
             onDismiss = { sheet = null },
         )
     }
-    FilterSheetsHost(filterSheets, listState, listViewModel::onEvent, onIngredientsOffline = ingredientsOffline)
+    FilterSheetsHost(filterSheets, listState, onListEvent, onIngredientsOffline = onIngredientsOffline)
 }
 
 @Composable
@@ -535,3 +574,40 @@ internal fun EmptyCookbook(
         if (narrowed) FilledTonalButton(onClick = onClear) { Text(stringResource(Res.string.common_clear)) }
     }
 }
+
+@Preview
+@Composable
+private fun CookbookPreview() = CookbookPreview(listOf("Miso Salmon", "Shakshuka"))
+
+@Preview
+@Composable
+private fun CookbookEmptyPreview() = CookbookPreview(emptyList())
+
+@Composable
+private fun CookbookPreview(names: List<String>) = SimmerlyTheme {
+    val loaded = LoadState.NotLoading(endOfPaginationReached = true)
+    // A state flow: paging reads its value at once, where a cold flow would preview as loading.
+    val recipes = remember {
+        MutableStateFlow(PagingData.from(names.map(::previewRecipe), LoadStates(refresh = loaded, prepend = loaded, append = loaded)))
+    }.collectAsLazyPagingItems()
+    CookbookScreen(
+        state = CookbookState(cookbook = previewCookbook(), loaded = true),
+        listState = RecipeListState(libraryCount = names.size),
+        recipes = recipes,
+        onEvent = {}, onListEvent = {}, onNavigateBack = {}, onRecipeSelected = {},
+        onChangeFilters = {}, onReorder = {}, onIngredientsOffline = {},
+        snackbarHostState = remember { SnackbarHostState() },
+    )
+}
+
+private fun previewRecipe(name: String) = RecipeSummary(
+    id = name,
+    name = name,
+    image = "",
+    tags = emptyList(),
+    rating = 4.0,
+    totalTime = "30 minutes",
+    prepTime = null,
+    performTime = null,
+    description = "",
+)

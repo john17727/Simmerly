@@ -34,16 +34,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookSideEffect
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeQuery
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterSheetsHost
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FiltersBody
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.OpenFilterSheet
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.rememberFilterSheetState
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
+import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -72,7 +79,6 @@ fun CookbookFiltersRoute(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     val listState by listViewModel.stateFlow.collectAsState()
-    val sheets = rememberFilterSheetState()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var started by rememberSaveable { mutableStateOf(false) }
@@ -99,14 +105,41 @@ fun CookbookFiltersRoute(
             }
         }
     }
-    val ingredientsOffline: () -> Unit = {
-        scope.launch {
-            snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
-        }
-    }
+    CookbookFiltersScreen(
+        state = state,
+        listState = listState,
+        started = started,
+        onEvent = viewModel::onEvent,
+        onListEvent = listViewModel::onEvent,
+        onIngredientsOffline = {
+            scope.launch {
+                snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
+            }
+        },
+        onClose = onClose,
+        snackbarHostState = snackbar,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun CookbookFiltersScreen(
+    state: CookbookState,
+    listState: RecipeListState,
+    /** Whether [listState] holds the cookbook's filters yet; until then there's nothing to edit. */
+    started: Boolean,
+    onEvent: (CookbookIntent) -> Unit,
+    onListEvent: (RecipeListIntent) -> Unit,
+    onIngredientsOffline: () -> Unit,
+    onClose: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
+    val sheets = rememberFilterSheetState()
+    val cookbook = state.cookbook
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.cookbooks_change_filters)) },
@@ -115,7 +148,7 @@ fun CookbookFiltersRoute(
                 },
                 actions = {
                     if (!listState.filters.isEmpty) {
-                        TextButton(onClick = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) }) { Text(stringResource(Res.string.common_clear_all)) }
+                        TextButton(onClick = { onListEvent(RecipeListIntent.OnClearFilters) }) { Text(stringResource(Res.string.common_clear_all)) }
                     }
                 },
             )
@@ -135,7 +168,7 @@ fun CookbookFiltersRoute(
                         )
                     }
                     Button(
-                        onClick = { viewModel.onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
+                        onClick = { onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
                         enabled = started && !listState.filters.isEmpty && listState.filters != cookbook?.filters && !state.isSaving,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(stringResource(Res.string.common_save)) }
@@ -148,19 +181,34 @@ fun CookbookFiltersRoute(
             if (started) {
                 FiltersBody(
                     state = listState,
-                    onEvent = listViewModel::onEvent,
+                    onEvent = onListEvent,
                     onOpenPicker = { sheets.open = OpenFilterSheet.Picker(it, fromFilters = false) },
                     onOpenShortcuts = { sheets.open = OpenFilterSheet.Shortcuts(fromFilters = false) },
-                    onIngredientsOffline = ingredientsOffline,
+                    onIngredientsOffline = onIngredientsOffline,
                     recordUse = false,
                 )
             }
         }
     }
-    FilterSheetsHost(sheets, listState, listViewModel::onEvent, onIngredientsOffline = ingredientsOffline, recordUse = false)
+    FilterSheetsHost(sheets, listState, onListEvent, onIngredientsOffline = onIngredientsOffline, recordUse = false)
 }
 
 /** "12 recipes would be in Quick dinners (now 9)." */
 @Composable
 internal fun filterComparison(count: Int?, name: String, now: Int?): String =
     CookbookText.filterComparison(count, name, now).asString()
+
+@Preview
+@Composable
+private fun CookbookFiltersPreview() = SimmerlyTheme {
+    CookbookFiltersScreen(
+        state = CookbookState(cookbook = previewCookbook(), loaded = true),
+        listState = RecipeListState(
+            query = RecipeQuery(filters = RecipeFilters(favoritesOnly = true, readyIn = ReadyIn.Within30)),
+            resultCount = 4,
+        ),
+        started = true,
+        onEvent = {}, onListEvent = {}, onIngredientsOffline = {}, onClose = {},
+        snackbarHostState = remember { SnackbarHostState() },
+    )
+}
