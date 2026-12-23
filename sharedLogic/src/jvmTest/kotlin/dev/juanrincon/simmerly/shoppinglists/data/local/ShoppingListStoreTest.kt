@@ -173,6 +173,24 @@ class ShoppingListStoreTest {
         }
     }
 
+    /** The lists and the sync are observed separately and can arrive in either order, hence the repeats. */
+    @Test
+    fun theFirstLoadNeverPassesThroughNoLists() = runTest {
+        repeat(300) {
+            val fresh = buildTestDatabase()
+            try {
+                val lists = ShoppingListStore(fresh, Freshness(fresh.cacheMetadataDao()))
+                lists.observeAllOrNull().test {
+                    assertThat(awaitItem()).isNull()
+                    lists.replaceAll(listOf(aShoppingList()))
+                    assertThat(awaitItem()!!.map { it.id }).containsExactly("list-1")
+                }
+            } finally {
+                fresh.close()
+            }
+        }
+    }
+
     // endregion
 
     // region replaceAll

@@ -15,6 +15,7 @@ import dev.juanrincon.simmerly.shoppinglists.data.mappers.toEntity
 import dev.juanrincon.simmerly.shoppinglists.domain.model.ShoppingList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.combineTransform
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
@@ -38,10 +39,18 @@ internal class ShoppingListStore(
      * Like [observeAll], but `null` while nothing has been loaded yet — no list is stored and no
      * full refresh has completed — so a screen can tell "still loading" from "no lists".
      */
-    fun observeAllOrNull(): Flow<List<ShoppingList>?> = combine(
+    fun observeAllOrNull(): Flow<List<ShoppingList>?> = combineTransform(
         observeAll(),
         database.cacheMetadataDao().observe(CacheKeys.SHOPPING_LISTS),
-    ) { lists, synced -> if (lists.isEmpty() && synced == null) null else lists }
+    ) { lists, synced ->
+        when {
+            lists.isNotEmpty() -> emit(lists)
+            synced == null -> emit(null)
+            // The two are observed separately, so the sync can show up before the lists it wrote.
+            // Those are on their way: saying "no lists" until then would flash the empty state.
+            dao.count() == 0 -> emit(lists)
+        }
+    }
         // Writing the lists and then marking them synced would otherwise emit the same lists twice.
         .distinctUntilChanged()
 
