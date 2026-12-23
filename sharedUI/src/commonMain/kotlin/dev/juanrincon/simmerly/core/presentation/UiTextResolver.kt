@@ -20,6 +20,10 @@ import simmerly.shared.generated.resources.recipes
 import simmerly.shared.generated.resources.shopping_list
 import simmerly.shared.generated.resources.shopping_list_load_failed
 import simmerly.shared.generated.resources.recipe_delete_failed
+import simmerly.shared.generated.resources.recipe_made_today
+import simmerly.shared.generated.resources.recipe_made_failed
+import simmerly.shared.generated.resources.recipe_made_undo_failed
+import simmerly.shared.generated.resources.recipe_duplicate_offline
 import simmerly.shared.generated.resources.shopping_list_update_failed
 import simmerly.shared.generated.resources.something_went_wrong
 import simmerly.shared.generated.resources.sso_failed
@@ -50,6 +54,10 @@ private fun StringKey.toStringResource(): StringResource = when (this) {
     StringKey.Profile -> Res.string.profile
     StringKey.ShoppingListLoadFailed -> Res.string.shopping_list_load_failed
     StringKey.RecipeDeleteFailed -> Res.string.recipe_delete_failed
+    StringKey.RecipeMadeToday -> Res.string.recipe_made_today
+    StringKey.RecipeMadeFailed -> Res.string.recipe_made_failed
+    StringKey.RecipeMadeUndoFailed -> Res.string.recipe_made_undo_failed
+    StringKey.RecipeDuplicateOffline -> Res.string.recipe_duplicate_offline
     StringKey.TimelineLoadFailed -> Res.string.timeline_load_failed
     StringKey.TimelineSaveFailed -> Res.string.timeline_save_failed
     StringKey.TimelineDeleteFailed -> Res.string.timeline_delete_failed

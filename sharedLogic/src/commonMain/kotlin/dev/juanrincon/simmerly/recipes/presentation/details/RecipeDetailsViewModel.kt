@@ -7,6 +7,8 @@ import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
+import dev.juanrincon.simmerly.recipes.imports.domain.RecipeImporter
 import dev.juanrincon.simmerly.recipes.presentation.details.mappers.toRecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.withServings
@@ -14,6 +16,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListStep
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
+import dev.juanrincon.simmerly.recipes.presentation.details.orbit.DuplicateState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
@@ -24,15 +27,23 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withTimeoutOrNull
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
+
+/** How long Duplicate waits to hear whether the server is there before showing its dialog anyway. */
+private val REACHABLE_WAIT = 1500.milliseconds
 
 class RecipeDetailsViewModel(
     private val recipeId: String,
     private val repository: RecipeRepository,
     private val shoppingListRepository: ShoppingListRepository,
     private val userRepository: UserRepository,
+    private val importer: RecipeImporter,
+    private val clock: Clock = Clock.System,
 ) : OrbitContainerHost<RecipeDetailsState, RecipeDetailsState, RecipeDetailsSideEffect>,
     ViewModel() {
 
@@ -48,6 +59,7 @@ class RecipeDetailsViewModel(
 
     /** The recipe's ingredients as Mealie has them, unscaled; the shopping list API takes these back. */
     private var sourceIngredients: List<Ingredient> = emptyList()
+    private var sourceName = ""
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
     val stateFlow: StateFlow<RecipeDetailsState> get() = container.stateFlow
@@ -78,6 +90,18 @@ class RecipeDetailsViewModel(
                 if (!state.isDeleting) reduce { state.copy(showDeleteConfirm = false) }
             }
             RecipeDetailsIntent.ConfirmDelete -> deleteRecipe()
+            RecipeDetailsIntent.MarkMadeToday -> markMadeToday()
+            is RecipeDetailsIntent.UndoMadeToday -> undoMadeToday(event.made)
+            RecipeDetailsIntent.RequestDuplicate -> requestDuplicate()
+            RecipeDetailsIntent.DismissDuplicate -> intent {
+                if (state.duplicate?.isSubmitting != true) reduce { state.copy(duplicate = null) }
+            }
+            is RecipeDetailsIntent.DuplicateNameChanged -> intent {
+                // One line only: a pasted line break would end up in the recipe's name.
+                val name = event.name.replace('\n', ' ')
+                reduce { state.copy(duplicate = state.duplicate?.copy(name = name)) }
+            }
+            RecipeDetailsIntent.ConfirmDuplicate -> confirmDuplicate()
             else -> onAddToListEvent(event)
         }
     }
@@ -106,6 +130,7 @@ class RecipeDetailsViewModel(
                             is LoadingResult.Loaded -> {
                                 val recipe = result.data.toRecipeDetailUi()
                                 sourceIngredients = result.data.ingredients
+                                sourceName = result.data.name
                                 val editLocked = result.data.settings.locked && result.data.userId != userId()
                                 reduce {
                                     state.copy(
@@ -166,6 +191,53 @@ class RecipeDetailsViewModel(
                     RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeDeleteFailed))
                 )
             }
+    }
+
+    private fun markMadeToday() = intent {
+        if (state.isMarkingMade || state.recipe == RecipeDetailUi.emptyRecipe) return@intent
+        reduce { state.copy(isMarkingMade = true) }
+        val result = repository.recordRecipeMade(recipeId, clock.now(), note = null)
+        reduce { state.copy(isMarkingMade = false) }
+        postSideEffect(
+            result.fold(
+                ifLeft = { RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeMadeFailed)) },
+                ifRight = { RecipeDetailsSideEffect.MarkedMade(UiText.Resource(StringKey.RecipeMadeToday), it) },
+            )
+        )
+    }
+
+    private fun undoMadeToday(made: RecipeMade) = intent {
+        repository.undoRecipeMade(recipeId, made).onLeft {
+            postSideEffect(RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeMadeUndoFailed)))
+        }
+    }
+
+    private fun requestDuplicate() = intent {
+        if (state.duplicate != null || state.recipe == RecipeDetailUi.emptyRecipe) return@intent
+        // A device with no connection knows at once. A server that is slow to answer shouldn't hold
+        // up the dialog, which reports a failure itself.
+        val reachable = withTimeoutOrNull(REACHABLE_WAIT) { importer.isServerReachable() } ?: true
+        if (!reachable) {
+            postSideEffect(RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeDuplicateOffline)))
+            return@intent
+        }
+        reduce {
+            if (state.duplicate != null) state
+            else state.copy(duplicate = DuplicateState(name = "${sourceName.trim()} (copy)"))
+        }
+    }
+
+    private fun confirmDuplicate() = intent {
+        val dialog = state.duplicate ?: return@intent
+        if (dialog.isSubmitting || dialog.isNameMissing) return@intent
+        reduce { state.copy(duplicate = dialog.copy(isSubmitting = true, failed = false)) }
+        repository.duplicateRecipe(recipeId, dialog.name.trim()).fold(
+            ifLeft = { reduce { state.copy(duplicate = dialog.copy(isSubmitting = false, failed = true)) } },
+            ifRight = { copyId ->
+                reduce { state.copy(duplicate = null) }
+                postSideEffect(RecipeDetailsSideEffect.RecipeDuplicated(copyId))
+            },
+        )
     }
 
     private fun toggleFavorite() = intent {

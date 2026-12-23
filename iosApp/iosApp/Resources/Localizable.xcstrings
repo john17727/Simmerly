@@ -4060,6 +4060,46 @@
         }
       }
     },
+    "recipe_duplicate_offline" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're offline. Duplicating a recipe needs your server."
+          }
+        }
+      }
+    },
+    "recipe_made_failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't mark the recipe as made. Please try again."
+          }
+        }
+      }
+    },
+    "recipe_made_today" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as made today"
+          }
+        }
+      }
+    },
+    "recipe_made_undo_failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't undo that. You can remove the entry from the timeline."
+          }
+        }
+      }
+    },
     "recipes" : {
       "localizations" : {
         "en" : {

@@ -335,6 +335,8 @@ fun RecipesContent(
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
                         onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
                         justImported = key.justImported,
+                        justDuplicated = key.justDuplicated,
+                        onOpenCopy = { showRecipe(RecipeDestinations.Detail(it, justDuplicated = true)) },
                         onMatchIngredients = { backStack.add(RecipeDestinations.Edit(it, startMatching = true)) },
                         onNavigateToShoppingList = { onNavigate(AppNavRequest.OpenShoppingList(it)) },
                         onOpenMealPlan = { onNavigate(AppNavRequest.OpenMealPlan(it)) },

@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import arrow.core.Either
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import kotlinx.coroutines.flow.Flow
@@ -65,9 +66,19 @@ interface RecipeRepository {
      * matching entry to its Mealie timeline, with [note] (if any) as the entry's message. These
      * are two Mealie API calls, but always fire together for the same reason — there is no case
      * in this app where you'd want one without the other — so they're one repository operation.
-     * Both are attempted even if one fails; the result is a failure if either was.
+     * Both are attempted even if one fails; the result is a failure if either was. The success
+     * value is what [undoRecipeMade] needs.
      */
-    suspend fun recordRecipeMade(recipeId: String, timestamp: Instant, note: String?): Either<RecipesError, Unit>
+    suspend fun recordRecipeMade(recipeId: String, timestamp: Instant, note: String?): Either<RecipesError, RecipeMade>
+
+    /** Takes back [recordRecipeMade]: removes its timeline entry and restores the earlier last-made date. */
+    suspend fun undoRecipeMade(recipeId: String, made: RecipeMade): Either<RecipesError, Unit>
+
+    /**
+     * Makes a copy of the recipe called [name] and saves it locally. Returns the copy's id. Mealie
+     * leaves out comments, the timeline and the last-made date, and numbers the name if it's taken.
+     */
+    suspend fun duplicateRecipe(recipeId: String, name: String): Either<RecipesError, String>
 
     fun observeRecentlyViewed(): Flow<List<RecipeSummary>>
 

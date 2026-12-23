@@ -15,6 +15,10 @@
     <string name="meal_plan_removed">Removed %1$s from the meal plan</string>
     <string name="meal_plan_moved">Moved to %1$s %2$s</string>
     <string name="recipe_delete_failed">Couldn't delete the recipe. Please try again.</string>
+    <string name="recipe_made_today">Marked as made today</string>
+    <string name="recipe_made_failed">Couldn't mark the recipe as made. Please try again.</string>
+    <string name="recipe_made_undo_failed">Couldn't undo that. You can remove the entry from the timeline.</string>
+    <string name="recipe_duplicate_offline">You're offline. Duplicating a recipe needs your server.</string>
     <string name="shopping_list_update_failed">Couldn't save that change. Please try again.</string>
     <string name="item_added_to_list">1 item added to %1$s</string>
     <string name="items_added_to_list">%1$s items added to %2$s</string>

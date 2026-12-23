@@ -576,7 +576,9 @@ private struct RecipeDetailsSkeleton: View {
     addToList: nil,
     showDeleteConfirm: false,
     isDeleting: false,
-    editLocked: false
+    editLocked: false,
+    isMarkingMade: false,
+    duplicate: nil
 )
 
 #Preview {
@@ -615,7 +617,9 @@ private struct RecipeDetailsSkeleton: View {
                 addToList: nil,
                 showDeleteConfirm: false,
                 isDeleting: false,
-                editLocked: false
+                editLocked: false,
+                isMarkingMade: false,
+                duplicate: nil
             ),
             onAddServing: {},
             onRemoveServing: {},

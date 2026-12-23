@@ -2,8 +2,6 @@ package dev.juanrincon.simmerly.recipes.presentation.details
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -86,7 +84,6 @@ internal fun ExpandedView(
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     quickLook: QuickLook? = null,
 ) {
     val recipe = state.recipe
@@ -241,10 +238,6 @@ internal fun ExpandedView(
             visible = !state.loading && recipe.instructions.isNotEmpty(),
             onClick = { onStartCooking(recipe.id) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp)
-        )
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
         )
     }
 }

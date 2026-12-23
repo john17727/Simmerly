@@ -14,6 +14,8 @@ sealed interface RecipeDestinations : NavKey {
         val recipeId: String,
         /** Shows the "Give it a quick look" card. */
         val justImported: Boolean = false,
+        /** Shows the "This is your copy" message. */
+        val justDuplicated: Boolean = false,
     ) : RecipeDestinations
 
     @Serializable

@@ -38,6 +38,9 @@ final class RecipeDetailsModel {
                     snackbar = SnackbarMessage(text: message.message.localized)
                 case .recipeDeleted:
                     onDeleted()
+                case .markedMade, .recipeDuplicated:
+                    // Nothing on iOS sends these yet: the menu items come with the iOS port.
+                    break
                 case .itemsAdded(let addedBox):
                     let added = addedBox.value
                     let listId = added.listId

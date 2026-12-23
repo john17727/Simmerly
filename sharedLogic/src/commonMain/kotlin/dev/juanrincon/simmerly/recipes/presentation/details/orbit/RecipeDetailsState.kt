@@ -24,7 +24,20 @@ data class RecipeDetailsState(
      * lock can't be known ahead: the server refuses that save and the editor says so.
      */
     val editLocked: Boolean = false,
+    /** Saving "Mark as made today"; a second tap would add a second timeline entry. */
+    val isMarkingMade: Boolean = false,
+    /** The Duplicate dialog, while it's open. */
+    val duplicate: DuplicateState? = null,
 )
+
+data class DuplicateState(
+    val name: String,
+    val isSubmitting: Boolean = false,
+    /** The last try failed; the dialog says so and stays open. */
+    val failed: Boolean = false,
+) {
+    val isNameMissing: Boolean get() = name.isBlank()
+}
 
 enum class RecipeMode {
     READ_ONLY,
