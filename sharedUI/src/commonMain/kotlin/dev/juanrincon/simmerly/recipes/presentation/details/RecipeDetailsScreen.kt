@@ -34,6 +34,8 @@ import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
+import dev.juanrincon.simmerly.recipes.presentation.print.PrintShortcut
+import dev.juanrincon.simmerly.recipes.presentation.print.RecipePrint
 import dev.juanrincon.simmerly.recipes.presentation.share.RecipeShareModal
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
@@ -133,6 +135,15 @@ fun RecipeDetailsScreen(
     var shareOpen by rememberSaveable { mutableStateOf(false) }
     // A restored screen can have this open before the recipe is back.
     if (shareOpen && state.recipe.id.isNotEmpty()) RecipeShareModal(state.recipe, onDismiss = { shareOpen = false })
+    var printOpen by rememberSaveable { mutableStateOf(false) }
+    RecipePrint(
+        recipe = state.recipe,
+        // A restored screen can have this open before the recipe is back.
+        open = printOpen && state.recipe.id.isNotEmpty(),
+        onClose = { printOpen = false },
+        onMessage = { scope.launch { snackbarHostState.showSnackbar(it) } },
+    )
+    PrintShortcut(enabled = !state.loading && !printOpen && !shareOpen && state.duplicate == null) { printOpen = true }
     var mealPlanSheetOpen by remember { mutableStateOf(false) }
     if (mealPlanSheetOpen) {
         RecipeMealPlanSheet(
@@ -156,6 +167,7 @@ fun RecipeDetailsScreen(
         quickLook = quickLook,
         onAddToMealPlan = { mealPlanSheetOpen = true },
         onShare = { shareOpen = true },
+        onPrint = { printOpen = true },
         // The comments pane and the settings sheet both take a share of the window, so opening one
         // closes the other.
         onEvent = { event ->
@@ -198,6 +210,7 @@ private fun Content(
     onEdit: (recipeId: String) -> Unit,
     onAddToMealPlan: () -> Unit,
     onShare: () -> Unit,
+    onPrint: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null
@@ -271,6 +284,7 @@ private fun Content(
                                     onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
                                     onShare = onShare,
+                                    onPrint = onPrint,
                                     modifier = modifier,
                                 )
                             } else {
@@ -285,6 +299,7 @@ private fun Content(
                                     onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
                                     onShare = onShare,
+                                    onPrint = onPrint,
                                     commentsOpen = commentsOpen,
                                 narrow = narrow,
                                     sharedTransitionScope = sharedTransitionScope,
