@@ -6,6 +6,7 @@ import Shared
 final class RecipeCommentsModel {
     private let vm: RecipeCommentsViewModel
     private(set) var state: RecipeCommentsState
+    var snackbar: SnackbarMessage?
 
     init(recipeId: String) {
         vm = SimmerlyViewModels.shared.recipeComments(recipeId: recipeId)
@@ -17,7 +18,17 @@ final class RecipeCommentsModel {
     }
 
     func activate() async {
-        await observeFlow(vm.stateFlow) { [weak self] newState in self?.state = newState }
+        await observe(
+            state: vm.stateFlow,
+            onState: { [weak self] newState in self?.state = newState },
+            sideEffects: vm.sideEffectFlow,
+            onSideEffect: { [weak self] effect in
+                switch effect.sealedType() {
+                case .showMessage(let box):
+                    self?.snackbar = SnackbarMessage(text: box.value.message.localized)
+                }
+            }
+        )
     }
 
     func send(_ intent: RecipeCommentsIntent) {
@@ -41,6 +52,8 @@ struct RecipeCommentsRoot: View {
             ),
             onSend: { model.send(RecipeCommentsIntent.OnSendCommentClicked.shared) }
         )
+        // Above the message field.
+        .snackbar($model.snackbar, lift: 64)
         .task { await model.activate() }
     }
 }

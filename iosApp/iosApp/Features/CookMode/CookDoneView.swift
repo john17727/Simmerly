@@ -84,12 +84,15 @@ struct CookDoneView: View {
 
             VStack(spacing: 20) {
                 Button {
+                    // Leaving is up to the view model, once the cook is saved.
                     onEvent(CookModeIntent.FinishCooking.shared)
-                    onExit()
                 } label: {
-                    Text("Done")
-                        .frame(maxWidth: .infinity)
+                    Group {
+                        if state.isSaving { ProgressView() } else { Text("Done") }
+                    }
+                    .frame(maxWidth: .infinity)
                 }
+                .disabled(state.isSaving)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 

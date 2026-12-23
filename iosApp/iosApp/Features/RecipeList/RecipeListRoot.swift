@@ -16,6 +16,10 @@ final class RecipeListModel {
     var snackbar: SnackbarMessage?
     /// "Open" on a saved cookbook's message.
     var openCookbookRequest: String?
+    /// Undo on a tapped category or tag's message: the filters are back already, and the layout
+    /// returns to where the tap left. Cleared once it has.
+    var undoShowOnlyRequest = false
+    private var hasShownOnly = false
 
     /// `cookbookId` scopes the list to one cookbook; `showsRecipes` false loads no recipes.
     init(cookbookId: String? = nil, showsRecipes: Bool = true) {
@@ -57,6 +61,22 @@ final class RecipeListModel {
         vm.onEvent(event: intent)
     }
 
+    /// Makes a tapped category or tag the only filter.
+    func show(only target: ShowOnly) {
+        send(RecipeListIntent.OnShowOnly(
+            group: target.group,
+            organizer: Organizer(id: target.id, name: target.name),
+            leftCookbook: target.leftCookbook
+        ))
+    }
+
+    /// For a list opened with `target`: not again on coming back to it, when more may be filtered.
+    func showOnce(only target: ShowOnly) {
+        guard !hasShownOnly else { return }
+        hasShownOnly = true
+        show(only: target)
+    }
+
     func loadAround(_ index: Int) {
         pages?.loadAround(index: Int32(index))
     }
@@ -90,6 +110,19 @@ final class RecipeListModel {
             )
         case .cookbookSaveFailed:
             snackbar = SnackbarMessage(text: String(localized: "Couldn’t save the cookbook. Check your connection and try again."))
+        case .showingOnly(let box):
+            let showing = box.value
+            let previous = showing.previous
+            snackbar = SnackbarMessage(
+                text: FilterText.shared.showingOnly(
+                    group: showing.group, name: showing.organizer.name, leftCookbook: showing.leftCookbook
+                ).localized,
+                actionLabel: String(localized: "Undo"),
+                action: { [weak self] in
+                    self?.send(RecipeListIntent.OnFiltersChanged(filters: previous, fromSheet: false))
+                    self?.undoShowOnlyRequest = true
+                }
+            )
         case .shuffled:
             snackbar = SnackbarMessage(text: String(localized: "Shuffled. Pull down on the list to shuffle again."))
         case .shortcutPinned:
@@ -126,6 +159,9 @@ struct RecipeListRoot: View {
     var imports: ImportHubModel? = nil
     /// Set to open the Filters sheet (New cookbook on All cookbooks); cleared once it's open.
     var openFilters: Binding<Bool> = .constant(false)
+    /// Opens the list with only this filter on, and `onUndoShowOnly` leaves it again.
+    var showOnly: ShowOnly? = nil
+    var onUndoShowOnly: () -> Void = {}
     var onOpenCookbook: (String) -> Void = { _ in }
     var onSeeAllCookbooks: () -> Void = {}
     let onRecipeTapped: (RecipeSummary) -> Void
@@ -158,7 +194,15 @@ struct RecipeListRoot: View {
                 onIngredientsOffline: model.ingredientsOffline
             )
         }
+        .onAppear {
+            if let showOnly { model.showOnce(only: showOnly) }
+        }
         .task { await model.activate() }
+        .onChange(of: model.undoShowOnlyRequest) { _, undo in
+            guard undo else { return }
+            model.undoShowOnlyRequest = false
+            onUndoShowOnly()
+        }
         .onChange(of: openFilters.wrappedValue, initial: true) { _, open in
             guard open else { return }
             model.sheet = .filters

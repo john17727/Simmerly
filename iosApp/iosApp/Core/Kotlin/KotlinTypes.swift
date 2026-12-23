@@ -175,6 +175,7 @@ typealias ProviderEditor = ExportedKotlinPackages.dev.juanrincon.simmerly.profil
 typealias ProviderField = ExportedKotlinPackages.dev.juanrincon.simmerly.profile.presentation.orbit.ProviderField
 typealias ProviderTest = ExportedKotlinPackages.dev.juanrincon.simmerly.profile.presentation.orbit.ProviderTest
 typealias RecipeCommentsIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsIntent
+typealias RecipeCommentsSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsSideEffect
 typealias RecipeCommentsState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsState
 typealias RecipeCommentsViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 typealias RecipeDetailUi = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi

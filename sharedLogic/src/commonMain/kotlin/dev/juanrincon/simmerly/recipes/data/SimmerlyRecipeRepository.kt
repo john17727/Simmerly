@@ -407,8 +407,11 @@ internal class SimmerlyRecipeRepository(
         val slug = recipeDao.getSlug(recipeId) ?: raise(RecipesError.UpdateError)
         val previousLastMade = recipeDao.getLastMade(recipeId)
 
-        val lastMadeResult = networkClient.updateLastMade(slug, timestamp)
+        // First, and the entry only once it's saved: setting it again is harmless, but a retry after
+        // the entry alone was saved would add a second one.
+        networkClient.updateLastMade(slug, timestamp)
             .onRight { recipeDao.upsert(it.toEntity()) }
+            .mapLeft { RecipesError.UpdateError }.bind()
 
         // The user is resolved only for the subject line's display name ("Jane Doe made this",
         // matching Mealie's own wording) — the event itself is attributed server-side from the
@@ -426,11 +429,7 @@ internal class SimmerlyRecipeRepository(
             timestamp = timestamp
         )
 
-        // Both writes are always attempted regardless of the other's outcome — only the combined
-        // result is reported, since CookModeViewModel already treats "the recipe was made" as one
-        // operation rather than two independent ones.
         freshness.invalidate(CacheKeys.recipeTimeline(recipeId))
-        ensure(lastMadeResult.isRight()) { RecipesError.UpdateError }
         val event = timelineResult.mapLeft { RecipesError.UpdateError }.bind()
         RecipeMade(eventId = event.id, previousLastMade = previousLastMade)
     }

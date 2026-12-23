@@ -33,6 +33,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsSideEffect
+import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import org.orbitmvi.orbit.compose.collectSideEffect
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.getValue
@@ -76,7 +84,15 @@ fun RecipeCommentsPanel(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.collectAsState()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    viewModel.collectSideEffect { effect ->
+        when (effect) {
+            is RecipeCommentsSideEffect.ShowMessage -> scope.launch { snackbar.showSnackbar(effect.message.asStringSuspend()) }
+        }
+    }
     PanelContent(
+        snackbar = snackbar,
         state = state,
         onEvent = viewModel::onEvent,
         onClose = onClose,
@@ -89,14 +105,15 @@ private fun PanelContent(
     state: RecipeCommentsState,
     onEvent: (RecipeCommentsIntent) -> Unit,
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val scheme = MaterialTheme.colorScheme
     // Same tint as the detail cards (the design's #f9f9fa), with a rule down the left edge.
     Row(modifier = modifier.background(scheme.surfaceContainerLow)) {
         // The edge rule only means something when the sheet sits beside the recipe.
         if (isMediumWidthOrWider()) VerticalDivider(color = scheme.outlineVariant)
-        PanelBody(state, onEvent, onClose, modifier = Modifier.weight(1f).fillMaxHeight())
+        PanelBody(state, onEvent, onClose, snackbar, modifier = Modifier.weight(1f).fillMaxHeight())
     }
 }
 
@@ -105,6 +122,7 @@ private fun PanelBody(
     state: RecipeCommentsState,
     onEvent: (RecipeCommentsIntent) -> Unit,
     onClose: () -> Unit,
+    snackbar: SnackbarHostState,
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -152,6 +170,7 @@ private fun PanelBody(
                     modifier = Modifier.align(Alignment.Center).padding(horizontal = 32.dp)
                 )
             }
+            SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
         }
         HorizontalDivider(color = scheme.outlineVariant)
         Row(
@@ -174,7 +193,7 @@ private fun PanelBody(
             )
             FilledIconButton(
                 onClick = { onEvent(RecipeCommentsIntent.OnSendCommentClicked) },
-                enabled = state.commentText.isNotBlank(),
+                enabled = state.canSend,
                 colors = IconButtonDefaults.filledIconButtonColors(
                     containerColor = scheme.primaryContainer,
                     contentColor = scheme.onPrimaryContainer

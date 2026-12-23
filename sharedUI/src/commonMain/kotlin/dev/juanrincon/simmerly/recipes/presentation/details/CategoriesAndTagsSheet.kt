@@ -23,8 +23,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoryTagChip
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoryTagChipKind
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
+import dev.juanrincon.simmerly.recipes.presentation.shared.showsAllWith
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -37,9 +41,7 @@ import simmerly.shared.generated.resources.recipe_tap_one_to_see_every_recipe
 
 /**
  * The phone "Categories and tags" sheet: every category and tag of the recipe.
- *
- * Tapping a chip is meant to list every recipe that has it, but the Recipes list can't filter by
- * category or tag yet, so [onCategoryClick] and [onTagClick] default to doing nothing.
+ * Tapping one opens Recipes with only that filter on.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,10 +49,8 @@ internal fun CategoriesAndTagsSheet(
     categories: List<Category>,
     tags: List<Tag>,
     onDismiss: () -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     modifier: Modifier = Modifier,
-    // TODO: filter the Recipes list by category/tag once that is designed.
-    onCategoryClick: (Category) -> Unit = {},
-    onTagClick: (Tag) -> Unit = {},
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -66,8 +66,7 @@ internal fun CategoriesAndTagsSheet(
             categories = categories,
             tags = tags,
             onClose = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
-            onCategoryClick = onCategoryClick,
-            onTagClick = onTagClick,
+            onOrganizerClick = onOrganizerClick,
         )
     }
 }
@@ -77,8 +76,7 @@ private fun CategoriesAndTagsContent(
     categories: List<Category>,
     tags: List<Tag>,
     onClose: () -> Unit,
-    onCategoryClick: (Category) -> Unit,
-    onTagClick: (Tag) -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().navigationBarsPadding()) {
@@ -100,14 +98,20 @@ private fun CategoriesAndTagsContent(
             if (categories.isNotEmpty()) {
                 ChipSection(stringResource(Res.string.recipe_categories)) {
                     categories.forEach {
-                        CategoryTagChip(it.name, CategoryTagChipKind.Category, 40.dp) { onCategoryClick(it) }
+                        CategoryTagChip(
+                            it.name, CategoryTagChipKind.Category, 40.dp,
+                            Modifier.showsAllWith(OrganizerGroup.Categories, it.name),
+                        ) { onOrganizerClick(OrganizerGroup.Categories, Organizer(it.id, it.name)) }
                     }
                 }
             }
             if (tags.isNotEmpty()) {
                 ChipSection(stringResource(Res.string.recipe_tags)) {
                     tags.forEach {
-                        CategoryTagChip(it.name, CategoryTagChipKind.Tag, 40.dp) { onTagClick(it) }
+                        CategoryTagChip(
+                            it.name, CategoryTagChipKind.Tag, 40.dp,
+                            Modifier.showsAllWith(OrganizerGroup.Tags, it.name),
+                        ) { onOrganizerClick(OrganizerGroup.Tags, Organizer(it.id, it.name)) }
                     }
                 }
             }
@@ -146,7 +150,7 @@ private fun CategoriesAndTagsContentPreview() {
                 categories = listOf("Main Course", "Dinner").mapIndexed { i, n -> Category("c$i", "g", n) },
                 tags = listOf("Chicken", "Sheet Pan", "Weeknight", "Gluten Free", "High Protein", "Meal Prep", "Healthy")
                     .mapIndexed { i, n -> Tag("t$i", "g", n) },
-                onClose = {}, onCategoryClick = {}, onTagClick = {},
+                onClose = {}, onOrganizerClick = { _, _ -> },
             )
         }
     }
@@ -160,7 +164,7 @@ private fun CategoriesAndTagsContentFewPreview() {
             CategoriesAndTagsContent(
                 categories = emptyList(),
                 tags = listOf(Tag("t1", "g", "Pasta")),
-                onClose = {}, onCategoryClick = {}, onTagClick = {},
+                onClose = {}, onOrganizerClick = { _, _ -> },
             )
         }
     }

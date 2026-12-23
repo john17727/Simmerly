@@ -264,6 +264,26 @@
     "Cook time" : {
 
     },
+    "comment_post_failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t post your comment. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "cook_save_failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save this cook. Check your connection and tap Done again."
+          }
+        }
+      }
+    },
     "cookbook_counting" : {
       "localizations" : {
         "en" : {
@@ -956,6 +976,16 @@
     },
     "Keep link" : {
 
+    },
+    "left_cookbook" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You left “%1$@”."
+          }
+        }
+      }
     },
     "license_used_for_body_text" : {
       "localizations" : {
@@ -2094,6 +2124,26 @@
     },
     "Simple" : {
 
+    },
+    "showing_category" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing %1$@ recipes."
+          }
+        }
+      }
+    },
+    "showing_tagged" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing recipes tagged %1$@."
+          }
+        }
+      }
     },
     "single_sign_on" : {
       "localizations" : {

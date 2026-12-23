@@ -16,6 +16,13 @@
     <string name="meal_plan_moved">Moved to %1$s %2$s</string>
     <string name="recipe_delete_failed">Couldn't delete the recipe. Please try again.</string>
     <string name="recipe_made_today">Marked as made today</string>
+    <string name="comment_post_failed">Couldn’t post your comment. Check your connection and try again.</string>
+    <string name="cook_save_failed">Couldn’t save this cook. Check your connection and tap Done again.</string>
+    <string name="showing_category">Showing %1$s recipes.</string>
+    <string name="showing_tagged">Showing recipes tagged %1$s.</string>
+    <string name="left_cookbook">You left “%1$s”.</string>
+    <string name="recipe_show_all_in_category">Show all %1$s recipes</string>
+    <string name="recipe_show_all_tagged">Show all recipes tagged %1$s</string>
     <string name="recipe_made_failed">Couldn't mark the recipe as made. Please try again.</string>
     <string name="recipe_made_undo_failed">Couldn't undo that. You can remove the entry from the timeline.</string>
     <string name="recipe_duplicate_offline">You're offline. Duplicating a recipe needs your server.</string>

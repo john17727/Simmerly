@@ -132,6 +132,18 @@ class SimmerlyRecipeRepositoryMadeAndDuplicateTest {
     }
 
     @Test
+    fun noTimelineEntryIsAddedWhenLastMadeFailsSoARetryAddsJustOne() = runTest {
+        seedRecipe()
+        failing += "/last-made"
+        repository.recordRecipeMade("recipe-1", now, null)
+        assertThat(requests.none { "/events" in it }).isTrue()
+
+        failing.clear()
+        assertThat(repository.recordRecipeMade("recipe-1", now, null).isRight()).isTrue()
+        assertThat(requests.count { "/events" in it }).isEqualTo(1)
+    }
+
+    @Test
     fun undoingTheFirstTimeSendsAnExplicitNull() = runTest {
         seedRecipe(lastMade = now)
 

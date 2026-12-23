@@ -7,6 +7,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -41,10 +45,13 @@ fun CookModeRoute(
 ) {
     val state by viewModel.collectAsState()
     val haptics = rememberAppHaptics()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     viewModel.collectSideEffect { effect ->
         when (effect) {
             CookModeSideEffect.Exit -> onExit()
+            is CookModeSideEffect.ShowMessage -> scope.launch { snackbar.showSnackbar(effect.message.asStringSuspend()) }
             // The rail/sheet already show it; the buzz is for a cook who isn't looking.
             is CookModeSideEffect.TimerFinished -> haptics.confirm()
         }
@@ -65,7 +72,7 @@ fun CookModeRoute(
         }
     }
 
-    CookModeScreen(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier)
+    CookModeScreen(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier, snackbar = snackbar)
 }
 
 @Composable
@@ -73,7 +80,8 @@ internal fun CookModeScreen(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val isExpanded = isTwoPaneWidth()
 
@@ -105,6 +113,7 @@ internal fun CookModeScreen(
                     }
 
                     CookPhase.DONE -> CookDoneView(
+                        snackbar = snackbar,
                         state = state,
                         onEvent = onEvent,
                         onExit = onExit,

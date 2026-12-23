@@ -17,19 +17,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
@@ -43,12 +46,14 @@ private val LABEL_COLUMN_WIDTH = 80.dp
 /**
  * The expanded card's "Category" and "Tags" rows: a label column and a wrapping group of chips.
  * Each group shows at most two rows and folds the rest into a "+N more" chip, which expands it
- * to "Show less". Renders nothing when there are no categories and no tags.
+ * to "Show less". Renders nothing when there are no categories and no tags. Tapping a chip opens
+ * Recipes with only that filter on.
  */
 @Composable
 fun CategoriesAndTags(
     categories: List<Category>,
     tags: List<Tag>,
+    onOrganizerClick: OnOrganizerClick,
     modifier: Modifier = Modifier,
 ) {
     if (categories.isEmpty() && tags.isEmpty()) return
@@ -60,16 +65,16 @@ fun CategoriesAndTags(
         if (categories.isNotEmpty()) {
             ChipGroupRow(label = if (categories.size == 1) "Category" else "Categories") {
                 ChipGroup(
-                    labels = categories.map { it.name },
-                    chip = { CategoryChip(it) },
+                    items = categories.map { Organizer(it.id, it.name) },
+                    chip = { OrganizerChip(OrganizerGroup.Categories, it, onOrganizerClick) },
                 )
             }
         }
         if (tags.isNotEmpty()) {
             ChipGroupRow(label = "Tags") {
                 ChipGroup(
-                    labels = tags.map { it.name },
-                    chip = { TagChip(it) },
+                    items = tags.map { Organizer(it.id, it.name) },
+                    chip = { OrganizerChip(OrganizerGroup.Tags, it, onOrganizerClick) },
                 )
             }
         }
@@ -86,9 +91,12 @@ private fun ChipGroupRow(label: String, content: @Composable () -> Unit) {
             label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(LABEL_COLUMN_WIDTH).padding(top = 8.dp)
+            modifier = Modifier.width(LABEL_COLUMN_WIDTH).padding(top = 12.dp)
         )
-        Row(modifier = Modifier.weight(1f)) { content() }
+        // Chips 32dp tall in 40dp targets, which leaves 8dp between rows that touch.
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
+            Row(modifier = Modifier.weight(1f)) { content() }
+        }
     }
 }
 
@@ -98,16 +106,15 @@ private fun ChipGroupRow(label: String, content: @Composable () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChipGroup(
-    labels: List<String>,
-    chip: @Composable (String) -> Unit,
+    items: List<Organizer>,
+    chip: @Composable (Organizer) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     // ContextualFlowRow (unlike FlowRow) hands the overflow scope its item counts during
     // composition; reading them from a plain FlowRow's scope throws.
     ContextualFlowRow(
-        itemCount = labels.size,
+        itemCount = items.size,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
         maxLines = if (expanded) Int.MAX_VALUE else COLLAPSED_MAX_ROWS,
         overflow = ContextualFlowRowOverflow.expandOrCollapseIndicator(
             minRowsToShowCollapse = COLLAPSED_MAX_ROWS + 1,
@@ -125,39 +132,26 @@ private fun ChipGroup(
         ),
         modifier = Modifier.fillMaxWidth()
     ) { index ->
-        chip(labels[index])
+        chip(items[index])
     }
 }
 
 @Composable
-private fun CategoryChip(label: String) {
-    GroupChip(
-        label = label,
-        container = MaterialTheme.colorScheme.primaryContainer,
-        content = MaterialTheme.colorScheme.onPrimaryContainer,
-        border = null,
-    )
-}
-
-@Composable
-private fun TagChip(label: String) {
-    GroupChip(
-        label = label,
-        container = MaterialTheme.colorScheme.tertiaryContainer,
-        content = MaterialTheme.colorScheme.onTertiaryContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary),
-    )
-}
-
-@Composable
-private fun GroupChip(label: String, container: Color, content: Color, border: BorderStroke?) {
+private fun OrganizerChip(group: OrganizerGroup, organizer: Organizer, onClick: OnOrganizerClick) {
+    val colors = MaterialTheme.colorScheme
+    val isCategory = group == OrganizerGroup.Categories
+    val container = if (isCategory) colors.primaryContainer else colors.tertiaryContainer
+    val content = if (isCategory) colors.onPrimaryContainer else colors.onTertiaryContainer
+    val border = if (isCategory) null else BorderStroke(1.dp, colors.tertiary)
     Surface(
+        onClick = { onClick(group, organizer) },
         shape = MaterialTheme.shapes.small,
         color = container,
         contentColor = content,
         border = border,
+        modifier = Modifier.showsAllWith(group, organizer.name),
     ) {
-        ChipLabel(label, FontWeight.Medium)
+        ChipLabel(organizer.name, FontWeight.Medium)
     }
 }
 
@@ -192,13 +186,14 @@ private fun CategoriesAndTagsPreview() {
     SimmerlyTheme {
         Surface {
             Column(verticalArrangement = Arrangement.spacedBy(24.dp), modifier = Modifier.padding(16.dp)) {
-                CategoriesAndTags(sampleCategories("Main Course"), sampleTags("Pasta"))
+                CategoriesAndTags(sampleCategories("Main Course"), sampleTags("Pasta"), onOrganizerClick = { _, _ -> })
                 CategoriesAndTags(
                     sampleCategories("Main Course", "Dinner", "Lunch"),
                     sampleTags(
                         "Pasta", "Italian", "Weeknight", "Quick", "Eggs", "Pork",
                         "Comfort food", "Date night", "High protein", "Kid friendly"
                     ),
+                    onOrganizerClick = { _, _ -> },
                 )
             }
         }

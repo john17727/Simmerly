@@ -66,8 +66,8 @@ interface RecipeRepository {
      * matching entry to its Mealie timeline, with [note] (if any) as the entry's message. These
      * are two Mealie API calls, but always fire together for the same reason — there is no case
      * in this app where you'd want one without the other — so they're one repository operation.
-     * Both are attempted even if one fails; the result is a failure if either was. The success
-     * value is what [undoRecipeMade] needs.
+     * The entry is added last, so trying again after a failure never adds a second one. The
+     * success value is what [undoRecipeMade] needs.
      */
     suspend fun recordRecipeMade(recipeId: String, timestamp: Instant, note: String?): Either<RecipesError, RecipeMade>
 

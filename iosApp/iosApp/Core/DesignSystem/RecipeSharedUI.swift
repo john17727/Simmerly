@@ -288,6 +288,32 @@ struct CategoryTagChip: View {
     }
 }
 
+/// A category or tag that opens Recipes with only that filter on.
+struct OrganizerChipButton: View {
+    let group: OrganizerGroup
+    let organizer: Organizer
+    let height: CGFloat
+    let horizontalPadding: CGFloat
+    let onTap: (OrganizerGroup, Organizer) -> Void
+
+    var body: some View {
+        Button { onTap(group, organizer) } label: {
+            CategoryTagChip(
+                text: organizer.name,
+                kind: group == .Categories ? .category : .tag,
+                height: height,
+                font: SimmerlyFont.labelLarge,
+                horizontalPadding: horizontalPadding
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(
+            group == .Categories ? "Show all \(organizer.name) recipes" : "Show all recipes tagged \(organizer.name)"
+        )
+    }
+}
+
 /// Port of HeroCategoryTagChips: the first category, the first tag and "+N" for the rest (the
 /// first two tags when there is no category). The whole group is one button.
 struct HeroCategoryTagChips: View {
@@ -329,6 +355,7 @@ struct HeroCategoryTagChips: View {
 struct CategoriesAndTagsRows: View {
     let categories: [Category]
     let tags: [Tag]
+    let onOrganizerTapped: (OrganizerGroup, Organizer) -> Void
 
     var body: some View {
         if !categories.isEmpty || !tags.isEmpty {
@@ -337,14 +364,14 @@ struct CategoriesAndTagsRows: View {
                 if !categories.isEmpty {
                     row(categories.count == 1 ? "Category" : "Categories") {
                         ForEach(categories, id: \.id) {
-                            CategoryTagChip(text: $0.name, kind: .category, height: 32, font: SimmerlyFont.labelLarge, horizontalPadding: 12)
+                            OrganizerChipButton(group: .Categories, organizer: Organizer(id: $0.id, name: $0.name), height: 32, horizontalPadding: 12, onTap: onOrganizerTapped)
                         }
                     }
                 }
                 if !tags.isEmpty {
                     row("Tags") {
                         ForEach(tags, id: \.id) {
-                            CategoryTagChip(text: $0.name, kind: .tag, height: 32, font: SimmerlyFont.labelLarge, horizontalPadding: 12)
+                            OrganizerChipButton(group: .Tags, organizer: Organizer(id: $0.id, name: $0.name), height: 32, horizontalPadding: 12, onTap: onOrganizerTapped)
                         }
                     }
                 }

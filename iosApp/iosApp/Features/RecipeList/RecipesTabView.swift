@@ -7,7 +7,7 @@ import Shared
 struct RecipesTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// A recipe to open, e.g. from the start screen. Cleared through `onRequestHandled` once shown.
-    let request: String?
+    let request: RecipeRequest?
     let onRequestHandled: () -> Void
     /// Where the share extension asked to go. Cleared through `onImportRequestHandled`.
     let importRequest: SharedImportRoute?
@@ -70,7 +70,7 @@ private struct RecipesStackView: View {
     let cookbooks: CookbooksModel
     let imports: ImportHubModel
     let onSetUpAi: () -> Void
-    let request: String?
+    let request: RecipeRequest?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
@@ -103,7 +103,8 @@ private struct RecipesStackView: View {
                         onNavigateToShoppingList: onOpenShoppingList,
                         onOpenMealPlan: onOpenMealPlan,
                         onDeleted: { if !path.isEmpty { path.removeLast() } },
-                        onOpenCopy: { path.append(.detail(recipeId: $0)) }
+                        onOpenCopy: { path.append(.detail(recipeId: $0)) },
+                        onOrganizerTapped: showOnly
                     )
                 case .comments(let recipeId):
                     RecipeCommentsRoot(recipeId: recipeId)
@@ -136,6 +137,15 @@ private struct RecipesStackView: View {
                         onReorder: { path.append(.allCookbooks(reorder: true)) },
                         onOpenCookbook: { path.append(.cookbook(id: $0)) }
                     )
+                case .showOnly(let target):
+                    RecipeListRoot(
+                        imports: imports,
+                        showOnly: target,
+                        onUndoShowOnly: undoShowOnly,
+                        onOpenCookbook: { path.append(.cookbook(id: $0)) },
+                        onRecipeTapped: { path.append(.detail(recipeId: $0.id)) },
+                        onSearchTapped: { path.append(.search) }
+                    )
                 case .allCookbooks(let reorder):
                     AllCookbooksView(
                         state: cookbooks.state,
@@ -166,9 +176,9 @@ private struct RecipesStackView: View {
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
         // Replace whatever is pushed rather than stacking on it, as the Shopping tab does.
-        .onChange(of: request, initial: true) { _, recipeId in
-            guard let recipeId else { return }
-            path = [.detail(recipeId: recipeId)]
+        .onChange(of: request, initial: true) { _, request in
+            guard let request else { return }
+            path = [.detail(recipeId: request.recipeId)] + (request.showOnly.map { [.showOnly($0)] } ?? [])
             onRequestHandled()
         }
         .onChange(of: openRecipeId, initial: true) { _, id in
@@ -182,6 +192,21 @@ private struct RecipesStackView: View {
             onOpenRecipe: { path.append(.detail(recipeId: $0)) },
             onOpenReport: { path.append(.importReport(id: $0)) }
         ))
+    }
+
+    private func showOnly(_ group: OrganizerGroup, _ organizer: Organizer) {
+        let left = path.last(where: \.isList)?.cookbookId
+        path.append(.showOnly(ShowOnly(
+            group: group, id: organizer.id, name: organizer.name,
+            leftCookbook: cookbooks.state.shelf.first { $0.id == left }?.name
+        )))
+    }
+
+    /// Back past the recipe to the list or cookbook it was opened from, which kept its own filters.
+    private func undoShowOnly() {
+        guard case .showOnly = path.last else { return }
+        let below = path.dropLast()
+        path = below.lastIndex(where: \.isList).map { Array(below[...$0]) } ?? []
     }
 
     /// Leaves `route` if it's on top. A deleted cookbook asks twice (the delete, then finding it
@@ -215,7 +240,7 @@ private struct RecipesSplitView: View {
     let cookbooks: CookbooksModel
     let imports: ImportHubModel
     let onSetUpAi: () -> Void
-    let request: String?
+    let request: RecipeRequest?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
@@ -227,6 +252,11 @@ private struct RecipesSplitView: View {
     @State private var searching = false
     @State private var detailPath: [AppRoute] = []
     @State private var cookingSession: CookingSession?
+    /// The cookbook a tapped category or tag left, which Undo reopens.
+    @State private var leftCookbookId: String?
+    /// The next change of selection comes from a tapped category or tag, or its Undo, and the
+    /// recipe stays open beside the list.
+    @State private var keepsRecipe = false
 
     var body: some View {
         NavigationSplitView(columnVisibility: $library.columns) {
@@ -289,8 +319,9 @@ private struct RecipesSplitView: View {
                             onOpenRecipe: { detailPath.append(.detail(recipeId: $0)) },
                             onOpenPage: { imports.open = ImportRequest(way: .Link, url: $0, openPage: true) }
                         )
-                    case .search, .cookbook, .allCookbooks:
-                        // Search is the detail column's own root here, and cookbooks live in the sidebar.
+                    case .search, .cookbook, .allCookbooks, .showOnly:
+                        // Search is the detail column's own root here, cookbooks live in the sidebar, and
+                        // the list beside it shows what a category or tag has.
                         EmptyView()
                     }
                 }
@@ -308,10 +339,20 @@ private struct RecipesSplitView: View {
         }
         .task(id: library.selection) { await library.book?.activate() }
         .onChange(of: library.selection) { _, _ in
+            if keepsRecipe {
+                keepsRecipe = false
+                return
+            }
             // Picking a cookbook shows its cover rather than the last recipe.
             searching = false
             detailPath = []
             selectedRecipeId = nil
+        }
+        .onChange(of: library.all.undoShowOnlyRequest) { _, undo in
+            guard undo else { return }
+            library.all.undoShowOnlyRequest = false
+            if let leftCookbookId { selectKeepingRecipe(leftCookbookId) }
+            leftCookbookId = nil
         }
         .onChange(of: library.all.openCookbookRequest) { _, id in openCookbook(id, clearing: library.all) }
         .onChange(of: library.list.openCookbookRequest) { _, id in openCookbook(id, clearing: library.list) }
@@ -345,9 +386,12 @@ private struct RecipesSplitView: View {
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
-        .onChange(of: request, initial: true) { _, recipeId in
-            guard let recipeId else { return }
-            open(recipeId)
+        .onChange(of: request, initial: true) { _, request in
+            guard let request else { return }
+            open(request.recipeId)
+            if let target = request.showOnly {
+                showOnly(target.group, Organizer(id: target.id, name: target.name))
+            }
             onRequestHandled()
         }
         .onChange(of: selectedRecipeId, initial: true) { _, id in
@@ -368,6 +412,19 @@ private struct RecipesSplitView: View {
         selectedRecipeId = recipeId
     }
 
+    private func showOnly(_ group: OrganizerGroup, _ organizer: Organizer) {
+        leftCookbookId = library.selection
+        let name = cookbooks.state.shelf.first { $0.id == leftCookbookId }?.name
+        selectKeepingRecipe(nil)
+        library.columns = .all
+        library.all.show(only: ShowOnly(group: group, id: organizer.id, name: organizer.name, leftCookbook: name))
+    }
+
+    private func selectKeepingRecipe(_ cookbookId: String?) {
+        keepsRecipe = library.selection != cookbookId
+        library.select(cookbookId)
+    }
+
     private func openCookbook(_ id: String?, clearing list: RecipeListModel) {
         guard let id else { return }
         list.openCookbookRequest = nil
@@ -384,7 +441,8 @@ private struct RecipesSplitView: View {
             onNavigateToShoppingList: onOpenShoppingList,
             onOpenMealPlan: onOpenMealPlan,
             onDeleted: onDeleted,
-            onOpenCopy: open
+            onOpenCopy: open,
+            onOrganizerTapped: showOnly
         )
     }
 
@@ -428,6 +486,21 @@ private struct ImportDestinations: ViewModifier {
             .onChange(of: openReportId) { seen, _ in
                 if let seen { imports.reportSeen(seen) }
             }
+    }
+}
+
+private extension AppRoute {
+    /// Shows recipes with filters of its own, so a category or tag's Undo can return to it.
+    var isList: Bool {
+        switch self {
+        case .cookbook, .showOnly: true
+        default: false
+        }
+    }
+
+    var cookbookId: String? {
+        if case .cookbook(let id) = self { return id }
+        return nil
     }
 }
 

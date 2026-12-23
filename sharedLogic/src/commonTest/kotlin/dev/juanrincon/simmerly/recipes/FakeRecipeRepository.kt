@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes
 
+import kotlinx.coroutines.CompletableDeferred
 import androidx.paging.PagingData
 import arrow.core.Either
 import arrow.core.right
@@ -83,9 +84,14 @@ class FakeRecipeRepository : RecipeRepository {
     // --- addComment ---
     var addCommentResult: Either<RecipesError, Unit> = Unit.right()
     var lastAddCommentCall: Pair<String, String>? = null
+    var addCommentCallCount = 0
+    /** Holds [addComment] until completed. */
+    var addCommentGate: CompletableDeferred<Unit>? = null
 
     override suspend fun addComment(recipeId: String, text: String): Either<RecipesError, Unit> {
         lastAddCommentCall = recipeId to text
+        addCommentCallCount++
+        addCommentGate?.await()
         return addCommentResult
     }
 

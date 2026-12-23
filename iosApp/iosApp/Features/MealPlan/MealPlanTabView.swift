@@ -15,6 +15,8 @@ struct MealPlanTabView: View {
     let onRequestHandled: () -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
+    /// A category or tag tapped on a recipe here: the Recipes tab lists what has it, over the recipe.
+    let onShowRecipes: (RecipeRequest) -> Void
 
     @State private var path: [AppRoute] = []
 
@@ -43,7 +45,13 @@ struct MealPlanTabView: View {
                             onOpenMealPlan(day)
                         },
                         onDeleted: { if !path.isEmpty { path.removeLast() } },
-                        onOpenCopy: { path.append(.detail(recipeId: $0)) }
+                        onOpenCopy: { path.append(.detail(recipeId: $0)) },
+                        onOrganizerTapped: { group, organizer in
+                            onShowRecipes(RecipeRequest(
+                                recipeId: recipeId,
+                                showOnly: ShowOnly(group: group, id: organizer.id, name: organizer.name, leftCookbook: nil)
+                            ))
+                        }
                     )
                 case .comments(let recipeId):
                     RecipeCommentsRoot(recipeId: recipeId)
@@ -54,7 +62,7 @@ struct MealPlanTabView: View {
                     )
                 case .timelineEdit(let recipeId, let eventId):
                     TimelineEditRoot(recipeId: recipeId, eventId: eventId, onFinished: { if !path.isEmpty { path.removeLast() } })
-                case .search, .cookbook, .allCookbooks, .importReport:
+                case .search, .cookbook, .allCookbooks, .importReport, .showOnly:
                     EmptyView()
                 }
             }

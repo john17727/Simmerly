@@ -44,6 +44,9 @@ class CookModeViewModel(
             runTicker()
         }
 
+    /** The cook is on the server, whatever became of its rating. */
+    private var madeRecorded = false
+
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
     @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<CookModeState> get() = container.stateFlow
@@ -332,20 +335,28 @@ class CookModeViewModel(
      * a cook regardless of whether it's rated; the rating fires only when the cook actually tapped
      * a star. [CookModeState.rating] defaults to 0, which is "untouched", not "zero stars" — a
      * real rating write is always 1-5.
+     *
+     * The screen closes only once both are saved: closing it ends this ViewModel, and the writes
+     * with it. After a failure it stays, with the note, so Done can be tried again.
      */
     private fun finishCooking() = intent {
+        if (state.isSaving) return@intent
+        reduce { state.copy(isSaving = true) }
         val recipeId = state.recipe.id
-        val note = state.noteDraft.ifBlank { null }
         val rating = state.rating
 
-        // TODO: surface a failure in either of these instead of swallowing it silently. Both
-        // self-correct on the next recipeDetails emission if they landed anyway.
-        repository.recordRecipeMade(recipeId, clock.now(), note)
-        if (rating > 0) {
-            repository.setRating(recipeId, rating.toDouble())
+        // A retry after only the rating failed mustn't add a second timeline entry.
+        if (!madeRecorded) {
+            madeRecorded = repository.recordRecipeMade(recipeId, clock.now(), state.noteDraft.ifBlank { null }).isRight()
         }
+        val rated = rating == 0 || repository.setRating(recipeId, rating.toDouble()).isRight()
 
-        reduce { state.copy(noteDraft = "") }
+        reduce { state.copy(isSaving = false) }
+        if (madeRecorded && rated) {
+            postSideEffect(CookModeSideEffect.Exit)
+        } else {
+            postSideEffect(CookModeSideEffect.ShowMessage(UiText.Resource(StringKey.CookSaveFailed)))
+        }
     }
 
     private fun newTimerId(): String {

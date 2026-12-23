@@ -9,6 +9,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
 import dev.juanrincon.simmerly.recipes.aRecipeDetail
@@ -17,6 +18,7 @@ import dev.juanrincon.simmerly.recipes.anIngredientUi
 import dev.juanrincon.simmerly.recipes.anInstruction
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.ParsedDuration
+import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeIntent
@@ -515,7 +517,7 @@ class CookModeViewModelTest {
         )
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(CookModeIntent.FinishCooking)
-            assertThat(awaitInternalState().noteDraft).isEqualTo("")
+            assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.Exit)
         }
         val call = repo.lastRecordRecipeMadeCall
         assertThat(call?.first).isEqualTo(threeStepRecipe.id)
@@ -536,7 +538,7 @@ class CookModeViewModelTest {
         )
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(CookModeIntent.FinishCooking)
-            awaitInternalState()
+            assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.Exit)
         }
         assertThat(repo.lastRecordRecipeMadeCall?.first).isEqualTo(threeStepRecipe.id)
         assertThat(repo.lastSetRatingCall).isNull()
@@ -553,11 +555,32 @@ class CookModeViewModelTest {
         )
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(CookModeIntent.FinishCooking)
-            // noteDraft was already "" → the reduce produces an identical state, no emission to
-            // await, matching removeServingClampsAtOneAndEmitsNoStateChange above.
+            assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.Exit)
         }
         assertThat(repo.lastRecordRecipeMadeCall?.first).isEqualTo(threeStepRecipe.id)
         assertThat(repo.lastRecordRecipeMadeCall?.third).isNull()
+    }
+
+    @Test
+    fun aCookThatFailsToSaveStaysOpenAndRetriesOnlyWhatFailed() = runTest(testDispatcher) {
+        repo.setRatingResult = Either.Left(RecipesError.UpdateError)
+        val loadedState = CookModeState(
+            loading = false,
+            recipe = threeStepRecipe,
+            phase = CookPhase.DONE,
+            rating = 4,
+            noteDraft = "Great recipe"
+        )
+        viewModel.testWithInternalState(this, initialState = loadedState) {
+            viewModel.onEvent(CookModeIntent.FinishCooking)
+            assertThat(awaitSideEffect())
+                .isEqualTo(CookModeSideEffect.ShowMessage(UiText.Resource(StringKey.CookSaveFailed)))
+
+            repo.setRatingResult = Either.Right(Unit)
+            viewModel.onEvent(CookModeIntent.FinishCooking)
+            assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.Exit)
+        }
+        assertThat(repo.recordRecipeMadeCallCount).isEqualTo(1)
     }
 
     @Test
@@ -573,7 +596,7 @@ class CookModeViewModelTest {
         )
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(CookModeIntent.FinishCooking)
-            awaitInternalState()
+            assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.Exit)
         }
         assertThat(repo.lastAddCommentCall).isNull()
     }

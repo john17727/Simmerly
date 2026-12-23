@@ -25,7 +25,7 @@ val recipePresentationModule = module {
     }
     viewModel { [recipeId: String] -> RecipeDetailsViewModel(recipeId, get(), get(), get(), get()) }
     viewModel { [recipeId: String] -> RecipeShareViewModel(recipeId, get(), get()) }
-    viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get()) }
+    viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> RecipeEditViewModel(recipeId, get(), get(), get(), get()) }
     viewModel { params ->

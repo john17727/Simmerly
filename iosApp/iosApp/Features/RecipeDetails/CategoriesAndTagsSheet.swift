@@ -1,11 +1,11 @@
 import Shared
 import SwiftUI
 
-/// Port of CategoriesAndTagsSheet.kt. Chips are display-only for now, as on Android: filtering
-/// the recipe list by one is not designed yet.
+/// Port of CategoriesAndTagsSheet.kt. Tapping a chip opens Recipes with only that filter on.
 struct CategoriesAndTagsSheet: View {
     let categories: [Category]
     let tags: [Tag]
+    let onOrganizerTapped: (OrganizerGroup, Organizer) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -24,14 +24,14 @@ struct CategoriesAndTagsSheet: View {
                 if !categories.isEmpty {
                     group("Categories") {
                         ForEach(categories, id: \.id) {
-                            CategoryTagChip(text: $0.name, kind: .category, height: 40, font: SimmerlyFont.labelLarge, horizontalPadding: 14)
+                            OrganizerChipButton(group: .Categories, organizer: Organizer(id: $0.id, name: $0.name), height: 40, horizontalPadding: 14, onTap: onOrganizerTapped)
                         }
                     }
                 }
                 if !tags.isEmpty {
                     group("Tags") {
                         ForEach(tags, id: \.id) {
-                            CategoryTagChip(text: $0.name, kind: .tag, height: 40, font: SimmerlyFont.labelLarge, horizontalPadding: 14)
+                            OrganizerChipButton(group: .Tags, organizer: Organizer(id: $0.id, name: $0.name), height: 40, horizontalPadding: 14, onTap: onOrganizerTapped)
                         }
                     }
                 }

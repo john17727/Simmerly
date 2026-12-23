@@ -383,7 +383,8 @@ private struct ServingStepperButton: View {
         newTimerDraft: nil,
         selectedRangeOption: nil,
         rating: 0,
-        noteDraft: ""
+        noteDraft: "",
+        isSaving: false
     )
 }
 
