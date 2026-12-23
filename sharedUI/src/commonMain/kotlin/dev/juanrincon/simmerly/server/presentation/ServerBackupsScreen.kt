@@ -80,6 +80,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -100,6 +101,7 @@ import dev.juanrincon.simmerly.server.presentation.orbit.RestoreStep
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsIntent
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsSideEffect
 import dev.juanrincon.simmerly.server.presentation.orbit.ServerBackupsState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.welcome.presentation.sageTextColor
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
@@ -184,17 +186,43 @@ fun ServerBackupsRoute(
     modifier: Modifier = Modifier,
     viewModel: ServerBackupsViewModel = koinViewModel(),
 ) {
+    val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
+    val actions = rememberBackupActions(viewModel, snackbar)
+    ServerBackupsScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onDownload = actions.download,
+        onUpload = actions.upload,
+        onBack = onBack,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its sheets and dialogs. */
+@Composable
+internal fun ServerBackupsScreen(
+    state: ServerBackupsState,
+    onEvent: (ServerBackupsIntent) -> Unit,
+    onDownload: (BackupFile) -> Unit,
+    onUpload: () -> Unit,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.server_backups),
         onBack = onBack,
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        ServerBackupsPaneRoute(
-            snackbar = snackbar,
+        ServerBackupsBody(
+            state = state,
+            onEvent = onEvent,
             pane = false,
-            viewModel = viewModel,
+            onDownload = onDownload,
+            onUpload = onUpload,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -202,20 +230,34 @@ fun ServerBackupsRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
+    ServerBackupsOverlays(state, onEvent, pane = false, onDownload = onDownload)
 }
 
-/**
- * The body without a header. In a [pane], rows carry their own Download button and a menu, and
- * the wording says "this device".
- */
+/** The body without a header, for the two-pane layout. */
 @Composable
 fun ServerBackupsPaneRoute(
     snackbar: SnackbarHostState,
-    pane: Boolean,
     modifier: Modifier = Modifier,
     viewModel: ServerBackupsViewModel = koinViewModel(),
 ) {
     val state by viewModel.stateFlow.collectAsState()
+    val actions = rememberBackupActions(viewModel, snackbar)
+    ServerBackupsBody(
+        state = state,
+        onEvent = viewModel::onEvent,
+        pane = true,
+        onDownload = actions.download,
+        onUpload = actions.upload,
+        modifier = modifier,
+    )
+    ServerBackupsOverlays(state, viewModel::onEvent, pane = true, onDownload = actions.download)
+}
+
+private class BackupActions(val download: (BackupFile) -> Unit, val upload: () -> Unit)
+
+/** Opens the system's file pickers, and shows the ViewModel's results in [snackbar]. */
+@Composable
+private fun rememberBackupActions(viewModel: ServerBackupsViewModel, snackbar: SnackbarHostState): BackupActions {
     val onEvent = viewModel::onEvent
 
     // The saver asks where to put the file; the backup it's for is remembered until it answers.
@@ -272,17 +314,17 @@ fun ServerBackupsPaneRoute(
             }
         }
     }
+    return BackupActions(download = download, upload = { picker.launch() })
+}
 
-    ServerBackupsBody(
-        state = state,
-        onEvent = onEvent,
-        pane = pane,
-        onDownload = download,
-        onUpload = { picker.launch() },
-        modifier = modifier,
-    )
-
-    if (!pane) state.actionsFor?.let { BackupActionsSheet(it, onEvent, download) }
+@Composable
+private fun ServerBackupsOverlays(
+    state: ServerBackupsState,
+    onEvent: (ServerBackupsIntent) -> Unit,
+    pane: Boolean,
+    onDownload: (BackupFile) -> Unit,
+) {
+    if (!pane) state.actionsFor?.let { BackupActionsSheet(it, onEvent, onDownload) }
     state.delete?.let { DeleteDialog(it, state.host, onEvent) }
     when (val restore = state.restore) {
         is RestoreFlow.Confirm -> RestoreConfirmDialog(restore, state.host, onEvent)
@@ -292,6 +334,9 @@ fun ServerBackupsPaneRoute(
     }
 }
 
+/**
+ * In a [pane], rows carry their own Download button and a menu, and the wording says "this device".
+ */
 @Composable
 internal fun ServerBackupsBody(
     state: ServerBackupsState,
@@ -826,3 +871,20 @@ private fun isToday(date: LocalDateTime): Boolean =
     date.date == Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
 
 // endregion
+
+@Preview
+@Composable
+private fun ServerBackupsPreview() = SimmerlyTheme(darkTheme = false) {
+    ServerBackupsScreen(
+        state = ServerBackupsState(
+            host = "mealie.example.com",
+            loading = false,
+            backups = listOf(BackupFile("mealie_2026.12.20.zip", LocalDateTime(2026, 12, 20, 9, 30), 48_000_000)),
+        ),
+        onEvent = {},
+        onDownload = {},
+        onUpload = {},
+        onBack = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

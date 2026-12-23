@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -80,6 +81,7 @@ import dev.juanrincon.simmerly.reminders.domain.formatMinutes
 import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import dev.juanrincon.simmerly.settings.presentation.RemindersUiState
 import dev.juanrincon.simmerly.settings.presentation.RemindersViewModel
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.painterResource
@@ -95,14 +97,32 @@ fun RemindersRoute(
     modifier: Modifier = Modifier,
     viewModel: RemindersViewModel = koinViewModel(),
 ) {
+    val state by viewModel.state.collectAsState()
+    RemindersScreen(
+        state = state,
+        callbacks = rememberRemindersCallbacks(state, viewModel),
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state. */
+@Composable
+internal fun RemindersScreen(
+    state: RemindersUiState,
+    callbacks: RemindersCallbacks,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_reminders),
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        RemindersPaneRoute(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            viewModel,
+        RemindersBody(
+            state = state,
+            callbacks = callbacks,
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         )
     }
 }
@@ -114,6 +134,12 @@ fun RemindersPaneRoute(
     viewModel: RemindersViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    RemindersBody(state, rememberRemindersCallbacks(state, viewModel), modifier)
+}
+
+/** What the controls do, asking for the notification permission when it's needed. Also rechecks it on resume. */
+@Composable
+private fun rememberRemindersCallbacks(state: RemindersUiState, viewModel: RemindersViewModel): RemindersCallbacks {
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
         onPauseOrDispose { }
@@ -126,28 +152,24 @@ fun RemindersPaneRoute(
             requestPermission()
         }
     }
-    RemindersBody(
-        state = state,
-        callbacks = RemindersCallbacks(
-            onMealEnabled = { askIfNeeded(it); viewModel.onMealEnabledChanged(it) },
-            onMealTime = viewModel::onMealTimeChanged,
-            onMealType = viewModel::onMealTypeSelected,
-            onNudge = viewModel::onNudgeChanged,
-            onCookEnabled = { askIfNeeded(it); viewModel.onCookEnabledChanged(it) },
-            onReadyBy = viewModel::onReadyByChanged,
-            onPlanEnabled = { askIfNeeded(it); viewModel.onPlanEnabledChanged(it) },
-            onPlanDay = viewModel::onPlanDaySelected,
-            onPlanTime = viewModel::onPlanTimeChanged,
-            onFixNotifications = {
-                if (state.notifications == NotificationStatus.NotAsked) {
-                    viewModel.onPermissionRequested()
-                    requestPermission()
-                } else {
-                    viewModel.onOpenSystemSettings()
-                }
-            },
-        ),
-        modifier = modifier,
+    return RemindersCallbacks(
+        onMealEnabled = { askIfNeeded(it); viewModel.onMealEnabledChanged(it) },
+        onMealTime = viewModel::onMealTimeChanged,
+        onMealType = viewModel::onMealTypeSelected,
+        onNudge = viewModel::onNudgeChanged,
+        onCookEnabled = { askIfNeeded(it); viewModel.onCookEnabledChanged(it) },
+        onReadyBy = viewModel::onReadyByChanged,
+        onPlanEnabled = { askIfNeeded(it); viewModel.onPlanEnabledChanged(it) },
+        onPlanDay = viewModel::onPlanDaySelected,
+        onPlanTime = viewModel::onPlanTimeChanged,
+        onFixNotifications = {
+            if (state.notifications == NotificationStatus.NotAsked) {
+                viewModel.onPermissionRequested()
+                requestPermission()
+            } else {
+                viewModel.onOpenSystemSettings()
+            }
+        },
     )
 }
 
@@ -627,4 +649,10 @@ private fun MealType.sample() = when (this) {
     MealType.Breakfast -> Res.string.reminders_sample_breakfast_title to Res.string.reminders_sample_breakfast_body
     MealType.Lunch -> Res.string.reminders_sample_lunch_title to Res.string.reminders_sample_lunch_body
     else -> Res.string.reminders_sample_dinner_title to Res.string.reminders_sample_dinner_body
+}
+
+@Preview
+@Composable
+private fun RemindersPreview() = SimmerlyTheme(darkTheme = false) {
+    RemindersScreen(state = RemindersUiState(), callbacks = RemindersCallbacks(), onBack = {})
 }

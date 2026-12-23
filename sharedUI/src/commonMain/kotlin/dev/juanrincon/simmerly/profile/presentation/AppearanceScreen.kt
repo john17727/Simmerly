@@ -75,14 +75,44 @@ fun AppearanceRoute(
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
 ) {
+    val settings by viewModel.settings.collectAsState()
+    AppearanceScreen(
+        settings = settings,
+        onThemeMode = viewModel::onThemeModeSelected,
+        onPureBlack = viewModel::onPureBlackChanged,
+        onDynamicColor = viewModel::onDynamicColorChanged,
+        onAccent = viewModel::onAccentSelected,
+        onRecipeTextSize = viewModel::onRecipeTextSizeSelected,
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state. */
+@Composable
+internal fun AppearanceScreen(
+    settings: DeviceSettings,
+    onThemeMode: (ThemeMode) -> Unit,
+    onPureBlack: (Boolean) -> Unit,
+    onDynamicColor: (Boolean) -> Unit,
+    onAccent: (AccentColor) -> Unit,
+    onRecipeTextSize: (RecipeTextSize) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_appearance_title),
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        AppearancePaneRoute(
-            Modifier.padding(padding).verticalScroll(rememberScrollState()),
-            viewModel
+        AppearanceBody(
+            settings = settings,
+            onThemeMode = onThemeMode,
+            onPureBlack = onPureBlack,
+            onDynamicColor = onDynamicColor,
+            onAccent = onAccent,
+            onRecipeTextSize = onRecipeTextSize,
+            modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
         )
     }
 }
@@ -390,10 +420,8 @@ private fun AppearancePreview(settings: DeviceSettings) = SimmerlyTheme(
     pureBlack = settings.pureBlack,
     recipeTextScale = settings.recipeTextSize.scale,
 ) {
-    Surface {
-        AppearanceBody(
-            settings = settings,
-            onThemeMode = {}, onPureBlack = {}, onDynamicColor = {}, onAccent = {}, onRecipeTextSize = {},
-        )
-    }
+    AppearanceScreen(
+        settings = settings,
+        onThemeMode = {}, onPureBlack = {}, onDynamicColor = {}, onAccent = {}, onRecipeTextSize = {}, onBack = {},
+    )
 }

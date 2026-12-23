@@ -90,11 +90,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.flow.drop
 import dev.juanrincon.simmerly.profile.domain.AiRole
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
@@ -134,6 +136,26 @@ fun GroupSettingsRoute(
     val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     SendOpenedOnce(viewModel)
+    GroupSettingsScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onOpenPrompts = onOpenPrompts,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its sheets and snackbars. */
+@Composable
+internal fun GroupSettingsScreen(
+    state: GroupSettingsState,
+    onEvent: (GroupSettingsIntent) -> Unit,
+    onBack: () -> Unit,
+    onOpenPrompts: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_group_settings),
         onBack = onBack,
@@ -142,7 +164,7 @@ fun GroupSettingsRoute(
     ) { padding ->
         GroupSettingsBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onOpenPrompts = onOpenPrompts,
             modifier = Modifier
                 .fillMaxSize()
@@ -151,7 +173,7 @@ fun GroupSettingsRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
-    GroupSettingsOverlays(state, viewModel::onEvent, snackbar, asSheet = true)
+    GroupSettingsOverlays(state, onEvent, snackbar, asSheet = true)
 }
 
 /**
@@ -1333,3 +1355,15 @@ private fun RenameGroupDialog(dialog: RenameDialog, onEvent: (GroupSettingsInten
 }
 
 // endregion
+
+@Preview
+@Composable
+private fun GroupSettingsPreview() = SimmerlyTheme(darkTheme = false) {
+    GroupSettingsScreen(
+        state = GroupSettingsState(loaded = true, name = "Family", householdCount = 2, memberCount = 5, canManage = true),
+        onEvent = {},
+        onBack = {},
+        onOpenPrompts = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

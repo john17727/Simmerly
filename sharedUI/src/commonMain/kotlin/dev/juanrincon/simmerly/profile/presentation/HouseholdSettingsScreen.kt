@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.juanrincon.simmerly.core.presentation.displayName
@@ -80,6 +81,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.HouseholdSettingsInten
 import dev.juanrincon.simmerly.profile.presentation.orbit.HouseholdSettingsState
 import dev.juanrincon.simmerly.profile.presentation.orbit.HouseholdSwitch
 import dev.juanrincon.simmerly.profile.presentation.orbit.RenameDialog
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.datetime.DayOfWeek
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -102,6 +104,24 @@ fun HouseholdSettingsRoute(
     val state by viewModel.stateFlow.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     SendOpenedOnce(viewModel)
+    HouseholdSettingsScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state, with its sheets and snackbars. */
+@Composable
+internal fun HouseholdSettingsScreen(
+    state: HouseholdSettingsState,
+    onEvent: (HouseholdSettingsIntent) -> Unit,
+    onBack: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_household_settings),
         onBack = onBack,
@@ -110,7 +130,7 @@ fun HouseholdSettingsRoute(
     ) { padding ->
         HouseholdSettingsBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -118,7 +138,7 @@ fun HouseholdSettingsRoute(
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         )
     }
-    HouseholdSettingsOverlays(state, viewModel::onEvent, snackbar, asSheet = true)
+    HouseholdSettingsOverlays(state, onEvent, snackbar, asSheet = true)
 }
 
 /**
@@ -503,3 +523,14 @@ private fun RenameHouseholdDialog(dialog: RenameDialog, onEvent: (HouseholdSetti
 }
 
 // endregion
+
+@Preview
+@Composable
+private fun HouseholdSettingsPreview() = SimmerlyTheme(darkTheme = false) {
+    HouseholdSettingsScreen(
+        state = HouseholdSettingsState(loaded = true, name = "Lakeside", groupName = "Family", memberCount = 3, canManage = true),
+        onEvent = {},
+        onBack = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

@@ -65,11 +65,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.about.domain.APP_PROJECT_ID
 import dev.juanrincon.simmerly.about.domain.BUNDLED_LICENSE_TEXTS
 import dev.juanrincon.simmerly.about.domain.OpenSourceProject
 import dev.juanrincon.simmerly.about.domain.ProjectKind
+import dev.juanrincon.simmerly.about.domain.ProjectLicense
 import dev.juanrincon.simmerly.about.domain.SIMMERLY_REPO_URL
 import dev.juanrincon.simmerly.about.presentation.LicensesIntent
 import dev.juanrincon.simmerly.about.presentation.LicensesState
@@ -81,6 +83,7 @@ import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import simmerly.shared.generated.resources.*
@@ -101,6 +104,24 @@ fun LicensesRoute(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     LoadLicenses(viewModel)
+    LicensesScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onOpenProject = onOpenProject,
+        modifier = modifier,
+    )
+}
+
+/** The list as a phone screen drawn from state. */
+@Composable
+internal fun LicensesScreen(
+    state: LicensesState,
+    onEvent: (LicensesIntent) -> Unit,
+    onBack: () -> Unit,
+    onOpenProject: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_licenses),
         onBack = onBack,
@@ -108,7 +129,7 @@ fun LicensesRoute(
     ) { padding ->
         LicensesBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onOpenProject = onOpenProject,
             pane = false,
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
@@ -128,6 +149,22 @@ fun LicenseDetailRoute(
     val state by viewModel.stateFlow.collectAsState()
     LoadLicenses(viewModel)
     val project = state.project(id)
+    LicenseDetailScreen(
+        project = project,
+        text = project?.let(state::textOf),
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** One project's license as a phone screen; [project] is null until the catalog has loaded. */
+@Composable
+internal fun LicenseDetailScreen(
+    project: OpenSourceProject?,
+    text: String?,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = project?.name.orEmpty(),
         onBack = onBack,
@@ -135,7 +172,7 @@ fun LicenseDetailRoute(
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         Box(Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp)) {
-            if (project != null) LicenseDetailBody(project, state.textOf(project))
+            if (project != null) LicenseDetailBody(project, text)
         }
     }
 }
@@ -153,9 +190,29 @@ fun LicensesPaneRoute(
     val state by viewModel.stateFlow.collectAsState()
     LoadLicenses(viewModel)
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    LicensesPane(
+        state = state,
+        onEvent = viewModel::onEvent,
+        openId = openId,
+        onOpenProject = { openId = it },
+        breadcrumb = breadcrumb,
+        onBack = onBack,
+    )
+}
+
+/** The detail pane drawn from state: the list, or the license of [openId]. A null project goes back to the list. */
+@Composable
+internal fun LicensesPane(
+    state: LicensesState,
+    onEvent: (LicensesIntent) -> Unit,
+    openId: String?,
+    onOpenProject: (String?) -> Unit,
+    breadcrumb: String,
+    onBack: () -> Unit,
+) {
     val project = openId?.let(state::project)
     if (openId != null) {
-        val close = { openId = null }
+        val close = { onOpenProject(null) }
         BackHandler(onBack = close)
         SubScreenHeader(
             breadcrumb = stringResource(Res.string.profile_row_licenses),
@@ -170,8 +227,8 @@ fun LicensesPaneRoute(
         SubScreenHeader(breadcrumb = breadcrumb, title = stringResource(Res.string.profile_row_licenses), onBack = onBack)
         LicensesBody(
             state = state,
-            onEvent = viewModel::onEvent,
-            onOpenProject = { openId = it },
+            onEvent = onEvent,
+            onOpenProject = onOpenProject,
             pane = true,
             modifier = Modifier.padding(bottom = 32.dp),
         )
@@ -574,3 +631,30 @@ private fun MissingLicenseText(onOpen: (() -> Unit)?) {
         }
     }
 }
+
+@Preview
+@Composable
+private fun LicensesPreview() = SimmerlyTheme(darkTheme = false) {
+    LicensesScreen(
+        state = LicensesState(loading = false, libraries = listOf(previewProject("Ktor"), previewProject("Koin"))),
+        onEvent = {},
+        onBack = {},
+        onOpenProject = {},
+    )
+}
+
+@Preview
+@Composable
+private fun LicenseDetailPreview() = SimmerlyTheme(darkTheme = false) {
+    LicenseDetailScreen(project = previewProject("Ktor"), text = "Apache License, Version 2.0", onBack = {})
+}
+
+private fun previewProject(name: String) = OpenSourceProject(
+    id = name,
+    name = name,
+    author = "$name authors",
+    version = "4.0.0",
+    licenses = listOf(ProjectLicense("Apache-2.0", "Apache License 2.0", "Apache 2.0")),
+    website = null,
+    kind = ProjectKind.Library,
+)

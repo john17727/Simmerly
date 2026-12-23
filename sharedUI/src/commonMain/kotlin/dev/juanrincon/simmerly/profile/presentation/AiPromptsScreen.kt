@@ -70,8 +70,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.profile.domain.AiPrompt
+import dev.juanrincon.simmerly.profile.domain.AiPrompts
 import dev.juanrincon.simmerly.profile.domain.GLOBAL_PROMPT
 import dev.juanrincon.simmerly.profile.domain.PROMPT_MAX_LENGTH
 import dev.juanrincon.simmerly.profile.domain.PromptMode
@@ -85,6 +87,7 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptEditState
 import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptsIntent
 import dev.juanrincon.simmerly.profile.presentation.orbit.AiPromptsState
 import dev.juanrincon.simmerly.profile.presentation.orbit.PromptNotice
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import dev.juanrincon.simmerly.theme.amber
@@ -173,6 +176,24 @@ fun AiPromptsRoute(
 ) {
     val state by viewModel.stateFlow.collectAsState()
     SendPromptsOpened(viewModel)
+    AiPromptsScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onBack = onBack,
+        onOpenPrompt = onOpenPrompt,
+        modifier = modifier,
+    )
+}
+
+/** The list as a phone screen drawn from state. */
+@Composable
+internal fun AiPromptsScreen(
+    state: AiPromptsState,
+    onEvent: (AiPromptsIntent) -> Unit,
+    onBack: () -> Unit,
+    onOpenPrompt: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.group_prompts),
         onBack = onBack,
@@ -180,7 +201,7 @@ fun AiPromptsRoute(
     ) { padding ->
         AiPromptsBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onOpenPrompt = onOpenPrompt,
             modifier = Modifier
                 .fillMaxSize()
@@ -398,18 +419,38 @@ fun AiPromptEditRoute(
     val snackbar = remember { SnackbarHostState() }
     SendPromptOpened(name, viewModel)
     PromptNotices(state, viewModel::onEvent, snackbar)
+    AiPromptEditScreen(
+        name = name,
+        state = state,
+        onEvent = viewModel::onEvent,
+        onClose = onClose,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** One prompt as a phone screen drawn from state. [name] titles it before the prompt has loaded. */
+@Composable
+internal fun AiPromptEditScreen(
+    name: String,
+    state: AiPromptEditState,
+    onEvent: (AiPromptEditIntent) -> Unit,
+    onClose: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = promptTitle(name),
         onBack = onClose,
         closes = true,
         backLabel = stringResource(Res.string.ai_prompt_close),
-        actions = { SaveButton(state, viewModel::onEvent, Modifier.padding(end = 12.dp)) },
+        actions = { SaveButton(state, onEvent, Modifier.padding(end = 12.dp)) },
         snackbarHost = { SnackbarHost(snackbar) },
         modifier = modifier.fillMaxSize(),
     ) { padding ->
         AiPromptEditBody(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -434,6 +475,18 @@ fun AiPromptEditPaneRoute(
     val state by viewModel.stateFlow.collectAsState()
     SendPromptOpened(name, viewModel)
     PromptNotices(state, viewModel::onEvent, snackbar)
+    AiPromptEditPane(name, state, viewModel::onEvent, onClose, modifier)
+}
+
+/** One prompt in the detail pane drawn from state, with its header. */
+@Composable
+internal fun AiPromptEditPane(
+    name: String,
+    state: AiPromptEditState,
+    onEvent: (AiPromptEditIntent) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier.fillMaxWidth()) {
         SubScreenHeader(
             breadcrumb = stringResource(Res.string.group_prompts),
@@ -441,9 +494,9 @@ fun AiPromptEditPaneRoute(
             onBack = onClose,
             closes = true,
             backLabel = stringResource(Res.string.ai_prompt_close),
-            actions = { SaveButton(state, viewModel::onEvent) },
+            actions = { SaveButton(state, onEvent) },
         )
-        AiPromptEditBody(state, viewModel::onEvent)
+        AiPromptEditBody(state, onEvent)
     }
 }
 
@@ -697,3 +750,30 @@ private fun DefaultPrompt(state: AiPromptEditState, onEvent: (AiPromptEditIntent
 }
 
 // endregion
+
+@Preview
+@Composable
+private fun AiPromptsPreview() = SimmerlyTheme(darkTheme = false) {
+    AiPromptsScreen(
+        state = AiPromptsState(
+            prompts = AiPrompts("Use metric units.", Prompts.keys.take(3).map { AiPrompt(it, isSystem = false, defaultContent = "") }),
+            groupName = "Family",
+        ),
+        onEvent = {},
+        onBack = {},
+        onOpenPrompt = {},
+    )
+}
+
+@Preview
+@Composable
+private fun AiPromptEditPreview() = SimmerlyTheme(darkTheme = false) {
+    val name = Prompts.keys.first()
+    AiPromptEditScreen(
+        name = name,
+        state = AiPromptEditState(name, loading = false, mode = PromptMode.Append, text = "Keep steps short.", defaultContent = "Read the recipe."),
+        onEvent = {},
+        onClose = {},
+        snackbar = remember { SnackbarHostState() },
+    )
+}

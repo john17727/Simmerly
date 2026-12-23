@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.about.domain.FeedbackDetails
 import dev.juanrincon.simmerly.about.domain.FeedbackKind
@@ -74,6 +75,7 @@ import dev.juanrincon.simmerly.profile.presentation.components.ConnectedChoice
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -93,6 +95,30 @@ fun SendFeedbackRoute(
     val snackbar = remember { SnackbarHostState() }
     val actions = rememberFeedbackActions(state, viewModel::onEvent)
     FeedbackNotices(state.notice, snackbar, viewModel::onEvent)
+    SendFeedbackScreen(
+        state = state,
+        details = actions.details,
+        onEvent = viewModel::onEvent,
+        onCopy = actions.copy,
+        onSend = actions.send,
+        onClose = onClose,
+        snackbar = snackbar,
+        modifier = modifier,
+    )
+}
+
+/** The phone screen drawn from state. */
+@Composable
+internal fun SendFeedbackScreen(
+    state: FeedbackState,
+    details: FeedbackDetails,
+    onEvent: (FeedbackIntent) -> Unit,
+    onCopy: () -> Unit,
+    onSend: () -> Unit,
+    onClose: () -> Unit,
+    snackbar: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     SubScreenScaffold(
         title = stringResource(Res.string.profile_row_send_feedback),
         onBack = onClose,
@@ -105,8 +131,8 @@ fun SendFeedbackRoute(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     FeedbackButtons(
                         enabled = state.canSend,
-                        onCopy = actions.copy,
-                        onSend = actions.send,
+                        onCopy = onCopy,
+                        onSend = onSend,
                         pane = false,
                         modifier = Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
                     )
@@ -117,8 +143,8 @@ fun SendFeedbackRoute(
     ) { padding ->
         FeedbackBody(
             state = state,
-            details = actions.details,
-            onEvent = viewModel::onEvent,
+            details = details,
+            onEvent = onEvent,
             modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         )
@@ -135,10 +161,23 @@ fun SendFeedbackPaneRoute(
     val state by viewModel.stateFlow.collectAsState()
     val actions = rememberFeedbackActions(state, viewModel::onEvent)
     FeedbackNotices(state.notice, snackbar, viewModel::onEvent)
+    SendFeedbackPane(state, actions.details, viewModel::onEvent, actions.copy, actions.send, modifier)
+}
+
+/** The detail pane's content drawn from state. */
+@Composable
+internal fun SendFeedbackPane(
+    state: FeedbackState,
+    details: FeedbackDetails,
+    onEvent: (FeedbackIntent) -> Unit,
+    onCopy: () -> Unit,
+    onSend: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp), modifier = modifier.fillMaxWidth().padding(bottom = 32.dp)) {
-        FeedbackBody(state = state, details = actions.details, onEvent = viewModel::onEvent, pane = true)
+        FeedbackBody(state = state, details = details, onEvent = onEvent, pane = true)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        FeedbackButtons(enabled = state.canSend, onCopy = actions.copy, onSend = actions.send, pane = true)
+        FeedbackButtons(enabled = state.canSend, onCopy = onCopy, onSend = onSend, pane = true)
     }
 }
 
@@ -380,4 +419,18 @@ private fun FeedbackButtons(
             textAlign = if (pane) TextAlign.End else TextAlign.Center,
         )
     }
+}
+
+@Preview
+@Composable
+private fun SendFeedbackPreview() = SimmerlyTheme(darkTheme = false) {
+    SendFeedbackScreen(
+        state = FeedbackState(text = "The timer stops when I leave the recipe."),
+        details = FeedbackDetails("1.0", "1", "Android 16", "Pixel 9", "3.32.0", "English (United States)", "System"),
+        onEvent = {},
+        onCopy = {},
+        onSend = {},
+        onClose = {},
+        snackbar = remember { SnackbarHostState() },
+    )
 }
