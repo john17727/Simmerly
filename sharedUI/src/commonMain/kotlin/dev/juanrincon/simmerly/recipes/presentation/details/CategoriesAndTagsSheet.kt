@@ -27,6 +27,13 @@ import dev.juanrincon.simmerly.recipes.presentation.shared.CategoryTagChip
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoryTagChipKind
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.recipe_categories
+import simmerly.shared.generated.resources.recipe_categories_and_tags
+import simmerly.shared.generated.resources.recipe_tags
+import simmerly.shared.generated.resources.recipe_tap_one_to_see_every_recipe
 
 /**
  * The phone "Categories and tags" sheet: every category and tag of the recipe.
@@ -79,9 +86,9 @@ private fun CategoriesAndTagsContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.padding(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 4.dp)
         ) {
-            Text("Categories and tags", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.recipe_categories_and_tags), style = MaterialTheme.typography.titleLarge)
             Text(
-                "Tap one to see every recipe that has it.",
+                stringResource(Res.string.recipe_tap_one_to_see_every_recipe),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -91,14 +98,14 @@ private fun CategoriesAndTagsContent(
             modifier = Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 8.dp)
         ) {
             if (categories.isNotEmpty()) {
-                ChipSection("Categories") {
+                ChipSection(stringResource(Res.string.recipe_categories)) {
                     categories.forEach {
                         CategoryTagChip(it.name, CategoryTagChipKind.Category, 40.dp) { onCategoryClick(it) }
                     }
                 }
             }
             if (tags.isNotEmpty()) {
-                ChipSection("Tags") {
+                ChipSection(stringResource(Res.string.recipe_tags)) {
                     tags.forEach {
                         CategoryTagChip(it.name, CategoryTagChipKind.Tag, 40.dp) { onTagClick(it) }
                     }
@@ -110,7 +117,7 @@ private fun CategoriesAndTagsContent(
             horizontalArrangement = Arrangement.End,
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
         ) {
-            TextButton(onClick = onClose) { Text("Close") }
+            TextButton(onClick = onClose) { Text(stringResource(Res.string.common_close)) }
         }
     }
 }

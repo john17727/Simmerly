@@ -52,6 +52,19 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_fewer_servings
+import simmerly.shared.generated.resources.common_more_servings
+import simmerly.shared.generated.resources.cook_add_timer
+import simmerly.shared.generated.resources.cook_dismiss_timer
+import simmerly.shared.generated.resources.cook_ingredients
+import simmerly.shared.generated.resources.cook_no_timers_running
+import simmerly.shared.generated.resources.cook_of_ready
+import simmerly.shared.generated.resources.cook_pause_timer
+import simmerly.shared.generated.resources.cook_resume_timer
+import simmerly.shared.generated.resources.cook_this_step
+import simmerly.shared.generated.resources.cook_timers
 
 /**
  * The console's right-hand column: every running timer, then the full ingredient list with
@@ -78,9 +91,9 @@ internal fun DesktopCookSidebar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Eyebrow("Timers")
+                Eyebrow(stringResource(Res.string.cook_timers))
                 Text(
-                    "Add timer",
+                    stringResource(Res.string.cook_add_timer),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.SemiBold
                     ),
@@ -93,7 +106,7 @@ internal fun DesktopCookSidebar(
             }
             if (state.timers.isEmpty()) {
                 Text(
-                    "No timers running.",
+                    stringResource(Res.string.cook_no_timers_running),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 10.dp)
@@ -132,9 +145,9 @@ internal fun DesktopCookSidebar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Eyebrow("Ingredients")
+                Eyebrow(stringResource(Res.string.cook_ingredients))
                 Text(
-                    "${state.readyIngredientCount} of ${recipe.ingredients.size} ready",
+                    stringResource(Res.string.cook_of_ready, state.readyIngredientCount, recipe.ingredients.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp)
@@ -146,8 +159,8 @@ internal fun DesktopCookSidebar(
                     canDecrease = recipe.servings > 1,
                     onDecrease = { onEvent(CookModeIntent.RemoveServing) },
                     onIncrease = { onEvent(CookModeIntent.AddServing) },
-                    decreaseDescription = "Fewer servings",
-                    increaseDescription = "More servings",
+                    decreaseDescription = stringResource(Res.string.common_fewer_servings),
+                    increaseDescription = stringResource(Res.string.common_more_servings),
                     size = StepperPillSize.Compact,
                     labelMinWidth = 72.dp,
                 )
@@ -254,14 +267,7 @@ private fun DesktopTimerCard(
                 color = if (!finished && timer.isPaused) Simmerly.Neutral500 else onContainer
             )
             Text(
-                buildString {
-                    append(timer.label)
-                    when {
-                        finished -> append(" · finished")
-                        timer.isPaused -> append(" · paused")
-                        else -> append(" · ${formatPresetLength(timer.total)}")
-                    }
-                },
+                timerSubtitle(timer, finished),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (finished) {
                     MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f)
@@ -274,7 +280,7 @@ private fun DesktopTimerCard(
             IconButton(onClick = onToggle) {
                 Icon(
                     if (timer.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                    contentDescription = if (timer.isPaused) "Resume timer" else "Pause timer",
+                    contentDescription = if (timer.isPaused) stringResource(Res.string.cook_resume_timer) else stringResource(Res.string.cook_pause_timer),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -282,7 +288,7 @@ private fun DesktopTimerCard(
         IconButton(onClick = onDismiss) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = "Dismiss timer",
+                contentDescription = stringResource(Res.string.cook_dismiss_timer),
                 tint = if (finished) {
                     MaterialTheme.colorScheme.inverseOnSurface
                 } else {
@@ -379,7 +385,7 @@ private fun SidebarIngredientRow(
         }
         if (usedInThisStep) {
             Text(
-                "This step",
+                stringResource(Res.string.cook_this_step),
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.4.sp

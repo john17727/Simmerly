@@ -9,7 +9,14 @@ struct RateRecipeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var draft: Int
 
-    private static let words = ["Tap a star to rate", "Not for us", "It was fine", "Good", "Really good", "A keeper"]
+    private static let words = [
+        String(localized: "Tap a star to rate"),
+        String(localized: "Not for us"),
+        String(localized: "It was fine"),
+        String(localized: "Good"),
+        String(localized: "Really good"),
+        String(localized: "A keeper"),
+    ]
 
     init(recipeTitle: String, currentRating: Double?, onSave: @escaping (Double?) -> Void) {
         self.recipeTitle = recipeTitle

@@ -222,7 +222,7 @@ struct TimelineEditView: View {
 
 /// Outlined field with its label sitting on the top border, as in the design's text fields.
 private struct LabeledOutline<Content: View>: View {
-    let label: String
+    let label: LocalizedStringKey
     @ViewBuilder let content: Content
 
     var body: some View {

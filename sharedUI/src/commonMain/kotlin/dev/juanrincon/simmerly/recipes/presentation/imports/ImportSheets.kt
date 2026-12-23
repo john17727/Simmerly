@@ -70,6 +70,35 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.import_a_cookbook_page_a_recipe_card
+import simmerly.shared.generated.resources.import_a_recipe_page_or_a_cooking_video
+import simmerly.shared.generated.resources.import_a_zip_saved_from_another_mealie
+import simmerly.shared.generated.resources.import_bring_over_a_whole_list_at
+import simmerly.shared.generated.resources.import_dont_import
+import simmerly.shared.generated.resources.import_from_a_file
+import simmerly.shared.generated.resources.import_from_a_link
+import simmerly.shared.generated.resources.import_from_a_mealie_export
+import simmerly.shared.generated.resources.import_from_page_code
+import simmerly.shared.generated.resources.import_from_photos
+import simmerly.shared.generated.resources.import_from_text
+import simmerly.shared.generated.resources.import_html_or_json_you_copied_from
+import simmerly.shared.generated.resources.import_import_a_recipe
+import simmerly.shared.generated.resources.import_needs_ai
+import simmerly.shared.generated.resources.import_needs_ai_ask_admin
+import simmerly.shared.generated.resources.import_nothing_matches
+import simmerly.shared.generated.resources.import_paste_copied_link
+import simmerly.shared.generated.resources.import_paste_it_from_a_message_or
+import simmerly.shared.generated.resources.import_pdf_word_or_a_mealie_export
+import simmerly.shared.generated.resources.import_reading_a_recipe_in_your_browser
+import simmerly.shared.generated.resources.import_set_up_ai
+import simmerly.shared.generated.resources.import_several_links
+import simmerly.shared.generated.resources.import_there_are_none_on_your_server
+import simmerly.shared.generated.resources.import_theres_no_link_in_what_you_copied
+import simmerly.shared.generated.resources.import_these_import_the_next_time_simmerly
+import simmerly.shared.generated.resources.import_waiting_to_import
 
 /** A bottom sheet on a phone, and a dialog on wide windows, where a sheet would sit far from what opened it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,7 +144,7 @@ internal fun ImportWaysSheet(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var nothingCopied by remember { mutableStateOf(false) }
-    ImportBottomSheet("Import a recipe", onDismiss) {
+    ImportBottomSheet(stringResource(Res.string.import_import_a_recipe), onDismiss) {
         ImportWays(
             ai = ai,
             nothingCopied = nothingCopied,
@@ -144,8 +173,8 @@ private fun ImportWays(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         ) {
-            PrimaryAction("Paste copied link", onPaste, icon = Icons.Outlined.ContentPaste)
-            if (nothingCopied) SmallText("There’s no link in what you copied last.")
+            PrimaryAction(stringResource(Res.string.import_paste_copied_link), onPaste, icon = Icons.Outlined.ContentPaste)
+            if (nothingCopied) SmallText(stringResource(Res.string.import_theres_no_link_in_what_you_copied))
         }
         ImportWayRows(ai, onPick)
         val bannerPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
@@ -158,19 +187,19 @@ internal val ImportAi.needsSetUp: Boolean get() = loaded && !enabled
 
 @Composable
 internal fun ImportWayRows(ai: ImportAi, onPick: (ImportWay) -> Unit) {
-    WayRow(Icons.Outlined.Link, "From a link", "A recipe page or a cooking video") { onPick(ImportWay.Link) }
+    WayRow(Icons.Outlined.Link, stringResource(Res.string.import_from_a_link), stringResource(Res.string.import_a_recipe_page_or_a_cooking_video)) { onPick(ImportWay.Link) }
     if (ai.enabled) {
         if (ai.canReadPhotos) {
             val icon = if (DESKTOP_IMPORT) Icons.Outlined.PhotoLibrary else Icons.Outlined.PhotoCamera
-            WayRow(icon, "From photos", "A cookbook page, a recipe card, a screenshot") { onPick(ImportWay.Photos) }
+            WayRow(icon, stringResource(Res.string.import_from_photos), stringResource(Res.string.import_a_cookbook_page_a_recipe_card)) { onPick(ImportWay.Photos) }
         }
-        WayRow(Icons.AutoMirrored.Outlined.Notes, "From text", "Paste it from a message or an email") { onPick(ImportWay.Text) }
-        WayRow(Icons.Outlined.Description, "From a file", "PDF, Word, or a Mealie export") { onPick(ImportWay.File) }
+        WayRow(Icons.AutoMirrored.Outlined.Notes, stringResource(Res.string.import_from_text), stringResource(Res.string.import_paste_it_from_a_message_or)) { onPick(ImportWay.Text) }
+        WayRow(Icons.Outlined.Description, stringResource(Res.string.import_from_a_file), stringResource(Res.string.import_pdf_word_or_a_mealie_export)) { onPick(ImportWay.File) }
     } else {
-        WayRow(Icons.Outlined.Code, "From page code", "HTML or JSON you copied from a site") { onPick(ImportWay.Text) }
-        WayRow(Icons.Outlined.FolderZip, "From a Mealie export", "A .zip saved from another Mealie") { onPick(ImportWay.File) }
+        WayRow(Icons.Outlined.Code, stringResource(Res.string.import_from_page_code), stringResource(Res.string.import_html_or_json_you_copied_from)) { onPick(ImportWay.Text) }
+        WayRow(Icons.Outlined.FolderZip, stringResource(Res.string.import_from_a_mealie_export), stringResource(Res.string.import_a_zip_saved_from_another_mealie)) { onPick(ImportWay.File) }
     }
-    WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, "Several links", "Bring over a whole list at once") { onPick(ImportWay.Several) }
+    WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.import_several_links), stringResource(Res.string.import_bring_over_a_whole_list_at)) { onPick(ImportWay.Several) }
 }
 
 /** Points out the quickest way in on Android, which starts outside the app. */
@@ -178,7 +207,7 @@ internal fun ImportWayRows(ai: ImportAi, onPick: (ImportWay) -> Unit) {
 internal fun ShareTip(modifier: Modifier = Modifier) {
     ImportBanner(
         icon = Icons.Outlined.Share,
-        text = "Reading a recipe in your browser? Share the page and pick Simmerly.",
+        text = stringResource(Res.string.import_reading_a_recipe_in_your_browser),
         iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
@@ -186,14 +215,14 @@ internal fun ShareTip(modifier: Modifier = Modifier) {
 
 @Composable
 internal fun SetUpAiBanner(ai: ImportAi, onSetUpAi: () -> Unit, modifier: Modifier = Modifier) {
-    val missing = "Photos, plain text, documents and videos need an AI provider. Your group doesn’t have one yet."
     ImportBanner(
         icon = Icons.Outlined.AutoAwesome,
-        text = if (ai.canSetUp) missing else "$missing Ask a group admin to set one up.",
+        text = if (ai.canSetUp) stringResource(Res.string.import_needs_ai)
+        else stringResource(Res.string.import_needs_ai_ask_admin),
         iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
         action = if (ai.canSetUp) {
-            { TextButton(onClick = onSetUpAi) { Text("Set up AI") } }
+            { TextButton(onClick = onSetUpAi) { Text(stringResource(Res.string.import_set_up_ai)) } }
         } else null,
     )
 }
@@ -224,9 +253,9 @@ internal fun WaitingLinksSheet(
     onRemove: (ImportJob) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ImportBottomSheet("Waiting to import", onDismiss) {
+    ImportBottomSheet(stringResource(Res.string.import_waiting_to_import), onDismiss) {
         SmallText(
-            "These import the next time Simmerly is open and reaches your server.",
+            stringResource(Res.string.import_these_import_the_next_time_simmerly),
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         )
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -237,7 +266,7 @@ internal fun WaitingLinksSheet(
                     supportingContent = { Text(source.sub, maxLines = 1) },
                     trailingContent = {
                         IconButton(onClick = { onRemove(job) }) {
-                            Icon(Icons.Default.Close, contentDescription = "Don’t import ${source.sub}")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.import_dont_import, source.sub))
                         }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -272,7 +301,7 @@ internal fun OrganizerPickerSheet(
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
             if (shown.isEmpty()) {
                 SmallText(
-                    if (options.isEmpty()) "There are none on your server yet." else "Nothing matches.",
+                    if (options.isEmpty()) stringResource(Res.string.import_there_are_none_on_your_server) else stringResource(Res.string.import_nothing_matches),
                     Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
                 )
             }
@@ -289,7 +318,7 @@ internal fun OrganizerPickerSheet(
                 }
             }
         }
-        Button(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(horizontal = 24.dp, vertical = 8.dp)) { Text("Done") }
+        Button(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(horizontal = 24.dp, vertical = 8.dp)) { Text(stringResource(Res.string.common_done)) }
     }
 }
 

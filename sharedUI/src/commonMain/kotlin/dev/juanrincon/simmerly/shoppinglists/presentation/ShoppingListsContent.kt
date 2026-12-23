@@ -28,6 +28,9 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.ShoppingLis
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.shopping_select_a_list_to_see_its
 
 /** The Shopping List tab: the lists, and a list's items beside them on wide windows or on top of
  * them on a phone. */
@@ -78,7 +81,7 @@ fun ShoppingListsContent(
                 metadata = ListDetailSceneStrategy.listPane(
                     detailPlaceholder = {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Select a list to see its items")
+                            Text(stringResource(Res.string.shopping_select_a_list_to_see_its))
                         }
                     }
                 )

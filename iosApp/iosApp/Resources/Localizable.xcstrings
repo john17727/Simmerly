@@ -7,13 +7,118 @@
     "%@ may only open on your Wi-Fi, so this link might not work for people elsewhere." : {
 
     },
+    "%@ serving" : {
+
+    },
+    "%@ · doubled" : {
+
+    },
+    "%@ · finished" : {
+
+    },
+    "%@ · paused" : {
+
+    },
+    "%@, %@. Rate it while it is still in front of you." : {
+
+    },
+    "%lld added by hand" : {
+
+    },
+    "%lld aisles" : {
+
+    },
+    "%lld extras" : {
+
+    },
+    "%lld from recipes" : {
+
+    },
+    "%lld ingredients still need a choice. Skip and they stay as plain text." : {
+
+    },
+    "%lld items" : {
+
+    },
+    "%lld items checked" : {
+
+    },
+    "%lld links" : {
+
+    },
+    "%lld minute" : {
+
+    },
+    "%lld minutes" : {
+
+    },
+    "%lld of %lld" : {
+
+    },
     "%lld pages" : {
+
+    },
+    "%lld photos" : {
+
+    },
+    "%lld ready" : {
+
+    },
+    "%lld sec" : {
+
+    },
+    "%lld second" : {
+
+    },
+    "%lld sections" : {
+
+    },
+    "%lld steps" : {
+
+    },
+    "%lld to check" : {
+
+    },
+    "%lld to get · %lld checked" : {
+
+    },
+    "%lld%% sure" : {
+
+    },
+    "1 aisle" : {
 
     },
     "1 day" : {
 
     },
+    "1 extra" : {
+
+    },
+    "1 ingredient still needs a choice. Skip and it stays as plain text." : {
+
+    },
+    "1 item checked" : {
+
+    },
+    "1 item from this recipe" : {
+
+    },
+    "1 link" : {
+
+    },
+    "1 minute" : {
+
+    },
     "1 page" : {
+
+    },
+    "1 photo" : {
+
+    },
+    "1 section" : {
+
+    },
+    "1 step" : {
 
     },
     "1 week" : {
@@ -22,13 +127,109 @@
     "30 days" : {
 
     },
+    "A keeper" : {
+
+    },
+    "Add %lld ingredients" : {
+
+    },
+    "Add 1 ingredient" : {
+
+    },
+    "Add a substitution" : {
+
+    },
+    "Add an item, like 2 lb chicken thighs" : {
+
+    },
+    "Add as plain text" : {
+
+    },
+    "Add “%@” to the note" : {
+
+    },
+    "Added by hand" : {
+
+    },
+    "Adds a food for everyone when you save" : {
+
+    },
+    "Adds a unit for everyone when you save" : {
+
+    },
+    "AI" : {
+
+    },
+    "All %lld checked" : {
+
+    },
+    "All %lld items from this recipe" : {
+
+    },
+    "all checked" : {
+
+    },
+    "All foods" : {
+
+    },
     "All links" : {
+
+    },
+    "All units" : {
+
+    },
+    "Already has this recipe" : {
 
     },
     "Amounts are for %@, as set on the recipe page." : {
 
     },
     "Anyone with the link can see this recipe in a browser, without an account. If you edit the recipe, they see the new version." : {
+
+    },
+    "Built into your server. Best with recipes in English." : {
+
+    },
+    "Built into your server. Works in any language, but misses more." : {
+
+    },
+    "Cal" : {
+
+    },
+    "Carbs" : {
+
+    },
+    "Categories and tags: %@" : {
+
+    },
+    "Categories and tags: %@, and %lld more" : {
+
+    },
+    "Check %lld" : {
+
+    },
+    "Check ingredient" : {
+
+    },
+    "Check ingredients" : {
+
+    },
+    "Choose a food" : {
+
+    },
+    "Choose a unit" : {
+
+    },
+    "chopped, room temperature…" : {
+
+    },
+    "Closest matches" : {
+
+    },
+    "Comment" : {
+
+    },
+    "Cook time" : {
 
     },
     "Copy link that works until %@" : {
@@ -49,10 +250,22 @@
     "Couldn't turn off the link. Your server didn't answer." : {
 
     },
+    "Couldn’t read that again. Nothing changed." : {
+
+    },
+    "Create" : {
+
+    },
     "Create another link" : {
 
     },
+    "Create food" : {
+
+    },
     "Create link" : {
+
+    },
+    "Create unit" : {
 
     },
     "Creating…" : {
@@ -67,7 +280,25 @@
     "Duplicating…" : {
 
     },
+    "Everything’s checked" : {
+
+    },
+    "Food (new)" : {
+
+    },
+    "Food (optional)" : {
+
+    },
+    "From the recipe" : {
+
+    },
     "Give the copy a name" : {
+
+    },
+    "Good" : {
+
+    },
+    "Info" : {
 
     },
     "Ingredients and notes, continued" : {
@@ -80,6 +311,9 @@
 
     },
     "It stops working right away for everyone who has it. You can't turn it back on, but you can create a new one." : {
+
+    },
+    "It was fine" : {
 
     },
     "Keep link" : {
@@ -109,7 +343,49 @@
     "Mark as made today" : {
 
     },
+    "Message" : {
+
+    },
+    "Needs a look" : {
+
+    },
+    "New food: %@" : {
+
+    },
     "New link" : {
+
+    },
+    "New unit: %@" : {
+
+    },
+    "Next time, read “%@” as %@" : {
+
+    },
+    "No aisle" : {
+
+    },
+    "No food found" : {
+
+    },
+    "No food, just the note" : {
+
+    },
+    "No items yet" : {
+
+    },
+    "No lists match “%@”" : {
+
+    },
+    "none checked" : {
+
+    },
+    "Not for us" : {
+
+    },
+    "Not sure about this one" : {
+
+    },
+    "Note for substitution %lld" : {
 
     },
     "Notes, continued" : {
@@ -118,10 +394,19 @@
     "Original link" : {
 
     },
+    "Overview" : {
+
+    },
     "Page %lld of %lld" : {
 
     },
     "Pick a date" : {
+
+    },
+    "Pick any ingredient to change it, or use them as they are." : {
+
+    },
+    "Prep time" : {
 
     },
     "Preview of the first two printed pages" : {
@@ -139,13 +424,70 @@
     "Print the photo" : {
 
     },
+    "Put it back" : {
+
+    },
     "QR code for the recipe link" : {
+
+    },
+    "Read again" : {
+
+    },
+    "Read all again" : {
+
+    },
+    "Read another way" : {
+
+    },
+    "Read without problems" : {
+
+    },
+    "Reading %lld ingredients" : {
+
+    },
+    "Reading 1 ingredient" : {
+
+    },
+    "Reading…" : {
+
+    },
+    "Ready for your OK" : {
+
+    },
+    "Really good" : {
+
+    },
+    "Remove" : {
+
+    },
+    "Remove substitution %lld" : {
+
+    },
+    "Removed" : {
+
+    },
+    "Replaces what’s in the fields for this ingredient." : {
+
+    },
+    "Results" : {
+
+    },
+    "Saved, but your server didn’t keep the new names for foods." : {
 
     },
     "Scan with a phone camera to open the recipe" : {
 
     },
+    "Search lists" : {
+
+    },
     "Sends the recipe as a message. Works for anyone, even if they can't reach your server." : {
+
+    },
+    "Sends the text to %@, the AI provider your group set up." : {
+
+    },
+    "Sends the text to the AI provider your group set up." : {
 
     },
     "Share" : {
@@ -160,10 +502,40 @@
     "Share text" : {
 
     },
+    "Simple" : {
+
+    },
+    "Skip the rest" : {
+
+    },
+    "Split it up instead" : {
+
+    },
+    "Standard" : {
+
+    },
+    "Starts over, so changes you made here are replaced." : {
+
+    },
+    "Stays as plain text" : {
+
+    },
+    "Stays exactly as written. It won’t scale with servings or group on shopping lists." : {
+
+    },
     "Steps, continued" : {
 
     },
     "Stops working after %@." : {
+
+    },
+    "Subject" : {
+
+    },
+    "Substitute food" : {
+
+    },
+    "Substitutions" : {
 
     },
     "Takes more ink and space" : {
@@ -172,13 +544,25 @@
     "Tap a link to share it or show its QR code. Links made in Mealie's web app are here too." : {
 
     },
+    "Tap a star to rate" : {
+
+    },
     "Text" : {
 
     },
     "The copy keeps the photo, ingredients, steps, tags and notes. Comments and the timeline stay with the original." : {
 
     },
+    "The ingredients couldn’t be read" : {
+
+    },
     "This is your copy" : {
+
+    },
+    "This one is left out of the recipe." : {
+
+    },
+    "Total time" : {
 
     },
     "Turn off" : {
@@ -193,7 +577,19 @@
     "Turn off this link?" : {
 
     },
+    "Unit (new)" : {
+
+    },
     "Until %@" : {
+
+    },
+    "Use %@" : {
+
+    },
+    "Use no unit" : {
+
+    },
+    "Use these %lld" : {
 
     },
     "Works until %@" : {
@@ -202,7 +598,28 @@
     "You can change this later" : {
 
     },
+    "You checked these" : {
+
+    },
+    "You have no shopping lists yet" : {
+
+    },
+    "Your household has no shopping lists yet" : {
+
+    },
+    "Your server didn’t find a food in this one. Choose one, or keep it as text." : {
+
+    },
+    "Your server didn’t finish. Nothing in your recipe changed. Try again, or read them another way." : {
+
+    },
+    "Your server is splitting each line into amount, unit and food." : {
+
+    },
     "Your server looks like it's on your home network" : {
+
+    },
+    "Your server wasn’t sure how to split this one. Check each field." : {
 
     },
     "· only admins see this" : {
@@ -6193,6 +6610,12 @@
     "Your text is added after Mealie’s prompt and wins where they disagree. You still get Mealie’s updates." : {
       "comment" : "A description of the second mode of the mode picker.",
       "isCommentAutoGenerated" : true
+    },
+    "“%@” isn’t one of your foods yet." : {
+
+    },
+    "“%@” isn’t one of your units yet." : {
+
     }
   },
   "version" : "1.1"

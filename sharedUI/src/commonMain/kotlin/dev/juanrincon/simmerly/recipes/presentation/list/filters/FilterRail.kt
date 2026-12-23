@@ -52,6 +52,21 @@ import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.domain.query.isOn
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.filters_all_filters
+import simmerly.shared.generated.resources.filters_all_filters_on
+import simmerly.shared.generated.resources.filters_counting
+import simmerly.shared.generated.resources.filters_of_recipes
+import simmerly.shared.generated.resources.filters_shortcut_options
+import simmerly.shared.generated.resources.filters_state_off
+import simmerly.shared.generated.resources.filters_state_on
+import simmerly.shared.generated.resources.filters_unavailable_offline
+import simmerly.shared.generated.resources.filters_youre_offline_filters_work_on_the
 
 /**
  * The row under the title: the Filters button with its count, the Sort chip, the shortcuts, then
@@ -96,7 +111,7 @@ internal fun FilterRail(
                 highlighted = shortcut.isNew,
                 onClick = { onShortcutTapped(shortcut.key) },
                 onLongClick = { onShortcutHeld(shortcut.key) },
-                longClickLabel = "Shortcut options",
+                longClickLabel = stringResource(Res.string.filters_shortcut_options),
             )
         }
         OrganizerGroup.entries.forEach { group ->
@@ -115,7 +130,7 @@ internal fun FilterRail(
 
 @Composable
 internal fun FiltersButton(count: Int, onClick: () -> Unit) {
-    val label = if (count > 0) "All filters, $count on" else "All filters"
+    val label = if (count > 0) stringResource(Res.string.filters_all_filters_on, count) else stringResource(Res.string.filters_all_filters)
     BadgedBox(
         badge = { if (count > 0) Badge { Text("$count") } },
         modifier = Modifier.semantics { contentDescription = label },
@@ -156,6 +171,12 @@ internal fun RailChip(
     onSecondaryClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
+    val state = when {
+        !enabled -> stringResource(Res.string.filters_unavailable_offline)
+        !toggles -> null
+        selected -> stringResource(Res.string.filters_state_on)
+        else -> stringResource(Res.string.filters_state_off)
+    }
     val container = if (selected) colors.secondaryContainer else colors.surface
     val content = when {
         !enabled -> colors.onSurface.copy(alpha = 0.38f)
@@ -184,10 +205,7 @@ internal fun RailChip(
                 onLongClickLabel = longClickLabel,
             )
             .semantics {
-                when {
-                    !enabled -> stateDescription = "Unavailable offline"
-                    toggles -> stateDescription = if (selected) "On" else "Off"
-                }
+                if (state != null) stateDescription = state
             },
     ) {
         Row(
@@ -229,9 +247,9 @@ internal fun ResultLine(
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
     ) {
         val text = when {
-            resultCount == null -> "Counting…"
-            libraryCount == null -> "$resultCount recipes"
-            else -> "$resultCount of $libraryCount recipes"
+            resultCount == null -> stringResource(Res.string.filters_counting)
+            libraryCount == null -> pluralStringResource(Res.plurals.common_recipes, resultCount, resultCount)
+            else -> stringResource(Res.string.filters_of_recipes, resultCount, libraryCount)
         }
         Text(
             text,
@@ -243,9 +261,9 @@ internal fun ResultLine(
         TextButton(onClick = onSave) {
             Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Save")
+            Text(stringResource(Res.string.common_save))
         }
-        TextButton(onClick = onClearAll) { Text("Clear all") }
+        TextButton(onClick = onClearAll) { Text(stringResource(Res.string.common_clear_all)) }
     }
 }
 
@@ -267,7 +285,7 @@ internal fun OfflineFiltersBanner(modifier: Modifier = Modifier) {
             modifier = Modifier.size(20.dp),
         )
         Text(
-            "You’re offline. Filters work on the recipes saved on this device. Ingredients come back when you reconnect.",
+            stringResource(Res.string.filters_youre_offline_filters_work_on_the),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

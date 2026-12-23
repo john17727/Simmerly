@@ -14,7 +14,7 @@ struct ShoppingListsAccessory: View {
                 AccessoryFieldButton(
                     systemImage: "magnifyingglass",
                     text: content.query,
-                    placeholder: "Search lists",
+                    placeholder: String(localized: "Search lists"),
                     action: { model.isEditingSearch = true }
                 )
                 Button(action: content.onNewList) {
@@ -43,7 +43,7 @@ struct AddItemAccessory: View {
                 AccessoryFieldButton(
                     systemImage: "plus.circle",
                     text: content.text,
-                    placeholder: "Add an item, like 2 lb chicken thighs",
+                    placeholder: String(localized: "Add an item, like 2 lb chicken thighs"),
                     action: { model.isEditingAddItem = true }
                 )
                 AddButton(isAdding: content.isAdding, isEnabled: canSubmit(content), action: content.onSubmit)

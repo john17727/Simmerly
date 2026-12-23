@@ -60,6 +60,51 @@ import dev.juanrincon.simmerly.recipes.edit.domain.organizers
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import okio.Path.Companion.toPath
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_add
+import simmerly.shared.generated.resources.common_servings
+import simmerly.shared.generated.resources.common_servings_text
+import simmerly.shared.generated.resources.edit_a_recipe_needs_a_name_before
+import simmerly.shared.generated.resources.edit_add_a_photo
+import simmerly.shared.generated.resources.edit_add_as_new_category
+import simmerly.shared.generated.resources.edit_add_as_new_tag
+import simmerly.shared.generated.resources.edit_add_as_new_tool
+import simmerly.shared.generated.resources.edit_add_category
+import simmerly.shared.generated.resources.edit_add_tag
+import simmerly.shared.generated.resources.edit_add_tool
+import simmerly.shared.generated.resources.edit_categories
+import simmerly.shared.generated.resources.edit_change_photo
+import simmerly.shared.generated.resources.edit_choose_a_file
+import simmerly.shared.generated.resources.edit_choose_a_file_or_drop_a
+import simmerly.shared.generated.resources.edit_choose_from_your_photos
+import simmerly.shared.generated.resources.edit_cook
+import simmerly.shared.generated.resources.edit_description
+import simmerly.shared.generated.resources.edit_e_g_20_min
+import simmerly.shared.generated.resources.edit_ingredients_scale_from_this_number
+import simmerly.shared.generated.resources.edit_leave_empty_to_use_prep_plus
+import simmerly.shared.generated.resources.edit_leave_total_empty_to_use_prep
+import simmerly.shared.generated.resources.edit_makes
+import simmerly.shared.generated.resources.edit_name
+import simmerly.shared.generated.resources.edit_one_serving_fewer
+import simmerly.shared.generated.resources.edit_one_serving_more
+import simmerly.shared.generated.resources.edit_organize
+import simmerly.shared.generated.resources.edit_original_recipe_link
+import simmerly.shared.generated.resources.edit_prep
+import simmerly.shared.generated.resources.edit_recipe_photo
+import simmerly.shared.generated.resources.edit_remove
+import simmerly.shared.generated.resources.edit_remove_photo
+import simmerly.shared.generated.resources.edit_servings_and_yield
+import simmerly.shared.generated.resources.edit_tags
+import simmerly.shared.generated.resources.edit_take_a_photo
+import simmerly.shared.generated.resources.edit_the_new_photo_uploads_when_you
+import simmerly.shared.generated.resources.edit_time
+import simmerly.shared.generated.resources.edit_tools
+import simmerly.shared.generated.resources.edit_total
+import simmerly.shared.generated.resources.edit_use_a_picture_from_the_web
+import simmerly.shared.generated.resources.edit_what_it_makes_optional
+import simmerly.shared.generated.resources.edit_you_can_also_drop_a_picture
 
 @Composable
 internal fun EditDetailsTab(
@@ -141,10 +186,10 @@ private fun NameField(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Uni
     OutlinedTextField(
         value = state.draft.name,
         onValueChange = { onEvent(RecipeEditIntent.NameChanged(it)) },
-        label = { Text("Name") },
+        label = { Text(stringResource(Res.string.edit_name)) },
         isError = state.nameMissing,
         supportingText = if (state.nameMissing) {
-            { Text("A recipe needs a name before it can be saved.") }
+            { Text(stringResource(Res.string.edit_a_recipe_needs_a_name_before)) }
         } else null,
         trailingIcon = if (state.nameMissing) {
             { Icon(Icons.Outlined.Error, contentDescription = null) }
@@ -160,7 +205,7 @@ private fun DescriptionField(state: RecipeEditState, onEvent: (RecipeEditIntent)
     OutlinedTextField(
         value = state.draft.description,
         onValueChange = { onEvent(RecipeEditIntent.DescriptionChanged(it)) },
-        label = { Text("Description") },
+        label = { Text(stringResource(Res.string.edit_description)) },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         minLines = 3,
         modifier = Modifier.fillMaxWidth(),
@@ -172,7 +217,7 @@ private fun OriginalLinkField(state: RecipeEditState, onEvent: (RecipeEditIntent
     OutlinedTextField(
         value = state.draft.originalUrl,
         onValueChange = { onEvent(RecipeEditIntent.OriginalUrlChanged(it)) },
-        label = { Text("Original recipe link") },
+        label = { Text(stringResource(Res.string.edit_original_recipe_link)) },
         placeholder = { Text("https://") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
         singleLine = true,
@@ -183,12 +228,12 @@ private fun OriginalLinkField(state: RecipeEditState, onEvent: (RecipeEditIntent
 @Composable
 private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit) {
     val draft = state.draft
-    EditSection("Servings and yield") {
+    EditSection(stringResource(Res.string.edit_servings_and_yield)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Servings", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(Res.string.common_servings_text), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    "Ingredients scale from this number",
+                    stringResource(Res.string.edit_ingredients_scale_from_this_number),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -197,18 +242,18 @@ private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
                 label = draft.servings.toString(),
                 onDecrease = { onEvent(RecipeEditIntent.ServingsChanged(-1)) },
                 onIncrease = { onEvent(RecipeEditIntent.ServingsChanged(1)) },
-                decreaseDescription = "One serving fewer",
-                increaseDescription = "One serving more",
+                decreaseDescription = stringResource(Res.string.edit_one_serving_fewer),
+                increaseDescription = stringResource(Res.string.edit_one_serving_more),
                 canDecrease = draft.servings > 1,
                 labelMinWidth = 48.dp,
-                labelDescription = "${draft.servings} servings",
+                labelDescription = pluralStringResource(Res.plurals.common_servings, if (draft.servings.toString() == "1") 1 else 2, draft.servings),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = draft.yieldQuantity,
                 onValueChange = { onEvent(RecipeEditIntent.YieldQuantityChanged(it)) },
-                label = { Text("Makes") },
+                label = { Text(stringResource(Res.string.edit_makes)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 modifier = Modifier.width(104.dp),
@@ -216,7 +261,7 @@ private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
             OutlinedTextField(
                 value = draft.yieldText,
                 onValueChange = { onEvent(RecipeEditIntent.YieldTextChanged(it)) },
-                label = { Text("What it makes (optional)") },
+                label = { Text(stringResource(Res.string.edit_what_it_makes_optional)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
@@ -228,27 +273,27 @@ private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
 @Composable
 private fun TimeSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, inOneRow: Boolean) {
     val draft = state.draft
-    EditSection("Time") {
+    EditSection(stringResource(Res.string.edit_time)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TimeField("Prep", draft.prepTime, { onEvent(RecipeEditIntent.PrepTimeChanged(it)) }, Modifier.weight(1f))
-            TimeField("Cook", draft.cookTime, { onEvent(RecipeEditIntent.CookTimeChanged(it)) }, Modifier.weight(1f))
+            TimeField(stringResource(Res.string.edit_prep), draft.prepTime, { onEvent(RecipeEditIntent.PrepTimeChanged(it)) }, Modifier.weight(1f))
+            TimeField(stringResource(Res.string.edit_cook), draft.cookTime, { onEvent(RecipeEditIntent.CookTimeChanged(it)) }, Modifier.weight(1f))
             if (inOneRow) {
-                TimeField("Total", draft.totalTime, { onEvent(RecipeEditIntent.TotalTimeChanged(it)) }, Modifier.weight(1f))
+                TimeField(stringResource(Res.string.edit_total), draft.totalTime, { onEvent(RecipeEditIntent.TotalTimeChanged(it)) }, Modifier.weight(1f))
             }
         }
         if (!inOneRow) {
-            TimeField("Total", draft.totalTime, { onEvent(RecipeEditIntent.TotalTimeChanged(it)) }, Modifier.fillMaxWidth())
+            TimeField(stringResource(Res.string.edit_total), draft.totalTime, { onEvent(RecipeEditIntent.TotalTimeChanged(it)) }, Modifier.fillMaxWidth())
         }
         Hint(
-            if (inOneRow) "Leave Total empty to use prep plus cook. Fill it in when there’s resting or chilling time."
-            else "Leave empty to use prep plus cook. Fill it in when there’s resting or chilling time."
+            if (inOneRow) stringResource(Res.string.edit_leave_total_empty_to_use_prep)
+            else stringResource(Res.string.edit_leave_empty_to_use_prep_plus)
         )
     }
 }
 
 @Composable
 private fun OrganizeSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, onOpenSheet: (EditSheet) -> Unit) {
-    EditSection("Organize") {
+    EditSection(stringResource(Res.string.edit_organize)) {
         OrganizerKind.entries.forEachIndexed { i, kind ->
             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             OrganizerGroup(state, kind, onEvent, onAdd = { onOpenSheet(EditSheet.Organizer(kind)) })
@@ -262,7 +307,7 @@ private fun TimeField(label: String, value: String, onChange: (String) -> Unit, 
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
-        placeholder = { Text("e.g. 20 min") },
+        placeholder = { Text(stringResource(Res.string.edit_e_g_20_min)) },
         singleLine = true,
         modifier = modifier,
     )
@@ -286,14 +331,14 @@ private fun PhotoBlock(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
         Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh).then(dropModifier)) {
             AsyncImage(
                 model = model,
-                contentDescription = "Recipe photo",
+                contentDescription = stringResource(Res.string.edit_recipe_photo),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(200.dp),
             )
             Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)) {
                 FilledTonalButton(onClick = onClick) {
                     Icon(Icons.Outlined.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Change photo", Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.edit_change_photo), Modifier.padding(start = 8.dp))
                 }
                 PhotoMenu(menuOpen, state, onEvent, onOpenSheet, onDismiss = { menuOpen = false })
             }
@@ -309,8 +354,8 @@ private fun PhotoBlock(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
                     .clickable(onClick = onClick),
             ) {
                 Icon(Icons.Outlined.AddAPhoto, contentDescription = null, tint = scheme.onSurfaceVariant)
-                Text("Add a photo", style = MaterialTheme.typography.labelLarge)
-                if (layout == EditLayout.Desk && PHOTO_DROP_SUPPORTED) Hint("Choose a file, or drop a picture here")
+                Text(stringResource(Res.string.edit_add_a_photo), style = MaterialTheme.typography.labelLarge)
+                if (layout == EditLayout.Desk && PHOTO_DROP_SUPPORTED) Hint(stringResource(Res.string.edit_choose_a_file_or_drop_a))
             }
             PhotoMenu(menuOpen, state, onEvent, onOpenSheet, onDismiss = { menuOpen = false })
         }
@@ -332,31 +377,31 @@ private fun PhotoMenu(
     DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
         pickers.camera?.let { camera ->
             DropdownMenuItem(
-                text = { Text("Take a photo") },
+                text = { Text(stringResource(Res.string.edit_take_a_photo)) },
                 leadingIcon = { Icon(Icons.Outlined.PhotoCamera, contentDescription = null) },
                 onClick = { onDismiss(); camera() },
             )
         }
         DropdownMenuItem(
-            text = { Text(if (pickers.camera == null) "Choose a file…" else "Choose from your photos") },
+            text = { Text(if (pickers.camera == null) stringResource(Res.string.edit_choose_a_file) else stringResource(Res.string.edit_choose_from_your_photos)) },
             leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, contentDescription = null) },
             onClick = { onDismiss(); pickers.choose() },
         )
         DropdownMenuItem(
-            text = { Text("Use a picture from the web") },
+            text = { Text(stringResource(Res.string.edit_use_a_picture_from_the_web)) },
             leadingIcon = { Icon(Icons.Outlined.Link, contentDescription = null) },
             onClick = { onDismiss(); onOpenSheet(EditSheet.PhotoWeb) },
         )
         if (state.hasPhoto) {
             DropdownMenuItem(
-                text = { Text("Remove photo", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(Res.string.edit_remove_photo), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                 onClick = { onDismiss(); onEvent(RecipeEditIntent.PhotoRemoved) },
             )
         }
         Hint(
-            if (canDrop) "You can also drop a picture on the photo. It uploads when you save."
-            else "The new photo uploads when you save.",
+            if (canDrop) stringResource(Res.string.edit_you_can_also_drop_a_picture)
+            else stringResource(Res.string.edit_the_new_photo_uploads_when_you),
             Modifier.widthIn(max = 280.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
@@ -371,21 +416,29 @@ internal fun photoModel(state: RecipeEditState): Any? = when (val photo = state.
 }
 
 private val OrganizerKind.title: String
-    get() = when (this) {
-        OrganizerKind.Categories -> "Categories"
-        OrganizerKind.Tags -> "Tags"
-        OrganizerKind.Tools -> "Tools"
+    @Composable get() = when (this) {
+        OrganizerKind.Categories -> stringResource(Res.string.edit_categories)
+        OrganizerKind.Tags -> stringResource(Res.string.edit_tags)
+        OrganizerKind.Tools -> stringResource(Res.string.edit_tools)
     }
 
-/** "category", "tag", "tool": for "Add a tag" and "Add “X” as a new tag". */
-internal val OrganizerKind.one: String
-    get() = when (this) {
-        OrganizerKind.Categories -> "category"
-        OrganizerKind.Tags -> "tag"
-        OrganizerKind.Tools -> "tool"
+/** "Add category", "Add tag" or "Add tool". */
+private val OrganizerKind.addLabel: String
+    @Composable get() = when (this) {
+        OrganizerKind.Categories -> stringResource(Res.string.edit_add_category)
+        OrganizerKind.Tags -> stringResource(Res.string.edit_add_tag)
+        OrganizerKind.Tools -> stringResource(Res.string.edit_add_tool)
     }
 
-internal val OrganizerKind.label: String get() = title
+/** "Add “X” as a new tag". */
+@Composable
+internal fun OrganizerKind.addAsNewLabel(name: String): String = when (this) {
+    OrganizerKind.Categories -> stringResource(Res.string.edit_add_as_new_category, name)
+    OrganizerKind.Tags -> stringResource(Res.string.edit_add_as_new_tag, name)
+    OrganizerKind.Tools -> stringResource(Res.string.edit_add_as_new_tool, name)
+}
+
+internal val OrganizerKind.label: String @Composable get() = title
 
 @Composable
 private fun OrganizerGroup(
@@ -412,7 +465,7 @@ private fun OrganizerGroup(
                             onClick = { onEvent(RecipeEditIntent.OrganizerRemoved(kind, organizer)) },
                             modifier = Modifier.size(32.dp),
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Remove ${organizer.name}", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.edit_remove, organizer.name), modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -425,7 +478,7 @@ private fun OrganizerGroup(
                 modifier = Modifier.height(32.dp),
             ) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(if (chosen.isEmpty()) "Add ${kind.one}" else "Add", Modifier.padding(start = 4.dp))
+                Text(if (chosen.isEmpty()) kind.addLabel else stringResource(Res.string.common_add), Modifier.padding(start = 4.dp))
             }
         }
     }

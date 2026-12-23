@@ -45,6 +45,19 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemEdit
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.UnitOptionUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.shopping_delete_item
+import simmerly.shared.generated.resources.shopping_edit_item
+import simmerly.shared.generated.resources.shopping_food
+import simmerly.shared.generated.resources.shopping_foods_put_the_item_in_their
+import simmerly.shared.generated.resources.shopping_item
+import simmerly.shared.generated.resources.shopping_no_unit
+import simmerly.shared.generated.resources.shopping_note
+import simmerly.shared.generated.resources.shopping_quantity_text
+import simmerly.shared.generated.resources.shopping_search_foods
+import simmerly.shared.generated.resources.shopping_unit
 
 /** Edits one item's quantity, unit, food and note. Choosing a food files the item under that
  * food's aisle; clearing the food field leaves a note-only item. */
@@ -113,12 +126,12 @@ private fun EditItemContent(
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
     ) {
-        Text("Edit item", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(Res.string.shopping_edit_item), style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedTextField(
                 value = editor.quantity,
                 onValueChange = { onEvent(ShoppingListDetailIntent.OnEditorQuantityChanged(it)) },
-                label = { Text("Quantity") },
+                label = { Text(stringResource(Res.string.shopping_quantity_text)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.width(112.dp),
@@ -139,7 +152,7 @@ private fun EditItemContent(
         OutlinedTextField(
             value = editor.note,
             onValueChange = { onEvent(ShoppingListDetailIntent.OnEditorNoteChanged(it)) },
-            label = { Text(if (editor.food == null) "Item" else "Note") },
+            label = { Text(if (editor.food == null) stringResource(Res.string.shopping_item) else stringResource(Res.string.shopping_note)) },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -147,12 +160,12 @@ private fun EditItemContent(
             TextButton(
                 onClick = { onEvent(ShoppingListDetailIntent.OnEditorDeleteClicked) },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Delete item") }
+            ) { Text(stringResource(Res.string.shopping_delete_item)) }
             Spacer(Modifier.weight(1f))
             Button(
                 onClick = { onEvent(ShoppingListDetailIntent.OnEditorSaveClicked) },
                 enabled = !editor.isSaving && (editor.food != null || editor.note.isNotBlank()),
-            ) { Text("Save") }
+            ) { Text(stringResource(Res.string.common_save)) }
         }
     }
 }
@@ -168,10 +181,10 @@ private fun UnitPicker(
     val selected = units.firstOrNull { it.id == selectedId }
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = modifier) {
         OutlinedTextField(
-            value = selected?.name?.asString() ?: "No unit",
+            value = selected?.name?.asString() ?: stringResource(Res.string.shopping_no_unit),
             onValueChange = {},
             readOnly = true,
-            label = { Text("Unit") },
+            label = { Text(stringResource(Res.string.shopping_unit)) },
             singleLine = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier
@@ -180,7 +193,7 @@ private fun UnitPicker(
         )
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("No unit") },
+                text = { Text(stringResource(Res.string.shopping_no_unit)) },
                 onClick = { expanded = false; onSelected(null) },
             )
             units.forEach { unit ->
@@ -211,9 +224,9 @@ private fun FoodPicker(
                 expanded = true
                 onQueryChanged(it)
             },
-            label = { Text("Food") },
-            placeholder = { Text("Search foods") },
-            supportingText = { Text("Foods put the item in their aisle. Leave empty for a plain note.") },
+            label = { Text(stringResource(Res.string.shopping_food)) },
+            placeholder = { Text(stringResource(Res.string.shopping_search_foods)) },
+            supportingText = { Text(stringResource(Res.string.shopping_foods_put_the_item_in_their)) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()

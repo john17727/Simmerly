@@ -16,6 +16,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_try_again
 
 /** A centred failure message with a single recovery action ("Try again", "Go back"). */
 @Composable
@@ -23,7 +26,7 @@ fun ErrorMessage(
     message: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
-    actionLabel: String = "Try again",
+    actionLabel: String = stringResource(Res.string.common_try_again),
 ) {
     Box(contentAlignment = Alignment.Center, modifier = modifier.fillMaxSize()) {
         Column(

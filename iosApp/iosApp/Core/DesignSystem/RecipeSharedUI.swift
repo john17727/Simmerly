@@ -185,9 +185,9 @@ struct RecipeTimesInline: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            item("timer", "Total time", totalTime)
-            item("fork.knife", "Prep time", prepTime)
-            item("flame", "Cook time", cookTime)
+            item("timer", String(localized: "Total time"), totalTime)
+            item("fork.knife", String(localized: "Prep time"), prepTime)
+            item("flame", String(localized: "Cook time"), cookTime)
         }
     }
 
@@ -215,9 +215,9 @@ struct RecipeTimesBlock: View {
 
     var body: some View {
         let cells: [(String, String, String, Bool)] = [
-            ("timer", "Total", totalTime, true),
-            ("fork.knife", "Prep", prepTime, false),
-            ("flame", "Cook", cookTime, false),
+            ("timer", String(localized: "Total"), totalTime, true),
+            ("fork.knife", String(localized: "Prep"), prepTime, false),
+            ("flame", String(localized: "Cook"), cookTime, false),
         ].compactMap { icon, label, value, highlight in
             value.map { (icon, label, $0, highlight) }
         }
@@ -318,11 +318,10 @@ struct HeroCategoryTagChips: View {
         }
     }
 
-    // Kept out of `body`: inline, the string concatenation timed out the type checker.
     private static func label(_ names: [String], hidden: Int) -> String {
         let shown: String = names.joined(separator: ", ")
-        let more: String = hidden > 0 ? ", and \(hidden) more" : ""
-        return "Categories and tags: " + shown + more
+        if hidden > 0 { return String(localized: "Categories and tags: \(shown), and \(hidden) more") }
+        return String(localized: "Categories and tags: \(shown)")
     }
 }
 

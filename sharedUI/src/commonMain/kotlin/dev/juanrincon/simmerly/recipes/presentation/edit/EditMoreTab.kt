@@ -34,6 +34,27 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.edit_calories
+import simmerly.shared.generated.resources.edit_carbohydrates
+import simmerly.shared.generated.resources.edit_cholesterol
+import simmerly.shared.generated.resources.edit_delete_note
+import simmerly.shared.generated.resources.edit_fat
+import simmerly.shared.generated.resources.edit_fiber
+import simmerly.shared.generated.resources.edit_note
+import simmerly.shared.generated.resources.edit_notes
+import simmerly.shared.generated.resources.edit_nutrition_per_serving
+import simmerly.shared.generated.resources.edit_optional_shows_on_the_recipe_when
+import simmerly.shared.generated.resources.edit_protein
+import simmerly.shared.generated.resources.edit_saturated_fat
+import simmerly.shared.generated.resources.edit_sharing_comments_and_locking_are_in
+import simmerly.shared.generated.resources.edit_sodium
+import simmerly.shared.generated.resources.edit_sugar
+import simmerly.shared.generated.resources.edit_tips_swaps_and_make_ahead_advice
+import simmerly.shared.generated.resources.edit_title
+import simmerly.shared.generated.resources.edit_trans_fat
+import simmerly.shared.generated.resources.edit_unsaturated_fat
 
 @Composable
 internal fun EditMoreTab(
@@ -57,7 +78,7 @@ internal fun EditMoreTab(
                 modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 20.dp),
             ) {
                 NotesSection(state, onEvent)
-                Hint("Sharing, comments and locking are in recipe settings, the gear on the recipe.")
+                Hint(stringResource(Res.string.edit_sharing_comments_and_locking_are_in))
             }
         }
     } else {
@@ -67,7 +88,7 @@ internal fun EditMoreTab(
         ) {
             NutritionSection(state, onEvent, perRow = 2)
             NotesSection(state, onEvent)
-            Hint("Sharing, comments and locking are in recipe settings, the gear on the recipe.")
+            Hint(stringResource(Res.string.edit_sharing_comments_and_locking_are_in))
         }
     }
 }
@@ -75,8 +96,8 @@ internal fun EditMoreTab(
 @Composable
 private fun NutritionSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, perRow: Int) {
     EditSection(
-        "Nutrition per serving",
-        "Optional. Shows on the recipe when Show nutrition is on in recipe settings.",
+        stringResource(Res.string.edit_nutrition_per_serving),
+        stringResource(Res.string.edit_optional_shows_on_the_recipe_when),
     ) {
         Nutrient.entries.chunked(perRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -101,8 +122,8 @@ private fun NutritionSection(state: RecipeEditState, onEvent: (RecipeEditIntent)
 @Composable
 private fun NotesSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit) {
     EditSection(
-        "Notes",
-        "Tips, swaps and make-ahead advice. They show under the steps, and markdown works here too.",
+        stringResource(Res.string.edit_notes),
+        stringResource(Res.string.edit_tips_swaps_and_make_ahead_advice),
     ) {
         state.draft.notes.forEach { note ->
             Surface(
@@ -114,19 +135,19 @@ private fun NotesSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> 
                         OutlinedTextField(
                             value = note.title,
                             onValueChange = { onEvent(RecipeEditIntent.NoteTitleChanged(note.key, it)) },
-                            label = { Text("Title") },
+                            label = { Text(stringResource(Res.string.edit_title)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = { onEvent(RecipeEditIntent.DeleteNote(note.key)) }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "Delete note")
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.edit_delete_note))
                         }
                     }
                     OutlinedTextField(
                         value = note.text,
                         onValueChange = { onEvent(RecipeEditIntent.NoteTextChanged(note.key, it)) },
-                        label = { Text("Note") },
+                        label = { Text(stringResource(Res.string.edit_note)) },
                         minLines = 3,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth(),
@@ -136,22 +157,22 @@ private fun NotesSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> 
         }
         FilledTonalButton(onClick = { onEvent(RecipeEditIntent.AddNote) }) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text("Note", Modifier.padding(start = 6.dp))
+            Text(stringResource(Res.string.edit_note), Modifier.padding(start = 6.dp))
         }
     }
 }
 
 private val Nutrient.label: String
-    get() = when (this) {
-        Nutrient.Calories -> "Calories"
-        Nutrient.Protein -> "Protein"
-        Nutrient.Carbohydrates -> "Carbohydrates"
-        Nutrient.Fat -> "Fat"
-        Nutrient.SaturatedFat -> "Saturated fat"
-        Nutrient.UnsaturatedFat -> "Unsaturated fat"
-        Nutrient.TransFat -> "Trans fat"
-        Nutrient.Fiber -> "Fiber"
-        Nutrient.Sugar -> "Sugar"
-        Nutrient.Sodium -> "Sodium"
-        Nutrient.Cholesterol -> "Cholesterol"
+    @Composable get() = when (this) {
+        Nutrient.Calories -> stringResource(Res.string.edit_calories)
+        Nutrient.Protein -> stringResource(Res.string.edit_protein)
+        Nutrient.Carbohydrates -> stringResource(Res.string.edit_carbohydrates)
+        Nutrient.Fat -> stringResource(Res.string.edit_fat)
+        Nutrient.SaturatedFat -> stringResource(Res.string.edit_saturated_fat)
+        Nutrient.UnsaturatedFat -> stringResource(Res.string.edit_unsaturated_fat)
+        Nutrient.TransFat -> stringResource(Res.string.edit_trans_fat)
+        Nutrient.Fiber -> stringResource(Res.string.edit_fiber)
+        Nutrient.Sugar -> stringResource(Res.string.edit_sugar)
+        Nutrient.Sodium -> stringResource(Res.string.edit_sodium)
+        Nutrient.Cholesterol -> stringResource(Res.string.edit_cholesterol)
     }

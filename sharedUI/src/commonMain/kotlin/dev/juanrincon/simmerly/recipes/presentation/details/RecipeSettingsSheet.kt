@@ -54,6 +54,14 @@ import dev.juanrincon.simmerly.core.presentation.navigation.PaneWidths
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_close_settings
+import simmerly.shared.generated.resources.recipe_disable_comments
+import simmerly.shared.generated.resources.recipe_locked
+import simmerly.shared.generated.resources.recipe_public_recipe
+import simmerly.shared.generated.resources.recipe_recipe_settings
+import simmerly.shared.generated.resources.recipe_show_nutrition_values
 
 /**
  * Standard (non-modal) side sheet for foldable and desktop windows: it docks to the right of the
@@ -178,12 +186,12 @@ private fun SettingsSheetContent(
                 .padding(start = 24.dp, end = 8.dp)
         ) {
             Text(
-                "Recipe settings",
+                stringResource(Res.string.recipe_recipe_settings),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close settings")
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.recipe_close_settings))
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -193,14 +201,14 @@ private fun SettingsSheetContent(
                 .verticalScroll(rememberScrollState())
                 .padding(vertical = 8.dp)
         ) {
-            SettingRow("Public Recipe", settings.public) { onSettingChanged(settings.copy(public = it)) }
-            SettingRow("Show Nutrition Values", settings.showNutrition) {
+            SettingRow(stringResource(Res.string.recipe_public_recipe), settings.public) { onSettingChanged(settings.copy(public = it)) }
+            SettingRow(stringResource(Res.string.recipe_show_nutrition_values), settings.showNutrition) {
                 onSettingChanged(settings.copy(showNutrition = it))
             }
-            SettingRow("Disable Comments", settings.disableComments) {
+            SettingRow(stringResource(Res.string.recipe_disable_comments), settings.disableComments) {
                 onSettingChanged(settings.copy(disableComments = it))
             }
-            SettingRow("Locked", settings.locked) { onSettingChanged(settings.copy(locked = it)) }
+            SettingRow(stringResource(Res.string.recipe_locked), settings.locked) { onSettingChanged(settings.copy(locked = it)) }
         }
     }
 }

@@ -83,6 +83,34 @@ import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.common_fewer_servings
+import simmerly.shared.generated.resources.common_more_servings
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.common_servings_text
+import simmerly.shared.generated.resources.common_today
+import simmerly.shared.generated.resources.meal_plan_add_to_shopping_list
+import simmerly.shared.generated.resources.meal_plan_any_day
+import simmerly.shared.generated.resources.meal_plan_breakfast
+import simmerly.shared.generated.resources.meal_plan_choose_week_or_day
+import simmerly.shared.generated.resources.meal_plan_dinner
+import simmerly.shared.generated.resources.meal_plan_lunch
+import simmerly.shared.generated.resources.meal_plan_meal_plan
+import simmerly.shared.generated.resources.meal_plan_next_week
+import simmerly.shared.generated.resources.meal_plan_no_recipes_planned
+import simmerly.shared.generated.resources.meal_plan_options_for
+import simmerly.shared.generated.resources.meal_plan_pick_a_day_below_then_cook
+import simmerly.shared.generated.resources.meal_plan_pick_a_day_in_the_week
+import simmerly.shared.generated.resources.meal_plan_plan
+import simmerly.shared.generated.resources.meal_plan_plan_a_meal
+import simmerly.shared.generated.resources.meal_plan_previous_week
+import simmerly.shared.generated.resources.meal_plan_remove_from_meal_plan
+import simmerly.shared.generated.resources.meal_plan_sides_and_more
+import simmerly.shared.generated.resources.meal_plan_this_week
+import simmerly.shared.generated.resources.meal_plan_this_week_any_day
 
 private val LabelColumn = 104.dp
 
@@ -126,7 +154,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
     var month by remember(state.selectedDate.year, state.selectedDate.month) { mutableStateOf(state.selectedDate) }
     Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Meal plan", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.meal_plan_meal_plan), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
             if (state.canEdit && state.weekRecipeEntries.isNotEmpty()) {
                 Box {
                     SplitButtonLayout(
@@ -134,12 +162,12 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                             SplitButtonDefaults.TonalLeadingButton(onClick = { actions.onAddToList(CartRequestScope.Week, null) }) {
                                 Icon(Icons.Rounded.AddShoppingCart, null, modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize))
                                 Spacer(Modifier.size(8.dp))
-                                Text("Add to shopping list")
+                                Text(stringResource(Res.string.meal_plan_add_to_shopping_list))
                             }
                         },
                         trailingButton = {
                             SplitButtonDefaults.TonalTrailingButton(checked = cartMenu, onCheckedChange = { cartMenu = it }) {
-                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Choose week or day")
+                                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(Res.string.meal_plan_choose_week_or_day))
                             }
                         },
                     )
@@ -148,9 +176,9 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                             leadingIcon = { Icon(Icons.Rounded.DateRange, null) },
                             text = {
                                 Column {
-                                    Text("This week")
+                                    Text(stringResource(Res.string.meal_plan_this_week))
                                     Text(
-                                        "${weekRangeLabel(days.first(), days.last())} · ${state.weekRecipeEntries.size} recipes",
+                                        weekRangeLabel(days.first(), days.last()) + " · " + pluralStringResource(Res.plurals.common_recipes, state.weekRecipeEntries.size, state.weekRecipeEntries.size),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -166,7 +194,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                                 Column {
                                     Text(state.selectedDate.dayTitle())
                                     Text(
-                                        if (n == 0) "No recipes planned" else "$n ${if (n == 1) "recipe" else "recipes"}",
+                                        if (n == 0) stringResource(Res.string.meal_plan_no_recipes_planned) else pluralStringResource(Res.plurals.common_recipes, n, n),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -175,7 +203,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                             onClick = { cartMenu = false; actions.onAddToList(CartRequestScope.Day, null) },
                         )
                         Text(
-                            "Pick a day in the week to change which day is offered.",
+                            stringResource(Res.string.meal_plan_pick_a_day_in_the_week),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).widthIn(max = 280.dp),
@@ -187,7 +215,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                 Button(onClick = { actions.onPlan(MealType.Dinner, state.selectedDate) }) {
                     Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("Plan a meal")
+                    Text(stringResource(Res.string.meal_plan_plan_a_meal))
                 }
             }
         }
@@ -213,17 +241,17 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
                     }
                 }
             }
-            HoverTip("Previous week") {
+            HoverTip(stringResource(Res.string.meal_plan_previous_week)) {
                 IconButton(onClick = { actions.onEvent(MealPlanIntent.StepWeeks(-1)) }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous week")
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.meal_plan_previous_week))
                 }
             }
-            HoverTip("Next week") {
+            HoverTip(stringResource(Res.string.meal_plan_next_week)) {
                 IconButton(onClick = { actions.onEvent(MealPlanIntent.StepWeeks(1)) }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next week")
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.meal_plan_next_week))
                 }
             }
-            TextButton(onClick = { actions.onEvent(MealPlanIntent.GoToToday) }) { Text("Today") }
+            TextButton(onClick = { actions.onEvent(MealPlanIntent.GoToToday) }) { Text(stringResource(Res.string.common_today)) }
         }
     }
 }
@@ -245,8 +273,8 @@ private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.DateRange, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
-            Text("This week, any day", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
-            Text("Pick a day below, then cook it there", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            Text(stringResource(Res.string.meal_plan_this_week_any_day), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
+            Text(stringResource(Res.string.meal_plan_pick_a_day_below_then_cook), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             state.anyDayEntries.forEach { entry ->
@@ -262,7 +290,7 @@ private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
                 ) {
                     Thumb(recipe?.image, 56)
                     Column(Modifier.weight(1f)) {
-                        Text("${entry.type.label()} · any day", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.meal_plan_any_day, entry.type.label()), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                         Text(
                             recipe?.name ?: entry.title,
                             style = MaterialTheme.typography.bodyMedium,
@@ -309,11 +337,11 @@ private fun EntryMenu(entry: MealPlanEntry, actions: PlanActions, modifier: Modi
     val title = entry.recipe?.name ?: entry.title
     Box(modifier) {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = "Options for $title", modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.meal_plan_options_for, title), modifier = Modifier.size(20.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(stringResource(Res.string.common_edit)) },
                 leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                 onClick = { open = false; actions.onEdit(entry) },
             )
@@ -325,27 +353,27 @@ private fun EntryMenu(entry: MealPlanEntry, actions: PlanActions, modifier: Modi
                     modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp).widthIn(min = 240.dp),
                 ) {
                     Icon(Icons.Rounded.Group, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Servings", modifier = Modifier.weight(1f))
+                    Text(stringResource(Res.string.common_servings_text), modifier = Modifier.weight(1f))
                     StepperPill(
-                        label = servingsLabel(servings).substringBefore(' '),
+                        label = formatServings(servings),
                         onDecrease = { actions.onEvent(MealPlanIntent.ChangeServings(entry.id, -1)) },
                         onIncrease = { actions.onEvent(MealPlanIntent.ChangeServings(entry.id, 1)) },
-                        decreaseDescription = "Fewer servings",
-                        increaseDescription = "More servings",
+                        decreaseDescription = stringResource(Res.string.common_fewer_servings),
+                        increaseDescription = stringResource(Res.string.common_more_servings),
                         canDecrease = servings > 1.0,
                         size = StepperPillSize.Compact,
                         labelMinWidth = 28.dp,
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text("Add to shopping list") },
+                    text = { Text(stringResource(Res.string.meal_plan_add_to_shopping_list)) },
                     leadingIcon = { Icon(Icons.Rounded.AddShoppingCart, null) },
                     onClick = { open = false; actions.onAddToList(CartRequestScope.Entry, entry.id) },
                 )
             }
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             DropdownMenuItem(
-                text = { Text("Remove from meal plan") },
+                text = { Text(stringResource(Res.string.meal_plan_remove_from_meal_plan)) },
                 leadingIcon = { Icon(Icons.Outlined.EventBusy, null) },
                 onClick = { open = false; actions.onEvent(MealPlanIntent.Remove(entry.id)) },
             )
@@ -354,10 +382,10 @@ private fun EntryMenu(entry: MealPlanEntry, actions: PlanActions, modifier: Modi
 }
 
 private val BoardRows = listOf(
-    "Breakfast" to listOf(MealType.Breakfast),
-    "Lunch" to listOf(MealType.Lunch),
-    "Dinner" to listOf(MealType.Dinner),
-    "Sides and more" to listOf(MealType.Side, MealType.Snack, MealType.Drink, MealType.Dessert),
+    Res.string.meal_plan_breakfast to listOf(MealType.Breakfast),
+    Res.string.meal_plan_lunch to listOf(MealType.Lunch),
+    Res.string.meal_plan_dinner to listOf(MealType.Dinner),
+    Res.string.meal_plan_sides_and_more to listOf(MealType.Side, MealType.Snack, MealType.Drink, MealType.Dessert),
 )
 
 @Composable
@@ -407,7 +435,7 @@ private fun WeekBoard(state: MealPlanState, actions: PlanActions) {
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(types.first().icon(), null, tint = scheme.primary, modifier = Modifier.size(18.dp))
-                        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
+                        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurfaceVariant)
                     }
                     state.weekDays.forEach { day ->
                         val entries = state.entries.filter { !it.isWholeWeek && it.date == day && it.type in types }
@@ -457,7 +485,7 @@ private fun BoardCell(
     ) {
         entries.forEach { entry -> BoardCard(entry, showTypes, canEdit, actions) }
         // The slot shows on the selected day, and on any empty cell under the pointer.
-        if (canEdit && entries.isEmpty() && (selected || hovered)) PlanSlot("Plan", onClick = onPlan)
+        if (canEdit && entries.isEmpty() && (selected || hovered)) PlanSlot(stringResource(Res.string.meal_plan_plan), onClick = onPlan)
     }
 }
 

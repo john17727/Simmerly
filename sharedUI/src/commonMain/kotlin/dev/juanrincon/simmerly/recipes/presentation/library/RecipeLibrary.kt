@@ -121,8 +121,27 @@ import dev.juanrincon.simmerly.recipes.presentation.list.isRefreshingExistingIte
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.cookbooks_count_of_recipes
+import simmerly.shared.generated.resources.library_all_recipes
+import simmerly.shared.generated.resources.library_change_filters
+import simmerly.shared.generated.resources.library_counting
+import simmerly.shared.generated.resources.library_editing_filters
+import simmerly.shared.generated.resources.library_filters
+import simmerly.shared.generated.resources.library_from
+import simmerly.shared.generated.resources.library_ingredient_filtering_needs_your_server_try
+import simmerly.shared.generated.resources.library_more_for
+import simmerly.shared.generated.resources.library_save_cookbook
+import simmerly.shared.generated.resources.library_saving_changes_for_everyone_in_your
+import simmerly.shared.generated.resources.library_search_recipes
+import simmerly.shared.generated.resources.library_theres_no_link_in_what_you
+import simmerly.shared.generated.resources.library_these_narrow_for_you_only_the
 
 private enum class LibraryDialog { Save, Edit, Delete }
 
@@ -227,7 +246,7 @@ fun RecipeLibrary(
     }
     val ingredientsOffline: () -> Unit = {
         scope.launch {
-            snackbar.showSnackbar("Ingredient filtering needs your server. Try again when you’re back online.")
+            snackbar.showSnackbar(getString(Res.string.library_ingredient_filtering_needs_your_server_try))
         }
     }
 
@@ -278,7 +297,7 @@ fun RecipeLibrary(
         scope.launch {
             val link = clipboard.copiedLink()
             if (link != null) imports?.onOpen(RecipeImportArgs(ImportWay.Link, link))
-            else snackbar.showSnackbar("There’s no link in what you copied last.")
+            else snackbar.showSnackbar(getString(Res.string.library_theres_no_link_in_what_you))
         }
     }
 
@@ -342,7 +361,7 @@ fun RecipeLibrary(
                         },
                     )
                     LibraryPane.Filters -> FiltersPane(
-                        title = if (editing != null) "Change filters" else "Filters",
+                        title = if (editing != null) stringResource(Res.string.library_change_filters) else stringResource(Res.string.library_filters),
                         state = listState,
                         onEvent = listViewModel::onEvent,
                         onClose = { library.back() },
@@ -352,18 +371,18 @@ fun RecipeLibrary(
                         onIngredientsOffline = ingredientsOffline,
                         note = when {
                             cookbook == null -> null
-                            editing != null -> "Saving changes ${cookbook.name} for everyone in your household."
-                            else -> "These narrow ${cookbook.name} for you only. The cookbook itself doesn’t change."
+                            editing != null -> stringResource(Res.string.library_saving_changes_for_everyone_in_your, cookbook.name)
+                            else -> stringResource(Res.string.library_these_narrow_for_you_only_the, cookbook.name)
                         },
                         footer = if (editing != null) {
                             {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                                    TextButton(onClick = library::stopEditing) { Text("Cancel") }
+                                    TextButton(onClick = library::stopEditing) { Text(stringResource(Res.string.common_cancel)) }
                                     Button(
                                         onClick = { bookViewModel?.onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
                                         enabled = library.editSeeded && narrowed && listState.filters != cookbook?.filters &&
                                             bookState?.isSaving != true,
-                                    ) { Text("Save cookbook") }
+                                    ) { Text(stringResource(Res.string.library_save_cookbook)) }
                                 }
                             }
                         } else null,
@@ -394,7 +413,7 @@ fun RecipeLibrary(
             if (importReport != null) importReport(Modifier.weight(1f).fillMaxHeight())
             else Column(Modifier.weight(1f).fillMaxHeight()) {
                 LibraryHeader(
-                    title = cookbook?.name ?: "All recipes",
+                    title = cookbook?.name ?: stringResource(Res.string.library_all_recipes),
                     cookbook = cookbook,
                     editing = editing != null,
                     summary = when {
@@ -412,7 +431,7 @@ fun RecipeLibrary(
                             Box {
                                 var open by remember { mutableStateOf(false) }
                                 IconButton(onClick = { open = true }) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = "More for ${cookbook.name}")
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.library_more_for, cookbook.name))
                                 }
                                 CookbookMoreMenu(
                                     expanded = open,
@@ -538,9 +557,9 @@ private fun HeaderRows(
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             if (cookbook != null && !cookbook.isMine) {
-                Tag("From ${cookbook.householdName}", Icons.Rounded.Home, colors.tertiaryContainer, colors.onTertiaryContainer)
+                Tag(stringResource(Res.string.library_from, cookbook.householdName), Icons.Rounded.Home, colors.tertiaryContainer, colors.onTertiaryContainer)
             }
-            if (editing) Tag("Editing filters", Icons.Rounded.Edit, colors.primaryContainer, colors.onPrimaryContainer)
+            if (editing) Tag(stringResource(Res.string.library_editing_filters), Icons.Rounded.Edit, colors.primaryContainer, colors.onPrimaryContainer)
             Text(
                 title,
                 style = if (desktop) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
@@ -591,7 +610,7 @@ private fun SearchPill(onClick: () -> Unit, showShortcut: Boolean, modifier: Mod
             modifier = Modifier.heightIn(min = if (showShortcut) 44.dp else 48.dp).padding(horizontal = 16.dp),
         ) {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            Text("Search recipes", style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.library_search_recipes), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (showShortcut) {
                 Text(
                     "Ctrl K",
@@ -625,9 +644,9 @@ private fun CountRow(
             val text = when {
                 editing -> filterComparison(if (narrowed) state.resultCount else state.libraryCount, cookbook.name, cookbook.total)
                 !narrowed -> recipeCount(base)
-                state.resultCount == null -> "Counting…"
+                state.resultCount == null -> stringResource(Res.string.library_counting)
                 base == null -> recipeCount(state.resultCount)
-                else -> "${state.resultCount} of ${recipeCount(base)}"
+                else -> stringResource(Res.string.cookbooks_count_of_recipes, state.resultCount.toString(), recipeCount(base))
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -639,7 +658,7 @@ private fun CountRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                 )
-                if (narrowed && !editing) TextButton(onClick = onClear) { Text("Clear") }
+                if (narrowed && !editing) TextButton(onClick = onClear) { Text(stringResource(Res.string.common_clear)) }
             }
         }
         else -> Spacer(Modifier.height(8.dp))

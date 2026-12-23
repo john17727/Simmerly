@@ -117,6 +117,96 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import dev.juanrincon.simmerly.theme.amber
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.check_add_as_plain_text
+import simmerly.shared.generated.resources.check_add_ingredients
+import simmerly.shared.generated.resources.check_add_to_the_note
+import simmerly.shared.generated.resources.check_adds_food
+import simmerly.shared.generated.resources.check_adds_unit
+import simmerly.shared.generated.resources.check_all_foods
+import simmerly.shared.generated.resources.check_all_units
+import simmerly.shared.generated.resources.check_amount
+import simmerly.shared.generated.resources.check_back_to_all_ingredients
+import simmerly.shared.generated.resources.check_built_into_your_server_best_with
+import simmerly.shared.generated.resources.check_built_into_your_server_works_in
+import simmerly.shared.generated.resources.check_check
+import simmerly.shared.generated.resources.check_check_ingredient
+import simmerly.shared.generated.resources.check_choose_a_food
+import simmerly.shared.generated.resources.check_choose_a_unit
+import simmerly.shared.generated.resources.check_chopped_room_temperature
+import simmerly.shared.generated.resources.check_closest_matches
+import simmerly.shared.generated.resources.check_create_food
+import simmerly.shared.generated.resources.check_create_unit
+import simmerly.shared.generated.resources.check_edit_ingredient
+import simmerly.shared.generated.resources.check_food
+import simmerly.shared.generated.resources.check_food_new
+import simmerly.shared.generated.resources.check_food_not_yours
+import simmerly.shared.generated.resources.check_for_things_you_count_like_2
+import simmerly.shared.generated.resources.check_from_the_recipe
+import simmerly.shared.generated.resources.check_ingredients_title
+import simmerly.shared.generated.resources.check_keep_as_text
+import simmerly.shared.generated.resources.check_needs_a_look
+import simmerly.shared.generated.resources.check_new_food
+import simmerly.shared.generated.resources.check_new_unit
+import simmerly.shared.generated.resources.check_no_food_found
+import simmerly.shared.generated.resources.check_no_food_just_the_note
+import simmerly.shared.generated.resources.check_no_unit
+import simmerly.shared.generated.resources.check_not_sure_about_this_one
+import simmerly.shared.generated.resources.check_note
+import simmerly.shared.generated.resources.check_position
+import simmerly.shared.generated.resources.check_put_it_back
+import simmerly.shared.generated.resources.check_read_again
+import simmerly.shared.generated.resources.check_read_all_again
+import simmerly.shared.generated.resources.check_read_another_way
+import simmerly.shared.generated.resources.check_read_this_one_again
+import simmerly.shared.generated.resources.check_read_without_problems
+import simmerly.shared.generated.resources.check_reader_ai
+import simmerly.shared.generated.resources.check_reader_ai_note
+import simmerly.shared.generated.resources.check_reader_ai_note_named
+import simmerly.shared.generated.resources.check_reading
+import simmerly.shared.generated.resources.check_reading_ingredients
+import simmerly.shared.generated.resources.check_ready
+import simmerly.shared.generated.resources.check_ready_for_your_ok
+import simmerly.shared.generated.resources.check_remember_alias
+import simmerly.shared.generated.resources.check_removed
+import simmerly.shared.generated.resources.check_replaces_whats_in_the_fields_for
+import simmerly.shared.generated.resources.check_results
+import simmerly.shared.generated.resources.check_search_foods
+import simmerly.shared.generated.resources.check_search_units
+import simmerly.shared.generated.resources.check_simple
+import simmerly.shared.generated.resources.check_skip_the_rest
+import simmerly.shared.generated.resources.check_split_it_up_instead
+import simmerly.shared.generated.resources.check_standard
+import simmerly.shared.generated.resources.check_starts_over_so_changes_you_made
+import simmerly.shared.generated.resources.check_stays_as_plain_text
+import simmerly.shared.generated.resources.check_stays_exactly_as_written_it_wont
+import simmerly.shared.generated.resources.check_substitute_food
+import simmerly.shared.generated.resources.check_sure
+import simmerly.shared.generated.resources.check_the_ingredients_couldnt_be_read
+import simmerly.shared.generated.resources.check_this_one_is_left_out_of
+import simmerly.shared.generated.resources.check_to_check
+import simmerly.shared.generated.resources.check_unit
+import simmerly.shared.generated.resources.check_unit_new
+import simmerly.shared.generated.resources.check_unit_not_yours
+import simmerly.shared.generated.resources.check_use
+import simmerly.shared.generated.resources.check_use_no_unit
+import simmerly.shared.generated.resources.check_use_these
+import simmerly.shared.generated.resources.check_used_last
+import simmerly.shared.generated.resources.check_you_checked_these
+import simmerly.shared.generated.resources.check_your_server_didnt_find_a_food
+import simmerly.shared.generated.resources.check_your_server_didnt_finish_nothing_in
+import simmerly.shared.generated.resources.check_your_server_is_splitting_each_line
+import simmerly.shared.generated.resources.check_your_server_wasnt_sure_how_to
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_next
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.common_remove
+import simmerly.shared.generated.resources.common_try_again
 import kotlin.math.roundToInt
 
 /**
@@ -144,6 +234,7 @@ internal fun CheckIngredients(
             else -> onClose(check.mode)
         }
     }
+    val pane = stringResource(Res.string.check_ingredients_title)
     if (LocalEditLayout.current.wide) {
         if (check != null) CheckDialog(state, check, onEvent, snackbarHostState, onBack = back, onClose = { onClose(check.mode) }, onDone = onDone)
         return
@@ -166,7 +257,7 @@ internal fun CheckIngredients(
                 shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures {} }
-                    .semantics { paneTitle = "Check ingredients" },
+                    .semantics { paneTitle = pane },
             ) {
                 Box {
                     if (shown != null) CheckPanel(state, shown, onEvent, onClose, onDone)
@@ -247,23 +338,22 @@ private fun Footer(content: @Composable FlowRowScope.() -> Unit) {
     )
 }
 
-internal val CheckState.closeLabel: String get() = if (mode == ParseMode.Paste) "Back" else "Cancel"
-
-private fun ingredients(count: Int) = "$count ${if (count == 1) "ingredient" else "ingredients"}"
+internal val CheckState.closeLabel: String
+    @Composable get() = if (mode == ParseMode.Paste) stringResource(Res.string.common_back) else stringResource(Res.string.common_cancel)
 
 // Reading
 
 @Composable
 private fun ColumnScope.ReadingScreen(check: CheckState, onClose: () -> Unit) {
-    PanelTitle("Check ingredients")
+    PanelTitle(stringResource(Res.string.check_ingredients_title))
     ReadingMessage(check)
     Footer { TextButton(onClick = onClose) { Text(check.closeLabel) } }
 }
 
 @Composable
 internal fun ColumnScope.ReadingMessage(check: CheckState) = Message(
-    title = "Reading ${ingredients(check.sources.size)}",
-    text = "Your server is splitting each line into amount, unit and food.",
+    title = pluralStringResource(Res.plurals.check_reading_ingredients, check.sources.size, check.sources.size),
+    text = stringResource(Res.string.check_your_server_is_splitting_each_line),
     icon = { CircularProgressIndicator(Modifier.size(40.dp)) },
 )
 
@@ -275,26 +365,26 @@ private fun ColumnScope.FailedScreen(
     onAddAsText: () -> Unit,
     onClose: () -> Unit,
 ) {
-    PanelTitle("Check ingredients")
+    PanelTitle(stringResource(Res.string.check_ingredients_title))
     FailedMessage(check, setup, onEvent)
     Footer {
         TextButton(onClick = onClose) { Text(check.closeLabel) }
         Spacer(Modifier.weight(1f))
-        if (check.mode == ParseMode.Paste) TextButton(onClick = onAddAsText) { Text("Add as plain text") }
+        if (check.mode == ParseMode.Paste) TextButton(onClick = onAddAsText) { Text(stringResource(Res.string.check_add_as_plain_text)) }
     }
 }
 
 @Composable
 internal fun ColumnScope.FailedMessage(check: CheckState, setup: CheckSetup, onEvent: (RecipeEditIntent) -> Unit) = Message(
-    title = "The ingredients couldn’t be read",
-    text = "Your server didn’t finish. Nothing in your recipe changed. Try again, or read them another way.",
+    title = stringResource(Res.string.check_the_ingredients_couldnt_be_read),
+    text = stringResource(Res.string.check_your_server_didnt_finish_nothing_in),
     icon = {
         Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(40.dp))
     },
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        ReadAgain(all = true, check, setup, onEvent) { open -> OutlinedButton(onClick = open) { Text("Read another way") } }
-        Button(onClick = { onEvent(CheckIntent.ReadAllAgain()) }) { Text("Try again") }
+        ReadAgain(all = true, check, setup, onEvent) { open -> OutlinedButton(onClick = open) { Text(stringResource(Res.string.check_read_another_way)) } }
+        Button(onClick = { onEvent(CheckIntent.ReadAllAgain()) }) { Text(stringResource(Res.string.common_try_again)) }
     }
 }
 
@@ -333,7 +423,7 @@ private fun ColumnScope.LineList(
     onClose: () -> Unit,
 ) {
     val left = check.leftToCheck
-    PanelTitle("Check ingredients") { ReadAgain(all = true, check, setup, onEvent) { open -> ReadAgainButton("Read again", open) } }
+    PanelTitle(stringResource(Res.string.check_ingredients_title)) { ReadAgain(all = true, check, setup, onEvent) { open -> ReadAgainButton(stringResource(Res.string.check_read_again), open) } }
     CheckCounts(check, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     LazyColumn(
@@ -347,8 +437,8 @@ private fun ColumnScope.LineList(
         TextButton(onClick = onClose) { Text(check.closeLabel) }
         Spacer(Modifier.weight(1f))
         if (left > 0) {
-            TextButton(onClick = onApply) { Text("Skip the rest") }
-            Button(onClick = { onEvent(CheckIntent.Start) }) { Text("Check $left") }
+            TextButton(onClick = onApply) { Text(stringResource(Res.string.check_skip_the_rest)) }
+            Button(onClick = { onEvent(CheckIntent.Start) }) { Text(stringResource(Res.string.check_check, left)) }
         } else {
             Button(onClick = onApply) { Text(check.applyLabel) }
         }
@@ -356,10 +446,10 @@ private fun ColumnScope.LineList(
 }
 
 internal val CheckState.applyLabel: String
-    get() = when {
-        keptCount == 0 -> "Done"
-        mode == ParseMode.Paste -> "Add ${ingredients(keptCount)}"
-        else -> "Use these $keptCount"
+    @Composable get() = when {
+        keptCount == 0 -> stringResource(Res.string.common_done)
+        mode == ParseMode.Paste -> pluralStringResource(Res.plurals.check_add_ingredients, keptCount, keptCount)
+        else -> stringResource(Res.string.check_use_these, keptCount)
     }
 
 @Composable
@@ -367,10 +457,10 @@ internal fun CheckCounts(check: CheckState, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val left = check.leftToCheck
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
-        CountChip("${check.lines.size - left} ready", Icons.Outlined.CheckCircle, scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        CountChip(stringResource(Res.string.check_ready, check.lines.size - left), Icons.Outlined.CheckCircle, scheme.tertiaryContainer, scheme.onTertiaryContainer)
         if (left > 0) {
             val [container, content] = amber()
-            CountChip("$left to check", Icons.Outlined.ErrorOutline, container, content)
+            CountChip(stringResource(Res.string.check_to_check, left), Icons.Outlined.ErrorOutline, container, content)
         }
     }
 }
@@ -378,21 +468,21 @@ internal fun CheckCounts(check: CheckState, modifier: Modifier = Modifier) {
 /** Both groups of lines. With [selecting] the open one is marked, as it shows beside the list. */
 internal fun LazyListScope.lines(check: CheckState, onEvent: (RecipeEditIntent) -> Unit, selecting: Boolean = false) {
     val open = if (selecting) check.current?.key else null
-    lines(if (check.leftToCheck > 0) "Needs a look" else "You checked these", check.flagged, onEvent, selecting, open)
-    lines("Read without problems", check.ready, onEvent, selecting, open)
+    lines(if (check.leftToCheck > 0) Res.string.check_needs_a_look else Res.string.check_you_checked_these, check.flagged, onEvent, selecting, open)
+    lines(Res.string.check_read_without_problems, check.ready, onEvent, selecting, open)
 }
 
 private fun LazyListScope.lines(
-    title: String,
+    title: StringResource,
     lines: List<CheckLine>,
     onEvent: (RecipeEditIntent) -> Unit,
     selecting: Boolean,
     open: String?,
 ) {
     if (lines.isEmpty()) return
-    item(key = title) {
+    item(key = title.key) {
         Text(
-            title,
+            stringResource(title),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 4.dp).semantics { heading() },
@@ -486,15 +576,16 @@ private fun LineRow(line: CheckLine, selected: Boolean?, onClick: () -> Unit) {
     }
 }
 
+@Composable
 private fun CheckLine.status(): String = when {
-    removed -> "Removed"
-    asText -> "Stays as plain text"
+    removed -> stringResource(Res.string.check_removed)
+    asText -> stringResource(Res.string.check_stays_as_plain_text)
     !needsCheck -> input
-    foodIsMissing -> "New food: $missingFood"
-    unitIsMissing -> "New unit: $missingUnit"
-    food == null -> "No food found"
-    isUnsure -> "Not sure about this one"
-    else -> "Ready for your OK"
+    foodIsMissing -> stringResource(Res.string.check_new_food, missingFood.orEmpty())
+    unitIsMissing -> stringResource(Res.string.check_new_unit, missingUnit.orEmpty())
+    food == null -> stringResource(Res.string.check_no_food_found)
+    isUnsure -> stringResource(Res.string.check_not_sure_about_this_one)
+    else -> stringResource(Res.string.check_ready_for_your_ok)
 }
 
 // One ingredient
@@ -509,7 +600,7 @@ private fun ColumnScope.OneLine(
     val scheme = MaterialTheme.colorScheme
     val flagged = check.flagged
     val out = line.asText || line.removed
-    PickerHeader(line.title, backLabel = "Back to all ingredients", onBack = { onEvent(CheckIntent.BackToList) }) {
+    PickerHeader(line.title, backLabel = stringResource(Res.string.check_back_to_all_ingredients), onBack = { onEvent(CheckIntent.BackToList) }) {
         if (line.flagged) Text(
             check.position(line),
             style = MaterialTheme.typography.bodyMedium,
@@ -538,20 +629,22 @@ private fun ColumnScope.OneLine(
             LeaveOutButtons(onEvent)
         }
         Spacer(Modifier.weight(1f))
-        Button(onClick = { onEvent(CheckIntent.Next) }) { Text(if (check.hasNext) "Next" else "Done") }
+        Button(onClick = { onEvent(CheckIntent.Next) }) { Text(if (check.hasNext) stringResource(Res.string.common_next) else stringResource(Res.string.common_done)) }
     }
 }
 
-internal val CheckLine.title: String get() = if (flagged) "Check ingredient" else "Edit ingredient"
+internal val CheckLine.title: String
+    @Composable get() = if (flagged) stringResource(Res.string.check_check_ingredient) else stringResource(Res.string.check_edit_ingredient)
 
 /** "2 of 4", among the ones that needed a look. */
-internal fun CheckState.position(line: CheckLine): String = "${flagged.indexOfFirst { it.key == line.key } + 1} of ${flagged.size}"
+@Composable
+internal fun CheckState.position(line: CheckLine): String = stringResource(Res.string.check_position, flagged.indexOfFirst { it.key == line.key } + 1, flagged.size)
 
 @Composable
 internal fun LeaveOutButtons(onEvent: (RecipeEditIntent) -> Unit) {
     TextButton(onClick = { onEvent(CheckIntent.KeepAsText) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
         Icon(Icons.Outlined.TextFields, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("Keep as text", Modifier.padding(start = 6.dp))
+        Text(stringResource(Res.string.check_keep_as_text), Modifier.padding(start = 6.dp))
     }
     TextButton(
         onClick = { onEvent(CheckIntent.Remove) },
@@ -559,7 +652,7 @@ internal fun LeaveOutButtons(onEvent: (RecipeEditIntent) -> Unit) {
         contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
         Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text("Remove", Modifier.padding(start = 6.dp))
+        Text(stringResource(Res.string.common_remove), Modifier.padding(start = 6.dp))
     }
 }
 
@@ -569,7 +662,7 @@ internal fun SourceCard(check: CheckState, line: CheckLine, setup: CheckSetup, o
     val scheme = MaterialTheme.colorScheme
     Surface(color = scheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("From the recipe", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            Text(stringResource(Res.string.check_from_the_recipe), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
             Text(line.input, style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic, modifier = Modifier.padding(end = 8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.heightIn(min = 48.dp)) {
                 line.confidence?.let { confidence ->
@@ -578,13 +671,13 @@ internal fun SourceCard(check: CheckState, line: CheckLine, setup: CheckSetup, o
                         if (line.isUnsure) Icons.AutoMirrored.Outlined.HelpOutline else Icons.Outlined.CheckCircle,
                         contentDescription = null, tint = color, modifier = Modifier.size(18.dp),
                     )
-                    Text("${(confidence * 100).roundToInt()}% sure", style = MaterialTheme.typography.bodySmall, color = color)
+                    Text(stringResource(Res.string.check_sure, (confidence * 100).roundToInt()), style = MaterialTheme.typography.bodySmall, color = color)
                 }
                 Spacer(Modifier.weight(1f))
                 if (check.isRereading) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                    Text("Reading…", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
-                } else ReadAgain(all = false, check, setup, onEvent) { open -> ReadAgainButton("Read again", open) }
+                    Text(stringResource(Res.string.check_reading), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
+                } else ReadAgain(all = false, check, setup, onEvent) { open -> ReadAgainButton(stringResource(Res.string.check_read_again), open) }
             }
         }
     }
@@ -600,11 +693,11 @@ internal fun OutCard(line: CheckLine, onRestore: () -> Unit) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                if (line.removed) "This one is left out of the recipe."
-                else "Stays exactly as written. It won’t scale with servings or group on shopping lists.",
+                if (line.removed) stringResource(Res.string.check_this_one_is_left_out_of)
+                else stringResource(Res.string.check_stays_exactly_as_written_it_wont),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            OutlinedButton(onClick = onRestore) { Text(if (line.removed) "Put it back" else "Split it up instead") }
+            OutlinedButton(onClick = onRestore) { Text(if (line.removed) stringResource(Res.string.check_put_it_back) else stringResource(Res.string.check_split_it_up_instead)) }
         }
     }
 }
@@ -619,14 +712,14 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
     val fontScale = LocalDensity.current.fontScale
     val oneRow = LocalEditLayout.current == EditLayout.Desk && fontScale <= 1.3f
     if (!line.isUnsettled && !line.done) {
-        if (line.food == null) Notice("Your server didn’t find a food in this one. Choose one, or keep it as text.")
-        else if (line.isUnsure) Notice("Your server wasn’t sure how to split this one. Check each field.")
+        if (line.food == null) Notice(stringResource(Res.string.check_your_server_didnt_find_a_food))
+        else if (line.isUnsure) Notice(stringResource(Res.string.check_your_server_wasnt_sure_how_to))
     }
     val amount = @Composable { modifier: Modifier ->
         OutlinedTextField(
             value = line.quantity,
             onValueChange = { onEvent(CheckIntent.QuantityChanged(it)) },
-            label = { Text("Amount", maxLines = 1) },
+            label = { Text(stringResource(Res.string.check_amount), maxLines = 1) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
             modifier = modifier,
@@ -635,8 +728,8 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
     val unit = @Composable { modifier: Modifier ->
         PickerAnchor(state, check, CheckPicker.Unit, onEvent, modifier, width = 280.dp) {
             PickerField(
-                label = if (line.unit != null && line.unit?.id == null) "Unit (new)" else "Unit",
-                value = line.unit?.name ?: if (line.unitIsMissing) "Choose a unit" else "No unit",
+                label = if (line.unit != null && line.unit?.id == null) stringResource(Res.string.check_unit_new) else stringResource(Res.string.check_unit),
+                value = line.unit?.name ?: if (line.unitIsMissing) stringResource(Res.string.check_choose_a_unit) else stringResource(Res.string.check_no_unit),
                 modifier = Modifier.fillMaxWidth(),
                 attention = line.unitIsMissing,
             ) {
@@ -648,8 +741,8 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
     val food = @Composable { modifier: Modifier ->
         PickerAnchor(state, check, CheckPicker.Food, onEvent, modifier) {
             PickerField(
-                label = if (line.food != null && line.food?.id == null) "Food (new)" else "Food",
-                value = line.food?.name ?: "Choose a food",
+                label = if (line.food != null && line.food?.id == null) stringResource(Res.string.check_food_new) else stringResource(Res.string.check_food),
+                value = line.food?.name ?: stringResource(Res.string.check_choose_a_food),
                 modifier = Modifier.fillMaxWidth(),
                 attention = line.food == null,
             ) { onEvent(CheckIntent.PickerOpened(CheckPicker.Food)) }
@@ -665,17 +758,17 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
             unit(Modifier.weight(1f))
         }
     }
-    if (line.unitIsMissing) Notice("“${line.missingUnit}” isn’t one of your units yet.") {
-        if (setup.canCreate) NoticeButton("Create unit", create = true) { onEvent(CheckIntent.UnitCreated()) }
-        NoticeButton("Use no unit") { onEvent(CheckIntent.UnitPicked(null)) }
+    if (line.unitIsMissing) Notice(stringResource(Res.string.check_unit_not_yours, line.missingUnit.orEmpty())) {
+        if (setup.canCreate) NoticeButton(stringResource(Res.string.check_create_unit), create = true) { onEvent(CheckIntent.UnitCreated()) }
+        NoticeButton(stringResource(Res.string.check_use_no_unit)) { onEvent(CheckIntent.UnitPicked(null)) }
     }
     if (!oneRow) food(Modifier.fillMaxWidth())
     if (line.foodIsMissing) {
         val suggestion = check.suggestion
-        Notice("“${line.missingFood}” isn’t one of your foods yet.") {
-            if (suggestion != null) NoticeButton("Use ${suggestion.food.name.lowercase()}") { onEvent(CheckIntent.SuggestionUsed) }
-            if (setup.canCreate) NoticeButton("Create food", create = true) { onEvent(CheckIntent.FoodCreated()) }
-            if (suggestion == null) NoticeButton("Keep as text") { onEvent(CheckIntent.KeepAsText) }
+        Notice(stringResource(Res.string.check_food_not_yours, line.missingFood.orEmpty())) {
+            if (suggestion != null) NoticeButton(stringResource(Res.string.check_use, suggestion.food.name.lowercase())) { onEvent(CheckIntent.SuggestionUsed) }
+            if (setup.canCreate) NoticeButton(stringResource(Res.string.check_create_food), create = true) { onEvent(CheckIntent.FoodCreated()) }
+            if (suggestion == null) NoticeButton(stringResource(Res.string.check_keep_as_text)) { onEvent(CheckIntent.KeepAsText) }
         }
     }
     val standsInFor = line.standsInFor
@@ -686,19 +779,19 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
             .toggleable(value = line.remember, role = Role.Checkbox) { onEvent(CheckIntent.RememberToggled) },
     ) {
         Checkbox(checked = line.remember, onCheckedChange = null)
-        Text("Next time, read “$standsInFor” as ${line.food?.name?.lowercase()}", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(Res.string.check_remember_alias, standsInFor, line.food?.name?.lowercase().orEmpty()), style = MaterialTheme.typography.bodyMedium)
     }
     OutlinedTextField(
         value = line.note,
         onValueChange = { onEvent(CheckIntent.NoteChanged(it)) },
-        label = { Text("Note") },
-        placeholder = { Text("chopped, room temperature…") },
+        label = { Text(stringResource(Res.string.check_note)) },
+        placeholder = { Text(stringResource(Res.string.check_chopped_room_temperature)) },
         modifier = Modifier.fillMaxWidth(),
     )
     line.leftover?.let { leftover ->
         OutlinedButton(onClick = { onEvent(CheckIntent.LeftoverAdded) }, contentPadding = PaddingValues(horizontal = 12.dp)) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text("Add “$leftover” to the note", Modifier.padding(start = 6.dp))
+            Text(stringResource(Res.string.check_add_to_the_note, leftover), Modifier.padding(start = 6.dp))
         }
     }
     SubstitutionsBlock(
@@ -759,10 +852,10 @@ private fun ColumnScope.CheckPickerScreen(
 }
 
 internal val CheckPicker.title: String
-    get() = when (this) {
-        CheckPicker.Unit -> "Choose a unit"
-        CheckPicker.Food -> "Choose a food"
-        is CheckPicker.Substitute -> "Substitute food"
+    @Composable get() = when (this) {
+        CheckPicker.Unit -> stringResource(Res.string.check_choose_a_unit)
+        CheckPicker.Food -> stringResource(Res.string.check_choose_a_food)
+        is CheckPicker.Substitute -> stringResource(Res.string.check_substitute_food)
     }
 
 /** The search field, what it finds and "Create …", for the phone's screen and the dropdowns. */
@@ -780,16 +873,16 @@ internal fun ColumnScope.PickerContent(
     SearchField(
         value = check.query,
         onChange = { onEvent(CheckIntent.QueryChanged(it)) },
-        placeholder = if (picker == CheckPicker.Unit) "Search units" else "Search foods",
+        placeholder = if (picker == CheckPicker.Unit) stringResource(Res.string.check_search_units) else stringResource(Res.string.check_search_foods),
         loading = check.book == null && picker != CheckPicker.Unit && state.isSearchingFoods,
         modifier = searchModifier,
     )
     val creatable = state.checkCreatableName
     LazyColumn(contentPadding = PaddingValues(bottom = 8.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (picker == CheckPicker.Unit) {
-            pickerTitle(if (typed) "Results" else "All units")
+            pickerTitle(if (typed) Res.string.check_results else Res.string.check_all_units)
             if (!typed) item {
-                PickOption("No unit", "For things you count, like 2 lemons".takeUnless { wide }, line.unit == null && !line.unitIsMissing) {
+                PickOption(stringResource(Res.string.check_no_unit), stringResource(Res.string.check_for_things_you_count_like_2).takeUnless { wide }, line.unit == null && !line.unitIsMissing) {
                     onEvent(CheckIntent.UnitPicked(null))
                 }
             }
@@ -803,20 +896,21 @@ internal fun ColumnScope.PickerContent(
             val choices = check.foodChoices(state.foodResults)
             val pick: (KnownFood) -> Unit = { onEvent(CheckIntent.FoodPicked(it.food)) }
             if (choices.closest.isNotEmpty()) {
-                pickerTitle("Closest matches")
+                pickerTitle(Res.string.check_closest_matches)
                 items(choices.closest) { FoodRow(it, it.food == selected, pick) }
             }
-            if (picker is CheckPicker.Substitute && !typed || choices.others.isNotEmpty()) pickerTitle(if (typed) "Results" else "All foods")
+            if (picker is CheckPicker.Substitute && !typed || choices.others.isNotEmpty()) pickerTitle(if (typed) Res.string.check_results else Res.string.check_all_foods)
             if (picker is CheckPicker.Substitute && !typed) item {
-                PickOption("No food, just the note", null, selected == null) { onEvent(CheckIntent.FoodPicked(null)) }
+                PickOption(stringResource(Res.string.check_no_food_just_the_note), null, selected == null) { onEvent(CheckIntent.FoodPicked(null)) }
             }
             items(choices.others) { FoodRow(it, it.food == selected, pick) }
         }
     }
     if (creatable != null) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        val kind = if (picker == CheckPicker.Unit) "unit" else "food"
-        CreateRow(creatable, "Adds a $kind for everyone when you save".takeUnless { wide }) {
+        val note = if (picker == CheckPicker.Unit) stringResource(Res.string.check_adds_unit)
+        else stringResource(Res.string.check_adds_food)
+        CreateRow(creatable, note.takeUnless { wide }) {
             onEvent(if (picker == CheckPicker.Unit) CheckIntent.UnitCreated(creatable) else CheckIntent.FoodCreated(creatable))
         }
     }
@@ -841,9 +935,9 @@ private fun PickOption(label: String, sub: String?, selected: Boolean, onClick: 
     }
 }
 
-private fun LazyListScope.pickerTitle(title: String) = item {
+private fun LazyListScope.pickerTitle(title: StringResource) = item {
     Text(
-        title,
+        stringResource(title),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
@@ -853,7 +947,7 @@ private fun LazyListScope.pickerTitle(title: String) = item {
 @Composable
 private fun FoodRow(known: KnownFood, selected: Boolean, onPick: (KnownFood) -> Unit) {
     val count = known.recipeCount
-    PickOption(known.food.name, if (count > 0) "$count ${if (count == 1) "recipe" else "recipes"}" else null, selected) { onPick(known) }
+    PickOption(known.food.name, if (count > 0) pluralStringResource(Res.plurals.common_recipes, count, count) else null, selected) { onPick(known) }
 }
 
 // Reading again
@@ -871,8 +965,8 @@ internal fun ReadAgain(
     button: @Composable (open: () -> Unit) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    val title = if (all) "Read all again" else "Read this one again"
-    val text = if (all) "Starts over, so changes you made here are replaced." else "Replaces what’s in the fields for this ingredient."
+    val title = if (all) stringResource(Res.string.check_read_all_again) else stringResource(Res.string.check_read_this_one_again)
+    val text = if (all) stringResource(Res.string.check_starts_over_so_changes_you_made) else stringResource(Res.string.check_replaces_whats_in_the_fields_for)
     val options = @Composable {
         ReaderOptions(setup, check.reader) { reader ->
             open = false
@@ -897,13 +991,14 @@ private fun ReaderOptions(setup: CheckSetup, current: IngredientReader, onPick: 
         setup.readers.forEach { reader ->
             val [icon, label, text] = when (reader) {
                 IngredientReader.Standard ->
-                    Triple(Icons.Outlined.Description, "Standard", "Built into your server. Best with recipes in English.")
+                    Triple(Icons.Outlined.Description, stringResource(Res.string.check_standard), stringResource(Res.string.check_built_into_your_server_best_with))
                 IngredientReader.Simple ->
-                    Triple(Icons.Outlined.Translate, "Simple", "Built into your server. Works in any language, but misses more.")
+                    Triple(Icons.Outlined.Translate, stringResource(Res.string.check_simple), stringResource(Res.string.check_built_into_your_server_works_in))
                 IngredientReader.Ai -> {
                     val name = setup.aiProvider.orEmpty()
-                    val to = if (name.isBlank()) "the AI provider your group set up" else "$name, the AI provider your group set up"
-                    Triple(Icons.Outlined.AutoAwesome, "AI", "Sends the text to $to.")
+                    val note = if (name.isBlank()) stringResource(Res.string.check_reader_ai_note)
+                    else stringResource(Res.string.check_reader_ai_note_named, name)
+                    Triple(Icons.Outlined.AutoAwesome, stringResource(Res.string.check_reader_ai), note)
                 }
             }
             ListItem(
@@ -911,7 +1006,7 @@ private fun ReaderOptions(setup: CheckSetup, current: IngredientReader, onPick: 
                 leadingContent = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
                 supportingContent = { Text(text) },
                 trailingContent = if (reader == current) {
-                    { Text("Used last", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    { Text(stringResource(Res.string.check_used_last), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 } else null,
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 modifier = Modifier.padding(horizontal = 8.dp),

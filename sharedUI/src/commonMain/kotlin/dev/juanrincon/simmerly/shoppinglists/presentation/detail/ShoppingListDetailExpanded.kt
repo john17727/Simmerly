@@ -110,6 +110,37 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingL
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.ListProgressBar
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.RecipeThumb
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_add
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.common_rename
+import simmerly.shared.generated.resources.shopping_add_an_item
+import simmerly.shared.generated.resources.shopping_add_an_item_like_2_lb
+import simmerly.shared.generated.resources.shopping_add_as_written
+import simmerly.shared.generated.resources.shopping_added_by_hand
+import simmerly.shared.generated.resources.shopping_collapsed
+import simmerly.shared.generated.resources.shopping_delete_checked_items
+import simmerly.shared.generated.resources.shopping_delete_list
+import simmerly.shared.generated.resources.shopping_edit
+import simmerly.shared.generated.resources.shopping_expanded
+import simmerly.shared.generated.resources.shopping_fewer_servings_of
+import simmerly.shared.generated.resources.shopping_it_goes_under_no_aisle_edit
+import simmerly.shared.generated.resources.shopping_linked_recipes
+import simmerly.shared.generated.resources.shopping_list_options
+import simmerly.shared.generated.resources.shopping_matching_ingredients_count
+import simmerly.shared.generated.resources.shopping_more_servings_of
+import simmerly.shared.generated.resources.shopping_no_aisle
+import simmerly.shared.generated.resources.shopping_no_matching_ingredients
+import simmerly.shared.generated.resources.shopping_nothing_on_this_list_yet_add
+import simmerly.shared.generated.resources.shopping_quantity
+import simmerly.shared.generated.resources.shopping_recipe_photo
+import simmerly.shared.generated.resources.shopping_remove_from_this_list
+import simmerly.shared.generated.resources.shopping_shortcut_n
+import simmerly.shared.generated.resources.shopping_to_add
+import simmerly.shared.generated.resources.shopping_to_close
+import simmerly.shared.generated.resources.shopping_to_move
 
 /** The content column's widest; the pane centres it beyond that. */
 private val CONTENT_MAX_WIDTH = 920.dp
@@ -232,7 +263,7 @@ private fun DetailColumn(
         }
         if (state.sections.isEmpty() && state.checkedItems.isEmpty()) {
             item(key = "empty") {
-                EmptyMessage(text = "Nothing on this list yet. Add your first item above.", modifier = itemModifier)
+                EmptyMessage(text = stringResource(Res.string.shopping_nothing_on_this_list_yet_add), modifier = itemModifier)
             }
             return@LazyColumn
         }
@@ -297,13 +328,13 @@ private fun Header(
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         Icons.Rounded.MoreVert,
-                        contentDescription = "List options",
+                        contentDescription = stringResource(Res.string.shopping_list_options),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text(stringResource(Res.string.common_rename)) },
                         onClick = {
                             menuExpanded = false
                             onEvent(ShoppingListDetailIntent.OnRenameClicked)
@@ -311,7 +342,7 @@ private fun Header(
                     )
                     if (!state.checkedToBottom && state.checkedCount > 0) {
                         DropdownMenuItem(
-                            text = { Text("Delete checked items") },
+                            text = { Text(stringResource(Res.string.shopping_delete_checked_items)) },
                             onClick = {
                                 menuExpanded = false
                                 onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked)
@@ -319,7 +350,7 @@ private fun Header(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Delete list", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(Res.string.shopping_delete_list), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menuExpanded = false
                             onEvent(ShoppingListDetailIntent.OnDeleteListClicked)
@@ -352,6 +383,7 @@ private fun AddItemRow(
     modifier: Modifier = Modifier,
 ) {
     val suggestions = state.addSuggestions
+    val fieldDescription = stringResource(Res.string.shopping_add_an_item)
     // A finished search for the current text that found nothing; see addSuggestionQuery.
     val noMatches = suggestions.isEmpty() && state.addSuggestionQuery.isNotBlank()
     var dismissedFor by remember { mutableStateOf<String?>(null) }
@@ -376,17 +408,17 @@ private fun AddItemRow(
             TextField(
                 value = state.addText,
                 onValueChange = { onEvent(ShoppingListDetailIntent.OnAddTextChanged(it)) },
-                placeholder = { Text("Add an item, like 2 lb chicken thighs") },
+                placeholder = { Text(stringResource(Res.string.shopping_add_an_item_like_2_lb)) },
                 leadingIcon = {
                     Icon(Icons.Rounded.AddShoppingCart, contentDescription = null, modifier = Modifier.size(20.dp))
                 },
                 trailingIcon = {
                     if (state.addText.isNotEmpty()) {
                         IconButton(onClick = { onEvent(ShoppingListDetailIntent.OnAddTextChanged("")) }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear", modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear), modifier = Modifier.size(20.dp))
                         }
                     } else {
-                        KeyHint("N", contentDescription = "Shortcut: N", modifier = Modifier.padding(end = 12.dp))
+                        KeyHint("N", contentDescription = stringResource(Res.string.shopping_shortcut_n), modifier = Modifier.padding(end = 12.dp))
                     }
                 },
                 singleLine = true,
@@ -444,7 +476,7 @@ private fun AddItemRow(
                             else -> false
                         }
                     }
-                    .semantics { contentDescription = "Add an item" },
+                    .semantics { contentDescription = fieldDescription },
             )
             FilledTonalButton(
                 onClick = ::submit,
@@ -452,7 +484,7 @@ private fun AddItemRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 modifier = Modifier.height(48.dp),
             ) {
-                Text("Add", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.common_add), fontWeight = FontWeight.SemiBold)
             }
         }
         if (showDropdown) {
@@ -493,11 +525,8 @@ private fun SuggestionsDropdown(
     ) {
         Column {
             Text(
-                text = when (suggestions.size) {
-                    0 -> "No matching ingredients"
-                    1 -> "1 matching ingredient"
-                    else -> "${suggestions.size} matching ingredients"
-                },
+                text = if (suggestions.isEmpty()) stringResource(Res.string.shopping_no_matching_ingredients)
+                else pluralStringResource(Res.plurals.shopping_matching_ingredients_count, suggestions.size, suggestions.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
@@ -512,9 +541,10 @@ private fun SuggestionsDropdown(
                     )
                     Text(
                         text = buildAnnotatedString {
-                            append("Add ")
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(typed) }
-                            append(" as written")
+                            val sentence = stringResource(Res.string.shopping_add_as_written, typed)
+                            append(sentence)
+                            val start = sentence.indexOf(typed)
+                            if (start >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, start + typed.length)
                         },
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f),
@@ -523,7 +553,7 @@ private fun SuggestionsDropdown(
                     ReturnHint(visible = true)
                 }
                 Text(
-                    text = "It goes under No aisle. Edit it later to link a food from your Mealie server.",
+                    text = stringResource(Res.string.shopping_it_goes_under_no_aisle_edit),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -555,9 +585,9 @@ private fun SuggestionsDropdown(
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(horizontal = 16.dp, vertical = 10.dp),
                 ) {
-                    KeyLegend(keys = listOf("↑", "↓"), label = "to move")
-                    KeyLegend(keys = listOf("Enter"), label = "to add")
-                    KeyLegend(keys = listOf("Esc"), label = "to close")
+                    KeyLegend(keys = listOf("↑", "↓"), label = stringResource(Res.string.shopping_to_move))
+                    KeyLegend(keys = listOf("Enter"), label = stringResource(Res.string.shopping_to_add))
+                    KeyLegend(keys = listOf("Esc"), label = stringResource(Res.string.shopping_to_close))
                 }
             }
         }
@@ -587,7 +617,7 @@ private fun DropdownRow(
 @Composable
 private fun AisleLabel(aisle: UiText?) {
     Text(
-        text = aisle?.asString() ?: "No aisle",
+        text = aisle?.asString() ?: stringResource(Res.string.shopping_no_aisle),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -658,7 +688,7 @@ private fun LinkedRecipesGrid(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         Text(
-            text = "Linked recipes",
+            text = stringResource(Res.string.shopping_linked_recipes),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -700,7 +730,7 @@ private fun LinkedRecipeCard(
         ) {
             RecipeThumb(
                 imageUrl = recipe.imageUrl,
-                contentDescription = "Recipe photo, ${recipe.name.asString()}",
+                contentDescription = stringResource(Res.string.shopping_recipe_photo, recipe.name.asString()),
                 size = 48.dp,
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -721,11 +751,11 @@ private fun LinkedRecipeCard(
                 label = recipe.quantity.toString(),
                 onDecrease = { onEvent(ShoppingListDetailIntent.OnRecipeQuantityChanged(recipe.recipeId, -1)) },
                 onIncrease = { onEvent(ShoppingListDetailIntent.OnRecipeQuantityChanged(recipe.recipeId, 1)) },
-                decreaseDescription = if (recipe.quantity <= 1) "Remove ${recipe.name.asString()} from this list"
-                else "Fewer servings of ${recipe.name.asString()}",
-                increaseDescription = "More servings of ${recipe.name.asString()}",
+                decreaseDescription = if (recipe.quantity <= 1) stringResource(Res.string.shopping_remove_from_this_list, recipe.name.asString())
+                else stringResource(Res.string.shopping_fewer_servings_of, recipe.name.asString()),
+                increaseDescription = stringResource(Res.string.shopping_more_servings_of, recipe.name.asString()),
                 labelMinWidth = 24.dp,
-                labelDescription = "Quantity ${recipe.quantity}",
+                labelDescription = stringResource(Res.string.shopping_quantity, recipe.quantity),
             )
         }
     }
@@ -739,10 +769,11 @@ private fun SectionCard(
     onEvent: (ShoppingListDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val expandedState = if (collapsed) stringResource(Res.string.shopping_collapsed) else stringResource(Res.string.shopping_expanded)
     val title = when (section.kind) {
         SectionKind.Aisle, SectionKind.Recipe -> section.title.asString()
-        SectionKind.NoAisle -> "No aisle"
-        SectionKind.AddedByHand -> "Added by hand"
+        SectionKind.NoAisle -> stringResource(Res.string.shopping_no_aisle)
+        SectionKind.AddedByHand -> stringResource(Res.string.shopping_added_by_hand)
     }
     OutlinedSurface(
         modifier = modifier,
@@ -756,7 +787,7 @@ private fun SectionCard(
                     .heightIn(min = 48.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .clickable(role = Role.Button) { onEvent(ShoppingListDetailIntent.OnSectionToggled(section.key)) }
-                    .semantics { stateDescription = if (collapsed) "Collapsed" else "Expanded" }
+                    .semantics { stateDescription = expandedState }
                     .padding(start = 16.dp, end = 12.dp),
             ) {
                 Text(
@@ -856,7 +887,7 @@ private fun DesktopItemRow(
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Added by hand",
+                        text = stringResource(Res.string.shopping_added_by_hand),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -866,7 +897,7 @@ private fun DesktopItemRow(
         IconButton(onClick = onEdit) {
             Icon(
                 Icons.Rounded.Edit,
-                contentDescription = "Edit ${item.name.asString()}",
+                contentDescription = stringResource(Res.string.shopping_edit, item.name.asString()),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )

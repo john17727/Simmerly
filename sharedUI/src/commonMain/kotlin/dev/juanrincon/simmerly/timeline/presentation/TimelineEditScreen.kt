@@ -63,10 +63,36 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.timeline_add_a_photo_of_how_it
+import simmerly.shared.generated.resources.timeline_changes_show_here_as_you_type
+import simmerly.shared.generated.resources.timeline_choose_from_gallery
+import simmerly.shared.generated.resources.timeline_choose_photo
+import simmerly.shared.generated.resources.timeline_close_without_saving
+import simmerly.shared.generated.resources.timeline_current_photo
+import simmerly.shared.generated.resources.timeline_delete_entry
+import simmerly.shared.generated.resources.timeline_delete_this_entry
+import simmerly.shared.generated.resources.timeline_edit_entry
+import simmerly.shared.generated.resources.timeline_it_will_be_removed_from_the
+import simmerly.shared.generated.resources.timeline_message
+import simmerly.shared.generated.resources.timeline_no_message_yet
+import simmerly.shared.generated.resources.timeline_photo
+import simmerly.shared.generated.resources.timeline_preview
+import simmerly.shared.generated.resources.timeline_remove_photo
+import simmerly.shared.generated.resources.timeline_replace
+import simmerly.shared.generated.resources.timeline_subject
+import simmerly.shared.generated.resources.timeline_take_photo
+import simmerly.shared.generated.resources.timeline_this_is_how_it_shows_on
+import simmerly.shared.generated.resources.timeline_untitled_entry
+import simmerly.shared.generated.resources.timeline_what_happened_this_time
 
 /**
  * Edit one entry. Phones get a full screen; an unfolded foldable gets the preview beside the
@@ -102,14 +128,14 @@ internal fun TimelineEditContent(
     if (state.showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { onEvent(TimelineEditIntent.DeleteDismissed) },
-            title = { Text("Delete this entry?") },
-            text = { Text("It will be removed from the recipe's timeline for everyone. This can't be undone.") },
+            title = { Text(stringResource(Res.string.timeline_delete_this_entry)) },
+            text = { Text(stringResource(Res.string.timeline_it_will_be_removed_from_the)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(TimelineEditIntent.DeleteConfirmed) }) {
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.common_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { onEvent(TimelineEditIntent.DeleteDismissed) }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { onEvent(TimelineEditIntent.DeleteDismissed) }) { Text(stringResource(Res.string.common_cancel)) } },
         )
     }
     when {
@@ -121,14 +147,14 @@ internal fun TimelineEditContent(
                 modifier = Modifier.width(800.dp).clip(RoundedCornerShape(28.dp))
                     .background(MaterialTheme.colorScheme.surface)
             ) {
-                EditHeader("Edit entry", state.recipeName, onClose, state, onEvent, showSave = false)
+                EditHeader(stringResource(Res.string.timeline_edit_entry), state.recipeName, onClose, state, onEvent, showSave = false)
                 Row(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
                     EditForm(state, onEvent, showDelete = false, modifier = Modifier.weight(1f))
                     Column(Modifier.width(280.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Preview", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(Res.string.timeline_preview), style = MaterialTheme.typography.labelMedium)
                         PreviewCard(state)
                         Text(
-                            "This is how it shows on the timeline.",
+                            stringResource(Res.string.timeline_this_is_how_it_shows_on),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -141,16 +167,16 @@ internal fun TimelineEditContent(
         isMediumWidthOrWider() -> Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             Row(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Preview", style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(Res.string.timeline_preview), style = MaterialTheme.typography.labelMedium)
                     PreviewCard(state)
                     Text(
-                        "Changes show here as you type. Nothing is saved until you tap Save.",
+                        stringResource(Res.string.timeline_changes_show_here_as_you_type),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Column(Modifier.weight(1f)) {
-                    EditHeader("Edit entry", state.recipeName, onClose, state, onEvent, showSave = true)
+                    EditHeader(stringResource(Res.string.timeline_edit_entry), state.recipeName, onClose, state, onEvent, showSave = true)
                     EditForm(state, onEvent, showDelete = true, modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()))
                 }
             }
@@ -159,7 +185,7 @@ internal fun TimelineEditContent(
 
         else -> Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
             Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-                EditHeader("Edit entry", null, onClose, state, onEvent, showSave = true)
+                EditHeader(stringResource(Res.string.timeline_edit_entry), null, onClose, state, onEvent, showSave = true)
                 EditForm(
                     state, onEvent, showDelete = true,
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
@@ -183,7 +209,7 @@ private fun EditHeader(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 16.dp)
     ) {
-        IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Close without saving") }
+        IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.timeline_close_without_saving)) }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge)
             if (!subtitle.isNullOrBlank()) {
@@ -193,7 +219,7 @@ private fun EditHeader(
         if (showSave) {
             Button(onClick = { onEvent(TimelineEditIntent.Save) }, enabled = state.canSave) {
                 if (state.isSaving) CircularProgressIndicator(Modifier.height(18.dp).width(18.dp), strokeWidth = 2.dp)
-                else Text("Save")
+                else Text(stringResource(Res.string.common_save))
             }
         }
     }
@@ -208,13 +234,13 @@ private fun DialogActions(state: TimelineEditState, onEvent: (TimelineEditIntent
     ) {
         TextButton(onClick = { onEvent(TimelineEditIntent.DeleteClicked) }) {
             Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-            Text("Delete entry", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(Res.string.timeline_delete_entry), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 8.dp))
         }
         Box(Modifier.weight(1f))
-        TextButton(onClick = onClose) { Text("Cancel") }
+        TextButton(onClick = onClose) { Text(stringResource(Res.string.common_cancel)) }
         Button(onClick = { onEvent(TimelineEditIntent.Save) }, enabled = state.canSave) {
             Icon(Icons.Default.Check, contentDescription = null)
-            Text("Save", modifier = Modifier.padding(start = 8.dp))
+            Text(stringResource(Res.string.common_save), modifier = Modifier.padding(start = 8.dp))
         }
     }
 }
@@ -236,15 +262,15 @@ private fun EditForm(
         OutlinedTextField(
             value = state.subject,
             onValueChange = { onEvent(TimelineEditIntent.SubjectChanged(it)) },
-            label = { Text("Subject") },
+            label = { Text(stringResource(Res.string.timeline_subject)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = state.message,
             onValueChange = { onEvent(TimelineEditIntent.MessageChanged(it)) },
-            label = { Text("Message") },
-            placeholder = { Text("What happened this time?") },
+            label = { Text(stringResource(Res.string.timeline_message)) },
+            placeholder = { Text(stringResource(Res.string.timeline_what_happened_this_time)) },
             minLines = 4,
             maxLines = 8,
             modifier = Modifier.fillMaxWidth(),
@@ -253,7 +279,7 @@ private fun EditForm(
         if (showDelete) {
             TextButton(onClick = { onEvent(TimelineEditIntent.DeleteClicked) }) {
                 Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-                Text("Delete entry", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(Res.string.timeline_delete_entry), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -271,12 +297,12 @@ private fun PhotoSection(state: TimelineEditState, onEvent: (TimelineEditIntent)
     val picker = rememberFilePickerLauncher(type = FileKitType.Image) { file: PlatformFile? -> file?.let(onFile) }
     val camera = rememberCameraCapture(onFile)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Photo", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        Text(stringResource(Res.string.timeline_photo), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
         if (state.hasPhoto) {
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(LocalPlatformContext.current)
                     .data(state.pickedImage?.bytes ?: state.existingImage).build(),
-                contentDescription = "Current photo",
+                contentDescription = stringResource(Res.string.timeline_current_photo),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(12.dp))
                     .background(scheme.surfaceContainerHigh),
@@ -284,11 +310,11 @@ private fun PhotoSection(state: TimelineEditState, onEvent: (TimelineEditIntent)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { picker.launch() }) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                    Text("Replace", modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.timeline_replace), modifier = Modifier.padding(start = 8.dp))
                 }
                 TextButton(onClick = { onEvent(TimelineEditIntent.RemovePhoto) }) {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = scheme.error)
-                    Text("Remove photo", color = scheme.error, modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.timeline_remove_photo), color = scheme.error, modifier = Modifier.padding(start = 8.dp))
                 }
             }
         } else {
@@ -300,17 +326,17 @@ private fun PhotoSection(state: TimelineEditState, onEvent: (TimelineEditIntent)
                     .padding(horizontal = 16.dp, vertical = 24.dp)
             ) {
                 Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, tint = scheme.onSurfaceVariant)
-                Text("Add a photo of how it turned out.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(Res.string.timeline_add_a_photo_of_how_it), style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     camera?.let {
                         OutlinedButton(onClick = it) {
                             Icon(Icons.Default.PhotoCamera, contentDescription = null)
-                            Text("Take photo", modifier = Modifier.padding(start = 8.dp))
+                            Text(stringResource(Res.string.timeline_take_photo), modifier = Modifier.padding(start = 8.dp))
                         }
                     }
                     OutlinedButton(onClick = { picker.launch() }) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null)
-                        Text(if (camera != null) "Choose from gallery" else "Choose photo", modifier = Modifier.padding(start = 8.dp))
+                        Text(if (camera != null) stringResource(Res.string.timeline_choose_from_gallery) else stringResource(Res.string.timeline_choose_photo), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -321,13 +347,13 @@ private fun PhotoSection(state: TimelineEditState, onEvent: (TimelineEditIntent)
 @Composable
 private fun PreviewCard(state: TimelineEditState) {
     TimelineEntryCard(
-        subject = state.subject.ifBlank { "Untitled entry" },
+        subject = state.subject.ifBlank { stringResource(Res.string.timeline_untitled_entry) },
         date = state.date,
         initials = "",
         avatarUrl = "",
         photo = if (state.removeImage && state.pickedImage == null) null
         else state.pickedImage?.bytes ?: state.existingImage,
-        message = state.message.ifBlank { "No message yet" },
+        message = state.message.ifBlank { stringResource(Res.string.timeline_no_message_yet) },
         highlighted = true,
     )
 }

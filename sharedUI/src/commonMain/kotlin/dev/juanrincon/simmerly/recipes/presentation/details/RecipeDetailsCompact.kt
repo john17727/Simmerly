@@ -122,6 +122,27 @@ import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeMetaRow
 import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeTimes
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.recipe_action_add_to_meal_plan
+import simmerly.shared.generated.resources.recipe_action_add_to_shopping_list
+import simmerly.shared.generated.resources.recipe_action_comments
+import simmerly.shared.generated.resources.recipe_action_delete_recipe
+import simmerly.shared.generated.resources.recipe_action_duplicate
+import simmerly.shared.generated.resources.recipe_action_favorite
+import simmerly.shared.generated.resources.recipe_action_mark_as_made_today
+import simmerly.shared.generated.resources.recipe_action_open_original_recipe
+import simmerly.shared.generated.resources.recipe_action_print
+import simmerly.shared.generated.resources.recipe_action_settings
+import simmerly.shared.generated.resources.recipe_action_share
+import simmerly.shared.generated.resources.recipe_action_timeline
+import simmerly.shared.generated.resources.recipe_couldnt_load_recipe_check_your_connection
+import simmerly.shared.generated.resources.recipe_go_back
+import simmerly.shared.generated.resources.recipe_play
+import simmerly.shared.generated.resources.recipe_read_more
+import simmerly.shared.generated.resources.recipe_show_less
 
 /**
  * Shared by the phone bottom bar and the medium top bar. AppBarRow measures its own items and
@@ -129,6 +150,7 @@ import kotlinx.coroutines.launch
  * ordered by how often they are likely to be used, most used first. The overflow rows are drawn
  * by [actionItem] to match the design: leading icon, groups split by dividers.
  */
+@Composable
 internal fun recipeActions(
     state: RecipeDetailsState,
     onEvent: (RecipeDetailsIntent) -> Unit,
@@ -140,33 +162,48 @@ internal fun recipeActions(
     onPrint: () -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEdit: (recipeId: String) -> Unit = {},
-): AppBarRowScope.() -> Unit = {
+): AppBarRowScope.() -> Unit {
+    // The row's builder isn't composable, so its labels are read here.
+    val favoriteLabel = stringResource(Res.string.recipe_action_favorite)
+    val addToListLabel = stringResource(Res.string.recipe_action_add_to_shopping_list)
+    val commentsLabel = stringResource(Res.string.recipe_action_comments)
+    val editLabel = stringResource(Res.string.common_edit)
+    val settingsLabel = stringResource(Res.string.recipe_action_settings)
+    val timelineLabel = stringResource(Res.string.recipe_action_timeline)
+    val addToMealPlanLabel = stringResource(Res.string.recipe_action_add_to_meal_plan)
+    val markMadeLabel = stringResource(Res.string.recipe_action_mark_as_made_today)
+    val openOriginalLabel = stringResource(Res.string.recipe_action_open_original_recipe)
+    val shareLabel = stringResource(Res.string.recipe_action_share)
+    val duplicateLabel = stringResource(Res.string.recipe_action_duplicate)
+    val printLabel = stringResource(Res.string.recipe_action_print)
+    val deleteLabel = stringResource(Res.string.recipe_action_delete_recipe)
     val link = state.recipe.link
+    return {
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.ToggleFavorite) },
         icon = if (state.recipe.favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
         accentIcon = state.recipe.favorite,
-        label = "Favorite",
+        label = favoriteLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.OpenAddToList) },
         icon = Icons.Outlined.AddShoppingCart,
-        label = "Add to shopping list",
+        label = addToListLabel,
         enabled = !state.loading,
         highlighted = true,
     )
     actionItem(
         onClick = { onToggleComments(state.recipe.id) },
         icon = Icons.AutoMirrored.Outlined.Comment,
-        label = "Comments",
+        label = commentsLabel,
         enabled = !state.loading && !state.recipe.settings.disableComments,
         active = commentsOpen,
     )
     actionItem(
         onClick = { onEdit(state.recipe.id) },
         icon = Icons.Outlined.Edit,
-        label = "Edit",
+        label = editLabel,
         enabled = !state.loading,
         // Still tappable: the tap says why it's locked.
         dimmed = state.editLocked,
@@ -174,32 +211,32 @@ internal fun recipeActions(
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.ShowSettings) },
         icon = Icons.Outlined.Settings,
-        label = "Settings",
+        label = settingsLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = { onOpenTimeline(state.recipe.id) },
         icon = Icons.AutoMirrored.Outlined.Article,
-        label = "Timeline",
+        label = timelineLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = { onAddToMealPlan(state.recipe.id) },
         icon = Icons.Outlined.EditCalendar,
-        label = "Add to meal plan",
+        label = addToMealPlanLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.MarkMadeToday) },
         icon = Icons.Outlined.EventAvailable,
-        label = "Mark as made today",
+        label = markMadeLabel,
         enabled = !state.loading && !state.isMarkingMade,
     )
     if (link != null) {
         actionItem(
             onClick = { onOpenOriginal(link) },
             icon = Icons.AutoMirrored.Outlined.OpenInNew,
-            label = "Open original recipe",
+            label = openOriginalLabel,
             enabled = !state.loading,
             dividerBefore = true,
         )
@@ -207,31 +244,32 @@ internal fun recipeActions(
     actionItem(
         onClick = onShare,
         icon = Icons.Outlined.Share,
-        label = "Share",
+        label = shareLabel,
         enabled = !state.loading,
         dividerBefore = link == null,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.RequestDuplicate) },
         icon = Icons.Outlined.ContentCopy,
-        label = "Duplicate",
+        label = duplicateLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = onPrint,
         icon = Icons.Outlined.Print,
-        label = "Print",
+        label = printLabel,
         enabled = !state.loading,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.RequestDelete) },
         icon = Icons.Outlined.Delete,
-        label = "Delete recipe",
+        label = deleteLabel,
         enabled = !state.loading && !state.isDeleting,
         destructive = true,
         dividerBefore = true,
-    )
-}
+        )
+        }
+        }
 
 /**
  * One [AppBarRow] action. In the bar it is a plain icon button with a tooltip, like
@@ -397,7 +435,7 @@ internal fun CompactRecipeDetails(
                         IconButton(onClick = onNavigateBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back"
+                                contentDescription = stringResource(Res.string.common_back)
                             )
                         }
                     },
@@ -435,7 +473,7 @@ internal fun CompactRecipeDetails(
                             FloatingActionButton(
                                 onClick = { onStartCooking(state.recipe.id) },
                             ) {
-                                Icon(Icons.Default.PlayArrow, contentDescription = "Play")
+                                Icon(Icons.Default.PlayArrow, contentDescription = stringResource(Res.string.recipe_play))
                             }
                         }
                     }
@@ -455,9 +493,9 @@ internal fun CompactRecipeDetails(
     ) { paddingValues ->
         if (state.error != null) {
             ErrorMessage(
-                message = "Couldn't load recipe. Check your connection and try again.",
+                message = stringResource(Res.string.recipe_couldnt_load_recipe_check_your_connection),
                 onAction = onNavigateBack,
-                actionLabel = "Go back",
+                actionLabel = stringResource(Res.string.recipe_go_back),
                 modifier = modifier.padding(paddingValues),
             )
         } else {
@@ -883,7 +921,7 @@ internal fun RecipeSummary(
                             onClick = { descriptionExpanded = !descriptionExpanded },
                             modifier = Modifier.align(Alignment.End)
                         ) {
-                            Text(if (descriptionExpanded) "Show less" else "Read more")
+                            Text(if (descriptionExpanded) stringResource(Res.string.recipe_show_less) else stringResource(Res.string.recipe_read_more))
                         }
                     }
                 }

@@ -64,6 +64,20 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerPreset
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.NewTimerDraft
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_minutes_unit
+import simmerly.shared.generated.resources.common_seconds_unit
+import simmerly.shared.generated.resources.cook_enter_to_start_esc_to_close
+import simmerly.shared.generated.resources.cook_fewer
+import simmerly.shared.generated.resources.cook_from_this_recipe
+import simmerly.shared.generated.resources.cook_more
+import simmerly.shared.generated.resources.cook_name
+import simmerly.shared.generated.resources.cook_new_timer
+import simmerly.shared.generated.resources.cook_runs_alongside_your_other_timers_step
+import simmerly.shared.generated.resources.cook_start
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -105,7 +119,7 @@ internal fun DesktopNewTimerDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "New timer",
+                            stringResource(Res.string.cook_new_timer),
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontFamily = dmSerifDisplayFontFamily(),
                                 fontSize = 30.sp,
@@ -113,14 +127,14 @@ internal fun DesktopNewTimerDialog(
                             )
                         )
                         Text(
-                            "Runs alongside your other timers · step $stepNumber",
+                            stringResource(Res.string.cook_runs_alongside_your_other_timers_step, stepNumber),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
                     }
                 }
 
@@ -138,7 +152,7 @@ internal fun DesktopNewTimerDialog(
                     Spacer(modifier = Modifier.weight(1f))
                     DurationField(
                         value = draft.minutes,
-                        unit = "min",
+                        unit = stringResource(Res.string.common_minutes_unit),
                         normalize = { it.coerceIn(0, 180) },
                         onValueChange = { onDraftChange(draft.copy(minutes = it)) },
                         step = 1
@@ -154,7 +168,7 @@ internal fun DesktopNewTimerDialog(
                     )
                     DurationField(
                         value = draft.seconds,
-                        unit = "sec",
+                        unit = stringResource(Res.string.common_seconds_unit),
                         // Seconds wrap rather than clamp, so stepping past 59 rolls to 0 the way
                         // the artboard's arrows do.
                         normalize = { (it + 60) % 60 },
@@ -165,7 +179,7 @@ internal fun DesktopNewTimerDialog(
                 }
 
                 if (presets.isNotEmpty()) {
-                    Eyebrow("From this recipe", modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
+                    Eyebrow(stringResource(Res.string.cook_from_this_recipe), modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -189,7 +203,7 @@ internal fun DesktopNewTimerDialog(
                     }
                 }
 
-                Eyebrow("Name", modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+                Eyebrow(stringResource(Res.string.cook_name), modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
                 OutlinedTextField(
                     value = draft.label,
                     onValueChange = { onDraftChange(draft.copy(label = it)) },
@@ -203,7 +217,7 @@ internal fun DesktopNewTimerDialog(
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
                 ) {
                     Text(
-                        "Enter to start · Esc to close",
+                        stringResource(Res.string.cook_enter_to_start_esc_to_close),
                         style = MaterialTheme.typography.bodySmall,
                         color = Simmerly.Neutral500,
                         modifier = Modifier.weight(1f)
@@ -213,7 +227,7 @@ internal fun DesktopNewTimerDialog(
                         shape = CircleShape,
                         modifier = Modifier.height(44.dp)
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(Res.string.common_cancel))
                     }
                     Button(
                         onClick = onConfirm,
@@ -227,7 +241,7 @@ internal fun DesktopNewTimerDialog(
                             modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
                         Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-                        Text("Start ${formatTimer(draft.minutes.minutes + draft.seconds.seconds)}")
+                        Text(stringResource(Res.string.cook_start, formatTimer(draft.minutes.minutes + draft.seconds.seconds)))
                     }
                 }
             }
@@ -272,7 +286,7 @@ private fun DurationField(
     ) {
         StepperButton(
             onClick = { onValueChange(normalize(value + step)) },
-            contentDescription = "More $unit",
+            contentDescription = stringResource(Res.string.cook_more, unit),
             icon = Icons.Default.KeyboardArrowUp
         )
         // A BasicTextField in a plain bordered box rather than an OutlinedTextField: M3's decoration
@@ -316,7 +330,7 @@ private fun DurationField(
         )
         StepperButton(
             onClick = { onValueChange(normalize(value - step)) },
-            contentDescription = "Fewer $unit",
+            contentDescription = stringResource(Res.string.cook_fewer, unit),
             icon = Icons.Default.KeyboardArrowDown
         )
     }

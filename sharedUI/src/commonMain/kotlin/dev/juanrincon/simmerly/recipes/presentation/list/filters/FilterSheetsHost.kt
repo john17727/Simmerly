@@ -30,6 +30,13 @@ import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.LoosenSuggestion
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.filters_clear_all_filters
+import simmerly.shared.generated.resources.filters_every_filter_narrows_the_list_loosen
+import simmerly.shared.generated.resources.filters_no_recipes_match
 
 /** Which filter sheet is open. Pickers and Shortcuts remember whether to go back to Filters. */
 sealed interface OpenFilterSheet {
@@ -127,9 +134,9 @@ internal fun NoMatches(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(48.dp),
         )
-        Text("No recipes match", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(Res.string.filters_no_recipes_match), style = MaterialTheme.typography.titleLarge)
         Text(
-            "Every filter narrows the list. Loosen one of these to see recipes again.",
+            stringResource(Res.string.filters_every_filter_narrows_the_list_loosen),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -142,7 +149,7 @@ internal fun NoMatches(
                 }
             }
         }
-        SecondaryAction("Clear all filters", onClick = { onEvent(RecipeListIntent.OnClearFilters) })
+        SecondaryAction(stringResource(Res.string.filters_clear_all_filters), onClick = { onEvent(RecipeListIntent.OnClearFilters) })
     }
 }
 
@@ -156,7 +163,7 @@ private fun SuggestionRow(suggestion: LoosenSuggestion, state: RecipeListState, 
         Icon(atomIcon(suggestion.atom), contentDescription = null, modifier = Modifier.size(20.dp))
         Text(FilterText.loosen(suggestion.atom, state), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(
-            if (suggestion.count == 1) "1 recipe" else "${suggestion.count} recipes",
+            pluralStringResource(Res.plurals.common_recipes, suggestion.count, suggestion.count),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Medium,
             color = if (suggestion.count > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,

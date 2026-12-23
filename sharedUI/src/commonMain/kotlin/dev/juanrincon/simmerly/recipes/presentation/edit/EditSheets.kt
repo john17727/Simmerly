@@ -97,6 +97,63 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.edit_add_ingredient
+import simmerly.shared.generated.resources.edit_adds_a_food_for_everyone_on
+import simmerly.shared.generated.resources.edit_adds_a_unit_for_everyone_on
+import simmerly.shared.generated.resources.edit_amount
+import simmerly.shared.generated.resources.edit_back_to_ingredient
+import simmerly.shared.generated.resources.edit_choose_a_file
+import simmerly.shared.generated.resources.edit_choose_from_your_photos
+import simmerly.shared.generated.resources.edit_cook_mode_shows_these_with_the
+import simmerly.shared.generated.resources.edit_create
+import simmerly.shared.generated.resources.edit_delete_step
+import simmerly.shared.generated.resources.edit_edit_ingredient
+import simmerly.shared.generated.resources.edit_for_things_you_count_like_2
+import simmerly.shared.generated.resources.edit_get_photo
+import simmerly.shared.generated.resources.edit_imported_as
+import simmerly.shared.generated.resources.edit_ingredient
+import simmerly.shared.generated.resources.edit_ingredients_in_step
+import simmerly.shared.generated.resources.edit_ingredients_used
+import simmerly.shared.generated.resources.edit_ingredients_used_count
+import simmerly.shared.generated.resources.edit_linked_to_a_food_it_groups
+import simmerly.shared.generated.resources.edit_markdown_works_here_like_bold_or
+import simmerly.shared.generated.resources.edit_move_down
+import simmerly.shared.generated.resources.edit_move_up
+import simmerly.shared.generated.resources.edit_new
+import simmerly.shared.generated.resources.edit_no_food_just_the_note
+import simmerly.shared.generated.resources.edit_no_unit
+import simmerly.shared.generated.resources.edit_none
+import simmerly.shared.generated.resources.edit_note
+import simmerly.shared.generated.resources.edit_one_per_line_your_server_splits
+import simmerly.shared.generated.resources.edit_paste_a_picture_link_or_the
+import simmerly.shared.generated.resources.edit_paste_ingredients
+import simmerly.shared.generated.resources.edit_pick_or_create_a_food
+import simmerly.shared.generated.resources.edit_picture_from_the_web
+import simmerly.shared.generated.resources.edit_picture_or_page_address
+import simmerly.shared.generated.resources.edit_read_lines
+import simmerly.shared.generated.resources.edit_recipe_photo
+import simmerly.shared.generated.resources.edit_remove_photo
+import simmerly.shared.generated.resources.edit_remove_section_heading
+import simmerly.shared.generated.resources.edit_search_foods
+import simmerly.shared.generated.resources.edit_search_or_add
+import simmerly.shared.generated.resources.edit_search_units
+import simmerly.shared.generated.resources.edit_selected
+import simmerly.shared.generated.resources.edit_shows_as
+import simmerly.shared.generated.resources.edit_start_a_section_here
+import simmerly.shared.generated.resources.edit_step
+import simmerly.shared.generated.resources.edit_substitute_food
+import simmerly.shared.generated.resources.edit_take_a_photo
+import simmerly.shared.generated.resources.edit_the_new_photo_uploads_when_you
+import simmerly.shared.generated.resources.edit_timer_in_cook_mode
+import simmerly.shared.generated.resources.edit_unit
+import simmerly.shared.generated.resources.edit_use_a_picture_from_the_web
 
 /** The sheets the screen opens itself. The ingredient editor is opened by the view model. */
 internal sealed interface EditSheet {
@@ -204,13 +261,13 @@ private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
     val pickers = rememberPhotoPickers(onEvent, onPicked = onClose)
     val camera = pickers.camera
     EditBottomSheet(onClose) {
-        if (webOnly) SheetTitle("Picture from the web") else SheetTitle("Recipe photo", "The new photo uploads when you save.")
+        if (webOnly) SheetTitle(stringResource(Res.string.edit_picture_from_the_web)) else SheetTitle(stringResource(Res.string.edit_recipe_photo), stringResource(Res.string.edit_the_new_photo_uploads_when_you))
         if (!urlForm) {
-            camera?.let { SheetRow(Icons.Outlined.PhotoCamera, "Take a photo", onClick = it) }
-            SheetRow(Icons.Outlined.PhotoLibrary, if (camera != null) "Choose from your photos" else "Choose a file…", onClick = pickers.choose)
-            SheetRow(Icons.Outlined.Link, "Use a picture from the web") { urlForm = true }
+            camera?.let { SheetRow(Icons.Outlined.PhotoCamera, stringResource(Res.string.edit_take_a_photo), onClick = it) }
+            SheetRow(Icons.Outlined.PhotoLibrary, if (camera != null) stringResource(Res.string.edit_choose_from_your_photos) else stringResource(Res.string.edit_choose_a_file), onClick = pickers.choose)
+            SheetRow(Icons.Outlined.Link, stringResource(Res.string.edit_use_a_picture_from_the_web)) { urlForm = true }
             if (state.hasPhoto) {
-                SheetRow(Icons.Outlined.Delete, "Remove photo", destructive = true) {
+                SheetRow(Icons.Outlined.Delete, stringResource(Res.string.edit_remove_photo), destructive = true) {
                     onEvent(RecipeEditIntent.PhotoRemoved)
                     onClose()
                 }
@@ -219,21 +276,21 @@ private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
             OutlinedTextField(
                 value = url,
                 onValueChange = { url = it },
-                label = { Text("Picture or page address") },
-                supportingText = { Text("Paste a picture link, or the recipe page and your server finds its main photo.") },
+                label = { Text(stringResource(Res.string.edit_picture_or_page_address)) },
+                supportingText = { Text(stringResource(Res.string.edit_paste_a_picture_link_or_the)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
             )
             SheetActions {
-                TextButton(onClick = { if (webOnly) onClose() else urlForm = false }) { Text("Back") }
+                TextButton(onClick = { if (webOnly) onClose() else urlForm = false }) { Text(stringResource(Res.string.common_back)) }
                 Button(
                     onClick = {
                         onEvent(RecipeEditIntent.PhotoUrlChosen(url))
                         onClose()
                     },
                     enabled = url.isNotBlank(),
-                ) { Text("Get photo") }
+                ) { Text(stringResource(Res.string.edit_get_photo)) }
             }
         }
     }
@@ -277,14 +334,14 @@ private fun OrganizerSheet(state: RecipeEditState, kind: OrganizerKind, onEvent:
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            placeholder = { Text("Search or add ${kind.label.lowercase()}") },
+            placeholder = { Text(stringResource(Res.string.edit_search_or_add, kind.label.lowercase())) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
         )
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
             if (trimmed.isNotEmpty() && !exists) {
-                SheetRow(Icons.Outlined.AddCircle, "Add “$trimmed” as a new ${kind.one}") {
+                SheetRow(Icons.Outlined.AddCircle, kind.addAsNewLabel(trimmed)) {
                     onEvent(RecipeEditIntent.OrganizerCreated(kind, trimmed))
                     query = ""
                 }
@@ -298,11 +355,11 @@ private fun OrganizerSheet(state: RecipeEditState, kind: OrganizerKind, onEvent:
                 ) {
                     Checkbox(checked = checked, onCheckedChange = { onEvent(RecipeEditIntent.OrganizerToggled(kind, option)) })
                     Text(option.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (option.id == null) Hint("New")
+                    if (option.id == null) Hint(stringResource(Res.string.edit_new))
                 }
             }
         }
-        SheetActions { Button(onClick = onClose) { Text("Done") } }
+        SheetActions { Button(onClick = onClose) { Text(stringResource(Res.string.common_done)) } }
     }
 }
 
@@ -326,8 +383,8 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
         when (val picking = mode) {
             PickMode.Form -> {
                 SheetTitle(
-                    if (editor.index == null) "Add ingredient" else "Edit ingredient",
-                    item.raw.takeIf { it.isNotBlank() }?.let { "Imported as “$it”" },
+                    if (editor.index == null) stringResource(Res.string.edit_add_ingredient) else stringResource(Res.string.edit_edit_ingredient),
+                    item.raw.takeIf { it.isNotBlank() }?.let { stringResource(Res.string.edit_imported_as, it) },
                 )
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -338,26 +395,26 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                         OutlinedTextField(
                             value = item.quantity,
                             onValueChange = { onEvent(RecipeEditIntent.EditingQuantityChanged(it)) },
-                            label = { Text("Amount") },
+                            label = { Text(stringResource(Res.string.edit_amount)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true,
                             modifier = Modifier.width(112.dp),
                         )
-                        PickerField("Unit", item.unit?.name ?: "No unit", Modifier.weight(1f)) {
+                        PickerField(stringResource(Res.string.edit_unit), item.unit?.name ?: stringResource(Res.string.edit_no_unit), Modifier.weight(1f)) {
                             onEvent(RecipeEditIntent.LoadUnits)
                             mode = PickMode.Unit
                         }
                     }
-                    PickerField("Ingredient", item.food?.name ?: "Pick or create a food", Modifier.fillMaxWidth()) {
+                    PickerField(stringResource(Res.string.edit_ingredient), item.food?.name ?: stringResource(Res.string.edit_pick_or_create_a_food), Modifier.fillMaxWidth()) {
                         onEvent(RecipeEditIntent.FoodQueryChanged(item.food?.name ?: item.raw.take(40)))
                         mode = PickMode.Food
                     }
-                    Hint("Linked to a food, it groups on shopping lists and works with ingredient filters.")
+                    Hint(stringResource(Res.string.edit_linked_to_a_food_it_groups))
                     OutlinedTextField(
                         value = item.note,
                         onValueChange = { onEvent(RecipeEditIntent.EditingNoteChanged(it)) },
-                        label = { Text("Note") },
-                        supportingText = { Text("Markdown works here, like **bold** or [a link](url).") },
+                        label = { Text(stringResource(Res.string.edit_note)) },
+                        supportingText = { Text(stringResource(Res.string.edit_markdown_works_here_like_bold_or)) },
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -381,15 +438,15 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                     if (editor.index != null) {
                         TextButton(onClick = { onEvent(RecipeEditIntent.DeleteIngredient) }) {
                             Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
-                            Text("Delete", color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 6.dp))
+                            Text(stringResource(Res.string.common_delete), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 6.dp))
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = { onEvent(RecipeEditIntent.CloseIngredient) }) { Text("Cancel") }
+                    TextButton(onClick = { onEvent(RecipeEditIntent.CloseIngredient) }) { Text(stringResource(Res.string.common_cancel)) }
                     Button(
                         onClick = { onEvent(RecipeEditIntent.CommitIngredient) },
                         enabled = item.food != null || item.linkedRecipe != null || item.raw.isNotBlank() || item.note.isNotBlank(),
-                    ) { Text("Done") }
+                    ) { Text(stringResource(Res.string.common_done)) }
                 }
             }
             PickMode.Unit -> UnitPicker(state, item, onEvent, onBack = { mode = PickMode.Form })
@@ -404,7 +461,7 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
 internal fun ShowsAs(item: EditIngredient.Item) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Shows as", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.edit_shows_as), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             SimmerlyMarkdown(item.displayText().ifBlank { "–" })
         }
     }
@@ -440,7 +497,7 @@ internal fun PickerField(label: String, value: String, modifier: Modifier, atten
 }
 
 @Composable
-internal fun PickerHeader(title: String, onBack: () -> Unit, backLabel: String = "Back to ingredient", trailing: @Composable () -> Unit = {}) {
+internal fun PickerHeader(title: String, onBack: () -> Unit, backLabel: String = stringResource(Res.string.edit_back_to_ingredient), trailing: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 24.dp, bottom = 8.dp)) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel) }
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
@@ -454,7 +511,7 @@ internal fun PickRow(label: String, sub: String?, selected: Boolean, onClick: ()
         onClick = onClick,
         supportingContent = sub?.let { { Text(it) } },
         trailingContent = if (selected) {
-            { Icon(Icons.Default.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary) }
+            { Icon(Icons.Default.Check, contentDescription = stringResource(Res.string.edit_selected), tint = MaterialTheme.colorScheme.primary) }
         } else null,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(horizontal = 8.dp),
@@ -469,7 +526,7 @@ internal fun CreateRow(name: String, note: String?, onClick: () -> Unit) {
         leadingContent = { Icon(Icons.Outlined.AddCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(horizontal = 8.dp),
-    ) { Text("Create “$name”", color = MaterialTheme.colorScheme.primary) }
+    ) { Text(stringResource(Res.string.edit_create, name), color = MaterialTheme.colorScheme.primary) }
 }
 
 @Composable
@@ -479,10 +536,10 @@ private fun UnitPicker(state: RecipeEditState, item: EditIngredient.Item, onEven
     val units = state.units.filter {
         q.isEmpty() || it.name.contains(q, true) || it.abbreviation.contains(q, true) || it.pluralName?.contains(q, true) == true
     }
-    PickerHeader("Unit", onBack)
-    SearchField(query, { query = it }, "Search units")
+    PickerHeader(stringResource(Res.string.edit_unit), onBack)
+    SearchField(query, { query = it }, stringResource(Res.string.edit_search_units))
     Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-        PickRow("No unit", "For things you count, like 2 lemons", item.unit == null) {
+        PickRow(stringResource(Res.string.edit_no_unit), stringResource(Res.string.edit_for_things_you_count_like_2), item.unit == null) {
             onEvent(RecipeEditIntent.EditingUnitPicked(null))
             onBack()
         }
@@ -493,7 +550,7 @@ private fun UnitPicker(state: RecipeEditState, item: EditIngredient.Item, onEven
             }
         }
         if (q.isNotEmpty() && state.units.none { it.name.equals(q, true) }) {
-            CreateRow(q, "Adds a unit for everyone on your server") {
+            CreateRow(q, stringResource(Res.string.edit_adds_a_unit_for_everyone_on)) {
                 onEvent(RecipeEditIntent.EditingUnitCreated(q))
                 onBack()
             }
@@ -504,8 +561,8 @@ private fun UnitPicker(state: RecipeEditState, item: EditIngredient.Item, onEven
 @Composable
 private fun FoodPicker(state: RecipeEditState, item: EditIngredient.Item, onEvent: (RecipeEditIntent) -> Unit, onBack: () -> Unit) {
     val q = state.foodQuery.trim()
-    PickerHeader("Ingredient", onBack)
-    SearchField(state.foodQuery, { onEvent(RecipeEditIntent.FoodQueryChanged(it)) }, "Search foods", loading = state.isSearchingFoods)
+    PickerHeader(stringResource(Res.string.edit_ingredient), onBack)
+    SearchField(state.foodQuery, { onEvent(RecipeEditIntent.FoodQueryChanged(it)) }, stringResource(Res.string.edit_search_foods), loading = state.isSearchingFoods)
     Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
         state.foodResults.forEach { food ->
             PickRow(food.name, null, item.food?.name == food.name) {
@@ -514,7 +571,7 @@ private fun FoodPicker(state: RecipeEditState, item: EditIngredient.Item, onEven
             }
         }
         if (q.isNotEmpty() && state.foodResults.none { it.name.equals(q, true) }) {
-            CreateRow(q, "Adds a food for everyone on your server") {
+            CreateRow(q, stringResource(Res.string.edit_adds_a_food_for_everyone_on)) {
                 onEvent(RecipeEditIntent.EditingFoodCreated(q))
                 onBack()
             }
@@ -538,10 +595,10 @@ private fun SubstitutePicker(
         onEvent(RecipeEditIntent.EditingSubstitutionFoodPicked(index, it))
         onBack()
     }
-    PickerHeader("Substitute food", onBack)
-    SearchField(state.foodQuery, { onEvent(RecipeEditIntent.FoodQueryChanged(it)) }, "Search foods", loading = state.isSearchingFoods)
+    PickerHeader(stringResource(Res.string.edit_substitute_food), onBack)
+    SearchField(state.foodQuery, { onEvent(RecipeEditIntent.FoodQueryChanged(it)) }, stringResource(Res.string.edit_search_foods), loading = state.isSearchingFoods)
     Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
-        PickRow("No food, just the note", null, picked == null) { pick(null) }
+        PickRow(stringResource(Res.string.edit_no_food_just_the_note), null, picked == null) { pick(null) }
         state.foodResults.filter { food -> taken.none { it.sameAs(food) } }.forEach { food ->
             PickRow(food.name, null, picked?.sameAs(food) == true) { pick(food) }
         }
@@ -587,8 +644,8 @@ private fun PasteSheet(
     val lines = text.lines().count { it.isNotBlank() }
     EditBottomSheet(onClose) {
         SheetTitle(
-            "Paste ingredients",
-            "One per line. Your server splits each into amount, unit and food, and you check them before they’re added.",
+            stringResource(Res.string.edit_paste_ingredients),
+            stringResource(Res.string.edit_one_per_line_your_server_splits),
         )
         OutlinedTextField(
             value = text,
@@ -598,7 +655,7 @@ private fun PasteSheet(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
         )
         SheetActions {
-            TextButton(onClick = onClose) { Text("Cancel") }
+            TextButton(onClick = onClose) { Text(stringResource(Res.string.common_cancel)) }
             Button(
                 onClick = {
                     onEvent(CheckIntent.ReadPasted(text, openFirst = wide))
@@ -607,7 +664,7 @@ private fun PasteSheet(
                 },
                 enabled = lines > 0 && !state.isOffline,
             ) {
-                Text("Read $lines ${if (lines == 1) "line" else "lines"}")
+                Text(pluralStringResource(Res.plurals.edit_read_lines, lines, lines))
             }
         }
     }
@@ -627,24 +684,25 @@ private fun StepOptionsSheet(
     val index = steps.indexOfFirst { it.key == stepKey }
     val step = steps.getOrNull(index) ?: return onClose()
     EditBottomSheet(onClose) {
-        SheetTitle("Step ${index + 1}")
+        SheetTitle(stringResource(Res.string.edit_step, index + 1))
         StepTimerChips(step, onEvent, Modifier.padding(horizontal = 24.dp))
         HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        SheetRow(Icons.Outlined.Link, "Ingredients used" + if (step.linkedKeys.isNotEmpty()) " (${step.linkedKeys.size})" else "", onClick = onLinks)
-        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) "Remove section heading" else "Start a section here") {
+        SheetRow(Icons.Outlined.Link, if (step.linkedKeys.isEmpty()) stringResource(Res.string.edit_ingredients_used)
+        else stringResource(Res.string.edit_ingredients_used_count, step.linkedKeys.size), onClick = onLinks)
+        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) stringResource(Res.string.edit_remove_section_heading) else stringResource(Res.string.edit_start_a_section_here)) {
             onEvent(RecipeEditIntent.StepSectionToggled(stepKey))
         }
-        SheetRow(Icons.Outlined.ArrowUpward, "Move up", enabled = index > 0) {
+        SheetRow(Icons.Outlined.ArrowUpward, stringResource(Res.string.edit_move_up), enabled = index > 0) {
             onEvent(RecipeEditIntent.MoveStep(index, index - 1))
         }
-        SheetRow(Icons.Outlined.ArrowDownward, "Move down", enabled = index < steps.lastIndex) {
+        SheetRow(Icons.Outlined.ArrowDownward, stringResource(Res.string.edit_move_down), enabled = index < steps.lastIndex) {
             onEvent(RecipeEditIntent.MoveStep(index, index + 1))
         }
-        SheetRow(Icons.Outlined.Delete, "Delete step", destructive = true) {
+        SheetRow(Icons.Outlined.Delete, stringResource(Res.string.edit_delete_step), destructive = true) {
             onEvent(RecipeEditIntent.DeleteStep(stepKey))
             onClose()
         }
-        SheetActions { Button(onClick = onClose) { Text("Done") } }
+        SheetActions { Button(onClick = onClose) { Text(stringResource(Res.string.common_done)) } }
     }
 }
 
@@ -653,12 +711,12 @@ private fun StepLinksSheet(state: RecipeEditState, stepKey: String, onEvent: (Re
     val index = state.draft.steps.indexOfFirst { it.key == stepKey }
     val step = state.draft.steps.getOrNull(index) ?: return onClose()
     EditBottomSheet(onClose) {
-        SheetTitle("Ingredients in step ${index + 1}", step.text.lineSequence().firstOrNull { it.isNotBlank() }?.take(120))
+        SheetTitle(stringResource(Res.string.edit_ingredients_in_step, index + 1), step.text.lineSequence().firstOrNull { it.isNotBlank() }?.take(120))
         Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
             StepLinkChecklist(state, step, onEvent)
         }
-        Hint("Cook mode shows these with the step.", Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-        SheetActions { Button(onClick = onClose) { Text("Done") } }
+        Hint(stringResource(Res.string.edit_cook_mode_shows_these_with_the), Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+        SheetActions { Button(onClick = onClose) { Text(stringResource(Res.string.common_done)) } }
     }
 }
 
@@ -667,13 +725,13 @@ private fun StepLinksSheet(state: RecipeEditState, stepKey: String, onEvent: (Re
 internal fun StepTimerChips(step: EditStep, onEvent: (RecipeEditIntent) -> Unit, modifier: Modifier = Modifier) {
     val choices = (TIMER_CHOICES + step.timerMinutes).distinct().sorted()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Timer in cook mode", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(Res.string.edit_timer_in_cook_mode), style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             choices.forEach { minutes ->
                 FilterChip(
                     selected = step.timerMinutes == minutes,
                     onClick = { onEvent(RecipeEditIntent.StepTimerChanged(step.key, minutes)) },
-                    label = { Text(if (minutes == 0) "None" else timerText(minutes)) },
+                    label = { Text(if (minutes == 0) stringResource(Res.string.edit_none) else timerText(minutes)) },
                     leadingIcon = if (step.timerMinutes == minutes) {
                         { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
                     } else null,

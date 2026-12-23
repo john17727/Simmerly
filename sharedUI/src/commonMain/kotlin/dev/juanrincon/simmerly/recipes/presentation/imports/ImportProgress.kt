@@ -47,6 +47,31 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportAi
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIntent
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_try_again
+import simmerly.shared.generated.resources.import_ai_reads_them_together_as_one
+import simmerly.shared.generated.resources.import_back_to_recipes
+import simmerly.shared.generated.resources.import_copy_it_from_the_page_and
+import simmerly.shared.generated.resources.import_get_it_from_my_browser
+import simmerly.shared.generated.resources.import_hide
+import simmerly.shared.generated.resources.import_hide_the_import_keeps_going
+import simmerly.shared.generated.resources.import_import_from_a_link
+import simmerly.shared.generated.resources.import_importing_your_recipe
+import simmerly.shared.generated.resources.import_its_html_or_the_recipes_json
+import simmerly.shared.generated.resources.import_no_recipe_came_back
+import simmerly.shared.generated.resources.import_open_the_page_here
+import simmerly.shared.generated.resources.import_other_ways_in
+import simmerly.shared.generated.resources.import_paste_the_pages_code
+import simmerly.shared.generated.resources.import_paste_the_recipes_text
+import simmerly.shared.generated.resources.import_some_sites_block_servers_like_yours
+import simmerly.shared.generated.resources.import_some_sites_block_servers_like_yours_but
+import simmerly.shared.generated.resources.import_this_link_wasnt_imported
+import simmerly.shared.generated.resources.import_use_screenshots
+import simmerly.shared.generated.resources.import_you_can_leave_your_server_finishes
+import simmerly.shared.generated.resources.import_your_server_said
 import kotlin.time.Clock
 
 internal fun ImportPhase.progressText(): String = ImportText.progress(this)
@@ -56,26 +81,26 @@ internal fun ImportPhase.progressText(): String = ImportText.progress(this)
 internal fun ImportProgress(job: ImportJob, onHide: () -> Unit, modifier: Modifier = Modifier) {
     val dialog = LocalInImportDialog.current
     val leaving = @Composable {
-        FooterNote(Icons.Outlined.CloudDone, "You can leave. Your server finishes the import even if you close Simmerly.")
+        FooterNote(Icons.Outlined.CloudDone, stringResource(Res.string.import_you_can_leave_your_server_finishes))
     }
     val finished = (job.phase as? ImportPhase.Running)?.finished.orEmpty()
     val current = job.phase.progressText()
     ImportScaffold(
-        title = if (dialog) "Importing your recipe" else "",
+        title = if (dialog) stringResource(Res.string.import_importing_your_recipe) else "",
         onBack = onHide,
         backIcon = Icons.Default.Close,
-        backLabel = "Hide, the import keeps going",
+        backLabel = stringResource(Res.string.import_hide_the_import_keeps_going),
         onClose = null,
         dismissLabel = null,
         modifier = modifier,
         note = if (dialog) null else leaving,
         action = {
-            if (dialog) OutlinedButton(onClick = onHide) { Text("Hide") }
-            else OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Back to recipes") }
+            if (dialog) OutlinedButton(onClick = onHide) { Text(stringResource(Res.string.import_hide)) }
+            else OutlinedButton(onClick = onHide, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.import_back_to_recipes)) }
         },
     ) {
         if (!dialog) {
-            Text("Importing your recipe", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.import_importing_your_recipe), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
         }
         SourceCard(job.source.text())
         Column(
@@ -97,7 +122,7 @@ private fun Step(label: String, done: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.heightIn(min = 40.dp),
     ) {
-        if (done) Icon(Icons.Default.CheckCircle, contentDescription = "Done", tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(22.dp))
+        if (done) Icon(Icons.Default.CheckCircle, contentDescription = stringResource(Res.string.common_done), tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(22.dp))
         else CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
         Text(
             label,
@@ -121,19 +146,19 @@ internal fun LinkFailure(
     val dialog = LocalInImportDialog.current
     val error = state.error ?: return
     val site = error == ImportError.NoRecipe || error == ImportError.SiteUnreachable || error is ImportError.Rejected
-    val headline = if (site || error == ImportError.Lost) "No recipe came back" else "This link wasn’t imported"
+    val headline = if (site || error == ImportError.Lost) stringResource(Res.string.import_no_recipe_came_back) else stringResource(Res.string.import_this_link_wasnt_imported)
     val action = @Composable {
         when {
-            !site -> PrimaryAction("Try again", onClick = { onEvent(RecipeImportIntent.ImportClicked) }, enabled = state.canImport)
-            PAGE_BROWSER_SUPPORTED -> PrimaryAction("Open the page here", onOpenPage, icon = Icons.Outlined.TravelExplore)
-            else -> PrimaryAction("Get it from my browser", onOpenPage, icon = Icons.Outlined.OpenInBrowser)
+            !site -> PrimaryAction(stringResource(Res.string.common_try_again), onClick = { onEvent(RecipeImportIntent.ImportClicked) }, enabled = state.canImport)
+            PAGE_BROWSER_SUPPORTED -> PrimaryAction(stringResource(Res.string.import_open_the_page_here), onOpenPage, icon = Icons.Outlined.TravelExplore)
+            else -> PrimaryAction(stringResource(Res.string.import_get_it_from_my_browser), onOpenPage, icon = Icons.Outlined.OpenInBrowser)
         }
     }
     ImportScaffold(
-        title = if (dialog) headline else "Import from a link",
+        title = if (dialog) headline else stringResource(Res.string.import_import_from_a_link),
         // The dialog closes from here: it has no arrow back to the link.
         onBack = if (dialog) onClose else onBack,
-        dismissLabel = "Close",
+        dismissLabel = stringResource(Res.string.common_close),
         action = if (dialog) action else null,
         modifier = modifier,
     ) {
@@ -143,27 +168,27 @@ internal fun LinkFailure(
             val body = when {
                 !site -> error.text(ImportWay.Link)
                 PAGE_BROWSER_SUPPORTED ->
-                    "Some sites block servers like yours but open fine on your own device. Open the page here and Simmerly sends your server what you see."
-                else -> "Some sites block servers like yours but open fine in your browser. Open the page there, save it, and Simmerly sends your server what you saw."
+                    stringResource(Res.string.import_some_sites_block_servers_like_yours)
+                else -> stringResource(Res.string.import_some_sites_block_servers_like_yours_but)
             }
             Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            (error as? ImportError.Rejected)?.message?.let { SmallText("Your server said: $it") }
+            (error as? ImportError.Rejected)?.message?.let { SmallText(stringResource(Res.string.import_your_server_said, it)) }
         }
         if (!dialog) action()
         // Another way in only helps when the site is what got in the way.
         if (site) Column {
-            SectionHeading("Other ways in", Modifier.padding(bottom = 8.dp))
+            SectionHeading(stringResource(Res.string.import_other_ways_in), Modifier.padding(bottom = 8.dp))
             if (state.ai.enabled) {
-                OtherWay(Icons.AutoMirrored.Outlined.Notes, "Paste the recipe’s text", "Copy it from the page, and AI sorts it out") {
+                OtherWay(Icons.AutoMirrored.Outlined.Notes, stringResource(Res.string.import_paste_the_recipes_text), stringResource(Res.string.import_copy_it_from_the_page_and)) {
                     onEvent(RecipeImportIntent.WayChanged(ImportWay.Text))
                 }
             } else {
-                OtherWay(Icons.Outlined.Code, "Paste the page’s code", "Its HTML, or the recipe’s JSON") {
+                OtherWay(Icons.Outlined.Code, stringResource(Res.string.import_paste_the_pages_code), stringResource(Res.string.import_its_html_or_the_recipes_json)) {
                     onEvent(RecipeImportIntent.WayChanged(ImportWay.Text))
                 }
             }
             if (state.ai.canReadPhotos) {
-                OtherWay(Icons.Outlined.Screenshot, "Use screenshots", "AI reads them together as one recipe") {
+                OtherWay(Icons.Outlined.Screenshot, stringResource(Res.string.import_use_screenshots), stringResource(Res.string.import_ai_reads_them_together_as_one)) {
                     onEvent(RecipeImportIntent.WayChanged(ImportWay.Photos))
                 }
             }

@@ -71,6 +71,30 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.simmerly.recipes.presentation.shared.IngredientChipRow
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.cook_elapsed
+import simmerly.shared.generated.resources.cook_finish_cooking
+import simmerly.shared.generated.resources.cook_leave_cook_mode
+import simmerly.shared.generated.resources.cook_minute_timer
+import simmerly.shared.generated.resources.cook_move_between_steps
+import simmerly.shared.generated.resources.cook_new_timer
+import simmerly.shared.generated.resources.cook_next_step
+import simmerly.shared.generated.resources.cook_or_press
+import simmerly.shared.generated.resources.cook_screen_stays_awake
+import simmerly.shared.generated.resources.cook_second_timer
+import simmerly.shared.generated.resources.cook_shortcuts
+import simmerly.shared.generated.resources.cook_start_minutes
+import simmerly.shared.generated.resources.cook_start_seconds
+import simmerly.shared.generated.resources.cook_step_of
+import simmerly.shared.generated.resources.cook_steps
+import simmerly.shared.generated.resources.cook_steps_text
+import simmerly.shared.generated.resources.cook_the_dish
+import simmerly.shared.generated.resources.cook_tools
+import simmerly.shared.generated.resources.cook_up_next
+import kotlin.time.Duration
 
 internal val RAIL_WIDTH = 272.dp
 internal val SIDEBAR_WIDTH = 352.dp
@@ -165,10 +189,10 @@ private fun DesktopCookTopBar(
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             IconButton(onClick = onExit) {
-                Icon(Icons.Default.Close, contentDescription = "Leave cook mode")
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cook_leave_cook_mode))
             }
             Column(modifier = Modifier.widthIn(min = 176.dp)) {
-                Eyebrow("Step ${state.stepIndex + 1} of $stepCount")
+                Eyebrow(stringResource(Res.string.cook_step_of, state.stepIndex + 1, stepCount))
                 Text(
                     state.recipe.title.asString(),
                     style = MaterialTheme.typography.titleSmall,
@@ -211,7 +235,7 @@ private fun DesktopCookTopBar(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    "Screen stays awake",
+                    stringResource(Res.string.cook_screen_stays_awake),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -253,7 +277,7 @@ private fun DesktopStepRail(
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                 )
                 Column {
-                    Eyebrow("The dish")
+                    Eyebrow(stringResource(Res.string.cook_the_dish))
                     Text(
                         recipe.title.asString(),
                         style = MaterialTheme.typography.titleSmall,
@@ -262,7 +286,7 @@ private fun DesktopStepRail(
                     )
                     Text(
                         listOfNotNull(
-                            "${steps.size} steps".takeIf { steps.isNotEmpty() },
+                            pluralStringResource(Res.plurals.cook_steps, steps.size, steps.size).takeIf { steps.isNotEmpty() },
                             recipe.totalTime
                         ).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -278,9 +302,9 @@ private fun DesktopStepRail(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
-                Eyebrow("Steps")
+                Eyebrow(stringResource(Res.string.cook_steps_text))
                 Text(
-                    "${formatElapsed(state.elapsedCookingMillis)} elapsed",
+                    stringResource(Res.string.cook_elapsed, formatElapsed(state.elapsedCookingMillis)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -297,7 +321,7 @@ private fun DesktopStepRail(
             }
 
             if (recipe.tools.isNotEmpty()) {
-                RailSection("Tools") {
+                RailSection(stringResource(Res.string.cook_tools)) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -307,11 +331,11 @@ private fun DesktopStepRail(
                 }
             }
 
-            RailSection("Shortcuts") {
+            RailSection(stringResource(Res.string.cook_shortcuts)) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    ShortcutRow("← →", "Move between steps")
-                    ShortcutRow("T", "New timer")
-                    ShortcutRow("Esc", "Leave cook mode")
+                    ShortcutRow("← →", stringResource(Res.string.cook_move_between_steps))
+                    ShortcutRow("T", stringResource(Res.string.cook_new_timer))
+                    ShortcutRow("Esc", stringResource(Res.string.cook_leave_cook_mode))
                 }
             }
         }
@@ -523,8 +547,7 @@ private fun DesktopStepStage(
 
                 if (firstDetected != null && !alreadyStarted) {
                     DetectedTimerCallout(
-                        label = state.selectedRangeOptionOrDefault?.let { formatTimerLength(it) }
-                            ?: formatTimerLength(firstDetected.duration),
+                        duration = state.selectedRangeOptionOrDefault ?: firstDetected.duration,
                         setByHand = step.hasSetTimer,
                         onStart = {
                             onEvent(CookModeIntent.StartSelectedRangeTimer(step.instruction.summary))
@@ -568,14 +591,14 @@ private fun DesktopStepStage(
                     modifier = Modifier.size(ButtonDefaults.IconSize)
                 )
                 Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-                Text("Back")
+                Text(stringResource(Res.string.common_back))
             }
             Button(
                 onClick = { onEvent(CookModeIntent.NextStep) },
                 shape = CircleShape,
                 modifier = Modifier.height(48.dp)
             ) {
-                Text(if (nextStep == null) "Finish cooking" else "Next step")
+                Text(if (nextStep == null) stringResource(Res.string.cook_finish_cooking) else stringResource(Res.string.cook_next_step))
                 Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
@@ -584,7 +607,7 @@ private fun DesktopStepStage(
                 )
             }
             Text(
-                "Or press →",
+                stringResource(Res.string.cook_or_press),
                 style = MaterialTheme.typography.bodySmall,
                 color = Simmerly.Neutral500
             )
@@ -594,11 +617,12 @@ private fun DesktopStepStage(
 
 @Composable
 private fun DetectedTimerCallout(
-    label: String,
+    duration: Duration,
     setByHand: Boolean,
     onStart: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val minutes = duration.inWholeMinutes
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -615,7 +639,10 @@ private fun DetectedTimerCallout(
             modifier = Modifier.size(26.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
-            Text("$label timer", style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (minutes > 0) stringResource(Res.string.cook_minute_timer, minutes)
+                else stringResource(Res.string.cook_second_timer, duration.inWholeSeconds),
+                style = MaterialTheme.typography.titleMedium)
             Text(
                 timerSourceText(setByHand),
                 style = MaterialTheme.typography.bodySmall,
@@ -629,7 +656,10 @@ private fun DetectedTimerCallout(
                 modifier = Modifier.size(ButtonDefaults.IconSize)
             )
             Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-            Text("Start $label")
+            Text(
+                if (minutes > 0) stringResource(Res.string.cook_start_minutes, minutes)
+                else stringResource(Res.string.cook_start_seconds, duration.inWholeSeconds)
+            )
         }
     }
 }
@@ -643,7 +673,7 @@ private fun UpNextCard(step: CookStepUi, modifier: Modifier = Modifier) {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
             .padding(horizontal = 20.dp, vertical = 18.dp)
     ) {
-        Eyebrow("Up next", modifier = Modifier.padding(bottom = 8.dp))
+        Eyebrow(stringResource(Res.string.cook_up_next), modifier = Modifier.padding(bottom = 8.dp))
         Text(
             step.instruction.summary,
             style = MaterialTheme.typography.titleMedium,

@@ -60,6 +60,20 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookPhase
 import dev.juanrincon.simmerly.recipes.presentation.shared.IngredientChipRow
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.cook_detected_in_this_step
+import simmerly.shared.generated.resources.cook_finish
+import simmerly.shared.generated.resources.cook_next
+import simmerly.shared.generated.resources.cook_next_step
+import simmerly.shared.generated.resources.cook_previous_step
+import simmerly.shared.generated.resources.cook_range_detected_timers_suggested
+import simmerly.shared.generated.resources.cook_set_for_this_step
+import simmerly.shared.generated.resources.cook_start_text
+import simmerly.shared.generated.resources.cook_start_timer
+import simmerly.shared.generated.resources.cook_step_of_text
+import simmerly.shared.generated.resources.cook_timer
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -96,11 +110,11 @@ internal fun CookStepView(
                     modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp)
                 ) {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "STEP ${state.stepIndex + 1} OF ${steps.size}",
+                            stringResource(Res.string.cook_step_of_text, state.stepIndex + 1, steps.size),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -141,7 +155,7 @@ internal fun CookStepView(
                     onClick = { onEvent(CookModeIntent.PreviousStep) },
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Previous step")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.cook_previous_step))
                 }
                 Button(
                     onClick = { onEvent(CookModeIntent.NextStep) },
@@ -150,9 +164,9 @@ internal fun CookStepView(
                 ) {
                     Text(
                         text = when {
-                            isLastStep -> "Finish"
-                            nextStepName != null -> "Next: $nextStepName"
-                            else -> "Next step"
+                            isLastStep -> stringResource(Res.string.cook_finish)
+                            nextStepName != null -> stringResource(Res.string.cook_next, nextStepName)
+                            else -> stringResource(Res.string.cook_next_step)
                         },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -328,7 +342,7 @@ private fun DetectedRangeCard(
                 modifier = Modifier.size(22.dp)
             )
             Text(
-                "Range detected · ${options.size} timers suggested",
+                stringResource(Res.string.cook_range_detected_timers_suggested, options.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -380,14 +394,15 @@ private fun DetectedRangeCard(
         ) {
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(selected?.let { "Start ${formatTimerLength(it)} timer" } ?: "Start timer")
+            Text(selected?.let { startTimerLabel(it) } ?: stringResource(Res.string.cook_start_timer))
         }
     }
 }
 
 /** Says where a suggested timer came from. */
+@Composable
 internal fun timerSourceText(setByHand: Boolean): String =
-    if (setByHand) "Set for this step" else "Detected in this step"
+    if (setByHand) stringResource(Res.string.cook_set_for_this_step) else stringResource(Res.string.cook_detected_in_this_step)
 
 @Composable
 private fun DetectedTimerCard(
@@ -412,7 +427,7 @@ private fun DetectedTimerCard(
             modifier = Modifier.size(24.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
-            Text("${formatPresetLength(duration.duration)} timer", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.cook_timer, formatPresetLength(duration.duration)), style = MaterialTheme.typography.titleMedium)
             Text(
                 timerSourceText(setByHand),
                 style = MaterialTheme.typography.bodySmall,
@@ -420,7 +435,7 @@ private fun DetectedTimerCard(
             )
         }
         Button(onClick = onStart, shape = RoundedCornerShape(percent = 50)) {
-            Text("Start")
+            Text(stringResource(Res.string.cook_start_text))
         }
     }
 }

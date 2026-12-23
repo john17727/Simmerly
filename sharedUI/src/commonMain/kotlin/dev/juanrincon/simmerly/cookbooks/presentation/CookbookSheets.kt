@@ -61,6 +61,32 @@ import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.cookbooks_anyone_with_the_link_can_browse
+import simmerly.shared.generated.resources.cookbooks_built_in_mealie_with_an_or
+import simmerly.shared.generated.resources.cookbooks_change_filters
+import simmerly.shared.generated.resources.cookbooks_copy_public_link
+import simmerly.shared.generated.resources.cookbooks_delete
+import simmerly.shared.generated.resources.cookbooks_delete_cookbook
+import simmerly.shared.generated.resources.cookbooks_description_optional
+import simmerly.shared.generated.resources.cookbooks_edit_cookbook
+import simmerly.shared.generated.resources.cookbooks_edit_filters_in_mealie
+import simmerly.shared.generated.resources.cookbooks_edit_name_and_details
+import simmerly.shared.generated.resources.cookbooks_make_a_copy_for_my_household
+import simmerly.shared.generated.resources.cookbooks_name
+import simmerly.shared.generated.resources.cookbooks_needs_your_server
+import simmerly.shared.generated.resources.cookbooks_public
+import simmerly.shared.generated.resources.cookbooks_public_link
+import simmerly.shared.generated.resources.cookbooks_reorder_cookbooks
+import simmerly.shared.generated.resources.cookbooks_set_up_in_mealie
+import simmerly.shared.generated.resources.cookbooks_shows
+import simmerly.shared.generated.resources.cookbooks_today_new_ones_that_match_join
+import simmerly.shared.generated.resources.cookbooks_whats_in_it_in_a_line
+import simmerly.shared.generated.resources.cookbooks_your_recipes_stay_where_they_are
 
 @Composable
 internal fun CookbookSheets(
@@ -119,8 +145,8 @@ internal fun CookbookSheets(
         )
         CookbookSheet.Delete -> AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Delete “${cookbook.name}”?") },
-            text = { Text("Your recipes stay where they are. Only this cookbook goes away, for everyone in your household.") },
+            title = { Text(stringResource(Res.string.cookbooks_delete, cookbook.name)) },
+            text = { Text(stringResource(Res.string.cookbooks_your_recipes_stay_where_they_are)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -131,9 +157,9 @@ internal fun CookbookSheets(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
-                ) { Text("Delete") }
+                ) { Text(stringResource(Res.string.common_delete)) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
         )
     }
 }
@@ -170,7 +196,7 @@ private fun MenuSheet(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 12.dp)) {
             Text(cookbook.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             Text(
-                listOf(recipeCount(cookbook.total), if (cookbook.public) "Public" else "").filter { it.isNotEmpty() }.joinToString(" · "),
+                listOf(recipeCount(cookbook.total), if (cookbook.public) stringResource(Res.string.cookbooks_public) else "").filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -208,7 +234,7 @@ internal data class CookbookAction(
 )
 
 /** The menu's actions: other households' cookbooks can only be copied or shared. */
-internal fun cookbookActions(
+@Composable internal fun cookbookActions(
     cookbook: Cookbook,
     offline: Boolean,
     onEdit: () -> Unit,
@@ -218,25 +244,25 @@ internal fun cookbookActions(
     onCopy: () -> Unit,
     onDelete: () -> Unit,
 ): List<CookbookAction> {
-    val needsServer = if (offline) "Needs your server" else null
+    val needsServer = if (offline) stringResource(Res.string.cookbooks_needs_your_server) else null
     return if (!cookbook.isMine) {
         listOfNotNull(
-            CookbookAction("Make a copy for my household", Icons.Rounded.ContentCopy, onCopy, sub = needsServer, enabled = !offline),
-            if (cookbook.public) CookbookAction("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
+            CookbookAction(stringResource(Res.string.cookbooks_make_a_copy_for_my_household), Icons.Rounded.ContentCopy, onCopy, sub = needsServer, enabled = !offline),
+            if (cookbook.public) CookbookAction(stringResource(Res.string.cookbooks_copy_public_link), Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
         )
     } else {
         listOfNotNull(
-            CookbookAction("Edit name and details", Icons.Rounded.Edit, onEdit, sub = needsServer, enabled = !offline),
+            CookbookAction(stringResource(Res.string.cookbooks_edit_name_and_details), Icons.Rounded.Edit, onEdit, sub = needsServer, enabled = !offline),
             CookbookAction(
-                "Change filters",
+                stringResource(Res.string.cookbooks_change_filters),
                 Icons.Rounded.Tune,
                 onChangeFilters,
-                sub = needsServer ?: if (cookbook.isAdvanced) "Set up in Mealie" else null,
+                sub = needsServer ?: if (cookbook.isAdvanced) stringResource(Res.string.cookbooks_set_up_in_mealie) else null,
                 enabled = !offline,
             ),
-            CookbookAction("Reorder cookbooks", Icons.Rounded.SwapVert, onReorder, sub = needsServer, enabled = !offline),
-            if (cookbook.public) CookbookAction("Copy public link", Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
-            CookbookAction("Delete cookbook", Icons.Rounded.Delete, onDelete, sub = needsServer, enabled = !offline, danger = true),
+            CookbookAction(stringResource(Res.string.cookbooks_reorder_cookbooks), Icons.Rounded.SwapVert, onReorder, sub = needsServer, enabled = !offline),
+            if (cookbook.public) CookbookAction(stringResource(Res.string.cookbooks_copy_public_link), Icons.Rounded.Link, onCopyLink, sub = needsServer, enabled = !offline) else null,
+            CookbookAction(stringResource(Res.string.cookbooks_delete_cookbook), Icons.Rounded.Delete, onDelete, sub = needsServer, enabled = !offline, danger = true),
         )
     }
 }
@@ -260,7 +286,7 @@ internal fun CookbookMoreMenu(
         Column(Modifier.width(300.dp).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(cookbook.name, style = MaterialTheme.typography.titleSmall)
             Text(
-                listOf(recipeCount(cookbook.total), if (cookbook.public) "Public" else "").filter { it.isNotEmpty() }.joinToString(" · "),
+                listOf(recipeCount(cookbook.total), if (cookbook.public) stringResource(Res.string.cookbooks_public) else "").filter { it.isNotEmpty() }.joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -342,7 +368,7 @@ private fun EditSheet(
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text("Name") },
+            label = { Text(stringResource(Res.string.cookbooks_name)) },
             singleLine = true,
             isError = name.isBlank(),
             modifier = Modifier.fillMaxWidth(),
@@ -350,8 +376,8 @@ private fun EditSheet(
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
-            label = { Text("Description (optional)") },
-            placeholder = { Text("What’s in it, in a line") },
+            label = { Text(stringResource(Res.string.cookbooks_description_optional)) },
+            placeholder = { Text(stringResource(Res.string.cookbooks_whats_in_it_in_a_line)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -362,20 +388,20 @@ private fun EditSheet(
     if (asDialog) {
         AlertDialog(
             onDismissRequest = onDismiss,
-            title = { Text("Edit cookbook") },
+            title = { Text(stringResource(Res.string.cookbooks_edit_cookbook)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
                     fields()
                 }
             },
-            confirmButton = { Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text("Save") } },
-            dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+            confirmButton = { Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text(stringResource(Res.string.common_save)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
         )
         return
     }
     CookbookSheetFrame(onDismiss) {
         Text(
-            "Edit cookbook",
+            stringResource(Res.string.cookbooks_edit_cookbook),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp).semantics { heading() },
         )
@@ -389,8 +415,8 @@ private fun EditSheet(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
         ) {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
-            Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text("Save") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
+            Button(onClick = { onSave(name, description, public) }, enabled = canSave) { Text(stringResource(Res.string.common_save)) }
         }
     }
 }
@@ -412,11 +438,11 @@ private fun ShowsBox(
             .background(colors.surfaceContainer)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Text("Shows", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        Text(stringResource(Res.string.cookbooks_shows), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
         Text(cookbookSummary(cookbook, listState), style = MaterialTheme.typography.bodyMedium)
         (listState.libraryCount ?: cookbook.total)?.let {
             Text(
-                "${recipeCount(it)} today. New ones that match join on their own.",
+                stringResource(Res.string.cookbooks_today_new_ones_that_match_join, recipeCount(it)),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -432,7 +458,7 @@ private fun ShowsBox(
             ) {
                 Icon(Icons.Rounded.Info, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(18.dp))
                 Text(
-                    "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.",
+                    stringResource(Res.string.cookbooks_built_in_mealie_with_an_or),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSecondaryContainer,
                 )
@@ -440,13 +466,13 @@ private fun ShowsBox(
             OutlinedButton(onClick = onEditInMealie) {
                 Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Edit filters in Mealie")
+                Text(stringResource(Res.string.cookbooks_edit_filters_in_mealie))
             }
         } else {
             FilledTonalButton(onClick = onChangeFilters) {
                 Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Change filters")
+                Text(stringResource(Res.string.cookbooks_change_filters))
             }
         }
     }
@@ -464,9 +490,9 @@ private fun PublicSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     ) {
         Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-            Text("Public link", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(Res.string.cookbooks_public_link), style = MaterialTheme.typography.bodyLarge)
             Text(
-                "Anyone with the link can browse it without signing in, if your group allows public pages.",
+                stringResource(Res.string.cookbooks_anyone_with_the_link_can_browse),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

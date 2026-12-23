@@ -95,9 +95,43 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.shared.ListProgressBar
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.RecipeAvatar
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.RecipeThumb
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_items
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.common_rename
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.common_try_again
+import simmerly.shared.generated.resources.shopping_added_by_hand
+import simmerly.shared.generated.resources.shopping_added_by_hand_text
+import simmerly.shared.generated.resources.shopping_all_checked_text
+import simmerly.shared.generated.resources.shopping_checked
+import simmerly.shared.generated.resources.shopping_close_search
+import simmerly.shared.generated.resources.shopping_create
+import simmerly.shared.generated.resources.shopping_extras
+import simmerly.shared.generated.resources.shopping_from_recipes
+import simmerly.shared.generated.resources.shopping_household
+import simmerly.shared.generated.resources.shopping_items_from_recipe
+import simmerly.shared.generated.resources.shopping_mine
+import simmerly.shared.generated.resources.shopping_more_options_for
+import simmerly.shared.generated.resources.shopping_new_list
+import simmerly.shared.generated.resources.shopping_no_items_yet
+import simmerly.shared.generated.resources.shopping_no_lists_match
+import simmerly.shared.generated.resources.shopping_none_checked
+import simmerly.shared.generated.resources.shopping_quantity
+import simmerly.shared.generated.resources.shopping_recipe_photo
+import simmerly.shared.generated.resources.shopping_recipes_and_extras
+import simmerly.shared.generated.resources.shopping_rename_list
+import simmerly.shared.generated.resources.shopping_search_lists
+import simmerly.shared.generated.resources.shopping_shopping_lists
+import simmerly.shared.generated.resources.shopping_start_one_with_new_list_then
+import simmerly.shared.generated.resources.shopping_you_have_no_shopping_lists_yet
+import simmerly.shared.generated.resources.shopping_your_household_has_no_shopping_lists
 
 @Composable
 fun ShoppingListsScreen(
@@ -158,7 +192,7 @@ private fun Content(
             ExtendedFloatingActionButton(
                 onClick = { onEvent(ShoppingListsIntent.OnNewListClicked) },
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("New list", fontWeight = FontWeight.SemiBold) },
+                text = { Text(stringResource(Res.string.shopping_new_list), fontWeight = FontWeight.SemiBold) },
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
@@ -213,16 +247,16 @@ internal fun ListDialogs(state: ShoppingListsState, onEvent: (ShoppingListsInten
     when (val dialog = state.dialog) {
         ListDialog.None -> Unit
         ListDialog.Create -> ListNameDialog(
-            title = "New list",
-            confirmLabel = "Create",
+            title = stringResource(Res.string.shopping_new_list),
+            confirmLabel = stringResource(Res.string.shopping_create),
             initialName = "",
             onConfirm = { onEvent(ShoppingListsIntent.OnCreateConfirmed(it)) },
             onDismiss = { onEvent(ShoppingListsIntent.OnDialogDismissed) },
         )
 
         is ListDialog.Rename -> ListNameDialog(
-            title = "Rename list",
-            confirmLabel = "Save",
+            title = stringResource(Res.string.shopping_rename_list),
+            confirmLabel = stringResource(Res.string.common_save),
             initialName = dialog.currentName,
             onConfirm = { onEvent(ShoppingListsIntent.OnRenameConfirmed(it)) },
             onDismiss = { onEvent(ShoppingListsIntent.OnDialogDismissed) },
@@ -254,7 +288,7 @@ private fun TopBar(
                 TextField(
                     value = query,
                     onValueChange = { onEvent(ShoppingListsIntent.OnQueryChanged(it)) },
-                    placeholder = { Text("Search lists") },
+                    placeholder = { Text(stringResource(Res.string.shopping_search_lists)) },
                     singleLine = true,
                     shape = CircleShape,
                     colors = TextFieldDefaults.colors(
@@ -268,19 +302,19 @@ private fun TopBar(
             },
             actions = {
                 IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Close search")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.shopping_close_search))
                 }
             },
             scrollBehavior = scrollBehavior,
         )
     } else {
         LargeFlexibleTopAppBar(
-            title = { Text("Shopping lists") },
+            title = { Text(stringResource(Res.string.shopping_shopping_lists)) },
             actions = {
                 IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
                     Icon(
                         Icons.Rounded.Search,
-                        contentDescription = "Search lists",
+                        contentDescription = stringResource(Res.string.shopping_search_lists),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -306,8 +340,8 @@ internal fun FilterChips(selected: ListFilter, onEvent: (ShoppingListsIntent) ->
     ListFilter.entries.forEach { filter ->
         SelectableChip(
             label = when (filter) {
-                ListFilter.Mine -> "Mine"
-                ListFilter.Household -> "Household"
+                ListFilter.Mine -> stringResource(Res.string.shopping_mine)
+                ListFilter.Household -> stringResource(Res.string.shopping_household)
             },
             selected = filter == selected,
             onClick = { onEvent(ShoppingListsIntent.OnFilterSelected(filter)) },
@@ -381,17 +415,17 @@ private fun ListMenu(
         IconButton(onClick = { expanded = true }) {
             Icon(
                 Icons.Rounded.MoreVert,
-                contentDescription = "More options for $listName",
+                contentDescription = stringResource(Res.string.shopping_more_options_for, listName),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Rename") },
+                text = { Text(stringResource(Res.string.common_rename)) },
                 onClick = { expanded = false; onRename() },
             )
             DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(Res.string.common_delete), color = MaterialTheme.colorScheme.error) },
                 onClick = { expanded = false; onDelete() },
             )
         }
@@ -407,19 +441,18 @@ private fun CardFooter(footer: ListCardFooterUi) {
             leading = {
                 RecipeThumb(
                     imageUrl = footer.recipe.imageUrl,
-                    contentDescription = "Recipe photo, ${footer.recipe.name.asString()}",
+                    contentDescription = stringResource(Res.string.shopping_recipe_photo, footer.recipe.name.asString()),
                     size = 48.dp,
                 )
             },
             title = footer.recipe.name.asString(),
-            subtitle = if (footer.itemCount == 1) "1 item from this recipe"
-            else "All ${footer.itemCount} items from this recipe",
+            subtitle = pluralStringResource(Res.plurals.shopping_items_from_recipe, footer.itemCount, footer.itemCount),
             trailing = { QuantityPill(footer.quantity) },
         )
 
         is ListCardFooterUi.SeveralRecipes -> FooterRow(
             leading = { AvatarStack(footer.recipes, footer.recipeCount) },
-            title = "${footer.recipeCount} recipes",
+            title = pluralStringResource(Res.plurals.common_recipes, footer.recipeCount, footer.recipeCount),
             subtitle = footer.recipeNames.map { it.asString() }.joinToString(),
         )
 
@@ -439,7 +472,7 @@ private fun CardFooter(footer: ListCardFooterUi) {
                     )
                 }
             },
-            title = "Added by hand",
+            title = stringResource(Res.string.shopping_added_by_hand),
             subtitle = buildString {
                 append(footer.itemNames.map { it.asString() }.joinToString())
                 val more = footer.itemCount - footer.itemNames.size
@@ -450,20 +483,16 @@ private fun CardFooter(footer: ListCardFooterUi) {
         is ListCardFooterUi.RecipesAndExtras -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FooterRow(
                 leading = { AvatarStack(footer.recipes, footer.recipeCount) },
-                title = buildString {
-                    append(if (footer.recipeCount == 1) "1 recipe" else "${footer.recipeCount} recipes")
-                    append(" and ")
-                    append(if (footer.byHandCount == 1) "1 extra" else "${footer.byHandCount} extras")
-                },
+                title = stringResource(Res.string.shopping_recipes_and_extras, pluralStringResource(Res.plurals.common_recipes, footer.recipeCount, footer.recipeCount), pluralStringResource(Res.plurals.shopping_extras, footer.byHandCount, footer.byHandCount)),
                 subtitle = footer.recipeNames.map { it.asString() }.joinToString(),
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SimmerlyChip(
-                    label = "${footer.fromRecipesCount} from recipes",
+                    label = stringResource(Res.string.shopping_from_recipes, footer.fromRecipesCount),
                     icon = { ChipIcon(Icons.Rounded.Restaurant) },
                 )
                 SimmerlyChip(
-                    label = "${footer.byHandCount} added by hand",
+                    label = stringResource(Res.string.shopping_added_by_hand_text, footer.byHandCount),
                     tone = ChipTone.Neutral,
                     icon = { ChipIcon(Icons.Rounded.EditNote) },
                 )
@@ -506,13 +535,14 @@ private fun FooterRow(
 
 @Composable
 private fun QuantityPill(quantity: Int) {
+    val description = stringResource(Res.string.shopping_quantity, quantity)
     Text(
         text = "×$quantity",
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .semantics { contentDescription = "Quantity $quantity" }
+            .semantics { contentDescription = description }
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -579,18 +609,18 @@ internal fun LoadingState() {
 internal fun EmptyState(state: ShoppingListsState) {
     CenteredMessage(
         title = when {
-            state.query.isNotBlank() -> "No lists match “${state.query.trim()}”"
-            state.filter == ListFilter.Mine -> "You have no shopping lists yet"
-            else -> "Your household has no shopping lists yet"
+            state.query.isNotBlank() -> stringResource(Res.string.shopping_no_lists_match, state.query.trim())
+            state.filter == ListFilter.Mine -> stringResource(Res.string.shopping_you_have_no_shopping_lists_yet)
+            else -> stringResource(Res.string.shopping_your_household_has_no_shopping_lists)
         },
-        body = if (state.query.isNotBlank()) null else "Start one with New list, then add items by hand.",
+        body = if (state.query.isNotBlank()) null else stringResource(Res.string.shopping_start_one_with_new_list_then),
     )
 }
 
 @Composable
 internal fun ErrorState(message: String, onRetry: () -> Unit) {
     CenteredMessage(title = message, body = null) {
-        OutlinedButton(onClick = onRetry) { Text("Try again") }
+        OutlinedButton(onClick = onRetry) { Text(stringResource(Res.string.common_try_again)) }
     }
 }
 
@@ -636,13 +666,14 @@ private fun CenteredMessage(
     }
 }
 
+@Composable
 private fun itemSummary(itemCount: Int, checkedCount: Int): String {
-    val items = if (itemCount == 1) "1 item" else "$itemCount items"
+    val items = pluralStringResource(Res.plurals.common_items, itemCount, itemCount)
     val checked = when {
-        itemCount == 0 -> return "No items yet"
-        checkedCount == 0 -> "none checked"
-        checkedCount == itemCount -> "all checked"
-        else -> "$checkedCount checked"
+        itemCount == 0 -> return stringResource(Res.string.shopping_no_items_yet)
+        checkedCount == 0 -> stringResource(Res.string.shopping_none_checked)
+        checkedCount == itemCount -> stringResource(Res.string.shopping_all_checked_text)
+        else -> stringResource(Res.string.shopping_checked, checkedCount)
     }
     return "$items · $checked"
 }

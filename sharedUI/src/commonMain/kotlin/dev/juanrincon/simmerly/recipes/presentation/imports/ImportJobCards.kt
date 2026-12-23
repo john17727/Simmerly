@@ -42,6 +42,20 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportHubIntent
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_import_didnt_work
+import simmerly.shared.generated.resources.import_import_finished
+import simmerly.shared.generated.resources.import_imported_and_failed
+import simmerly.shared.generated.resources.import_imported_count
+import simmerly.shared.generated.resources.import_importing_a_recipe
+import simmerly.shared.generated.resources.import_importing_links
+import simmerly.shared.generated.resources.import_links_waiting
+import simmerly.shared.generated.resources.import_looking_for_it_on_your_server
+import simmerly.shared.generated.resources.import_sending_it_to_your_server
+import simmerly.shared.generated.resources.import_waiting_explanation
+import simmerly.shared.generated.resources.import_youll_see_the_results_here_when
 import kotlin.time.Clock
 
 /** A card per import that is running, waiting, over or failed. The waiting links share one. */
@@ -71,26 +85,27 @@ internal fun ImportJobCards(
             val several = job.source as? ImportSource.Several
             when (val phase = job.phase) {
                 is ImportPhase.Running -> if (several != null) {
-                    JobCard(null, "Importing ${count(several.links.size, "link")}", "You’ll see the results here when it’s done")
+                    JobCard(null, pluralStringResource(Res.plurals.import_importing_links, several.links.size, several.links.size), stringResource(Res.string.import_youll_see_the_results_here_when))
                 } else {
-                    JobCard(null, "Importing a recipe", (phase.message ?: "Sending it to your server").trimEnd('.', '…') + "…") { onOpen(job) }
+                    JobCard(null, stringResource(Res.string.import_importing_a_recipe), (phase.message ?: stringResource(Res.string.import_sending_it_to_your_server)).trimEnd('.', '…') + "…") { onOpen(job) }
                 }
-                ImportPhase.Reconnecting -> JobCard(null, "Importing a recipe", "Looking for it on your server…") { onOpen(job) }
+                ImportPhase.Reconnecting -> JobCard(null, stringResource(Res.string.import_importing_a_recipe), stringResource(Res.string.import_looking_for_it_on_your_server)) { onOpen(job) }
                 is ImportPhase.Finished -> {
                     val failed = phase.report.failed.size
                     JobCard(
                         Icons.Outlined.TaskAlt,
-                        "Import finished",
-                        "${phase.report.imported.size} imported" + if (failed > 0) ", $failed didn’t work" else "",
+                        stringResource(Res.string.import_import_finished),
+                        if (failed > 0) stringResource(Res.string.import_imported_and_failed, phase.report.imported.size, failed)
+                        else stringResource(Res.string.import_imported_count, phase.report.imported.size),
                     ) { onOpenReport(phase.report.id) }
                 }
-                is ImportPhase.Failed -> JobCard(Icons.Outlined.ErrorOutline, "Import didn’t work", job.source.text().title) { onOpen(job) }
+                is ImportPhase.Failed -> JobCard(Icons.Outlined.ErrorOutline, stringResource(Res.string.import_import_didnt_work), job.source.text().title) { onOpen(job) }
                 // The list says these are done with a message; waiting links come after the loop.
                 is ImportPhase.Done, ImportPhase.Waiting -> Unit
             }
         }
         if (waiting.isNotEmpty()) {
-            JobCard(Icons.Outlined.Schedule, "${count(waiting.size, "link")} waiting", if (waiting.size == 1) "Imports when your server is reachable" else "They import when your server is reachable") {
+            JobCard(Icons.Outlined.Schedule, pluralStringResource(Res.plurals.import_links_waiting, waiting.size, waiting.size), pluralStringResource(Res.plurals.import_waiting_explanation, waiting.size)) {
                 showWaiting = true
             }
         }

@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_start_cooking
 
 /**
  * A recipe section (ingredients, instructions, notes, nutrition) in its card. While
@@ -61,7 +64,7 @@ internal fun StartCookingFab(
         ExtendedFloatingActionButton(
             onClick = onClick,
             icon = { Icon(Icons.Default.PlayArrow, contentDescription = null) },
-            text = { Text("Start cooking") },
+            text = { Text(stringResource(Res.string.recipe_start_cooking)) },
         )
     }
 }

@@ -51,9 +51,11 @@ struct ShoppingListCard: View {
     private var itemSummary: String {
         let count = Int(list.itemCount)
         let checked = Int(list.checkedCount)
-        if count == 0 { return "No items yet" }
-        let items = count == 1 ? "1 item" : "\(count) items"
-        let checkedText = checked == 0 ? "none checked" : checked == count ? "all checked" : "\(checked) checked"
+        if count == 0 { return String(localized: "No items yet") }
+        let items = count == 1 ? String(localized: "1 item") : String(localized: "\(count) items")
+        let checkedText = checked == 0
+            ? String(localized: "none checked")
+            : checked == count ? String(localized: "all checked") : String(localized: "\(checked) checked")
         return "\(items) · \(checkedText)"
     }
 
@@ -67,7 +69,7 @@ struct ShoppingListCard: View {
             FooterDivider()
             FooterRow(
                 title: one.recipe.name.localized,
-                subtitle: one.itemCount == 1 ? "1 item from this recipe" : "All \(one.itemCount) items from this recipe"
+                subtitle: one.itemCount == 1 ? String(localized: "1 item from this recipe") : String(localized: "All \(Int(one.itemCount)) items from this recipe")
             ) {
                 RecipeThumbnail(imageUrl: one.recipe.imageUrl, size: 48)
                     .accessibilityLabel("Recipe photo, \(one.recipe.name.localized)")
@@ -84,7 +86,7 @@ struct ShoppingListCard: View {
             let several = severalBox.value
             FooterDivider()
             FooterRow(
-                title: "\(several.recipeCount) recipes",
+                title: String(localized: "\(Int(several.recipeCount)) recipes"),
                 subtitle: several.recipeNames.map(\.localized).joined(separator: ", ")
             ) {
                 AvatarStack(recipes: several.recipes, recipeCount: Int(several.recipeCount))
@@ -92,7 +94,7 @@ struct ShoppingListCard: View {
         case .addedByHand(let byHandBox):
             let byHand = byHandBox.value
             FooterDivider()
-            FooterRow(title: "Added by hand", subtitle: handAddedPreview(byHand)) {
+            FooterRow(title: String(localized: "Added by hand"), subtitle: handAddedPreview(byHand)) {
                 Image(systemName: "square.and.pencil")
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     .frame(width: 48, height: 48)
@@ -101,24 +103,26 @@ struct ShoppingListCard: View {
             }
         case .recipesAndExtras(let mixedBox):
             let mixed = mixedBox.value
+            let recipesText = mixed.recipeCount == 1 ? String(localized: "1 recipe") : String(localized: "\(Int(mixed.recipeCount)) recipes")
+            let extrasText = mixed.byHandCount == 1 ? String(localized: "1 extra") : String(localized: "\(Int(mixed.byHandCount)) extras")
             FooterDivider()
             VStack(alignment: .leading, spacing: 12) {
                 FooterRow(
-                    title: "\(mixed.recipeCount == 1 ? "1 recipe" : "\(mixed.recipeCount) recipes") and \(mixed.byHandCount == 1 ? "1 extra" : "\(mixed.byHandCount) extras")",
+                    title: String(localized: "\(recipesText) and \(extrasText)"),
                     subtitle: mixed.recipeNames.map(\.localized).joined(separator: ", ")
                 ) {
                     AvatarStack(recipes: mixed.recipes, recipeCount: Int(mixed.recipeCount))
                 }
                 FlowLayout(spacing: 8) {
                     SourceChip(
-                        text: "\(mixed.fromRecipesCount) from recipes",
+                        text: String(localized: "\(Int(mixed.fromRecipesCount)) from recipes"),
                         systemImage: "fork.knife",
                         foreground: SimmerlyColor.onTertiaryContainer,
                         background: SimmerlyColor.tertiaryContainer,
                         border: SimmerlyColor.tertiary
                     )
                     SourceChip(
-                        text: "\(mixed.byHandCount) added by hand",
+                        text: String(localized: "\(Int(mixed.byHandCount)) added by hand"),
                         systemImage: "square.and.pencil",
                         foreground: SimmerlyColor.onSurfaceVariant,
                         background: SimmerlyColor.surface,

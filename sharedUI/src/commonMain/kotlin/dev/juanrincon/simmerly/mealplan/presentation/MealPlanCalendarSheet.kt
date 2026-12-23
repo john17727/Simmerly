@@ -23,6 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_today
+import simmerly.shared.generated.resources.meal_plan_dots_mark_days_with_meals_planned
+import simmerly.shared.generated.resources.meal_plan_jump_to_a_date
 
 /** "Jump to a date": a month with dots for days that have meals and the viewed week as a band. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,8 +54,8 @@ fun MealPlanCalendarSheet(
             modifier = Modifier.padding(horizontal = 16.dp).navigationBarsPadding(),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Jump to a date", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                TextButton(onClick = onToday) { Text("Today") }
+                Text(stringResource(Res.string.meal_plan_jump_to_a_date), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                TextButton(onClick = onToday) { Text(stringResource(Res.string.common_today)) }
             }
             MonthCalendar(
                 month = month,
@@ -63,7 +68,7 @@ fun MealPlanCalendarSheet(
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
                 Text(
-                    "Dots mark days with meals planned. The band is the week you're viewing.",
+                    stringResource(Res.string.meal_plan_dots_mark_days_with_meals_planned),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

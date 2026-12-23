@@ -34,10 +34,20 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportSi
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.kind
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_anything_to_add_optional
+import simmerly.shared.generated.resources.import_create_new_tags_and_categories
+import simmerly.shared.generated.resources.import_drop_saved_page
+import simmerly.shared.generated.resources.import_off_it_only_uses_ones_you
+import simmerly.shared.generated.resources.import_read_by_the_ai_provider_your
+import simmerly.shared.generated.resources.import_read_by_the_ai_provider_your_group
+import simmerly.shared.generated.resources.import_simmerly_cant_reach_your_server_right_now
+import simmerly.shared.generated.resources.import_translate_to
 
 /**
  * One way of importing a recipe, from its form to the recipe. The form gives way to the progress,
@@ -84,12 +94,13 @@ fun RecipeImportScreen(
         ImportBrowserScreen(url, canImport = !state.isSending, onImport = onPage, onClose = closePage, modifier = modifier)
         return
     }
+    val wantsPage = stringResource(Res.string.import_drop_saved_page)
     val onDrop: (ImportDrop) -> Unit = { drop ->
         val page = (drop as? ImportDrop.Document)?.file?.takeIf { it.kind == ImportFileKind.Page }
         when {
             url == null -> onEvent(RecipeImportIntent.Dropped(drop))
             page != null -> onPage(page.bytes.decodeToString(), url)
-            else -> onProblem("Drop the page you saved, as an HTML file.")
+            else -> onProblem(wantsPage)
         }
     }
     val step = @Composable { stepModifier: Modifier ->
@@ -170,7 +181,7 @@ internal fun FormStatus(state: RecipeImportState) {
     if (state.isOffline) {
         ImportBanner(
             icon = Icons.Outlined.CloudOff,
-            text = "Simmerly can’t reach your server right now. You can import this once you’re connected.",
+            text = stringResource(Res.string.import_simmerly_cant_reach_your_server_right_now),
             iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -189,12 +200,12 @@ internal fun FormStatus(state: RecipeImportState) {
 internal fun AiSwitches(state: RecipeImportState, onEvent: (RecipeImportIntent) -> Unit) {
     if (!state.showAiOptions) return
     Column {
-        SwitchRow("Translate to ${state.language}", state.options.translate, { onEvent(RecipeImportIntent.SwitchToggled(ImportSwitch.Translate)) })
+        SwitchRow(stringResource(Res.string.import_translate_to, state.language), state.options.translate, { onEvent(RecipeImportIntent.SwitchToggled(ImportSwitch.Translate)) })
         SwitchRow(
-            "Create new tags and categories",
+            stringResource(Res.string.import_create_new_tags_and_categories),
             state.options.createOrganizers,
             { onEvent(RecipeImportIntent.SwitchToggled(ImportSwitch.CreateOrganizers)) },
-            note = "Off, it only uses ones you already have",
+            note = stringResource(Res.string.import_off_it_only_uses_ones_you),
         )
     }
 }
@@ -206,7 +217,7 @@ internal fun AiNote(state: RecipeImportState) {
     val name = if (state.way == ImportWay.Photos) state.ai.photoProvider else state.ai.provider
     FooterNote(
         Icons.Outlined.AutoAwesome,
-        if (name != null) "Read by $name, the AI provider your group set up." else "Read by the AI provider your group set up.",
+        if (name != null) stringResource(Res.string.import_read_by_the_ai_provider_your, name) else stringResource(Res.string.import_read_by_the_ai_provider_your_group),
     )
 }
 
@@ -215,7 +226,7 @@ internal fun NoteField(value: String, placeholder: String, onChange: (String) ->
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text("Anything to add? (optional)") },
+        label = { Text(stringResource(Res.string.import_anything_to_add_optional)) },
         placeholder = { Text(placeholder) },
         minLines = 2,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

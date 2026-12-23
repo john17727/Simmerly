@@ -69,6 +69,35 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarge
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.common_fewer_servings
+import simmerly.shared.generated.resources.common_items
+import simmerly.shared.generated.resources.common_more_servings
+import simmerly.shared.generated.resources.common_next
+import simmerly.shared.generated.resources.common_select_all
+import simmerly.shared.generated.resources.common_servings
+import simmerly.shared.generated.resources.recipe_action_add_to_shopping_list
+import simmerly.shared.generated.resources.recipe_add_items
+import simmerly.shared.generated.resources.recipe_already_has_this_recipe
+import simmerly.shared.generated.resources.recipe_amounts_scale_to_match
+import simmerly.shared.generated.resources.recipe_clear_name
+import simmerly.shared.generated.resources.recipe_create_list_with_items
+import simmerly.shared.generated.resources.recipe_empty
+import simmerly.shared.generated.resources.recipe_for
+import simmerly.shared.generated.resources.recipe_from
+import simmerly.shared.generated.resources.recipe_household
+import simmerly.shared.generated.resources.recipe_list_name
+import simmerly.shared.generated.resources.recipe_mine
+import simmerly.shared.generated.resources.recipe_new
+import simmerly.shared.generated.resources.recipe_new_list
+import simmerly.shared.generated.resources.recipe_of_selected
+import simmerly.shared.generated.resources.recipe_or_use
+import simmerly.shared.generated.resources.recipe_select_ingredients_to_add
 
 /**
  * The "Add to shopping list" flow: choose a list (or name a new one), then pick which ingredients
@@ -118,7 +147,7 @@ private fun SheetHeader(
     ) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.common_back))
             }
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -155,7 +184,7 @@ private fun ChooseListContent(
 ) {
     val haptics = rememberAppHaptics()
     Column(modifier = Modifier.fillMaxWidth()) {
-        SheetHeader(title = "Add to shopping list", subtitle = recipeTitle)
+        SheetHeader(title = stringResource(Res.string.recipe_action_add_to_shopping_list), subtitle = recipeTitle)
         Row(
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -167,7 +196,7 @@ private fun ChooseListContent(
                         haptics.toggle(sheet.filter != filter)
                         onEvent(RecipeDetailsIntent.AddToListFilterChanged(filter))
                     },
-                    label = { Text(if (filter == ListFilter.Mine) "Mine" else "Household") },
+                    label = { Text(if (filter == ListFilter.Mine) stringResource(Res.string.recipe_mine) else stringResource(Res.string.recipe_household)) },
                     leadingIcon = if (sheet.filter == filter) {
                         { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
                     } else null,
@@ -182,7 +211,7 @@ private fun ChooseListContent(
                     icon = Icons.Default.Add,
                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                     iconBackground = MaterialTheme.colorScheme.primaryContainer,
-                    title = "New list",
+                    title = stringResource(Res.string.recipe_new_list),
                     titleColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     subtitle = null,
                     onClick = { onEvent(RecipeDetailsIntent.AddToListNewListClicked) },
@@ -203,7 +232,7 @@ private fun ChooseListContent(
         }
         HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { onEvent(RecipeDetailsIntent.DismissAddToList) }) { Text("Cancel") }
+            TextButton(onClick = { onEvent(RecipeDetailsIntent.DismissAddToList) }) { Text(stringResource(Res.string.common_cancel)) }
         }
     }
 }
@@ -217,10 +246,9 @@ private fun ExistingListRow(row: AddToListRowUi, onClick: () -> Unit) {
         title = row.name,
         titleColor = MaterialTheme.colorScheme.onSurface,
         subtitle = when {
-            row.alreadyHasRecipe -> "Already has this recipe"
-            row.itemCount == 0 -> "Empty"
-            row.itemCount == 1 -> "1 item"
-            else -> "${row.itemCount} items"
+            row.alreadyHasRecipe -> stringResource(Res.string.recipe_already_has_this_recipe)
+            row.itemCount == 0 -> stringResource(Res.string.recipe_empty)
+            else -> pluralStringResource(Res.plurals.common_items, row.itemCount, row.itemCount)
         },
         subtitleHighlight = row.alreadyHasRecipe,
         trailing = { Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -302,19 +330,19 @@ private fun NewListNameContent(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         SheetHeader(
-            title = "New list",
-            subtitle = "For $recipeTitle",
+            title = stringResource(Res.string.recipe_new_list),
+            subtitle = stringResource(Res.string.recipe_for, recipeTitle),
             onBack = { onEvent(RecipeDetailsIntent.AddToListBack) },
         )
         OutlinedTextField(
             value = sheet.newListName,
             onValueChange = { onEvent(RecipeDetailsIntent.AddToListNameChanged(it)) },
-            label = { Text("List name") },
+            label = { Text(stringResource(Res.string.recipe_list_name)) },
             singleLine = true,
             trailingIcon = if (sheet.newListName.isNotEmpty()) {
                 {
                     IconButton(onClick = { onEvent(RecipeDetailsIntent.AddToListNameChanged("")) }) {
-                        Icon(Icons.Default.Close, contentDescription = "Clear name")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.recipe_clear_name))
                     }
                 }
             } else null,
@@ -329,7 +357,7 @@ private fun NewListNameContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Or use", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.recipe_or_use), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilterChip(
                 selected = sheet.newListName == recipeTitle,
                 onClick = {
@@ -347,12 +375,12 @@ private fun NewListNameContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { onEvent(RecipeDetailsIntent.DismissAddToList) }) { Text("Cancel") }
+            TextButton(onClick = { onEvent(RecipeDetailsIntent.DismissAddToList) }) { Text(stringResource(Res.string.common_cancel)) }
             Button(
                 onClick = { onEvent(RecipeDetailsIntent.AddToListNameConfirmed) },
                 enabled = canContinue,
             ) {
-                Text("Next")
+                Text(stringResource(Res.string.common_next))
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
@@ -380,14 +408,14 @@ private fun PickIngredientsContent(
     val count = sheet.selected.size
     val allSelected = count == ingredients.size
     val servings = sheet.servings
-    val servingsLabel = if (servings == 1.0) "1 serving" else "${servings.toInt()} servings"
+    val servingsLabel = pluralStringResource(Res.plurals.common_servings, servings.toInt(), servings.toInt())
 
     Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
         SheetHeader(
             title = target.name,
-            subtitle = "From $recipeTitle",
+            subtitle = stringResource(Res.string.recipe_from, recipeTitle),
             onBack = { onEvent(RecipeDetailsIntent.AddToListBack) },
-            badge = if (isNew) "New" else null,
+            badge = if (isNew) stringResource(Res.string.recipe_new) else null,
         )
         Surface(
             shape = RoundedCornerShape(12.dp),
@@ -401,7 +429,7 @@ private fun PickIngredientsContent(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(servingsLabel, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Amounts scale to match",
+                        stringResource(Res.string.recipe_amounts_scale_to_match),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -409,11 +437,11 @@ private fun PickIngredientsContent(
                 OutlinedIconButton(
                     onClick = { onEvent(RecipeDetailsIntent.AddToListRemoveServing) },
                     enabled = servings > 1,
-                ) { Icon(Icons.Default.Remove, contentDescription = "Fewer servings") }
+                ) { Icon(Icons.Default.Remove, contentDescription = stringResource(Res.string.common_fewer_servings)) }
                 OutlinedIconButton(
                     onClick = { onEvent(RecipeDetailsIntent.AddToListAddServing) },
                     modifier = Modifier.padding(start = 4.dp),
-                ) { Icon(Icons.Default.Add, contentDescription = "More servings") }
+                ) { Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.common_more_servings)) }
             }
         }
         Row(
@@ -422,12 +450,12 @@ private fun PickIngredientsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                "$count of ${ingredients.size} selected",
+                stringResource(Res.string.recipe_of_selected, count, ingredients.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TextButton(onClick = { onEvent(RecipeDetailsIntent.AddToListToggleAll) }) {
-                Text(if (allSelected) "Clear all" else "Select all")
+                Text(if (allSelected) stringResource(Res.string.common_clear_all) else stringResource(Res.string.common_select_all))
             }
         }
         HorizontalDivider()
@@ -476,7 +504,7 @@ private fun PickIngredientsContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = { onEvent(RecipeDetailsIntent.DismissAddToList) }, enabled = !sheet.isSubmitting) {
-                Text("Cancel")
+                Text(stringResource(Res.string.common_cancel))
             }
             Button(
                 onClick = { onEvent(RecipeDetailsIntent.AddToListConfirm) },
@@ -489,11 +517,9 @@ private fun PickIngredientsContent(
                     Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
                         text = when {
-                            count == 0 -> "Select ingredients to add"
-                            isNew && count == 1 -> "Create list with 1 item"
-                            isNew -> "Create list with $count items"
-                            count == 1 -> "Add 1 item"
-                            else -> "Add $count items"
+                            count == 0 -> stringResource(Res.string.recipe_select_ingredients_to_add)
+                            isNew -> pluralStringResource(Res.plurals.recipe_create_list_with_items, count, count)
+                            else -> pluralStringResource(Res.plurals.recipe_add_items, count, count)
                         },
                         modifier = Modifier.padding(start = 8.dp),
                     )

@@ -29,6 +29,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.import_check_that_the_amounts_and_steps
+import simmerly.shared.generated.resources.import_delete_it
+import simmerly.shared.generated.resources.import_delete_this_import
+import simmerly.shared.generated.resources.import_dismiss
+import simmerly.shared.generated.resources.import_imported_give_it_a_quick_look
+import simmerly.shared.generated.resources.import_keep_it
+import simmerly.shared.generated.resources.import_match_ingredients_to_foods
+import simmerly.shared.generated.resources.import_see_original
+import simmerly.shared.generated.resources.import_some_ingredients_are_plain_text_match
+import simmerly.shared.generated.resources.import_the_ingredients_are_plain_text_for
+import simmerly.shared.generated.resources.import_the_recipe_is_removed_from_your
 
 /** What to do from [QuickLookCard]. [onMatch] and [onSeeOriginal] are null when there's nothing to match or open. */
 internal class QuickLook(
@@ -56,17 +71,17 @@ internal fun QuickLookCard(quickLook: QuickLook, modifier: Modifier = Modifier) 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.TaskAlt, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(
-                    "Imported. Give it a quick look",
+                    stringResource(Res.string.import_imported_give_it_a_quick_look),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                IconButton(onClick = quickLook.onDismiss) { Icon(Icons.Default.Close, contentDescription = "Dismiss", modifier = Modifier.size(20.dp)) }
+                IconButton(onClick = quickLook.onDismiss) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.import_dismiss), modifier = Modifier.size(20.dp)) }
             }
             Text(
                 when {
-                    quickLook.onMatch == null -> "Check that the amounts and steps came over right."
-                    quickLook.someMatched -> "Some ingredients are plain text. Match them so they scale and group on shopping lists."
-                    else -> "The ingredients are plain text for now. Match them so they scale and group on shopping lists."
+                    quickLook.onMatch == null -> stringResource(Res.string.import_check_that_the_amounts_and_steps)
+                    quickLook.someMatched -> stringResource(Res.string.import_some_ingredients_are_plain_text_match)
+                    else -> stringResource(Res.string.import_the_ingredients_are_plain_text_for)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(end = 12.dp),
@@ -81,7 +96,7 @@ internal fun QuickLookCard(quickLook: QuickLook, modifier: Modifier = Modifier) 
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp).padding(start = 16.dp, end = 12.dp)) {
                         Text(
-                            "Match ingredients to foods",
+                            stringResource(Res.string.import_match_ingredients_to_foods),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
@@ -92,10 +107,10 @@ internal fun QuickLookCard(quickLook: QuickLook, modifier: Modifier = Modifier) 
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Not in the error color, which wallpaper colors can make unreadable on this card.
-                TextButton(onClick = quickLook.onDelete, colors = textButton) { Text("Delete it") }
+                TextButton(onClick = quickLook.onDelete, colors = textButton) { Text(stringResource(Res.string.import_delete_it)) }
                 Spacer(Modifier.weight(1f))
-                quickLook.onSeeOriginal?.let { TextButton(onClick = it, colors = textButton) { Text("See original") } }
-                TextButton(onClick = quickLook.onEdit, colors = textButton) { Text("Edit") }
+                quickLook.onSeeOriginal?.let { TextButton(onClick = it, colors = textButton) { Text(stringResource(Res.string.import_see_original)) } }
+                TextButton(onClick = quickLook.onEdit, colors = textButton) { Text(stringResource(Res.string.common_edit)) }
             }
         }
     }
@@ -105,12 +120,12 @@ internal fun QuickLookCard(quickLook: QuickLook, modifier: Modifier = Modifier) 
 internal fun DeleteImportDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete this import?") },
-        text = { Text("The recipe is removed from your server for everyone. You can import it again later.") },
+        title = { Text(stringResource(Res.string.import_delete_this_import)) },
+        text = { Text(stringResource(Res.string.import_the_recipe_is_removed_from_your)) },
         confirmButton = {
-            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Delete") }
+            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(Res.string.common_delete)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Keep it") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.import_keep_it)) } },
     )
 }
 

@@ -46,6 +46,20 @@ import dev.juanrincon.simmerly.recipes.presentation.shared.IngredientChipRow
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.Simmerly
 import dev.juanrincon.simmerly.theme.scaledForRecipe
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_fewer_servings
+import simmerly.shared.generated.resources.common_more_servings
+import simmerly.shared.generated.resources.recipe_action_add_to_shopping_list
+import simmerly.shared.generated.resources.recipe_ingredients
+import simmerly.shared.generated.resources.recipe_instructions
+import simmerly.shared.generated.resources.recipe_notes
+import simmerly.shared.generated.resources.recipe_nutrition
+import simmerly.shared.generated.resources.recipe_nutrition_tile_cal
+import simmerly.shared.generated.resources.recipe_nutrition_tile_carbs
+import simmerly.shared.generated.resources.recipe_nutrition_tile_fat
+import simmerly.shared.generated.resources.recipe_nutrition_tile_protein
+import simmerly.shared.generated.resources.recipe_tools
 
 /** Inner padding shared by the sections that sit inside a card on every layout. */
 private val SECTION_PADDING = 20.dp
@@ -79,15 +93,15 @@ internal fun IngredientAndToolView(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Ingredients", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(Res.string.recipe_ingredients), style = MaterialTheme.typography.headlineSmall)
             StepperPill(
                 label = recipe.formattedServings,
                 showButtons = recipe.isParsed,
                 canDecrease = recipe.servings > 1,
                 onDecrease = onRemoveServingButtonClick,
                 onIncrease = onAddServingButtonClick,
-                decreaseDescription = "Fewer servings",
-                increaseDescription = "More servings",
+                decreaseDescription = stringResource(Res.string.common_fewer_servings),
+                increaseDescription = stringResource(Res.string.common_more_servings),
             )
         }
         val sections = remember(recipe.ingredients) { recipe.ingredients.sections() }
@@ -118,7 +132,7 @@ internal fun IngredientAndToolView(
         }
         if (recipe.tools.isNotEmpty()) {
             Text(
-                "Tools",
+                stringResource(Res.string.recipe_tools),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp)
             )
@@ -138,7 +152,7 @@ internal fun IngredientAndToolView(
                 modifier = Modifier.size(18.dp)
             )
             Text(
-                "Add to shopping list",
+                stringResource(Res.string.recipe_action_add_to_shopping_list),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp)
@@ -201,7 +215,7 @@ internal fun InstructionView(
 ) {
     val ingredientsById = remember(ingredients) { ingredients.associateBy { it.referenceId } }
     Column(modifier = modifier.padding(contentPadding)) {
-        Text("Instructions", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(Res.string.recipe_instructions), style = MaterialTheme.typography.headlineSmall)
         instructions.forEachIndexed { index, instruction ->
             // A step's title is the heading of the section it starts, the same way Mealie stores
             // ingredient sections on their first ingredient.
@@ -332,7 +346,7 @@ internal fun NotesView(notes: List<Note>, modifier: Modifier = Modifier, columns
         modifier = modifier.padding(SECTION_PADDING),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        Text("Notes", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(Res.string.recipe_notes), style = MaterialTheme.typography.headlineSmall)
         notes.chunked(columns.coerceAtLeast(1)).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_GAP)) {
                 row.forEach { note ->
@@ -367,7 +381,7 @@ internal fun NutritionView(
     val entries = nutrition.entries
     Column(modifier = modifier.padding(SECTION_PADDING)) {
         Text(
-            "Nutrition",
+            stringResource(Res.string.recipe_nutrition),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(bottom = 12.dp)
         )
@@ -391,7 +405,7 @@ internal fun NutritionView(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            short,
+                            stringResource(short),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -421,10 +435,10 @@ private fun String.abbreviateUnit(): String = this
 
 /** Headline nutrition facts shown as tiles on wider layouts: full label to the short form shown. */
 private val NUTRITION_TILE_LABELS = listOf(
-    "Calories" to "Cal",
-    "Protein" to "Protein",
-    "Carbohydrates" to "Carbs",
-    "Fat" to "Fat",
+    "Calories" to Res.string.recipe_nutrition_tile_cal,
+    "Protein" to Res.string.recipe_nutrition_tile_protein,
+    "Carbohydrates" to Res.string.recipe_nutrition_tile_carbs,
+    "Fat" to Res.string.recipe_nutrition_tile_fat,
 )
 
 @Composable

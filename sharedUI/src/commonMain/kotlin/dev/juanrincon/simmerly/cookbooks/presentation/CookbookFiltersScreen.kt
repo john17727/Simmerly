@@ -44,8 +44,17 @@ import dev.juanrincon.simmerly.recipes.presentation.list.filters.OpenFilterSheet
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.rememberFilterSheetState
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.cookbooks_change_filters
+import simmerly.shared.generated.resources.cookbooks_close_without_saving
+import simmerly.shared.generated.resources.cookbooks_couldnt_save_check_your_connection_and
+import simmerly.shared.generated.resources.cookbooks_ingredient_filtering_needs_your_server_try
 
 /**
  * Change filters: the Filters sheet's body on a cookbook's own filters, counting as they change.
@@ -84,14 +93,14 @@ fun CookbookFiltersScreen(
             when (effect) {
                 CookbookSideEffect.FiltersSaved -> onClose()
                 CookbookSideEffect.SaveFailed ->
-                    snackbar.showSnackbar("Couldn’t save. Check your connection and try again.")
+                    snackbar.showSnackbar(getString(Res.string.cookbooks_couldnt_save_check_your_connection_and))
                 else -> Unit
             }
         }
     }
     val ingredientsOffline: () -> Unit = {
         scope.launch {
-            snackbar.showSnackbar("Ingredient filtering needs your server. Try again when you’re back online.")
+            snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
         }
     }
 
@@ -99,13 +108,13 @@ fun CookbookFiltersScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text("Change filters") },
+                title = { Text(stringResource(Res.string.cookbooks_change_filters)) },
                 navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close without saving") }
+                    IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.cookbooks_close_without_saving)) }
                 },
                 actions = {
                     if (!listState.filters.isEmpty) {
-                        TextButton(onClick = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) }) { Text("Clear all") }
+                        TextButton(onClick = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) }) { Text(stringResource(Res.string.common_clear_all)) }
                     }
                 },
             )
@@ -128,7 +137,7 @@ fun CookbookFiltersScreen(
                         onClick = { viewModel.onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
                         enabled = started && !listState.filters.isEmpty && listState.filters != cookbook?.filters && !state.isSaving,
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Save") }
+                    ) { Text(stringResource(Res.string.common_save)) }
                 }
             }
         },

@@ -60,6 +60,18 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailU
 import dev.juanrincon.simmerly.recipes.presentation.details.models.UnitUi
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.cook_add_missing
+import simmerly.shared.generated.resources.cook_add_serving
+import simmerly.shared.generated.resources.cook_mise_en_place
+import simmerly.shared.generated.resources.cook_of_ready_text
+import simmerly.shared.generated.resources.cook_remove_serving
+import simmerly.shared.generated.resources.cook_screen_stays_awake_while_you_cook
+import simmerly.shared.generated.resources.cook_skip
+import simmerly.shared.generated.resources.cook_start_cooking
+import simmerly.shared.generated.resources.cook_tools_text
 
 /**
  * The "mise en place" step (design frame 02): every ingredient gets checked off, and tools are
@@ -93,15 +105,15 @@ internal fun MiseEnPlaceView(
                     modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp)
                 ) {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Default.Close, contentDescription = "Close")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
                     }
                     Text(
-                        "Mise en place",
+                        stringResource(Res.string.cook_mise_en_place),
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = { onEvent(CookModeIntent.SkipMiseEnPlace) }) {
-                        Text("Skip")
+                        Text(stringResource(Res.string.cook_skip))
                     }
                 }
                 Row(
@@ -126,8 +138,8 @@ internal fun MiseEnPlaceView(
                             canDecrease = recipe.servings > 1,
                             onDecrease = { onEvent(CookModeIntent.RemoveServing) },
                             onIncrease = { onEvent(CookModeIntent.AddServing) },
-                            decreaseDescription = "Remove serving",
-                            increaseDescription = "Add serving",
+                            decreaseDescription = stringResource(Res.string.cook_remove_serving),
+                            increaseDescription = stringResource(Res.string.cook_add_serving),
                             size = StepperPillSize.Compact,
                             labelMinWidth = 76.dp,
                         )
@@ -145,7 +157,7 @@ internal fun MiseEnPlaceView(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        "$readyCount OF $totalCount READY",
+                        stringResource(Res.string.cook_of_ready_text, readyCount, totalCount),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -164,7 +176,7 @@ internal fun MiseEnPlaceView(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            "Add missing",
+                            stringResource(Res.string.cook_add_missing),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -200,7 +212,7 @@ internal fun MiseEnPlaceView(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        "Screen stays awake while you cook.",
+                        stringResource(Res.string.cook_screen_stays_awake_while_you_cook),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -211,7 +223,7 @@ internal fun MiseEnPlaceView(
                     shape = RoundedCornerShape(percent = 50),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Text("Start cooking")
+                    Text(stringResource(Res.string.cook_start_cooking))
                 }
             }
         }
@@ -303,7 +315,7 @@ private fun CheckableIngredientRow(
 private fun ToolsSection(tools: List<Tool>, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
         Text(
-            "TOOLS",
+            stringResource(Res.string.cook_tools_text),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 10.dp)

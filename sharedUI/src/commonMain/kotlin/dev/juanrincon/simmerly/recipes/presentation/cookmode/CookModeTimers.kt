@@ -72,6 +72,29 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerPreset
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.NewTimerDraft
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_minutes_short
+import simmerly.shared.generated.resources.common_minutes_unit
+import simmerly.shared.generated.resources.common_seconds_short
+import simmerly.shared.generated.resources.common_seconds_unit
+import simmerly.shared.generated.resources.cook_add_timer
+import simmerly.shared.generated.resources.cook_from_this_recipe_text
+import simmerly.shared.generated.resources.cook_name
+import simmerly.shared.generated.resources.cook_new_timer
+import simmerly.shared.generated.resources.cook_no_timers_running_text
+import simmerly.shared.generated.resources.cook_no_timers_yet
+import simmerly.shared.generated.resources.cook_pause
+import simmerly.shared.generated.resources.cook_resume
+import simmerly.shared.generated.resources.cook_start_minute_timer
+import simmerly.shared.generated.resources.cook_start_second_timer
+import simmerly.shared.generated.resources.cook_start_text
+import simmerly.shared.generated.resources.cook_stop
+import simmerly.shared.generated.resources.cook_timer_finished
+import simmerly.shared.generated.resources.cook_timer_paused
+import simmerly.shared.generated.resources.cook_timers
+import simmerly.shared.generated.resources.cook_timers_keep_running_if_you_leave
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
@@ -105,7 +128,7 @@ fun TimerRail(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    "No timers running",
+                    stringResource(Res.string.cook_no_timers_running_text),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -135,7 +158,7 @@ private fun AddTimerButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(
             Icons.Default.Add,
-            contentDescription = "Add timer",
+            contentDescription = stringResource(Res.string.cook_add_timer),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -216,14 +239,14 @@ fun TimerListSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
             ) {
-                Text("Timers", style = MaterialTheme.typography.headlineSmall)
-                TextButton(onClick = onAddTimer) { Text("Add timer") }
+                Text(stringResource(Res.string.cook_timers), style = MaterialTheme.typography.headlineSmall)
+                TextButton(onClick = onAddTimer) { Text(stringResource(Res.string.cook_add_timer)) }
             }
             Spacer(Modifier.height(12.dp))
 
             if (timers.isEmpty()) {
                 Text(
-                    "No timers yet.",
+                    stringResource(Res.string.cook_no_timers_yet),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp)
@@ -263,7 +286,7 @@ fun TimerListSheet(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    "Timers keep running if you leave cook mode.",
+                    stringResource(Res.string.cook_timers_keep_running_if_you_leave),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -298,11 +321,7 @@ private fun TimerListEntry(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    val subtitle = when {
-        finished -> "${timer.label} · finished"
-        timer.isPaused -> "${timer.label} · paused"
-        else -> "${timer.label} · ${formatPresetLength(timer.total)}"
-    }
+    val subtitle = timerSubtitle(timer, finished)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -342,19 +361,19 @@ private fun TimerListEntry(
         }
         if (finished) {
             TextButton(onClick = onCancel) {
-                Text("Stop", color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Res.string.cook_stop), color = MaterialTheme.colorScheme.primary)
             }
         } else {
             Row {
                 IconButton(onClick = if (timer.isPaused) onResume else onPause) {
                     Icon(
                         if (timer.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                        contentDescription = if (timer.isPaused) "Resume" else "Pause",
+                        contentDescription = if (timer.isPaused) stringResource(Res.string.cook_resume) else stringResource(Res.string.cook_pause),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 IconButton(onClick = onCancel) {
-                    Icon(Icons.Default.Close, contentDescription = "Cancel", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_cancel), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -399,7 +418,7 @@ fun NewTimerSheet(
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
-            Text("New timer", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 16.dp))
+            Text(stringResource(Res.string.cook_new_timer), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 16.dp))
 
             DurationWheelRow(
                 minutes = draft.minutes,
@@ -412,7 +431,7 @@ fun NewTimerSheet(
             OutlinedTextField(
                 value = draft.label,
                 onValueChange = { onDraftChange(draft.copy(label = it)) },
-                label = { Text("Name") },
+                label = { Text(stringResource(Res.string.cook_name)) },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -421,7 +440,7 @@ fun NewTimerSheet(
             if (presets.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "FROM THIS RECIPE",
+                    stringResource(Res.string.cook_from_this_recipe_text),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -442,7 +461,7 @@ fun NewTimerSheet(
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = { dismissAnimated(onDismiss) }, modifier = Modifier.weight(1f)) {
-                    Text("Cancel")
+                    Text(stringResource(Res.string.common_cancel))
                 }
                 Button(
                     onClick = { dismissAnimated(onConfirm) },
@@ -451,7 +470,7 @@ fun NewTimerSheet(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Start")
+                    Text(stringResource(Res.string.cook_start_text))
                 }
             }
         }
@@ -509,7 +528,7 @@ private fun DurationWheelRow(
                 modifier = Modifier.width(56.dp).fillMaxHeight()
             )
             Text(
-                "min",
+                stringResource(Res.string.common_minutes_unit),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -522,7 +541,7 @@ private fun DurationWheelRow(
                 modifier = Modifier.width(56.dp).fillMaxHeight()
             )
             Text(
-                "sec",
+                stringResource(Res.string.common_seconds_unit),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp)
@@ -648,16 +667,26 @@ internal fun formatTimer(duration: Duration): String {
 
 /** "8 min" / "45 sec" — a coarse, human duration label. Used for the timer-list subtitle here
  * and for the detected-duration card's headline in [CookStepView]. */
+@Composable
 internal fun formatPresetLength(duration: Duration): String {
     val minutes = duration.inWholeMinutes
-    return if (minutes > 0) "$minutes min" else "${duration.inWholeSeconds} sec"
+    return if (minutes > 0) stringResource(Res.string.common_minutes_short, minutes) else stringResource(Res.string.common_seconds_short, duration.inWholeSeconds)
 }
 
-/** "15 minute" / "45 second" — the spelled-out form, for prose like "Start 15 minute timer"
- * where the abbreviated [formatPresetLength] would read as clipped. */
-internal fun formatTimerLength(duration: Duration): String {
+/** "Pasta · finished", "Pasta · paused" or "Pasta · 8 min". */
+@Composable
+internal fun timerSubtitle(timer: CookTimerUi, finished: Boolean): String = when {
+    finished -> stringResource(Res.string.cook_timer_finished, timer.label)
+    timer.isPaused -> stringResource(Res.string.cook_timer_paused, timer.label)
+    else -> "${timer.label} · ${formatPresetLength(timer.total)}"
+}
+
+/** "Start 15 minute timer" / "Start 45 second timer", spelled out where the abbreviated
+ * [formatPresetLength] would read as clipped. */
+@Composable
+internal fun startTimerLabel(duration: Duration): String {
     val minutes = duration.inWholeMinutes
-    return if (minutes > 0) "$minutes minute" else "${duration.inWholeSeconds} second"
+    return if (minutes > 0) stringResource(Res.string.cook_start_minute_timer, minutes) else stringResource(Res.string.cook_start_second_timer, duration.inWholeSeconds)
 }
 
 // endregion

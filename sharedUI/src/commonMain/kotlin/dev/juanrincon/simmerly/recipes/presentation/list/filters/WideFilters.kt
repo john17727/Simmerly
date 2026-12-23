@@ -52,6 +52,20 @@ import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.domain.query.isOn
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.filters_close_filters
+import simmerly.shared.generated.resources.filters_edit_all_shortcuts
+import simmerly.shared.generated.resources.filters_pin_so_it_always_stays
+import simmerly.shared.generated.resources.filters_remove_from_shortcuts
+import simmerly.shared.generated.resources.filters_save_as_a_cookbook
+import simmerly.shared.generated.resources.filters_shortcut_options
+import simmerly.shared.generated.resources.filters_sort_by
+import simmerly.shared.generated.resources.filters_unpin
 
 /**
  * The filter rail for the foldable and desktop library. It wraps onto a second line instead of
@@ -104,7 +118,7 @@ internal fun WideFilterRail(
                     chipHeight = chipHeight,
                     onClick = { onEvent(RecipeListIntent.OnShortcutTapped(shortcut.key)) },
                     onLongClick = { menu = true },
-                    longClickLabel = "Shortcut options",
+                    longClickLabel = stringResource(Res.string.filters_shortcut_options),
                     onSecondaryClick = { menu = true },
                 )
                 ShortcutMenu(
@@ -147,7 +161,7 @@ private fun SortMenu(
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Column(Modifier.width(340.dp)) {
             Text(
-                "Sort by",
+                stringResource(Res.string.filters_sort_by),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -185,7 +199,7 @@ private fun ShortcutMenu(
             )
         }
         DropdownMenuItem(
-            text = { Text(if (shortcut.pinned) "Unpin" else "Pin so it always stays") },
+            text = { Text(if (shortcut.pinned) stringResource(Res.string.filters_unpin) else stringResource(Res.string.filters_pin_so_it_always_stays)) },
             leadingIcon = { Icon(if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin, contentDescription = null) },
             onClick = {
                 onEvent(RecipeListIntent.OnShortcutPinToggled(shortcut.key, fromMenu = true))
@@ -193,7 +207,7 @@ private fun ShortcutMenu(
             },
         )
         DropdownMenuItem(
-            text = { Text("Remove from shortcuts") },
+            text = { Text(stringResource(Res.string.filters_remove_from_shortcuts)) },
             leadingIcon = { Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = null) },
             onClick = {
                 onEvent(RecipeListIntent.OnShortcutRemoved(shortcut.key, fromMenu = true))
@@ -201,7 +215,7 @@ private fun ShortcutMenu(
             },
         )
         DropdownMenuItem(
-            text = { Text("Edit all shortcuts") },
+            text = { Text(stringResource(Res.string.filters_edit_all_shortcuts)) },
             leadingIcon = { Icon(Icons.Rounded.Tune, contentDescription = null) },
             onClick = onEditAll,
         )
@@ -214,12 +228,12 @@ internal fun SaveCookbookDialog(state: RecipeListState, onSave: (String) -> Unit
     var name by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save as a cookbook") },
+        title = { Text(stringResource(Res.string.filters_save_as_a_cookbook)) },
         text = { SaveCookbookFields(state, name, onNameChange = { name = it }) },
         confirmButton = {
-            Button(onClick = { onSave(name) }, enabled = name.isNotBlank() && !state.isSavingCookbook) { Text("Save") }
+            Button(onClick = { onSave(name) }, enabled = name.isNotBlank() && !state.isSavingCookbook) { Text(stringResource(Res.string.common_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }
 
@@ -246,8 +260,8 @@ internal fun FiltersPane(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 8.dp, top = 4.dp)) {
             IconButton(onClick = onClose) {
-                if (closeIsBack) Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
-                else Icon(Icons.Rounded.Close, contentDescription = "Close filters")
+                if (closeIsBack) Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.common_back))
+                else Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.filters_close_filters))
             }
             Text(
                 title,
@@ -255,7 +269,7 @@ internal fun FiltersPane(
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             if (!state.filters.isEmpty) {
-                TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text("Clear all") }
+                TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text(stringResource(Res.string.common_clear_all)) }
             }
         }
         note?.let {

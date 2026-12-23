@@ -75,7 +75,7 @@ struct ShoppingListsView: View {
         HStack(spacing: 8) {
             ForEach([ListFilter.Mine, ListFilter.Household], id: \.self) { filter in
                 FilterChipButton(
-                    title: filter == .Mine ? "Mine" : "Household",
+                    title: filter == .Mine ? String(localized: "Mine") : String(localized: "Household"),
                     isSelected: state.filter == filter,
                     action: {
                         if state.filter != filter { AppHaptics.tick() }
@@ -91,9 +91,11 @@ struct ShoppingListsView: View {
 
     private var emptyTitle: String {
         if !state.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            return "No lists match “\(state.query.trimmingCharacters(in: .whitespaces))”"
+            return String(localized: "No lists match “\(state.query.trimmingCharacters(in: .whitespaces))”")
         }
-        return state.filter == .Mine ? "You have no shopping lists yet" : "Your household has no shopping lists yet"
+        return state.filter == .Mine
+            ? String(localized: "You have no shopping lists yet")
+            : String(localized: "Your household has no shopping lists yet")
     }
 
     private var emptyDescription: Text? {
@@ -104,15 +106,15 @@ struct ShoppingListsView: View {
 
     private var dialogTitle: String {
         switch state.dialog.sealedType() {
-        case .rename: return "Rename list"
-        default: return "New list"
+        case .rename: return String(localized: "Rename list")
+        default: return String(localized: "New list")
         }
     }
 
     private var dialogConfirmLabel: String {
         switch state.dialog.sealedType() {
-        case .rename: return "Save"
-        default: return "Create"
+        case .rename: return String(localized: "Save")
+        default: return String(localized: "Create")
         }
     }
 
@@ -154,7 +156,7 @@ struct ShoppingListsView: View {
     private var deleteTitle: String {
         if case .confirmDelete(let dialogBox) = state.dialog.sealedType() {
             let dialog = dialogBox.value
-            return "Delete “\(dialog.name.localized)”?"
+            return String(localized: "Delete “\(dialog.name.localized)”?")
         }
         return ""
     }

@@ -64,8 +64,41 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.common_minutes_short
+import simmerly.shared.generated.resources.edit_click_tune
+import simmerly.shared.generated.resources.edit_delete_step
+import simmerly.shared.generated.resources.edit_edit_ingredients
+import simmerly.shared.generated.resources.edit_hr
+import simmerly.shared.generated.resources.edit_hr_min
+import simmerly.shared.generated.resources.edit_ingredient
+import simmerly.shared.generated.resources.edit_link_ingredients
+import simmerly.shared.generated.resources.edit_move_down
+import simmerly.shared.generated.resources.edit_move_step
+import simmerly.shared.generated.resources.edit_move_up
+import simmerly.shared.generated.resources.edit_nothing_written_yet
+import simmerly.shared.generated.resources.edit_preview
+import simmerly.shared.generated.resources.edit_remove_section_heading
+import simmerly.shared.generated.resources.edit_section_name
+import simmerly.shared.generated.resources.edit_start_a_section_here
+import simmerly.shared.generated.resources.edit_step_options
+import simmerly.shared.generated.resources.edit_step_selected
+import simmerly.shared.generated.resources.edit_step_text
+import simmerly.shared.generated.resources.edit_step_timer_and_ingredients
+import simmerly.shared.generated.resources.edit_step_title_description
+import simmerly.shared.generated.resources.edit_step_title_optional
+import simmerly.shared.generated.resources.edit_steps_hint
+import simmerly.shared.generated.resources.edit_steps_hint_wide
+import simmerly.shared.generated.resources.edit_tab_steps
+import simmerly.shared.generated.resources.edit_tap_tune
+import simmerly.shared.generated.resources.edit_tick_ingredients_on_the_left
+import simmerly.shared.generated.resources.edit_what_to_do_in_this_step
+import simmerly.shared.generated.resources.edit_write
 
 @Composable
 internal fun EditStepsTab(
@@ -100,10 +133,11 @@ internal fun EditStepsTab(
         if (inline) item(key = "header") {
             val selectedIndex = steps.indexOfFirst { it.key == selectedKey }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Steps", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.edit_tab_steps), style = MaterialTheme.typography.titleLarge)
                 Hint(
-                    if (selectedIndex >= 0) "Step ${selectedIndex + 1} selected"
-                    else "${if (desk) "Click" else "Tap"} tune on a step for its timer and ingredients"
+                    if (selectedIndex >= 0) stringResource(Res.string.edit_step_selected, selectedIndex + 1)
+                    else if (desk) stringResource(Res.string.edit_click_tune)
+                    else stringResource(Res.string.edit_tap_tune)
                 )
             }
         }
@@ -111,8 +145,8 @@ internal fun EditStepsTab(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
                 Icon(Icons.Outlined.FormatBold, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
                 Hint(
-                    "Steps support markdown, like **bold**, *italic*, lists and links. ${if (inline) "Use" else "Tap"} Preview to see " +
-                        "how a step will look. A step title is optional and shows above the step on the recipe."
+                    if (inline) stringResource(Res.string.edit_steps_hint_wide)
+                    else stringResource(Res.string.edit_steps_hint)
                 )
             }
         }
@@ -124,7 +158,7 @@ internal fun EditStepsTab(
                             TextField(
                                 value = step.title,
                                 onValueChange = { onEvent(RecipeEditIntent.StepTitleChanged(step.key, it)) },
-                                placeholder = { Text("Section name") },
+                                placeholder = { Text(stringResource(Res.string.edit_section_name)) },
                                 textStyle = MaterialTheme.typography.titleMedium,
                                 singleLine = true,
                                 colors = TextFieldDefaults.colors(
@@ -134,12 +168,13 @@ internal fun EditStepsTab(
                                 modifier = Modifier.weight(1f),
                             )
                             IconButton(onClick = { onEvent(RecipeEditIntent.StepSectionToggled(step.key)) }) {
-                                Icon(Icons.Default.Close, contentDescription = "Remove section heading")
+                                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.edit_remove_section_heading))
                             }
                         }
                     }
                     val preview = step.key in previews
                     val selected = inline && step.key == selectedKey
+                    val titleDescription = stringResource(Res.string.edit_step_title_description, index + 1)
                     val openOptions = { if (onSelect != null) onSelect(step.key) else onOpenSheet(EditSheet.StepOptions(step.key)) }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -150,7 +185,7 @@ internal fun EditStepsTab(
                         Column(Modifier.padding(start = 8.dp, end = 4.dp, top = 4.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Box(Modifier.size(32.dp, 44.dp).draggableHandle(), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Default.DragIndicator, contentDescription = "Move step ${index + 1}", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.DragIndicator, contentDescription = stringResource(Res.string.edit_move_step, index + 1), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(20.dp))
                                 }
                                 StepNumber(index + 1)
                                 if (step.timerMinutes > 0) {
@@ -176,18 +211,18 @@ internal fun EditStepsTab(
                                     contentPadding = PaddingValues(horizontal = 10.dp),
                                 ) {
                                     Icon(if (preview) Icons.Outlined.Edit else Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Text(if (preview) "Write" else "Preview", Modifier.padding(start = 4.dp))
+                                    Text(if (preview) stringResource(Res.string.edit_write) else stringResource(Res.string.edit_preview), Modifier.padding(start = 4.dp))
                                 }
                                 when {
                                     selected -> TextButton(onClick = { onSelect.invoke(null) }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                                        Text("Done", Modifier.padding(start = 4.dp))
+                                        Text(stringResource(Res.string.common_done), Modifier.padding(start = 4.dp))
                                     }
                                     inline -> IconButton(onClick = openOptions) {
-                                        Icon(Icons.Outlined.Tune, contentDescription = "Step ${index + 1} timer and ingredients")
+                                        Icon(Icons.Outlined.Tune, contentDescription = stringResource(Res.string.edit_step_timer_and_ingredients, index + 1))
                                     }
                                     else -> IconButton(onClick = openOptions) {
-                                        Icon(Icons.Default.MoreVert, contentDescription = "Step ${index + 1} options")
+                                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.edit_step_options, index + 1))
                                     }
                                 }
                             }
@@ -201,7 +236,7 @@ internal fun EditStepsTab(
                                     }
                                     if (step.text.isNotBlank() || step.summary.isBlank()) {
                                         SimmerlyMarkdown(
-                                            step.text.ifBlank { "_Nothing written yet._" },
+                                            step.text.ifBlank { stringResource(Res.string.edit_nothing_written_yet) },
                                             textStyle = MaterialTheme.typography.bodyMedium,
                                         )
                                     }
@@ -210,7 +245,7 @@ internal fun EditStepsTab(
                                 OutlinedTextField(
                                     value = step.summary,
                                     onValueChange = { onEvent(RecipeEditIntent.StepSummaryChanged(step.key, it)) },
-                                    placeholder = { Text("Step title (optional)") },
+                                    placeholder = { Text(stringResource(Res.string.edit_step_title_optional)) },
                                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.Sentences,
@@ -218,25 +253,25 @@ internal fun EditStepsTab(
                                     ),
                                     singleLine = true,
                                     modifier = Modifier.fillMaxWidth().padding(end = 4.dp)
-                                        .semantics { contentDescription = "Step ${index + 1} title, optional" },
+                                        .semantics { contentDescription = titleDescription },
                                 )
                                 OutlinedTextField(
                                     value = step.text,
                                     onValueChange = { onEvent(RecipeEditIntent.StepTextChanged(step.key, it)) },
-                                    placeholder = { Text("What to do in this step") },
+                                    placeholder = { Text(stringResource(Res.string.edit_what_to_do_in_this_step)) },
                                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                                     minLines = 3,
                                     modifier = Modifier.fillMaxWidth().padding(end = 4.dp),
                                 )
                             }
                             if (selected) {
-                                Hint("Tick ingredients on the left", Modifier.padding(start = 6.dp, top = 4.dp))
+                                Hint(stringResource(Res.string.edit_tick_ingredients_on_the_left), Modifier.padding(start = 6.dp, top = 4.dp))
                                 StepInlineOptions(step, index, steps.lastIndex, onEvent, onDone = { onSelect.invoke(null) })
                             } else {
                                 StepLinks(
                                     step, ingredients,
                                     onEdit = { if (onSelect != null) onSelect(step.key) else onOpenSheet(EditSheet.StepLinks(step.key)) },
-                                    editLabel = if (inline) "Edit ingredients" else "Edit",
+                                    editLabel = if (inline) stringResource(Res.string.edit_edit_ingredients) else stringResource(Res.string.common_edit),
                                 )
                             }
                         }
@@ -247,7 +282,7 @@ internal fun EditStepsTab(
         item(key = "add-step") {
             FilledTonalButton(onClick = { onEvent(RecipeEditIntent.AddStep) }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text("Step", Modifier.padding(start = 6.dp))
+                Text(stringResource(Res.string.edit_step_text), Modifier.padding(start = 6.dp))
             }
         }
     }
@@ -260,12 +295,12 @@ private fun StepInlineOptions(step: EditStep, index: Int, lastIndex: Int, onEven
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         StepTimerChips(step, onEvent, Modifier.padding(horizontal = 6.dp, vertical = 12.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) "Remove section heading" else "Start a section here") {
+        SheetRow(Icons.AutoMirrored.Outlined.Segment, if (step.isSection) stringResource(Res.string.edit_remove_section_heading) else stringResource(Res.string.edit_start_a_section_here)) {
             onEvent(RecipeEditIntent.StepSectionToggled(step.key))
         }
-        SheetRow(Icons.Outlined.ArrowUpward, "Move up", enabled = index > 0) { onEvent(RecipeEditIntent.MoveStep(index, index - 1)) }
-        SheetRow(Icons.Outlined.ArrowDownward, "Move down", enabled = index < lastIndex) { onEvent(RecipeEditIntent.MoveStep(index, index + 1)) }
-        SheetRow(Icons.Outlined.Delete, "Delete step", destructive = true) {
+        SheetRow(Icons.Outlined.ArrowUpward, stringResource(Res.string.edit_move_up), enabled = index > 0) { onEvent(RecipeEditIntent.MoveStep(index, index - 1)) }
+        SheetRow(Icons.Outlined.ArrowDownward, stringResource(Res.string.edit_move_down), enabled = index < lastIndex) { onEvent(RecipeEditIntent.MoveStep(index, index + 1)) }
+        SheetRow(Icons.Outlined.Delete, stringResource(Res.string.edit_delete_step), destructive = true) {
             onDone()
             onEvent(RecipeEditIntent.DeleteStep(step.key))
         }
@@ -287,7 +322,7 @@ internal fun StepNumber(n: Int) {
 }
 
 @Composable
-private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.Item>, onEdit: () -> Unit, editLabel: String = "Edit") {
+private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.Item>, onEdit: () -> Unit, editLabel: String = stringResource(Res.string.common_edit)) {
     val linked = step.linkedKeys.mapNotNull { ingredients[it] }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -306,22 +341,24 @@ private fun StepLinks(step: EditStep, ingredients: Map<String, EditIngredient.It
         }
         TextButton(onClick = onEdit, contentPadding = PaddingValues(horizontal = 8.dp)) {
             Icon(if (linked.isEmpty()) Icons.Outlined.Link else Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(if (linked.isEmpty()) "Link ingredients" else editLabel, Modifier.padding(start = 4.dp))
+            Text(if (linked.isEmpty()) stringResource(Res.string.edit_link_ingredients) else editLabel, Modifier.padding(start = 4.dp))
         }
     }
 }
 
 /** An ingredient's name for chips and checklists: the food, or the typed line. */
+@Composable
 internal fun EditIngredient.Item.shortLabel(): String =
-    label.ifBlank { "Ingredient" }
+    label.ifBlank { stringResource(Res.string.edit_ingredient) }
 
 /** "5 min", "1 hr", "1 hr 30 min". */
+@Composable
 internal fun timerText(minutes: Int): String {
     val h = minutes / 60
     val m = minutes % 60
     return when {
-        h == 0 -> "$m min"
-        m == 0 -> "$h hr"
-        else -> "$h hr $m min"
+        h == 0 -> stringResource(Res.string.common_minutes_short, m)
+        m == 0 -> stringResource(Res.string.edit_hr, h)
+        else -> stringResource(Res.string.edit_hr_min, h, m)
     }
 }

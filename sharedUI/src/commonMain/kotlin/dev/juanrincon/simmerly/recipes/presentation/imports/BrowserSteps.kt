@@ -26,6 +26,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.import_bring_the_saved_page_here
+import simmerly.shared.generated.resources.import_browser_failed
+import simmerly.shared.generated.resources.import_choose_the_file
+import simmerly.shared.generated.resources.import_drop_it_anywhere_on_this_window
+import simmerly.shared.generated.resources.import_get_it_from_your_browser
+import simmerly.shared.generated.resources.import_open_page
+import simmerly.shared.generated.resources.import_open_the_page_and_check_you
+import simmerly.shared.generated.resources.import_press_s_in_your_browser_in
+import simmerly.shared.generated.resources.import_save_the_page
+import simmerly.shared.generated.resources.import_sign_in_or_close_pop_ups
 
 /**
  * Where no page can be opened inside the app (desktop): the page is saved from the person's own
@@ -42,32 +55,33 @@ internal fun BrowserSteps(
     modifier: Modifier = Modifier,
 ) {
     val uriHandler = LocalUriHandler.current
+    val noBrowser = stringResource(Res.string.import_browser_failed)
     val pick = rememberSavedPagePicker(onPage, onProblem)
     ImportScaffold(
-        title = "Get it from your browser",
+        title = stringResource(Res.string.import_get_it_from_your_browser),
         onBack = onBack,
         onClose = onClose,
-        dismissLabel = "Back",
+        dismissLabel = stringResource(Res.string.common_back),
         snackbar = snackbar,
         modifier = modifier,
     ) {
         SourceCard(linkText(url)) {
             OutlinedButton(
-                onClick = { runCatching { uriHandler.openUri(url) }.onFailure { onProblem("Couldn’t open your browser.") } },
+                onClick = { runCatching { uriHandler.openUri(url) }.onFailure { onProblem(noBrowser) } },
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
             ) {
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                Text("Open page")
+                Text(stringResource(Res.string.import_open_page))
             }
         }
-        BrowserStep(1, "Open the page and check you can see the recipe") {
-            StepNote("Sign in or close pop-ups if the site asks.")
+        BrowserStep(1, stringResource(Res.string.import_open_the_page_and_check_you)) {
+            StepNote(stringResource(Res.string.import_sign_in_or_close_pop_ups))
         }
-        BrowserStep(2, "Save the page") {
-            StepNote("Press $SHORTCUT_KEY S in your browser. In Safari, pick Page Source as the format.")
+        BrowserStep(2, stringResource(Res.string.import_save_the_page)) {
+            StepNote(stringResource(Res.string.import_press_s_in_your_browser_in, SHORTCUT_KEY))
         }
-        BrowserStep(3, "Bring the saved page here") {
-            DropTile(Icons.Outlined.UploadFile, "Drop it anywhere on this window, or", "choose the file", pick)
+        BrowserStep(3, stringResource(Res.string.import_bring_the_saved_page_here)) {
+            DropTile(Icons.Outlined.UploadFile, stringResource(Res.string.import_drop_it_anywhere_on_this_window), stringResource(Res.string.import_choose_the_file), pick)
         }
     }
 }

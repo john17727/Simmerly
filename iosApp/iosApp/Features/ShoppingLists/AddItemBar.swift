@@ -17,7 +17,7 @@ struct AddItemBar: View {
         KeyboardEditingBar {
             EditingField(
                 systemImage: "plus.circle",
-                placeholder: "Add an item, like 2 lb chicken thighs",
+                placeholder: String(localized: "Add an item, like 2 lb chicken thighs"),
                 text: $text,
                 focused: focused,
                 submitLabel: .done,
@@ -41,7 +41,7 @@ struct SearchEditingBar: View {
         KeyboardEditingBar {
             EditingField(
                 systemImage: "magnifyingglass",
-                placeholder: "Search lists",
+                placeholder: String(localized: "Search lists"),
                 text: $query,
                 focused: focused,
                 submitLabel: .search,
@@ -141,7 +141,7 @@ struct AddItemSuggestions: View {
                                     .font(SimmerlyFont.bodyLarge)
                                     .foregroundStyle(SimmerlyColor.onSurface)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                Text(food.aisle?.localized ?? "No aisle")
+                                Text(food.aisle?.localized ?? String(localized: "No aisle"))
                                     .font(SimmerlyFont.bodySmall)
                                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                             }

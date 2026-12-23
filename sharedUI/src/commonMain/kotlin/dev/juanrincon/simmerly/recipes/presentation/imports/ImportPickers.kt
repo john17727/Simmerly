@@ -21,6 +21,10 @@ import io.github.vinceglb.filekit.readBytes
 import io.github.vinceglb.filekit.size
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_file_too_big
+import simmerly.shared.generated.resources.import_file_unreadable
 
 /** [camera] is null where there is none to open. */
 internal class ImportPhotoPickers(val choose: () -> Unit, val camera: (() -> Unit)?)
@@ -71,7 +75,7 @@ internal fun rememberSavedPagePicker(onPage: (ImportFile) -> Unit, onProblem: (S
 /** The file in memory, or null after telling [onProblem] why not. */
 internal suspend fun PlatformFile.toImportFile(onProblem: (String) -> Unit, fallbackExtension: String? = null): ImportFile? = try {
     if (size() > MAX_BYTES) {
-        onProblem("$name is too big to send. The limit is 100 MB.")
+        onProblem(getString(Res.string.import_file_too_big, name))
         null
     } else {
         val named = if (fallbackExtension != null && '.' !in name) "$name.$fallbackExtension" else name
@@ -80,7 +84,7 @@ internal suspend fun PlatformFile.toImportFile(onProblem: (String) -> Unit, fall
 } catch (e: CancellationException) {
     throw e
 } catch (_: Exception) {
-    onProblem("Couldn’t open $name.")
+    onProblem(getString(Res.string.import_file_unreadable, name))
     null
 }
 

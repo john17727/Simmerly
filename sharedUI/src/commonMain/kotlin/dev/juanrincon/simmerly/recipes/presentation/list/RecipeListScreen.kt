@@ -75,7 +75,23 @@ import dev.juanrincon.simmerly.recipes.presentation.shared.RatingInput
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingStars
 import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeTimes
 import dev.juanrincon.simmerly.recipes.presentation.shared.TagRow
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_open
+import simmerly.shared.generated.resources.common_undo
+import simmerly.shared.generated.resources.recipes_add_to_favorites
+import simmerly.shared.generated.resources.recipes_couldnt_refresh_recipes
+import simmerly.shared.generated.resources.recipes_couldnt_save_the_cookbook_check_your
+import simmerly.shared.generated.resources.recipes_favorite
+import simmerly.shared.generated.resources.recipes_imported
+import simmerly.shared.generated.resources.recipes_is_in_cookbooks
+import simmerly.shared.generated.resources.recipes_is_now_a_shortcut_youve_picked
+import simmerly.shared.generated.resources.recipes_pinned_it_stays_in_your_row
+import simmerly.shared.generated.resources.recipes_remove_from_favorites
+import simmerly.shared.generated.resources.recipes_removed_from_shortcuts
+import simmerly.shared.generated.resources.recipes_shuffled_pull_down_on_the_list
 
 @Composable
 fun RecipeListScreen(
@@ -134,7 +150,7 @@ internal fun ImportedSnackbar(imports: RecipeImports, snackbar: SnackbarHostStat
         imports.onEvent(ImportHubIntent.Dismissed(done.id))
         // Dismissing changes this effect's key, which would take the message away with it.
         scope.launch {
-            val result = snackbar.showSnackbar("Imported “${recipe.name}”.", actionLabel = "Open", duration = SnackbarDuration.Long)
+            val result = snackbar.showSnackbar(getString(Res.string.recipes_imported, recipe.name), actionLabel = getString(Res.string.common_open), duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) imports.onOpenImported(recipe.id)
         }
     }
@@ -155,17 +171,17 @@ internal fun CollectListEffects(
             effectScope.launch {
                 when (effect) {
                     is RecipeListSideEffect.CookbookSaved -> {
-                        val result = snackbar.showSnackbar("“${effect.name}” is in Cookbooks.", actionLabel = "Open")
+                        val result = snackbar.showSnackbar(getString(Res.string.recipes_is_in_cookbooks, effect.name), actionLabel = getString(Res.string.common_open))
                         if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.cookbookId)
                     }
                     RecipeListSideEffect.CookbookSaveFailed ->
-                        snackbar.showSnackbar("Couldn’t save the cookbook. Check your connection and try again.")
-                    RecipeListSideEffect.Shuffled -> snackbar.showSnackbar("Shuffled. Pull down on the list to shuffle again.")
-                    RecipeListSideEffect.ShortcutPinned -> snackbar.showSnackbar("Pinned. It stays in your row.")
+                        snackbar.showSnackbar(getString(Res.string.recipes_couldnt_save_the_cookbook_check_your))
+                    RecipeListSideEffect.Shuffled -> snackbar.showSnackbar(getString(Res.string.recipes_shuffled_pull_down_on_the_list))
+                    RecipeListSideEffect.ShortcutPinned -> snackbar.showSnackbar(getString(Res.string.recipes_pinned_it_stays_in_your_row))
                     is RecipeListSideEffect.ShortcutLearned -> {
                         val result = snackbar.showSnackbar(
-                            "“${FilterText.shortcut(effect.shortcut)}” is now a shortcut. You’ve picked it on ${effect.days} different days lately.",
-                            actionLabel = "Undo",
+                            getString(Res.string.recipes_is_now_a_shortcut_youve_picked, FilterText.shortcut(effect.shortcut), effect.days),
+                            actionLabel = getString(Res.string.common_undo),
                             duration = SnackbarDuration.Long,
                         )
                         if (result == SnackbarResult.ActionPerformed) {
@@ -174,8 +190,8 @@ internal fun CollectListEffects(
                     }
                     is RecipeListSideEffect.ShortcutRemoved -> {
                         val result = snackbar.showSnackbar(
-                            "Removed from shortcuts.",
-                            actionLabel = "Undo",
+                            getString(Res.string.recipes_removed_from_shortcuts),
+                            actionLabel = getString(Res.string.common_undo),
                             duration = SnackbarDuration.Short,
                         )
                         if (result == SnackbarResult.ActionPerformed) {
@@ -216,7 +232,7 @@ private fun Content(
     val refreshState = lazyPagingItems.loadState.refresh
     LaunchedEffect(refreshState) {
         if (refreshState is LoadState.Error && lazyPagingItems.itemCount > 0) {
-            snackbarHostState.showSnackbar("Couldn't refresh recipes")
+            snackbarHostState.showSnackbar(getString(Res.string.recipes_couldnt_refresh_recipes))
         }
     }
 
@@ -401,8 +417,8 @@ private fun FavoriteHeart(
         Icon(
             if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
             contentDescription = if (onClick != null) {
-                if (favorite) "Remove from favorites" else "Add to favorites"
-            } else if (favorite) "Favorite" else null,
+                if (favorite) stringResource(Res.string.recipes_remove_from_favorites) else stringResource(Res.string.recipes_add_to_favorites)
+            } else if (favorite) stringResource(Res.string.recipes_favorite) else null,
             tint = if (favorite) MaterialTheme.colorScheme.secondary
             else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(22.dp)

@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_simmerly
 import simmerly.shared.generated.resources.simmerly_logo
 
 private const val COLUMNS = 5
@@ -184,7 +186,7 @@ private fun LogoCell(size: Dp) {
     Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
         Image(
             painter = painterResource(Res.drawable.simmerly_logo),
-            contentDescription = "Simmerly",
+            contentDescription = stringResource(Res.string.common_simmerly),
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
             modifier = Modifier.sizeIn(maxWidth = size * 0.56f, maxHeight = size * 0.56f)
         )

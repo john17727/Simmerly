@@ -49,7 +49,7 @@ struct ImportSourceText {
         case .ai(let box):
             let ai = box.value
             if !ai.photos.isEmpty {
-                self.init(icon: "camera", title: importCount(ai.photos.count, "photo"), sub: String(localized: "Read together as one recipe"))
+                self.init(icon: "camera", title: photoCount(ai.photos.count), sub: String(localized: "Read together as one recipe"))
             } else if let document = ai.documents.first {
                 self.init(file: document)
             } else {
@@ -61,7 +61,7 @@ struct ImportSourceText {
         case .several(let box):
             self.init(
                 icon: "text.badge.plus",
-                title: importCount(box.value.links.count, "link"),
+                title: linkCount(box.value.links.count),
                 sub: String(localized: "Imported one after another")
             )
         }
@@ -69,8 +69,13 @@ struct ImportSourceText {
 }
 
 /// "1 photo", "3 photos".
-func importCount(_ count: Int, _ one: String) -> String {
-    count == 1 ? "1 \(one)" : "\(count) \(one)s"
+func photoCount(_ count: Int) -> String {
+    count == 1 ? String(localized: "1 photo") : String(localized: "\(count) photos")
+}
+
+/// "1 link", "3 links".
+func linkCount(_ count: Int) -> String {
+    count == 1 ? String(localized: "1 link") : String(localized: "\(count) links")
 }
 
 /// What is being imported: a link, a file, some photos.

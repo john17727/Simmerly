@@ -346,7 +346,7 @@ struct ImportJobCards: View {
             if !waiting.isEmpty {
                 ImportJobCard(
                     icon: "clock",
-                    title: String(localized: "\(importCount(waiting.count, "link")) waiting"),
+                    title: String(localized: "\(linkCount(waiting.count)) waiting"),
                     sub: waiting.count == 1
                         ? String(localized: "Imports when your server is reachable")
                         : String(localized: "They import when your server is reachable")
@@ -372,7 +372,7 @@ struct ImportJobCards: View {
             if case .several(let several) = job.source.sealedType() {
                 ImportJobCard(
                     icon: nil,
-                    title: String(localized: "Importing \(importCount(several.value.links.count, "link"))"),
+                    title: String(localized: "Importing \(linkCount(several.value.links.count))"),
                     sub: String(localized: "You’ll see the results here when it’s done")
                 )
             } else {

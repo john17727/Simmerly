@@ -43,12 +43,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.edit_add_ingredients_first
+import simmerly.shared.generated.resources.edit_edit_recipe
+import simmerly.shared.generated.resources.edit_ingredients_in_step
+import simmerly.shared.generated.resources.edit_needs_attention
+import simmerly.shared.generated.resources.edit_plain_text_count
+import simmerly.shared.generated.resources.edit_saved_on_this_device
+import simmerly.shared.generated.resources.edit_saving
+import simmerly.shared.generated.resources.edit_tab_cook
+import simmerly.shared.generated.resources.edit_tab_details
+import simmerly.shared.generated.resources.edit_tab_more_wide
+import simmerly.shared.generated.resources.edit_tick_what_this_step_uses_cook
+import simmerly.shared.generated.resources.edit_unsaved_changes
+import simmerly.shared.generated.resources.edit_untitled_recipe
 
 /** The foldable's three tabs; the desktop shows the last two, with Details always beside them. */
-internal enum class WideEditTab(val label: String) {
-    Details("Details"),
-    Cook("Ingredients and steps"),
-    More("Nutrition and notes"),
+internal enum class WideEditTab(val label: StringResource) {
+    Details(Res.string.edit_tab_details),
+    Cook(Res.string.edit_tab_cook),
+    More(Res.string.edit_tab_more_wide),
 }
 
 /** Close, the title with the recipe's name under it, and Save with "Unsaved changes" beside it. */
@@ -60,11 +79,11 @@ internal fun WideEditTopBar(state: RecipeEditState, onClose: () -> Unit, onSave:
         modifier = Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
             .padding(start = 8.dp, end = 24.dp, top = 12.dp, bottom = 12.dp),
     ) {
-        IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Close") }
+        IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close)) }
         Column(Modifier.weight(1f)) {
-            Text("Edit recipe", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.edit_edit_recipe), style = MaterialTheme.typography.titleLarge)
             Text(
-                state.draft.name.trim().ifEmpty { "Untitled recipe" },
+                state.draft.name.trim().ifEmpty { stringResource(Res.string.edit_untitled_recipe) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -73,7 +92,7 @@ internal fun WideEditTopBar(state: RecipeEditState, onClose: () -> Unit, onSave:
         }
         if (state.isDirty) {
             Text(
-                if (state.isOffline) "Saved on this device" else "Unsaved changes",
+                if (state.isOffline) stringResource(Res.string.edit_saved_on_this_device) else stringResource(Res.string.edit_unsaved_changes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -81,9 +100,9 @@ internal fun WideEditTopBar(state: RecipeEditState, onClose: () -> Unit, onSave:
         Button(onClick = onSave, enabled = state.canSave) {
             if (state.isSaving) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                Text("Saving", Modifier.padding(start = 8.dp))
+                Text(stringResource(Res.string.edit_saving), Modifier.padding(start = 8.dp))
             } else {
-                Text("Save")
+                Text(stringResource(Res.string.common_save))
             }
         }
     }
@@ -99,18 +118,18 @@ internal fun WideEditTabs(
     PrimaryTabRow(selectedTabIndex = tabs.indexOf(selected).coerceAtLeast(0)) {
         tabs.forEach { tab ->
             val [badge, description] = when (tab) {
-                WideEditTab.Details -> (if (state.nameMissing) "!" else null) to "Needs attention"
-                WideEditTab.Cook -> state.draft.plainTextCount.takeIf { it > 0 }?.toString().let { it to "$it plain text" }
+                WideEditTab.Details -> (if (state.nameMissing) "!" else null) to stringResource(Res.string.edit_needs_attention)
+                WideEditTab.Cook -> state.draft.plainTextCount.takeIf { it > 0 }?.toString().let { it to stringResource(Res.string.edit_plain_text_count, it.orEmpty()) }
                 WideEditTab.More -> null to ""
             }
             Tab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 text = {
-                    if (badge == null) Text(tab.label)
+                    if (badge == null) Text(stringResource(tab.label))
                     else BadgedBox(badge = {
                         Badge(Modifier.semantics { contentDescription = description }) { Text(badge) }
-                    }) { Text(tab.label, Modifier.padding(end = 6.dp)) }
+                    }) { Text(stringResource(tab.label), Modifier.padding(end = 6.dp)) }
                 },
             )
         }
@@ -166,14 +185,14 @@ private fun StepIngredientsPanel(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 16.dp, bottom = 8.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Ingredients in step ${index + 1}", style = MaterialTheme.typography.titleLarge)
-                Hint("Tick what this step uses. Cook mode shows them with the step.")
+                Text(stringResource(Res.string.edit_ingredients_in_step, index + 1), style = MaterialTheme.typography.titleLarge)
+                Hint(stringResource(Res.string.edit_tick_what_this_step_uses_cook))
             }
-            TextButton(onClick = onDone) { Text("Done") }
+            TextButton(onClick = onDone) { Text(stringResource(Res.string.common_done)) }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-            if (state.draft.items.isEmpty()) Hint("Add ingredients first.", Modifier.padding(16.dp))
+            if (state.draft.items.isEmpty()) Hint(stringResource(Res.string.edit_add_ingredients_first), Modifier.padding(16.dp))
             StepLinkChecklist(state, step, onEvent)
         }
     }
