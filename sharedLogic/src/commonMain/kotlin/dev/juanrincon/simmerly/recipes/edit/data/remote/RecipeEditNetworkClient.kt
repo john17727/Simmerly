@@ -182,7 +182,6 @@ internal data class ParseIngredientDto(val parser: String, val ingredient: Strin
 
 @Serializable
 internal data class ParsedIngredientDto(
-    val input: String? = null,
     val confidence: ConfidenceDto = ConfidenceDto(),
     val ingredient: ParsedIngredientPartsDto,
 )

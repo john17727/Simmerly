@@ -19,7 +19,6 @@ import dev.juanrincon.simmerly.recipes.edit.domain.FoodBook
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReading
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
-import dev.juanrincon.simmerly.recipes.edit.domain.ParsedLine
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.ReadLine
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
@@ -258,18 +257,12 @@ class RecipeEditViewModelTest {
 
     @Test
     fun matchingReplacesPlainLinesInPlace() = test { viewModel, _ ->
-        repository.parseResult = listOf(
-            ParsedLine(
-                input = "3 cups cooked rice",
-                item = EditIngredient.Item(key = "parsed", quantity = "3", food = EditFood("f2", "Rice"), note = "cooked"),
-                confidence = 0.95,
-                newFood = false,
-            )
-        ).right()
-
-        viewModel.onEvent(RecipeEditIntent.MatchPlainText)
-        assertThat(awaitStateMatching { it.parseReview != null }.parseReview!!.rows.size).isEqualTo(1)
-        viewModel.onEvent(RecipeEditIntent.ApplyParsed)
+        repository.read = { lines, _ ->
+            IngredientReading(lines.map { ReadLine(0.95, "3", null, EditFood("f2", "Rice"), "cooked") }, FoodBook(emptyList(), emptyList())).right()
+        }
+        viewModel.onEvent(CheckIntent.ReadPlainText())
+        assertThat(awaitStateMatching { it.check?.phase == CheckPhase.Ready }.check!!.lines.size).isEqualTo(1)
+        viewModel.onEvent(CheckIntent.Apply)
 
         assertThat(awaitSideEffectSkippingStates()).isEqualTo(RecipeEditSideEffect.ShowMessage(EditMessage.IngredientsMatched(1)))
         val rice = viewModel.state().draft.ingredients[1] as EditIngredient.Item

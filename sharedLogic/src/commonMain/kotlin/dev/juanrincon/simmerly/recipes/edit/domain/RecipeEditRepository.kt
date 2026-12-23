@@ -38,9 +38,6 @@ interface RecipeEditRepository {
     /** Whether the server can be reached now. */
     suspend fun isOnline(): Boolean
 
-    /** Asks the server to split each line into amount, unit, food and note. */
-    suspend fun parseIngredients(lines: List<String>): Either<RecipeEditError, List<ParsedLine>>
-
     /**
      * Asks the server to split [lines] with [reader], and loads every food and unit to match against
      * unless [book] already has them. Gives exactly one result for each line, in order, or fails.
@@ -81,20 +78,6 @@ data class EditSession(
     val resumed: Boolean,
     val offline: Boolean,
 )
-
-/** One pasted or matched line, as the server split it. [needsCheck] when it isn't sure. */
-data class ParsedLine(
-    val input: String,
-    val item: EditIngredient.Item,
-    val confidence: Double?,
-    val newFood: Boolean,
-) {
-    val needsCheck: Boolean get() = newFood || (confidence != null && confidence < LOW_CONFIDENCE)
-
-    companion object {
-        const val LOW_CONFIDENCE = 0.7
-    }
-}
 
 sealed interface RecipeEditError {
     /** No answer from the server: offline or unreachable. */

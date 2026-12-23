@@ -1,10 +1,14 @@
 package dev.juanrincon.simmerly
 
+import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
+import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
+import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
@@ -12,10 +16,14 @@ import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
 import dev.juanrincon.simmerly.recipes.edit.domain.displayText
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
+import dev.juanrincon.simmerly.recipes.edit.domain.sameAs
+import dev.juanrincon.simmerly.recipes.edit.domain.takenFoods
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckPhase
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckPicker
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckState
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ConflictInfo
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.IngredientEditor
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
-import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseReview
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 
 /*
@@ -36,12 +44,13 @@ class EditIngredientRow internal constructor(
     val title: String,
     val amount: String,
     val note: String,
+    val substitutions: String?,
 )
 
 val RecipeEditState.ingredientRows: List<EditIngredientRow>
     get() = draft.ingredients.map { row ->
         when (row) {
-            is EditIngredient.Section -> EditIngredientRow(row.key, isSection = true, isPlainText = false, title = row.title, amount = "", note = "")
+            is EditIngredient.Section -> EditIngredientRow(row.key, isSection = true, isPlainText = false, title = row.title, amount = "", note = "", substitutions = null)
             is EditIngredient.Item -> EditIngredientRow(
                 key = row.key,
                 isSection = false,
@@ -49,6 +58,7 @@ val RecipeEditState.ingredientRows: List<EditIngredientRow>
                 title = row.label,
                 amount = if (row.isPlainText) "" else row.amountText(),
                 note = if (row.food != null || row.linkedRecipe != null) row.note else "",
+                substitutions = row.substitutionText,
             )
         }
     }
@@ -137,34 +147,59 @@ val IngredientEditor.showsAs: String get() = item.displayText()
 val IngredientEditor.canCommit: Boolean
     get() = item.food != null || item.linkedRecipe != null || item.raw.isNotBlank() || item.note.isNotBlank()
 
-/** One line to check after pasting or matching. */
-class ParseReviewRow internal constructor(
-    val index: Int,
-    val input: String,
-    val asText: Boolean,
-    val needsCheck: Boolean,
-    val amount: String,
-    val food: String?,
-    val newFood: Boolean,
-    val note: String,
-    val missingAmount: Boolean,
-)
+/** What the ingredient may be replaced with; empty too when that isn't known. */
+val IngredientEditor.substitutions: List<EditSubstitution> get() = item.substitutions.orEmpty()
 
-val ParseReview.reviewRows: List<ParseReviewRow>
-    get() = rows.mapIndexed { index, row ->
-        val line = row.line
-        ParseReviewRow(
-            index = index,
-            input = line.input,
-            asText = row.asText,
-            needsCheck = line.needsCheck,
-            amount = line.item.amountText(),
-            food = line.item.food?.name,
-            newFood = line.newFood,
-            note = line.item.note,
-            missingAmount = line.item.quantity.isBlank(),
-        )
+/** Whether to offer substitutions: not while they're unknown, nor for plain text or a linked recipe. */
+val IngredientEditor.takesSubstitutions: Boolean
+    get() = item.substitutions != null && item.linkedRecipe == null && (item.food != null || item.raw.isBlank())
+
+/** The foods found for the substitution at [index], without the ones the ingredient already has. */
+fun RecipeEditState.substituteFoods(index: Int): List<EditFood> {
+    val item = ingredientEditor?.item ?: return emptyList()
+    val taken = item.substitutions.orEmpty().takenFoods(item.food, index)
+    return foodResults.filter { food -> taken.none { it.sameAs(food) } }
+}
+
+fun EditFood.isSame(other: EditFood?): Boolean = other != null && sameAs(other)
+
+// Checking ingredients. Phases and pickers are read as plain values, and lists of enums as rows.
+
+/** Checking a Match to foods, rather than a pasted list. */
+val CheckState.isMatch: Boolean get() = mode == ParseMode.Match
+val CheckState.isReading: Boolean get() = phase == CheckPhase.Reading
+val CheckState.isFailed: Boolean get() = phase == CheckPhase.Failed
+
+val CheckState.isPickingFood: Boolean get() = picker == CheckPicker.Food
+val CheckState.isPickingUnit: Boolean get() = picker == CheckPicker.Unit
+val CheckState.pickingSubstitute: Int? get() = (picker as? CheckPicker.Substitute)?.index
+
+/** Where [line] is among the ones that needed a look, from 1. */
+fun CheckState.position(line: CheckLine): Int = flagged.indexOfFirst { it.key == line.key } + 1
+
+/** Whether [food] is the one picked in the open food or substitute picker; null is no food. */
+fun CheckState.isPicked(food: EditFood?): Boolean {
+    val line = current ?: return false
+    val picked = when (val target = picker) {
+        is CheckPicker.Substitute -> line.substitutions.getOrNull(target.index)?.food
+        else -> line.food
     }
+    return if (food == null) picked == null else food.isSame(picked)
+}
 
-/** The review of a Match to foods, rather than of a pasted list. */
-val ParseReview.isMatch: Boolean get() = mode == ParseMode.Match
+/** A way of reading again. */
+class ReaderRow internal constructor(val reader: IngredientReader, val isCurrent: Boolean) {
+    val id: String get() = reader.apiName
+}
+
+/** The ways this server can read, marking the one used last. */
+val RecipeEditState.readerRows: List<ReaderRow>
+    get() = checkSetup.readers.map { ReaderRow(it, it == check?.reader) }
+
+/** The line as the list shows it once it's settled. */
+val CheckLine.settledAmount: String get() = toItem().amountText()
+val CheckLine.settledText: String get() = toItem().displayText().markdownToPlainText()
+val CheckLine.settledSubstitutions: String? get() = toItem().substitutionText
+
+/** What the line will read as, for "Shows as". */
+val CheckLine.showsAs: String get() = preview().displayText()

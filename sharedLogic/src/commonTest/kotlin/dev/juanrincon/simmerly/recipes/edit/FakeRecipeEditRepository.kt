@@ -14,7 +14,6 @@ import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReaderPreference
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReading
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
-import dev.juanrincon.simmerly.recipes.edit.domain.ParsedLine
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.ReadLine
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
@@ -40,7 +39,6 @@ class FakeRecipeEditRepository : RecipeEditRepository {
     var saveResult: Either<RecipeEditError, SavedRecipe> = SavedRecipe("2026-12-21T09:00:00Z").right()
     /** What the real one keeps in the draft when a save fails: the ids of what it made. */
     var resolveOnSave: (EditableRecipe) -> EditableRecipe = { it }
-    var parseResult: Either<RecipeEditError, List<ParsedLine>> = emptyList<ParsedLine>().right()
     var online = true
 
     val savedDrafts = mutableListOf<EditableRecipe>()
@@ -81,8 +79,6 @@ class FakeRecipeEditRepository : RecipeEditRepository {
     }
 
     override suspend fun isOnline(): Boolean = online
-
-    override suspend fun parseIngredients(lines: List<String>) = parseResult
 
     /** What [readIngredients] answers; by default each line is a sure "1 {line}" with that food. */
     var read: suspend (List<String>, IngredientReader) -> Either<RecipeEditError, IngredientReading> = { lines, _ ->

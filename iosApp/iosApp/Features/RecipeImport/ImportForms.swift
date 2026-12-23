@@ -486,8 +486,8 @@ private struct SeveralForm: View {
                             ImportBanner(
                                 icon: "doc.on.doc",
                                 text: String(localized: "You already have \(duplicate.recipe.name) from one of these links."),
-                                container: ImportAmber.container,
-                                content: ImportAmber.content,
+                                container: SimmerlyAmber.container,
+                                content: SimmerlyAmber.content,
                                 action: (String(localized: "Leave it out"), { onEvent(RecipeImportIntent.LinkRemoved(url: duplicate.url)) })
                             )
                         }

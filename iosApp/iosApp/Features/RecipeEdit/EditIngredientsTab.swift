@@ -6,6 +6,7 @@ struct EditIngredientsList: View {
     let state: RecipeEditState
     /// Beside the steps it carries its own heading; on a phone the tab names it.
     let titled: Bool
+    var wide = false
     let onEvent: (RecipeEditIntent) -> Void
     let onOpenSheet: (EditSheet) -> Void
 
@@ -83,6 +84,9 @@ struct EditIngredientsList: View {
                         .font(SimmerlyFont.bodySmall)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }
+                if let substitutions = row.substitutions {
+                    Text(substitutions).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                }
                 if row.isPlainText {
                     Text("Plain text")
                         .font(SimmerlyFont.labelSmall)
@@ -116,14 +120,14 @@ struct EditIngredientsList: View {
                     .font(SimmerlyFont.bodyMedium)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Button(state.isParsing ? String(localized: "Matching…") : String(localized: "Match \(count) to foods")) {
-                onEvent(RecipeEditIntent.MatchPlainText.shared)
+            Button(String(localized: "Match \(count) to foods")) {
+                onEvent(CheckIntent.ReadPlainText(openFirst: wide))
             }
             .buttonStyle(.borderless)
             .font(SimmerlyFont.labelLarge)
             .tint(SimmerlyColor.primary)
             .frame(minHeight: 44)
-            .disabled(state.isOffline || state.isParsing)
+            .disabled(state.isOffline)
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)

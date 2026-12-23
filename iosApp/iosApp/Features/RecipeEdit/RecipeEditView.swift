@@ -46,13 +46,13 @@ enum EditTab: Hashable {
     }
 }
 
-/// The sheets over the editor. The view model opens the ingredient editor and the match review.
+/// The sheets over the editor. The view model opens the ingredient editor and the check of a match.
 enum EditSheet: Identifiable, Hashable {
     case organizer(OrganizerKind)
     case paste
     case step(key: String, links: Bool)
     case ingredient
-    case match
+    case check
 
     var id: Self { self }
 }
@@ -63,7 +63,8 @@ struct RecipeEditView: View {
     @Binding var snackbar: SnackbarMessage?
     let onEvent: (RecipeEditIntent) -> Void
     let onPhoto: @MainActor (UIImage) -> Void
-    var startOnIngredients = false
+    /// Opens on the ingredients and matches the plain text ones to foods, as its button would.
+    var startMatching = false
 
     @State private var width: CGFloat = 0
     @State private var tab = EditTab.details
@@ -71,6 +72,7 @@ struct RecipeEditView: View {
     @State private var selectedStep: String?
     @State private var openedSheet: EditSheet?
     @State private var confirmDiscard = false
+    @State private var didStartMatching = false
 
     private var layout: EditLayout { EditLayout(width: width) }
 
@@ -91,12 +93,14 @@ struct RecipeEditView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { newWidth in
             // The first layout, so this is only the tab it opens on.
-            if width == 0 && startOnIngredients { tab = .ingredients }
+            if width == 0 && startMatching { tab = .ingredients }
             width = newWidth
             tab = tab.matching(EditLayout(width: newWidth))
         }
         .sheet(item: sheet) { sheet in
-            sheetContent(sheet).snackbar($snackbar)
+            sheetContent(sheet)
+                .presentationSizing(CheckSizing(isLarge: layout.isWide && state.check != nil))
+                .snackbar($snackbar, lift: state.check == nil ? 0 : CheckFooter<EmptyView>.height)
         }
         .alert("Discard your changes?", isPresented: $confirmDiscard) {
             Button("Discard", role: .destructive) { onEvent(RecipeEditIntent.Discard.shared) }
@@ -122,9 +126,11 @@ struct RecipeEditView: View {
         .onChange(of: state.nameMissing) { _, missing in
             if missing && layout != .desk { tab = .details }
         }
-        // The server read a pasted list after its sheet was closed: bring it back to be checked.
-        .onChange(of: state.parseReview != nil) { _, hasReview in
-            if hasReview && state.parseReview?.isMatch == false { openedSheet = .paste }
+        // Once laid out too: the wide layouts open on the first ingredient to check.
+        .onChange(of: width > 0 && !state.isLoading && state.loadError == nil, initial: true) { _, ready in
+            guard ready, startMatching, !didStartMatching else { return }
+            didStartMatching = true
+            if state.draft.plainTextCount > 0 { onEvent(CheckIntent.ReadPlainText(openFirst: layout.isWide)) }
         }
     }
 
@@ -240,7 +246,7 @@ struct RecipeEditView: View {
                     if let index = state.draft.steps.firstIndex(where: { $0.key == selectedStep }) {
                         StepIngredientsPanel(state: state, index: index, onEvent: onEvent, onDone: { selectedStep = nil })
                     } else {
-                        EditIngredientsList(state: state, titled: true, onEvent: onEvent, onOpenSheet: open)
+                        EditIngredientsList(state: state, titled: true, wide: true, onEvent: onEvent, onOpenSheet: open)
                     }
                 }
                 .frame(width: min(layout == .desk ? 380 : 432, geometry.size.width / 2))
@@ -285,19 +291,19 @@ struct RecipeEditView: View {
             get: {
                 if let openedSheet { return openedSheet }
                 if state.ingredientEditor != nil { return .ingredient }
-                if state.parseReview?.isMatch == true { return .match }
+                if state.check?.isMatch == true { return .check }
                 return nil
             },
             set: { newValue in
                 guard newValue == nil else { return }
                 if openedSheet != nil {
-                    // Paste closes on its own review too.
-                    if openedSheet == .paste && state.parseReview != nil { onEvent(RecipeEditIntent.DismissParsed.shared) }
+                    // Paste closes while checking its lines too.
+                    if openedSheet == .paste && state.check != nil { onEvent(CheckIntent.Close.shared) }
                     openedSheet = nil
                 } else if state.ingredientEditor != nil {
                     onEvent(RecipeEditIntent.CloseIngredient.shared)
-                } else if state.parseReview != nil {
-                    onEvent(RecipeEditIntent.DismissParsed.shared)
+                } else if state.check != nil {
+                    onEvent(CheckIntent.Close.shared)
                 }
             }
         )
@@ -311,20 +317,20 @@ struct RecipeEditView: View {
         case .organizer(let kind):
             EditOrganizerSheet(kind: kind, state: state, onEvent: onEvent)
         case .paste:
-            PasteIngredientsSheet(state: state, onEvent: onEvent, onClose: { openedSheet = nil })
+            PasteIngredientsSheet(state: state, wide: layout.isWide, onEvent: onEvent, onClose: { openedSheet = nil })
         case .step(let key, let links):
             StepSheet(stepKey: key, startWithLinks: links, state: state, onEvent: onEvent)
         case .ingredient:
             if let editor = state.ingredientEditor {
-                EditIngredientSheet(editor: editor, state: state, onEvent: onEvent)
+                EditIngredientSheet(editor: editor, state: state, wide: layout.isWide, onEvent: onEvent)
             }
-        case .match:
-            if let review = state.parseReview {
-                NavigationStack {
-                    ParseReviewList(review: review, onEvent: onEvent, onApplied: {})
+        case .check:
+            NavigationStack {
+                Lasting(state.check) { check in
+                    CheckIngredientsView(state: state, check: check, wide: layout.isWide, onEvent: onEvent, onDone: {})
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button("Cancel") { onEvent(RecipeEditIntent.DismissParsed.shared) }
+                                Button("Cancel") { onEvent(CheckIntent.Close.shared) }
                             }
                         }
                 }

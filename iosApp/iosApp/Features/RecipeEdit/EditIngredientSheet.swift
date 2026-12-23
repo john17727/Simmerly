@@ -6,9 +6,11 @@ import SwiftUI
 struct EditIngredientSheet: View {
     let editor: IngredientEditor
     let state: RecipeEditState
+    /// Substitutions take one row each where there's room.
+    let wide: Bool
     let onEvent: (RecipeEditIntent) -> Void
 
-    private enum Page: Hashable { case unit, food }
+    private enum Page: Hashable { case unit, food, substitute(Int) }
     @State private var path: [Page] = []
 
     var body: some View {
@@ -49,6 +51,19 @@ struct EditIngredientSheet: View {
                 } footer: {
                     Text(verbatim: String(localized: "Markdown works here, like **bold** or [a link](url)."))
                 }
+                if editor.takesSubstitutions {
+                    SubstitutionsSection(
+                        substitutions: editor.substitutions,
+                        wide: wide,
+                        onAdd: { onEvent(RecipeEditIntent.EditingSubstitutionAdded.shared) },
+                        onPickFood: { index, food in
+                            onEvent(RecipeEditIntent.FoodQueryChanged(query: food?.name ?? ""))
+                            path.append(.substitute(index))
+                        },
+                        onNote: { onEvent(RecipeEditIntent.EditingSubstitutionNoteChanged(index: Int32($0), text: $1)) },
+                        onRemove: { onEvent(RecipeEditIntent.EditingSubstitutionRemoved(index: Int32($0))) }
+                    )
+                }
                 Section("Shows as") {
                     MarkdownText(markdown: editor.showsAs.isEmpty ? "–" : editor.showsAs)
                         .font(SimmerlyFont.bodyLarge)
@@ -74,6 +89,8 @@ struct EditIngredientSheet: View {
                 switch page {
                 case .unit: UnitPicker(editor: editor, state: state, onEvent: onEvent, onPicked: { path = [] })
                 case .food: FoodPicker(editor: editor, state: state, onEvent: onEvent, onPicked: { path = [] })
+                case .substitute(let index):
+                    SubstitutePicker(editor: editor, index: index, state: state, onEvent: onEvent, onPicked: { path = [] })
                 }
             }
         }
@@ -175,7 +192,48 @@ private struct FoodPicker: View {
     }
 }
 
-private struct PickRow: View {
+/// Foods for a substitution. Mealie doesn't create one here; a food it doesn't have goes in the note.
+private struct SubstitutePicker: View {
+    let editor: IngredientEditor
+    let index: Int
+    let state: RecipeEditState
+    let onEvent: (RecipeEditIntent) -> Void
+    let onPicked: () -> Void
+
+    var body: some View {
+        let substitutions = editor.substitutions
+        let picked = index < substitutions.count ? substitutions[index].food : nil
+        let foods = state.substituteFoods(index: Int32(index))
+        List {
+            PickRow(label: String(localized: "No food, just the note"), detail: "", selected: picked == nil) { pick(nil) }
+            if state.isSearchingFoods && foods.isEmpty {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+            ForEach(foods, id: \.name) { food in
+                PickRow(label: food.name, detail: "", selected: food.isSame(other: picked)) { pick(food) }
+            }
+        }
+        .searchable(
+            text: Binding(
+                get: { state.foodQuery },
+                set: { if $0 != state.foodQuery { onEvent(RecipeEditIntent.FoodQueryChanged(query: $0)) } }
+            ),
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: "Search foods"
+        )
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
+        .navigationTitle("Substitute food")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func pick(_ food: EditFood?) {
+        onEvent(RecipeEditIntent.EditingSubstitutionFoodPicked(index: Int32(index), food: food))
+        onPicked()
+    }
+}
+
+struct PickRow: View {
     let label: String
     let detail: String
     let selected: Bool
@@ -200,7 +258,7 @@ private struct PickRow: View {
     }
 }
 
-private struct CreateRow: View {
+struct CreateRow: View {
     let name: String
     let note: LocalizedStringKey
     let action: () -> Void

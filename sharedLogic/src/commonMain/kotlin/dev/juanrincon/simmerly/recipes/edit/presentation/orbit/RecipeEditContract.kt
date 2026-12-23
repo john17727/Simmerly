@@ -7,7 +7,6 @@ import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.EditableRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
-import dev.juanrincon.simmerly.recipes.edit.domain.ParsedLine
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import kotlin.time.Instant
@@ -33,16 +32,30 @@ data class RecipeEditState(
     val foodResults: List<EditFood> = emptyList(),
     val isSearchingFoods: Boolean = false,
     val organizerOptions: Map<OrganizerKind, List<EditOrganizer>> = emptyMap(),
-    /** Pasted or matched lines waiting for the user to check them. */
-    val parseReview: ParseReview? = null,
-    val isParsing: Boolean = false,
-    /** Ingredients being read and checked, or null when that isn't open. Replaces [parseReview]. */
+    /** Ingredients being read and checked, or null when that isn't open. */
     val check: CheckState? = null,
     val checkSetup: CheckSetup = CheckSetup(),
 ) {
     val isDirty: Boolean get() = draft != original
     val canSave: Boolean get() = isDirty && !isOffline && !isSaving && !isLoading
     val nameMissing: Boolean get() = showNameError && draft.name.isBlank()
+
+    /** The units to pick from while checking: the ones read with the lines, or the editor's if those didn't load. */
+    val checkUnits: List<EditUnit>
+        get() = when {
+            check == null -> emptyList()
+            check.book != null -> check.unitChoices
+            else -> units.filter { check.query.isBlank() || it.name.contains(check.query.trim(), ignoreCase = true) }
+        }
+
+    /** The name "Create …" offers in the open picker, or null when this user can't or it isn't new. */
+    val checkCreatableName: String?
+        get() {
+            val name = check?.creatableName?.takeIf { checkSetup.canCreate } ?: return null
+            // Without the full list, a name the server just found isn't new either.
+            val known = if (check.picker == CheckPicker.Unit) units.map { it.name } else foodResults.map { it.name }
+            return name.takeIf { check.book != null || known.none { it.equals(name, ignoreCase = true) } }
+        }
 
     /** The photo to show: a picked file, the server's, or none. */
     val hasPhoto: Boolean
@@ -59,11 +72,6 @@ data class ConflictInfo(val savedAt: Instant?)
 data class IngredientEditor(val index: Int?, val item: EditIngredient.Item)
 
 enum class ParseMode { Paste, Match }
-
-/** One reviewed line: [asText] keeps it as plain text instead of the split. */
-data class ParseRow(val line: ParsedLine, val asText: Boolean = false)
-
-data class ParseReview(val mode: ParseMode, val rows: List<ParseRow>)
 
 sealed interface RecipeEditIntent {
     // Details
@@ -110,11 +118,6 @@ sealed interface RecipeEditIntent {
     data class MoveIngredient(val from: Int, val to: Int) : RecipeEditIntent
     data object LoadUnits : RecipeEditIntent
     data class FoodQueryChanged(val query: String) : RecipeEditIntent
-    data class ReadPaste(val text: String) : RecipeEditIntent
-    data object MatchPlainText : RecipeEditIntent
-    data class ToggleParsedAsText(val index: Int) : RecipeEditIntent
-    data object ApplyParsed : RecipeEditIntent
-    data object DismissParsed : RecipeEditIntent
 
     // Steps
     data object AddStep : RecipeEditIntent

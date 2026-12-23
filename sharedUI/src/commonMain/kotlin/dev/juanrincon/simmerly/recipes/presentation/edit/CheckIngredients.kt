@@ -104,7 +104,6 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
-import dev.juanrincon.simmerly.recipes.edit.domain.EditUnit
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.KnownFood
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
@@ -785,11 +784,7 @@ internal fun ColumnScope.PickerContent(
         loading = check.book == null && picker != CheckPicker.Unit && state.isSearchingFoods,
         modifier = searchModifier,
     )
-    // Without the full list, a name the server just found isn't new either.
-    val known = if (picker == CheckPicker.Unit) state.units.map { it.name } else state.foodResults.map { it.name }
-    val creatable = check.creatableName?.takeIf { name ->
-        state.checkSetup.canCreate && (check.book != null || known.none { it.equals(name, ignoreCase = true) })
-    }
+    val creatable = state.checkCreatableName
     LazyColumn(contentPadding = PaddingValues(bottom = 8.dp), modifier = Modifier.weight(1f).fillMaxWidth()) {
         if (picker == CheckPicker.Unit) {
             pickerTitle(if (typed) "Results" else "All units")
@@ -798,7 +793,7 @@ internal fun ColumnScope.PickerContent(
                     onEvent(CheckIntent.UnitPicked(null))
                 }
             }
-            items(check.units(state.units)) { unit ->
+            items(state.checkUnits) { unit ->
                 PickOption(unit.name, unit.abbreviation.takeIf { it.isNotBlank() && it != unit.name }, line.unit == unit) {
                     onEvent(CheckIntent.UnitPicked(unit))
                 }
@@ -826,10 +821,6 @@ internal fun ColumnScope.PickerContent(
         }
     }
 }
-
-/** The units to pick from: the ones read with the ingredients, or the editor's own if those didn't load. */
-private fun CheckState.units(loaded: List<EditUnit>): List<EditUnit> =
-    if (book != null) unitChoices else loaded.filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
 
 /** A [PickRow], or on wide layouts a single line that fits more of them in a dropdown. */
 @Composable

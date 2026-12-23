@@ -37,8 +37,6 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ConflictInfo
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.EditMessage
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.IngredientEditor
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
-import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseReview
-import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseRow
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditSideEffect
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
@@ -192,21 +190,6 @@ class RecipeEditViewModel(
                 repository.units().onRight { units -> reduce { state.copy(units = units) } }
             }
             is RecipeEditIntent.FoodQueryChanged -> searchFoods(event.query)
-            is RecipeEditIntent.ReadPaste -> parse(
-                ParseMode.Paste,
-                event.text.lines().map { it.trim() }.filter { it.isNotEmpty() },
-            )
-            RecipeEditIntent.MatchPlainText -> intent {
-                parse(ParseMode.Match, state.draft.items.filter { it.isPlainText }.map { it.raw })
-            }
-            is RecipeEditIntent.ToggleParsedAsText -> intent {
-                val review = state.parseReview ?: return@intent
-                reduce {
-                    state.copy(parseReview = review.copy(rows = review.rows.mapIndexed { i, r -> if (i == event.index) r.copy(asText = !r.asText) else r }))
-                }
-            }
-            RecipeEditIntent.ApplyParsed -> applyParsed()
-            RecipeEditIntent.DismissParsed -> intent { reduce { state.copy(parseReview = null) } }
 
             is CheckIntent -> onCheckEvent(event)
 
@@ -366,49 +349,6 @@ class RecipeEditViewModel(
                 reduce { state.copy(foodResults = result.getOrNull() ?: state.foodResults, isSearchingFoods = false) }
             }
         }
-    }
-
-    private fun parse(mode: ParseMode, lines: List<String>) = intent {
-        if (lines.isEmpty()) return@intent
-        if (state.isOffline) {
-            postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.NeedsConnection))
-            return@intent
-        }
-        reduce { state.copy(isParsing = true) }
-        repository.parseIngredients(lines).fold(
-            ifLeft = { error ->
-                reduce { state.copy(isParsing = false, isOffline = state.isOffline || error == RecipeEditError.Offline) }
-                if (error == RecipeEditError.Offline) watchForConnection()
-                postSideEffect(RecipeEditSideEffect.ShowMessage(EditMessage.NeedsConnection))
-            },
-            ifRight = { parsed ->
-                reduce { state.copy(isParsing = false, parseReview = ParseReview(mode, parsed.map { ParseRow(it) })) }
-            },
-        )
-    }
-
-    private fun applyParsed() = intent {
-        val review = state.parseReview ?: return@intent
-        val made = review.rows.map { row ->
-            if (row.asText) EditIngredient.Item(key = row.line.item.key, raw = row.line.input)
-            else row.line.item.copy(raw = "")
-        }
-        reduce { state.copy(parseReview = null) }
-        when (review.mode) {
-            ParseMode.Paste -> edit { copy(ingredients = ingredients + made) }
-            ParseMode.Match -> edit {
-                // Each plain line is replaced in place, keeping its key so step links survive.
-                var next = 0
-                copy(ingredients = ingredients.map { row ->
-                    if (row is EditIngredient.Item && row.isPlainText && next < made.size) made[next++].copy(key = row.key) else row
-                })
-            }
-        }
-        val message = when (review.mode) {
-            ParseMode.Paste -> EditMessage.IngredientsAdded(made.size)
-            ParseMode.Match -> EditMessage.IngredientsMatched(made.size)
-        }
-        postSideEffect(RecipeEditSideEffect.ShowMessage(message))
     }
 
     // region Checking ingredients

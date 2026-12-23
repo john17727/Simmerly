@@ -33,14 +33,12 @@ import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReading
 import dev.juanrincon.simmerly.recipes.edit.domain.KnownFood
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
-import dev.juanrincon.simmerly.recipes.edit.domain.ParsedLine
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.ReadLine
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditRepository
 import dev.juanrincon.simmerly.recipes.edit.domain.SavedRecipe
 import dev.juanrincon.simmerly.recipes.edit.domain.formatQuantity
-import dev.juanrincon.simmerly.recipes.edit.domain.newEditKey
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
 import dev.juanrincon.simmerly.recipes.edit.domain.withOrganizers
 import kotlin.time.Clock
@@ -270,27 +268,6 @@ internal class DefaultRecipeEditRepository(
     }
 
     override suspend fun isOnline(): Boolean = client.ping().isRight()
-
-    override suspend fun parseIngredients(lines: List<String>): Either<RecipeEditError, List<ParsedLine>> =
-        client.parseIngredients(lines, IngredientReader.Standard.apiName).mapLeft { it.toEditError() }.map { parsed ->
-            parsed.mapIndexed { i, p ->
-                val input = p.input ?: lines.getOrElse(i) { "" }
-                val parts = p.ingredient
-                ParsedLine(
-                    input = input,
-                    item = EditIngredient.Item(
-                        key = newEditKey(),
-                        quantity = formatQuantity(parts.quantity),
-                        unit = parts.unit?.toEditUnit(),
-                        food = parts.food?.let { EditFood(it.id, it.name, it.pluralName) },
-                        note = parts.note.orEmpty(),
-                        raw = input,
-                    ),
-                    confidence = p.confidence.average,
-                    newFood = parts.food != null && parts.food.id == null,
-                )
-            }
-        }
 
     override suspend fun readIngredients(
         lines: List<String>,

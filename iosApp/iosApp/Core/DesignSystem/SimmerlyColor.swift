@@ -137,3 +137,9 @@ enum SimmerlyColor {
         return Color(light: p.container, dark: p.primary)
     }
 }
+
+/// For what needs a look: the theme has no warning colour. The same amber as theme/Amber.kt.
+enum SimmerlyAmber {
+    static let container = Color(light: Color(hex: 0xFFF3D6), dark: Color(hex: 0x4A3800))
+    static let content = Color(light: Color(hex: 0x5C3D00), dark: Color(hex: 0xFFDEA6))
+}

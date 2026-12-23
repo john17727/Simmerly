@@ -14,13 +14,13 @@ struct SnackbarMessage: Identifiable, Equatable {
 extension View {
     /// Shows `message` above the bottom edge until it times out (longer when it carries an action,
     /// so there's time to reach Undo) or its action is tapped. Setting a new message replaces the
-    /// current one.
-    func snackbar(_ message: Binding<SnackbarMessage?>) -> some View {
+    /// current one. `lift` keeps it above buttons along the bottom edge.
+    func snackbar(_ message: Binding<SnackbarMessage?>, lift: CGFloat = 0) -> some View {
         overlay(alignment: .bottom) {
             if let current = message.wrappedValue {
                 SnackbarView(message: current, onDismiss: { message.wrappedValue = nil })
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 12 + lift)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .task(id: current.id) {
                         try? await Task.sleep(for: .seconds(current.action == nil ? 4 : 6))
