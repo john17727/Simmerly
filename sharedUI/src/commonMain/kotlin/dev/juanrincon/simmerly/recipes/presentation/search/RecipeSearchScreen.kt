@@ -32,12 +32,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeCard
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeCardSkeleton
 import dev.juanrincon.simmerly.recipes.presentation.search.orbit.RecipeSearchIntent
+import dev.juanrincon.simmerly.recipes.presentation.search.orbit.RecipeSearchState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.orbitmvi.orbit.compose.collectAsState
@@ -49,7 +54,6 @@ import simmerly.shared.generated.resources.search_dismiss_search
 import simmerly.shared.generated.resources.search_recently_viewed
 import simmerly.shared.generated.resources.search_search_recipes
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeSearchScreen(
     onRecipeSelected: (String) -> Unit,
@@ -59,7 +63,27 @@ fun RecipeSearchScreen(
     viewModel: RecipeSearchViewModel = koinViewModel()
 ) {
     val state by viewModel.collectAsState()
-    val textFieldState = rememberTextFieldState()
+    RecipeSearchContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onRecipeSelected = onRecipeSelected,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+        sharedTransitionScope = sharedTransitionScope,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RecipeSearchContent(
+    state: RecipeSearchState,
+    onEvent: (RecipeSearchIntent) -> Unit,
+    onRecipeSelected: (String) -> Unit,
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+) {
+    val textFieldState = rememberTextFieldState(state.searchQuery)
     val searchBarState = rememberContainedSearchBarState()
     val scope = rememberCoroutineScope()
     val appBarWithSearchColors =
@@ -72,7 +96,7 @@ fun RecipeSearchScreen(
             searchBarState = searchBarState,
             colors = appBarWithSearchColors.searchBarColors.inputFieldColors,
             onSearch = {
-                viewModel.onEvent(
+                onEvent(
                     RecipeSearchIntent.OnQuerySubmitted(textFieldState.text.toString())
                 )
                 scope.launch { searchBarState.animateToCollapsed() }
@@ -94,7 +118,7 @@ fun RecipeSearchScreen(
                 {
                     IconButton(onClick = {
                         textFieldState.edit { replace(0, length, "") }
-                        viewModel.onEvent(RecipeSearchIntent.OnQuerySubmitted(""))
+                        onEvent(RecipeSearchIntent.OnQuerySubmitted(""))
                     }) {
                         Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear))
                     }
@@ -103,20 +127,14 @@ fun RecipeSearchScreen(
         )
     }
 
+    val currentOnEvent by rememberUpdatedState(onEvent)
     LaunchedEffect(textFieldState) {
         snapshotFlow { textFieldState.text.toString() }
-            .collect { query -> viewModel.onEvent(RecipeSearchIntent.OnQueryChanged(query)) }
+            .collect { query -> currentOnEvent(RecipeSearchIntent.OnQueryChanged(query)) }
     }
 
-    val suggestions = remember(state.recipes, state.searchQuery) {
-        if (state.searchQuery.isEmpty()) emptyList()
-        else state.recipes.filter { it.name.contains(state.searchQuery, ignoreCase = true) }
-    }
-
-    val results = remember(state.recipes, state.submittedQuery) {
-        if (state.submittedQuery.isEmpty()) emptyList()
-        else state.recipes.filter { it.name.contains(state.submittedQuery, ignoreCase = true) }
-    }
+    val suggestions = remember(state.recipes, state.searchQuery) { state.suggestions }
+    val results = remember(state.recipes, state.submittedQuery) { state.results }
 
     Scaffold(
         topBar = {
@@ -182,11 +200,11 @@ fun RecipeSearchScreen(
                     RecipeCard(
                         recipe = recipe,
                         onClick = {
-                            viewModel.onEvent(RecipeSearchIntent.OnRecipeViewed(recipe.id))
+                            onEvent(RecipeSearchIntent.OnRecipeViewed(recipe.id))
                             onRecipeSelected(recipe.id)
                         },
                         onFavoriteClick = {
-                            viewModel.onEvent(RecipeSearchIntent.OnFavoriteToggled(recipe.id, it))
+                            onEvent(RecipeSearchIntent.OnFavoriteToggled(recipe.id, it))
                         },
                         sharedTransitionScope = sharedTransitionScope,
                         modifier = Modifier.fillMaxWidth()
@@ -201,11 +219,11 @@ fun RecipeSearchScreen(
                     RecipeCard(
                         recipe = recipe,
                         onClick = {
-                            viewModel.onEvent(RecipeSearchIntent.OnRecipeViewed(recipe.id))
+                            onEvent(RecipeSearchIntent.OnRecipeViewed(recipe.id))
                             onRecipeSelected(recipe.id)
                         },
                         onFavoriteClick = {
-                            viewModel.onEvent(RecipeSearchIntent.OnFavoriteToggled(recipe.id, it))
+                            onEvent(RecipeSearchIntent.OnFavoriteToggled(recipe.id, it))
                         },
                         sharedTransitionScope = sharedTransitionScope,
                         modifier = Modifier.fillMaxWidth().animateItem()
@@ -214,4 +232,37 @@ fun RecipeSearchScreen(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun RecipeSearchRecentPreview() = SearchPreview(RecipeSearchState(recentRecipes = previewRecipes))
+
+@Preview
+@Composable
+private fun RecipeSearchResultsPreview() =
+    SearchPreview(RecipeSearchState(searchQuery = "salmon", submittedQuery = "salmon", recipes = previewRecipes))
+
+@Preview
+@Composable
+private fun RecipeSearchLoadingPreview() =
+    SearchPreview(RecipeSearchState(isLoading = true, searchQuery = "salmon", submittedQuery = "salmon"))
+
+@Composable
+private fun SearchPreview(state: RecipeSearchState) = SimmerlyTheme {
+    RecipeSearchContent(state = state, onEvent = {}, onRecipeSelected = {}, onNavigateBack = {})
+}
+
+private val previewRecipes = listOf("Miso Salmon", "Salmon Tacos", "Shakshuka").map { name ->
+    RecipeSummary(
+        id = name,
+        name = name,
+        image = "",
+        tags = emptyList(),
+        rating = 4.0,
+        totalTime = "30 minutes",
+        prepTime = null,
+        performTime = null,
+        description = "",
+    )
 }
