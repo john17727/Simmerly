@@ -9,7 +9,7 @@ enum LibraryPane: Hashable {
     case shortcuts
 }
 
-/// The iPad library (RecipeLibraryState.kt with RecipeLibrary.kt's view models): All recipes or a
+/// The iPad library (RecipeLibraryState.kt with RecipeLibraryScreen.kt's view models): All recipes or a
 /// cookbook, the sidebar's panes, and the cookbook whose filters are being changed.
 ///
 /// Every cookbook opened keeps its models for the rest of the tab's life, as on Compose, so chips

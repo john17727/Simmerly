@@ -3,7 +3,7 @@ import Shared
 
 /// Recipes tab shell, replacing the Compose Navigation3 graph in recipes/presentation/RecipesContent.kt.
 /// iPhone: NavigationStack push navigation. iPad: a three-column NavigationSplitView with the
-/// recipe library in the sidebar, as RecipeLibrary.kt lays out on desktop.
+/// recipe library in the sidebar, as RecipeLibraryScreen.kt lays out on desktop.
 struct RecipesTabView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// A recipe to open, e.g. from the start screen. Cleared through `onRequestHandled` once shown.
@@ -209,7 +209,7 @@ private struct RecipesStackView: View {
     }
 }
 
-/// iPad (RecipeLibrary.kt's desktop layout): the library in the sidebar, the recipes it picks in
+/// iPad (RecipeLibraryScreen.kt's desktop layout): the library in the sidebar, the recipes it picks in
 /// the middle, and the open recipe, Search, or the open cookbook's cover on the right.
 private struct RecipesSplitView: View {
     let cookbooks: CookbooksModel

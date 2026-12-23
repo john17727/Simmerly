@@ -73,8 +73,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.CollectCookbookEffects
@@ -90,11 +92,18 @@ import dev.juanrincon.simmerly.cookbooks.presentation.EmptyCookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.cookbookSummary
 import dev.juanrincon.simmerly.cookbooks.presentation.filterComparison
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksState
+import dev.juanrincon.simmerly.cookbooks.presentation.previewCookbook
+import dev.juanrincon.simmerly.cookbooks.presentation.previewRecipePages
 import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeFilters
+import dev.juanrincon.simmerly.recipes.domain.query.RecipeQuery
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
@@ -121,6 +130,7 @@ import dev.juanrincon.simmerly.recipes.presentation.list.filters.WideFilterRail
 import dev.juanrincon.simmerly.recipes.presentation.list.isRefreshingExistingItems
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -144,19 +154,15 @@ import simmerly.shared.generated.resources.library_search_recipes
 import simmerly.shared.generated.resources.library_theres_no_link_in_what_you
 import simmerly.shared.generated.resources.library_these_narrow_for_you_only_the
 
-private enum class LibraryDialog { Save, Edit, Delete }
+/** The library's dialogs. The desktop detail pane's cover can open them too. */
+internal enum class LibraryDialog { Save, Edit, Delete }
 
 /**
- * Recipes on foldables and desktop: the library (All recipes and the cookbooks) beside the recipes.
- * The library's pane turns into Filters, a picker or Shortcuts in place, and the recipes beside it
- * change as filters are picked, so nothing needs a Show button.
- *
- * On a foldable this is the whole screen and a recipe opens over it. On desktop it's the list pane
- * of the list-detail scene; with no recipe open, the detail pane shows the cookbook's cover, which
- * this publishes through [library].
+ * Holds what the library shows: a list for all recipes and one per cookbook visited. On desktop it
+ * also publishes the open cookbook's cover through [library], for the detail pane.
  */
 @Composable
-fun RecipeLibrary(
+fun RecipeLibraryRoute(
     library: RecipeLibraryState,
     selectedRecipeId: String,
     onRecipeSelected: (String) -> Unit,
@@ -302,6 +308,77 @@ fun RecipeLibrary(
         }
     }
 
+    RecipeLibraryScreen(
+        library = library,
+        cookbooks = cookbooks,
+        libraryCount = allState.libraryCount,
+        bookState = bookState,
+        listState = listState,
+        recipes = recipes,
+        selectedRecipeId = selectedRecipeId,
+        onCookbooksEvent = cookbooksViewModel::onEvent,
+        onBookEvent = onBookEvent,
+        onListEvent = listViewModel::onEvent,
+        onRecipeSelected = onRecipeSelected,
+        onSearchClicked = onSearchClicked,
+        onChangeFilters = changeFilters,
+        onIngredientsOffline = ingredientsOffline,
+        onPasteLink = pasteLink,
+        dialog = dialog,
+        onDialogChange = { dialog = it },
+        snackbarHostState = snackbar,
+        modifier = modifier,
+        imports = imports,
+        importReport = importReport,
+        onCloseImportReport = onCloseImportReport,
+        sharedTransitionScope = sharedTransitionScope,
+    )
+}
+
+/**
+ * Recipes on foldables and desktop: the library (All recipes and the cookbooks) beside the recipes.
+ * The library's pane turns into Filters, a picker or Shortcuts in place, and the recipes beside it
+ * change as filters are picked, so nothing needs a Show button.
+ *
+ * On a foldable this is the whole screen and a recipe opens over it. On desktop it's the list pane
+ * of the list-detail scene; with no recipe open, the detail pane shows the cookbook's cover.
+ */
+@Composable
+internal fun RecipeLibraryScreen(
+    library: RecipeLibraryState,
+    cookbooks: CookbooksState,
+    /** How many recipes there are in all, whatever [listState] shows. */
+    libraryCount: Int?,
+    /** The open cookbook, or null for All recipes. */
+    bookState: CookbookState?,
+    /** The recipes beside the library: everything, the cookbook's, or what its new filters would hold. */
+    listState: RecipeListState,
+    recipes: LazyPagingItems<RecipeSummary>,
+    selectedRecipeId: String,
+    onCookbooksEvent: (CookbooksIntent) -> Unit,
+    onBookEvent: (CookbookIntent) -> Unit,
+    onListEvent: (RecipeListIntent) -> Unit,
+    onRecipeSelected: (String) -> Unit,
+    onSearchClicked: () -> Unit,
+    onChangeFilters: (Cookbook) -> Unit,
+    onIngredientsOffline: () -> Unit,
+    onPasteLink: () -> Unit,
+    dialog: LibraryDialog?,
+    onDialogChange: (LibraryDialog?) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    imports: RecipeImports? = null,
+    /** The results of a list of links, in place of the recipes (foldable). */
+    importReport: (@Composable (Modifier) -> Unit)? = null,
+    onCloseImportReport: () -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+) {
+    val desktop = isTwoPaneWidth()
+    val selection = library.selection
+    val editing = library.editing
+    val cookbook = bookState?.cookbook
+    val narrowed = !listState.filters.isEmpty
+
     // Ctrl K (⌘K on a Mac) goes to search, from anywhere in the library.
     val focus = remember { FocusRequester() }
     LaunchedEffect(desktop) {
@@ -327,7 +404,7 @@ fun RecipeLibrary(
             .onKeyEvent { event ->
                 val pastes = DESKTOP_IMPORT && imports != null && event.type == KeyEventType.KeyDown &&
                     event.key == Key.V && (event.isCtrlPressed || event.isMetaPressed)
-                if (pastes) pasteLink()
+                if (pastes) onPasteLink()
                 pastes
             },
     ) {
@@ -349,12 +426,12 @@ fun RecipeLibrary(
                     LibraryPane.Library -> LibraryList(
                         cookbooks = cookbooks,
                         selection = selection,
-                        libraryCount = allState.libraryCount,
+                        libraryCount = libraryCount,
                         onSelect = {
                             onCloseImportReport()
                             library.select(it)
                         },
-                        onEvent = cookbooksViewModel::onEvent,
+                        onEvent = onCookbooksEvent,
                         onNewCookbook = {
                             onCloseImportReport()
                             library.select(null)
@@ -364,12 +441,12 @@ fun RecipeLibrary(
                     LibraryPane.Filters -> FiltersPane(
                         title = if (editing != null) stringResource(Res.string.library_change_filters) else stringResource(Res.string.library_filters),
                         state = listState,
-                        onEvent = listViewModel::onEvent,
+                        onEvent = onListEvent,
                         onClose = { library.back() },
                         closeIsBack = false,
                         onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = true) },
                         onOpenShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = true) },
-                        onIngredientsOffline = ingredientsOffline,
+                        onIngredientsOffline = onIngredientsOffline,
                         note = when {
                             cookbook == null -> null
                             editing != null -> stringResource(Res.string.library_saving_changes_for_everyone_in_your, cookbook.name)
@@ -380,7 +457,7 @@ fun RecipeLibrary(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
                                     TextButton(onClick = library::stopEditing) { Text(stringResource(Res.string.common_cancel)) }
                                     Button(
-                                        onClick = { bookViewModel?.onEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
+                                        onClick = { onBookEvent(CookbookIntent.OnSaveFilters(listState.filters)) },
                                         enabled = library.editSeeded && narrowed && listState.filters != cookbook?.filters &&
                                             bookState?.isSaving != true,
                                     ) { Text(stringResource(Res.string.library_save_cookbook)) }
@@ -394,7 +471,7 @@ fun RecipeLibrary(
                         group = pane.group,
                         back = pane.fromFilters,
                         state = listState,
-                        onEvent = listViewModel::onEvent,
+                        onEvent = onListEvent,
                         onBack = { library.back() },
                         containerColor = paneColor,
                         recordUse = editing == null,
@@ -403,7 +480,7 @@ fun RecipeLibrary(
                     is LibraryPane.Shortcuts -> ShortcutsPane(
                         state = listState,
                         back = pane.fromFilters,
-                        onEvent = listViewModel::onEvent,
+                        onEvent = onListEvent,
                         onBack = { library.back() },
                         containerColor = paneColor,
                         modifier = Modifier.fillMaxSize().padding(top = 4.dp),
@@ -438,15 +515,15 @@ fun RecipeLibrary(
                                     expanded = open,
                                     cookbook = cookbook,
                                     offline = listState.offline,
-                                    onEdit = { dialog = LibraryDialog.Edit },
-                                    onChangeFilters = { changeFilters(cookbook) },
+                                    onEdit = { onDialogChange(LibraryDialog.Edit) },
+                                    onChangeFilters = { onChangeFilters(cookbook) },
                                     onReorder = {
                                         library.pane = LibraryPane.Library
-                                        cookbooksViewModel.onEvent(CookbooksIntent.OnStartReorder)
+                                        onCookbooksEvent(CookbooksIntent.OnStartReorder)
                                     },
                                     onCopyLink = { onBookEvent(CookbookIntent.OnCopyPublicLink) },
                                     onCopy = { onBookEvent(CookbookIntent.OnCopy) },
-                                    onDelete = { dialog = LibraryDialog.Delete },
+                                    onDelete = { onDialogChange(LibraryDialog.Delete) },
                                     onDismiss = { open = false },
                                 )
                             }
@@ -456,13 +533,13 @@ fun RecipeLibrary(
                 if (listState.offline) OfflineFiltersBanner()
                 WideFilterRail(
                     state = listState,
-                    onEvent = listViewModel::onEvent,
+                    onEvent = onListEvent,
                     onToggleFilters = {
                         library.pane = if (library.pane == LibraryPane.Filters && editing == null) LibraryPane.Library else LibraryPane.Filters
                     },
                     onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = false) },
                     onEditShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = false) },
-                    onIngredientsOffline = ingredientsOffline,
+                    onIngredientsOffline = onIngredientsOffline,
                     chipHeight = if (desktop) 36.dp else 40.dp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -471,8 +548,8 @@ fun RecipeLibrary(
                     cookbook = cookbook,
                     editing = editing != null,
                     allRecipes = selection == null,
-                    onSave = { dialog = LibraryDialog.Save },
-                    onClear = { listViewModel.onEvent(RecipeListIntent.OnClearFilters) },
+                    onSave = { onDialogChange(LibraryDialog.Save) },
+                    onClear = { onListEvent(RecipeListIntent.OnClearFilters) },
                 )
                 if (imports != null && imports.state.jobs.haveCards) {
                     ImportJobCards(imports, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
@@ -484,16 +561,16 @@ fun RecipeLibrary(
                         cookbook = cookbook.takeIf { editing == null },
                         desktop = desktop,
                         selectedRecipeId = selectedRecipeId,
-                        onEvent = listViewModel::onEvent,
+                        onEvent = onListEvent,
                         onRecipeSelected = onRecipeSelected,
-                        onChangeFilters = { cookbook?.let(changeFilters) },
+                        onChangeFilters = { cookbook?.let(onChangeFilters) },
                         sharedTransitionScope = sharedTransitionScope,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 }
             }
         }
-        SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
+        SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
     }
 
     when (dialog) {
@@ -501,10 +578,10 @@ fun RecipeLibrary(
         LibraryDialog.Save -> SaveCookbookDialog(
             state = listState,
             onSave = {
-                listViewModel.onEvent(RecipeListIntent.OnSaveAsCookbook(it))
-                dialog = null
+                onListEvent(RecipeListIntent.OnSaveAsCookbook(it))
+                onDialogChange(null)
             },
-            onDismiss = { dialog = null },
+            onDismiss = { onDialogChange(null) },
         )
         LibraryDialog.Edit, LibraryDialog.Delete -> if (cookbook != null) {
             CookbookSheets(
@@ -513,14 +590,14 @@ fun RecipeLibrary(
                 state = bookState,
                 listState = listState,
                 onEvent = onBookEvent,
-                onChangeFilters = { changeFilters(cookbook) },
+                onChangeFilters = { onChangeFilters(cookbook) },
                 onReorder = {},
                 onOpenSheet = {},
-                onDismiss = { dialog = null },
+                onDismiss = { onDialogChange(null) },
                 asDialogs = true,
             )
         } else {
-            LaunchedEffect(Unit) { dialog = null }
+            LaunchedEffect(Unit) { onDialogChange(null) }
         }
     }
 }
@@ -669,7 +746,7 @@ private fun CountRow(
 /** A list with the open recipe expanded on desktop, a grid on a foldable; or why it's empty. */
 @Composable
 private fun LibraryRecipes(
-    recipes: androidx.paging.compose.LazyPagingItems<dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary>,
+    recipes: LazyPagingItems<RecipeSummary>,
     state: RecipeListState,
     cookbook: Cookbook?,
     desktop: Boolean,
@@ -727,4 +804,39 @@ private fun LibraryRecipes(
             )
         }
     }
+}
+
+@Preview(widthDp = 900, heightDp = 800)
+@Composable
+private fun RecipeLibraryPreview() = LibraryPreview(RecipeLibraryState())
+
+@Preview(widthDp = 900, heightDp = 800)
+@Composable
+private fun RecipeLibraryCookbookPreview() = LibraryPreview(RecipeLibraryState(selection = "1"))
+
+@Preview(widthDp = 900, heightDp = 800)
+@Composable
+private fun RecipeLibraryChangeFiltersPreview() =
+    LibraryPreview(RecipeLibraryState(selection = "1", pane = LibraryPane.Filters, editing = "1"))
+
+@Composable
+private fun LibraryPreview(library: RecipeLibraryState) = SimmerlyTheme {
+    val cookbooks = listOf(previewCookbook(), previewCookbook(id = "2", name = "Sunday baking"))
+    RecipeLibraryScreen(
+        library = library,
+        cookbooks = CookbooksState(mine = cookbooks, loaded = true),
+        libraryCount = 42,
+        bookState = cookbooks.firstOrNull { it.id == library.selection }?.let { CookbookState(cookbook = it, loaded = true) },
+        listState = RecipeListState(
+            query = RecipeQuery(filters = RecipeFilters(favoritesOnly = library.editing != null)),
+            resultCount = 2,
+            libraryCount = 42.takeIf { library.selection == null },
+        ),
+        recipes = previewRecipePages("Miso Salmon", "Shakshuka"),
+        selectedRecipeId = "",
+        onCookbooksEvent = {}, onBookEvent = {}, onListEvent = {}, onRecipeSelected = {}, onSearchClicked = {},
+        onChangeFilters = {}, onIngredientsOffline = {}, onPasteLink = {},
+        dialog = null, onDialogChange = {},
+        snackbarHostState = remember { SnackbarHostState() },
+    )
 }

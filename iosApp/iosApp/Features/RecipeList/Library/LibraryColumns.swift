@@ -1,7 +1,7 @@
 import Shared
 import SwiftUI
 
-/// The middle column (RecipeLibrary.kt's list side): the open cookbook's header, the filter rail,
+/// The middle column (RecipeLibraryScreen.kt's list side): the open cookbook's header, the filter rail,
 /// the count, and the recipes with the open one marked.
 struct LibraryRecipesColumn: View {
     let library: LibraryModel

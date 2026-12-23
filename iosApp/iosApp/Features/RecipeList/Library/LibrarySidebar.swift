@@ -1,7 +1,7 @@
 import Shared
 import SwiftUI
 
-/// The sidebar (LibraryList.kt and RecipeLibrary.kt's side pane): All recipes and the cookbooks,
+/// The sidebar (LibraryList.kt and RecipeLibraryScreen.kt's side pane): All recipes and the cookbooks,
 /// with Filters, a picker or Shortcuts pushed over them. Picks change the list beside it at once,
 /// so there's no Show button.
 struct LibrarySidebar: View {
