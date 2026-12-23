@@ -18,7 +18,7 @@ import dev.juanrincon.simmerly.offline.data.local.OfflineRecipeRow
 import dev.juanrincon.simmerly.core.data.local.CacheMetadataDao
 import dev.juanrincon.simmerly.core.data.local.CacheMetadataEntity
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -39,6 +39,8 @@ import dev.juanrincon.simmerly.settings.presentation.OfflineRecipesViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -84,7 +86,9 @@ class OfflineRecipesViewModelTest {
 
     @AfterTest
     fun tearDown() {
-        viewModel.viewModelScope.cancel()
+        // Waits for it too: removing a recipe deletes its photo on Dispatchers.IO, and coming back to
+        // Main after resetMain() would fail whichever test runs next.
+        runBlocking { viewModel.viewModelScope.coroutineContext.job.cancelAndJoin() }
         tempDir.deleteRecursively()
         Dispatchers.resetMain()
     }
