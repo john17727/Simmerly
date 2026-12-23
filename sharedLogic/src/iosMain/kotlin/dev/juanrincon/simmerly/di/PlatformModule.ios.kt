@@ -15,6 +15,7 @@ import dev.juanrincon.simmerly.recipes.edit.data.DraftPhotoStore
 import dev.juanrincon.simmerly.offline.data.iosOfflinePhotoDirectory
 import dev.juanrincon.simmerly.offline.data.IosOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.domain.OfflineSyncScheduler
+import dev.juanrincon.simmerly.share.AppGroup
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -26,5 +27,7 @@ actual val platformModule: Module = module {
     single { OfflinePhotoStore(iosOfflinePhotoDirectory()) }
     single { DraftPhotoStore(iosOfflinePhotoDirectory().removeSuffix("/offline/photos") + "/drafts/photos") }
     single { IosOfflineSyncScheduler(get()) }
+    // Missing only when the app was signed without its app group.
+    AppGroup.imports?.let { imports -> single { imports } }
     single<OfflineSyncScheduler> { get<IosOfflineSyncScheduler>() }
 }

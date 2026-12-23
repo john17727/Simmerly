@@ -7,6 +7,17 @@
 		<string>dev.juanrincon.simmerly.reminders.refresh</string>
 		<string>dev.juanrincon.simmerly.offline.sync</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.juanrincon.simmerly</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>simmerly</string>
+			</array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

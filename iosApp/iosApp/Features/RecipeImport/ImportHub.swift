@@ -14,6 +14,16 @@ struct ImportRequest: Identifiable {
     }
 }
 
+/// Where the share extension sent the app.
+enum SharedImportRoute: Equatable {
+    /// A link to import, once signed in.
+    case link(String)
+    /// A recipe that just came in.
+    case recipe(String)
+    /// An import that failed, for the other ways to get the recipe.
+    case job(String)
+}
+
 /// The Recipes tab's side of importing (`ImportHubViewModel`): which ways in to offer, the imports
 /// under way, and where to go next. Shared by both layouts, so it survives the window changing size.
 @MainActor
@@ -37,6 +47,8 @@ final class ImportHubModel {
     private var next: (() -> Void)?
     /// Finished imports already dealt with, while their job is on its way out.
     private var handled: Set<String> = []
+    /// An import from the share extension, to open once this app has taken it over.
+    private var awaitedJobId: String?
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
 
     init() {
@@ -53,6 +65,7 @@ final class ImportHubModel {
         await observeFlow(vm.stateFlow) { [weak self] newState in
             guard let self else { return }
             state = newState
+            openAwaitedJob()
             announceDone()
             if !hasRunning { endBackgroundTask() }
         }
@@ -79,6 +92,25 @@ final class ImportHubModel {
 
     func openJob(_ job: ImportJob) {
         open = ImportRequest(way: .Link, jobId: job.id)
+    }
+
+    func follow(_ route: SharedImportRoute) {
+        switch route {
+        case .link(let url):
+            open = ImportRequest(way: .Link, url: url)
+        case .recipe(let recipeId):
+            open = nil
+            openImported(recipeId)
+        case .job(let jobId):
+            awaitedJobId = jobId
+            openAwaitedJob()
+        }
+    }
+
+    private func openAwaitedJob() {
+        guard let job = state.jobs.first(where: { $0.id == awaitedJobId }) else { return }
+        awaitedJobId = nil
+        openJob(job)
     }
 
     /// The import that was being watched is over.
@@ -229,6 +261,12 @@ struct ImportWaysView: View {
                         icon: "sparkles",
                         text: ai.canSetUp ? missing : missing + " " + String(localized: "Ask a group admin to set one up."),
                         action: ai.canSetUp ? (String(localized: "Set up AI"), onSetUpAi) : nil
+                    )
+                    .padding(.top, 8)
+                } else {
+                    ImportBanner(
+                        icon: "square.and.arrow.up",
+                        text: String(localized: "Reading a recipe in your browser? Share the page and pick Simmerly.")
                     )
                     .padding(.top, 8)
                 }

@@ -370,3 +370,12 @@ typealias RecipeImportIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.re
 typealias RecipeImportSideEffect = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportSideEffect
 typealias RecipeImportState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 typealias RecipeImportViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
+
+// Share extension
+typealias ShareDestination = ExportedKotlinPackages.dev.juanrincon.simmerly.share.ShareDestination
+typealias ShareExtension = ExportedKotlinPackages.dev.juanrincon.simmerly.share.ShareExtension
+typealias ShareImportArgs = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportArgs
+typealias ShareImportIntent = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportIntent
+typealias ShareImportState = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportState
+typealias ShareImportViewModel = ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.imports.presentation.ShareImportViewModel
+typealias ShareOpenRequests = ExportedKotlinPackages.dev.juanrincon.simmerly.share.ShareOpenRequests

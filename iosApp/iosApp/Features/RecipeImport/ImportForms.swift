@@ -84,7 +84,14 @@ private struct LinkForm: View {
                 Text("A recipe page, or a cooking video from sites like YouTube or Instagram.")
             }
             if let duplicate = state.duplicate {
-                Section { DuplicateCard(recipe: duplicate, onOpen: { onOpenRecipe(duplicate.id) }).bareFormRow() }
+                Section {
+                    DuplicateCard(recipe: duplicate, onOpen: { onOpenRecipe(duplicate.id) }) {
+                        RemoteImage(url: duplicate.image, targetSize: CGSize(width: 64, height: 64)) {
+                            SimmerlyColor.surfaceContainerHigh
+                        }
+                    }
+                    .bareFormRow()
+                }
             }
             Section("Bring along") {
                 ImportSwitchRow("The site’s tags", note: "Any you don’t have yet are created", isOn: state.options.includeTags) {
@@ -111,43 +118,6 @@ private struct LinkForm: View {
             }
         }
         .navigationTitle("Import from a link")
-    }
-}
-
-private struct DuplicateCard: View {
-    let recipe: ExistingRecipe
-    let onOpen: () -> Void
-
-    var body: some View {
-        VStack(alignment: .trailing, spacing: 12) {
-            HStack(spacing: 12) {
-                RemoteImage(url: recipe.image, targetSize: CGSize(width: 64, height: 64)) {
-                    SimmerlyColor.surfaceContainerHigh
-                }
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("You already have this one").font(SimmerlyFont.bodyMedium.weight(.semibold))
-                    Text("\(recipe.name) was imported from the same link on \(day).").font(SimmerlyFont.bodyMedium)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Button("Open that recipe", action: onOpen)
-                .font(SimmerlyFont.labelLarge)
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-        }
-        .foregroundStyle(ImportAmber.content)
-        .tint(ImportAmber.content)
-        .padding(12)
-        .background(ImportAmber.container, in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    private var day: String {
-        let date = Date(timeIntervalSince1970: recipe.addedAtSeconds)
-        let thisYear = Calendar.current.isDate(date, equalTo: .now, toGranularity: .year)
-        return date.formatted(thisYear ? .dateTime.month().day() : .dateTime.month().day().year())
     }
 }
 

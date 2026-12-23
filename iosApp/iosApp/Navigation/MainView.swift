@@ -88,6 +88,8 @@ private struct MainTabs: View {
     @State private var pendingMealPlanDay: MealPlanRequest?
     /// A recipe the Recipes tab should open; only the start screen sends one today.
     @State private var pendingRecipeId: String?
+    /// Where the share extension sent the Recipes tab.
+    @State private var pendingImport: SharedImportRoute?
     /// Group settings on the Profile tab, from "Set up AI" when importing a recipe.
     @State private var pendingProfileRow: ProfileRow?
 
@@ -130,6 +132,8 @@ private struct MainTabs: View {
                         RecipesTabView(
                             request: pendingRecipeId,
                             onRequestHandled: { pendingRecipeId = nil },
+                            importRequest: pendingImport,
+                            onImportRequestHandled: { pendingImport = nil },
                             onOpenRecipeChanged: startModel.openRecipeChanged,
                             onOpenShoppingList: openShoppingList,
                             onOpenMealPlan: openMealPlan,
@@ -180,7 +184,7 @@ private struct MainTabs: View {
         }
         .task { await model.activate() }
         .onChange(of: selectedTab, initial: true) { _, tab in startModel.tabChanged(tab) }
-        // A reminder tapped, also one that launched the app: wins over the start screen.
+        // A reminder tapped, or a page shared, also one that launched the app: wins over the start screen.
         .onChange(of: NotificationRoutes.shared.pending, initial: true) { _, route in
             guard let route else { return }
             NotificationRoutes.shared.pending = nil
@@ -190,6 +194,9 @@ private struct MainTabs: View {
                 selectedTab = .mealPlan
             case .recipe(let recipeId):
                 pendingRecipeId = recipeId
+                selectedTab = .recipes
+            case .sharedImport(let route):
+                pendingImport = route
                 selectedTab = .recipes
             }
         }

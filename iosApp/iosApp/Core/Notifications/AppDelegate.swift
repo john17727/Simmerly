@@ -3,11 +3,13 @@ import Shared
 import SwiftUI
 import UserNotifications
 
-/// Where a tapped reminder asked to go, picked up by the tab shell (`MainView`) once it's showing.
-/// The iOS side of the `simmerly://reminder/…` links Android's notifications open.
+/// Where a tapped reminder or the share extension asked to go, picked up by the tab shell
+/// (`MainView`) once it's showing. The iOS side of Android's `simmerly://reminder/…` links and
+/// `ExternalNavRequests`.
 enum NotificationRoute: Equatable {
     case mealPlan(day: Int, openCart: Bool)
     case recipe(String)
+    case sharedImport(SharedImportRoute)
 }
 
 @MainActor
@@ -15,6 +17,16 @@ enum NotificationRoute: Equatable {
 final class NotificationRoutes {
     static let shared = NotificationRoutes()
     var pending: NotificationRoute?
+
+    /// Takes what the share extension left when it opened the app.
+    func takeShareRequest() {
+        guard let request = ShareOpenRequests.shared.take() else { return }
+        pending = switch request.destination {
+        case .NewImport: .sharedImport(.link(request.value))
+        case .Recipe: .sharedImport(.recipe(request.value))
+        case .Import: .sharedImport(.job(request.value))
+        }
+    }
 }
 
 /// Starts the background services, routes notification taps and runs the background tasks for

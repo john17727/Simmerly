@@ -16,7 +16,10 @@ struct iOSApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             // Days may have passed since the reminders were last worded.
-            if phase == .active { IosBackgroundServices.shared.onForeground() }
+            if phase == .active {
+                IosBackgroundServices.shared.onForeground()
+                NotificationRoutes.shared.takeShareRequest()
+            }
         }
     }
 }
