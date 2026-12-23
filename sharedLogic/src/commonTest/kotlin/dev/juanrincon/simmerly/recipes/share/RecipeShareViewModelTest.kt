@@ -8,6 +8,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.imports.FakeRecipeImporter
 import dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareIntent
@@ -85,7 +87,7 @@ class RecipeShareViewModelTest {
         val state = open("a")
         assertThat(state.step).isEqualTo(ShareStep.Ready)
         assertThat(state.current?.until).isEqualTo("Jan 22, 2027")
-        assertThat(state.current?.created).isEqualTo("Created Nov 30")
+        assertThat(state.current?.created).isEqualTo(uiText(StringKey.ShareLinkCreatedOn, "Nov 30"))
     }
 
     @Test

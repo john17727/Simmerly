@@ -84,7 +84,7 @@ struct EditIngredientsList: View {
                         .font(SimmerlyFont.bodySmall)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }
-                if let substitutions = row.substitutions {
+                if let substitutions = row.substitutions?.localized {
                     Text(substitutions).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }
                 if row.isPlainText {

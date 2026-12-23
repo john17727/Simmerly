@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberShareText
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
@@ -118,7 +119,7 @@ fun RecipeShareModal(recipe: RecipeDetailUi, onDismiss: () -> Unit) {
         viewModel.onEvent(RecipeShareIntent.Closed)
         onDismiss()
     }
-    val message = recipe.shareText(state.parts, LocalAmountFormat.current)
+    val message = recipe.shareText(state.parts, LocalAmountFormat.current).asString()
     if (isMediumWidthOrWider()) {
         ShareDialog(state, recipe, message, viewModel::onEvent, close)
     } else {

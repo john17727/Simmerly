@@ -1,5 +1,10 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode.models
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.uiText
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
@@ -7,7 +12,7 @@ import kotlin.time.Duration.Companion.minutes
  * timer" sheet — either detected in one of the recipe's steps, or a fixed quick pick. */
 data class TimerPreset(
     val duration: Duration,
-    val label: String
+    val label: UiText
 ) {
     /** [duration] in milliseconds. `Duration` bridges to Swift as an opaque raw Long (Kotlin's
      * internal encoding, not a millisecond count), so Swift can't do arithmetic on [duration]
@@ -27,7 +32,7 @@ fun List<CookStepUi>.toTimerPresets(): List<TimerPreset> {
             TimerPreset(
                 duration = parsed.duration,
                 label = if (firstIngredientLabel != null) {
-                    "$durationLabel · $firstIngredientLabel"
+                    listOf(durationLabel, firstIngredientLabel.asUiText()).joined(" · ")
                 } else {
                     durationLabel
                 }
@@ -40,12 +45,12 @@ fun List<CookStepUi>.toTimerPresets(): List<TimerPreset> {
     return (detected + quickPicks).distinctBy { it.duration to it.label }
 }
 
-private fun formatPresetDuration(duration: Duration): String {
+private fun formatPresetDuration(duration: Duration): UiText {
     val minutes = duration.inWholeMinutes
     val seconds = duration.inWholeSeconds % 60
     return when {
-        minutes > 0 && seconds == 0L -> "$minutes min"
-        minutes > 0 -> "$minutes min $seconds sec"
-        else -> "$seconds sec"
+        minutes > 0 && seconds == 0L -> uiText(StringKey.DurationMinutes, minutes)
+        minutes > 0 -> uiText(StringKey.DurationMinutesSeconds, minutes, seconds)
+        else -> uiText(StringKey.DurationSeconds, seconds)
     }
 }

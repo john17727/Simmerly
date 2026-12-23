@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.mealplan.presentation
 import androidx.lifecycle.ViewModel
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
@@ -210,10 +211,10 @@ class MealPlanCartViewModel(
         reduce { state.copy(isSubmitting = false) }
         val count = selectedRows.size
         val message = when {
-            target is AddToListTarget.New && count == 1 -> UiText.Resource(StringKey.ListCreatedWithItem, listOf(target.name))
-            target is AddToListTarget.New -> UiText.Resource(StringKey.ListCreatedWithItems, listOf(target.name, count.toString()))
-            count == 1 -> UiText.Resource(StringKey.ItemAddedToList, listOf(target.name))
-            else -> UiText.Resource(StringKey.ItemsAddedToList, listOf(count.toString(), target.name))
+            target is AddToListTarget.New && count == 1 -> uiText(StringKey.ListCreatedWithItem, target.name)
+            target is AddToListTarget.New -> uiText(StringKey.ListCreatedWithItems, target.name, count)
+            count == 1 -> uiText(StringKey.ItemAddedToList, target.name)
+            else -> uiText(StringKey.ItemsAddedToList, count, target.name)
         }
         postSideEffect(MealPlanCartSideEffect.Added(message, listId))
     }

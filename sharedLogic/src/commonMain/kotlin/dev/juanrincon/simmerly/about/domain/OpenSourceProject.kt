@@ -1,5 +1,9 @@
 package dev.juanrincon.simmerly.about.domain
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
+
 enum class ProjectKind { App, Library, Font }
 
 /** A license as the Licenses screen shows it: full name on the detail page, short name on tags and chips. */
@@ -17,7 +21,7 @@ data class OpenSourceProject(
     val author: String,
     val version: String?,
     /** For fonts, what the app uses them for, in place of a version. */
-    val usedFor: String? = null,
+    val usedFor: UiText? = null,
     val licenses: List<ProjectLicense>,
     val website: String?,
     val kind: ProjectKind,
@@ -95,7 +99,7 @@ private val MATERIAL_ICONS = OpenSourceProject(
     name = "Material icons",
     author = "Google",
     version = null,
-    usedFor = "Icons",
+    usedFor = uiText(StringKey.LicenseUsedForIcons),
     licenses = listOf(projectLicense("Apache-2.0", null)),
     website = "https://fonts.google.com/icons",
     kind = ProjectKind.Font,
@@ -108,7 +112,7 @@ val BUNDLED_FONTS: List<OpenSourceProject> = listOf(
         name = "DM Sans",
         author = "Colophon Foundry",
         version = null,
-        usedFor = "Body text",
+        usedFor = uiText(StringKey.LicenseUsedForBodyText),
         licenses = listOf(projectLicense("OFL-1.1", null)),
         website = "https://github.com/googlefonts/dm-fonts",
         kind = ProjectKind.Font,
@@ -118,7 +122,7 @@ val BUNDLED_FONTS: List<OpenSourceProject> = listOf(
         name = "DM Serif Display",
         author = "Colophon Foundry, Frank Grießhammer",
         version = null,
-        usedFor = "Headings",
+        usedFor = uiText(StringKey.LicenseUsedForHeadings),
         licenses = listOf(projectLicense("OFL-1.1", null)),
         website = "https://github.com/googlefonts/dm-fonts",
         kind = ProjectKind.Font,

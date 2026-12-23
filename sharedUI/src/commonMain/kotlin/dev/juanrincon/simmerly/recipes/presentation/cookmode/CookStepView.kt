@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.theme.LocalRecipeTextScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -95,7 +96,8 @@ internal fun CookStepView(
     val step = state.currentStep ?: return
     val recipe = state.recipe
     val isLastStep = state.stepIndex == steps.lastIndex
-    val nextStepName = steps.getOrNull(state.stepIndex + 1)?.instruction?.summary
+    val nextStepName = steps.getOrNull(state.stepIndex + 1)?.instruction?.summary?.asString()
+    val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -136,7 +138,7 @@ internal fun CookStepView(
                     timers = state.timers,
                     nowMillis = state.nowMillis,
                     onTimerClick = { onEvent(CookModeIntent.ShowTimerList) },
-                    onAddTimerClick = { onEvent(CookModeIntent.ShowNewTimerSheet) },
+                    onAddTimerClick = { onEvent(CookModeIntent.ShowNewTimerSheet(stepName)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
                 Spacer(Modifier.height(4.dp))
@@ -268,7 +270,7 @@ private fun StepBody(
         }
         item {
             Text(
-                step.instruction.summary,
+                step.instruction.summary.asString(),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -504,14 +506,14 @@ private fun CookStepWithTimersLightPreview() {
                 timers = listOf(
                     CookTimerUi(
                         id = "timer-1",
-                        label = "Step 2",
+                        label = UiText.Dynamic("Step 2"),
                         total = 9.minutes,
                         deadlineEpochMillis = 1_000_000L + 372_000L,
                         origin = TimerOrigin.DETECTED
                     ),
                     CookTimerUi(
                         id = "timer-2",
-                        label = "Guanciale rest",
+                        label = UiText.Dynamic("Guanciale rest"),
                         total = 3.minutes,
                         deadlineEpochMillis = 1_000_000L + 108_000L,
                         origin = TimerOrigin.USER

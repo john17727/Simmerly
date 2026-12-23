@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
 import dev.juanrincon.simmerly.recipes.domain.query.get
@@ -95,7 +96,7 @@ internal fun WideFilterRail(
         Box(Modifier.align(Alignment.CenterVertically)) {
             var open by remember { mutableStateOf(false) }
             RailChip(
-                label = FilterText.sortChip(state.query.sort),
+                label = FilterText.sortChip(state.query.sort).asString(),
                 selected = open,
                 leadingIcon = Icons.Rounded.SwapVert,
                 dropdown = true,
@@ -111,7 +112,7 @@ internal fun WideFilterRail(
                 var menu by remember(shortcut.key) { mutableStateOf(false) }
                 val on = shortcut.isOn(filters)
                 RailChip(
-                    label = FilterText.shortcut(shortcut),
+                    label = FilterText.shortcut(shortcut).asString(),
                     selected = on,
                     leadingIcon = if (on) Icons.Rounded.Check else shortcutIcon(shortcut.key),
                     highlighted = shortcut.isNew,
@@ -137,7 +138,7 @@ internal fun WideFilterRail(
         OrganizerGroup.entries.forEach { group ->
             val disabled = group == OrganizerGroup.Foods && state.offline
             RailChip(
-                label = FilterText.groupChip(group, filters[group], state),
+                label = FilterText.groupChip(group, filters[group], state).asString(),
                 selected = filters[group].isActive,
                 leadingIcon = if (disabled) Icons.Rounded.CloudOff else groupIcon(group),
                 dropdown = true,
@@ -191,9 +192,9 @@ private fun ShortcutMenu(
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         Column(Modifier.width(300.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(FilterText.shortcut(shortcut), style = MaterialTheme.typography.titleSmall)
+            Text(FilterText.shortcut(shortcut).asString(), style = MaterialTheme.typography.titleSmall)
             Text(
-                FilterText.shortcutWhy(shortcut, autoUpdate),
+                FilterText.shortcutWhy(shortcut, autoUpdate).asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

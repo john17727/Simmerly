@@ -575,7 +575,7 @@ struct ProfileSummary: View {
             }
             if state.status == .Error {
                 ProfileErrorCard(
-                    detail: [state.errorDetail, state.server?.host]
+                    detail: [state.errorDetail?.localized, state.server?.host]
                         .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
                     onRetry: { onIntent(ProfileIntent.OnRefresh.shared) }
                 )

@@ -58,7 +58,7 @@ private struct CommentRow: View {
                 HStack(spacing: 8) {
                     Text(comment.author)
                         .font(SimmerlyFont.bodyLarge)
-                    Text(comment.date)
+                    Text(comment.date.localized)
                         .font(SimmerlyFont.bodySmall)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }

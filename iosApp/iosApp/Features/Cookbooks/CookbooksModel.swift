@@ -173,7 +173,7 @@ private struct ShelfCard: View {
                     .font(SimmerlyFont.labelLarge)
                     .foregroundStyle(SimmerlyColor.onSurface)
                     .lineLimit(1)
-                Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine))
+                Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine).localized)
                     .font(SimmerlyFont.bodySmall)
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     .lineLimit(1)
@@ -190,7 +190,7 @@ private struct ShelfCard: View {
     private var accessibilityText: String {
         [
             cookbook.name,
-            CookbookText.shared.recipeCount(count: cookbook.total),
+            CookbookText.shared.recipeCount(count: cookbook.total).localized,
             cookbook.isMine ? "" : String(localized: "from \(cookbook.householdName)"),
         ].filter { !$0.isEmpty }.joined(separator: ", ")
     }
@@ -210,7 +210,7 @@ struct CookbookRow: View {
                     .foregroundStyle(SimmerlyColor.onSurface)
                     .lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine))
+                    Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine).localized)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     if cookbook.public {
                         HStack(spacing: 4) {

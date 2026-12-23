@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import dev.juanrincon.simmerly.core.presentation.asString
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.cookbooks_cookbooks
@@ -53,10 +54,12 @@ import simmerly.shared.generated.resources.cookbooks_public
 import simmerly.shared.generated.resources.cookbooks_see_all
 
 /** "1 recipe", "12 recipes", or nothing while the count hasn't loaded. */
-internal fun recipeCount(count: Int?): String = CookbookText.recipeCount(count)
+@Composable
+internal fun recipeCount(count: Int?): String = CookbookText.recipeCount(count).asString()
 
 /** The count, and whose it is when it's another household's. */
-internal fun Cookbook.meta(withHousehold: Boolean = !isMine): String = CookbookText.meta(this, withHousehold)
+@Composable
+internal fun Cookbook.meta(withHousehold: Boolean = !isMine): String = CookbookText.meta(this, withHousehold).asString()
 
 /**
  * A cookbook's cover: its first four recipes' photos in a 2×2 mosaic. A recipe whose photo won't

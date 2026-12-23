@@ -1,5 +1,11 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
+
+/** Amounts as the server has them: calories in its own words, the rest in the unit [entries] gives them. */
 data class NutritionUi(
     val calories: String?,
     val carbohydrateContent: String?,
@@ -14,8 +20,12 @@ data class NutritionUi(
     val unsaturatedFatContent: String?
 )
 
-/** One nutrition fact with a value, ready to render. */
-data class NutritionEntryUi(val label: String, val value: String)
+enum class NutritionFact {
+    Calories, Carbohydrates, Cholesterol, Fat, Fiber, Protein, SaturatedFat, Sodium, Sugar, TransFat, UnsaturatedFat
+}
+
+/** One nutrition fact with a value, ready to render: "30 grams", or "30g" where space is short. */
+data class NutritionEntryUi(val fact: NutritionFact, val label: UiText, val value: UiText, val shortValue: UiText)
 
 /**
  * The nutrition facts that actually have a value, in the order the recipe detail screens render
@@ -26,18 +36,34 @@ data class NutritionEntryUi(val label: String, val value: String)
  */
 val NutritionUi.entries: List<NutritionEntryUi>
     get() = listOfNotNull(
-        "Calories" entryFor calories,
-        "Carbohydrates" entryFor carbohydrateContent,
-        "Cholesterol" entryFor cholesterolContent,
-        "Fat" entryFor fatContent,
-        "Fiber" entryFor fiberContent,
-        "Protein" entryFor proteinContent,
-        "Saturated Fat" entryFor saturatedFatContent,
-        "Sodium" entryFor sodiumContent,
-        "Sugar" entryFor sugarContent,
-        "Trans Fat" entryFor transFatContent,
-        "Unsaturated Fat" entryFor unsaturatedFatContent
+        calories?.takeIf { it.isNotBlank() }?.let {
+            NutritionEntryUi(
+                NutritionFact.Calories,
+                uiText(StringKey.NutritionCalories),
+                it.asUiText(),
+                it.replace(KILOCALORIES, " kcal").asUiText(),
+            )
+        },
+        grams(NutritionFact.Carbohydrates, StringKey.NutritionCarbohydrates, carbohydrateContent),
+        milligrams(NutritionFact.Cholesterol, StringKey.NutritionCholesterol, cholesterolContent),
+        grams(NutritionFact.Fat, StringKey.NutritionFat, fatContent),
+        grams(NutritionFact.Fiber, StringKey.NutritionFiber, fiberContent),
+        grams(NutritionFact.Protein, StringKey.NutritionProtein, proteinContent),
+        grams(NutritionFact.SaturatedFat, StringKey.NutritionSaturatedFat, saturatedFatContent),
+        milligrams(NutritionFact.Sodium, StringKey.NutritionSodium, sodiumContent),
+        grams(NutritionFact.Sugar, StringKey.NutritionSugar, sugarContent),
+        grams(NutritionFact.TransFat, StringKey.NutritionTransFat, transFatContent),
+        grams(NutritionFact.UnsaturatedFat, StringKey.NutritionUnsaturatedFat, unsaturatedFatContent),
     )
 
-private infix fun String.entryFor(value: String?): NutritionEntryUi? =
-    if (value.isNullOrBlank()) null else NutritionEntryUi(this, value)
+/** "620 kilocalories", as a server may write it. */
+private val KILOCALORIES = Regex("""\s*(kilocalories|calories)\b""", RegexOption.IGNORE_CASE)
+
+private fun grams(fact: NutritionFact, label: StringKey, amount: String?): NutritionEntryUi? =
+    entry(fact, label, amount, StringKey.NutritionGrams, StringKey.NutritionGramsShort)
+
+private fun milligrams(fact: NutritionFact, label: StringKey, amount: String?): NutritionEntryUi? =
+    entry(fact, label, amount, StringKey.NutritionMilligrams, StringKey.NutritionMilligramsShort)
+
+private fun entry(fact: NutritionFact, label: StringKey, amount: String?, unit: StringKey, short: StringKey) =
+    amount?.let { NutritionEntryUi(fact, uiText(label), uiText(unit, it), uiText(short, it)) }

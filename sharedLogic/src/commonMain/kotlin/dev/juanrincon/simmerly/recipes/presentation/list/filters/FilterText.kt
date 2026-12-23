@@ -1,5 +1,12 @@
 package dev.juanrincon.simmerly.recipes.presentation.list.filters
 
+import dev.juanrincon.simmerly.core.presentation.PluralKey
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.joinedWords
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
 import dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
 import dev.juanrincon.simmerly.recipes.domain.query.MinRating
@@ -24,187 +31,196 @@ interface FilterNames {
 /** The words on the rail and the Sort and Filters sheets, shared by every platform. */
 object FilterText {
 
-    fun readyIn(value: ReadyIn): String = when (value) {
-        ReadyIn.Any -> "Any time"
-        ReadyIn.Within15 -> "15 min or less"
-        ReadyIn.Within30 -> "30 min or less"
-        ReadyIn.Within60 -> "1 hr or less"
-        ReadyIn.OverAnHour -> "Over 1 hr"
+    fun readyIn(value: ReadyIn): UiText = when (value) {
+        ReadyIn.Any -> uiText(StringKey.FilterAnyTime)
+        ReadyIn.Within15 -> uiText(StringKey.FilterWithin15Minutes)
+        ReadyIn.Within30 -> uiText(StringKey.FilterWithin30Minutes)
+        ReadyIn.Within60 -> uiText(StringKey.FilterWithinAnHour)
+        ReadyIn.OverAnHour -> uiText(StringKey.FilterOverAnHour)
     }
 
-    fun rating(value: MinRating): String = when (value) {
-        MinRating.Any -> "Any"
-        MinRating.Three -> "3+ stars"
-        MinRating.Four -> "4+ stars"
-        MinRating.Five -> "5 stars"
+    fun rating(value: MinRating): UiText = when (value) {
+        MinRating.Any -> uiText(StringKey.FilterAnyRating)
+        MinRating.Three -> uiText(StringKey.FilterThreeStars)
+        MinRating.Four -> uiText(StringKey.FilterFourStars)
+        MinRating.Five -> uiText(StringKey.FilterFiveStars)
     }
 
-    fun lastMade(value: LastMadeFilter): String = when (value) {
-        LastMadeFilter.Any -> "Any time"
-        LastMadeFilter.Never -> "Never made"
-        LastMadeFilter.NotInTheLastMonth -> "Not in the last month"
+    fun lastMade(value: LastMadeFilter): UiText = when (value) {
+        LastMadeFilter.Any -> uiText(StringKey.FilterAnyTime)
+        LastMadeFilter.Never -> uiText(StringKey.FilterNeverMade)
+        LastMadeFilter.NotInTheLastMonth -> uiText(StringKey.FilterNotInTheLastMonth)
     }
 
-    fun groupTitle(group: OrganizerGroup): String = when (group) {
-        OrganizerGroup.Categories -> "Categories"
-        OrganizerGroup.Foods -> "Ingredients"
-        OrganizerGroup.Tags -> "Tags"
-        OrganizerGroup.Tools -> "Tools"
+    fun groupTitle(group: OrganizerGroup): UiText = when (group) {
+        OrganizerGroup.Categories -> uiText(StringKey.FilterCategories)
+        OrganizerGroup.Foods -> uiText(StringKey.FilterIngredients)
+        OrganizerGroup.Tags -> uiText(StringKey.FilterTags)
+        OrganizerGroup.Tools -> uiText(StringKey.FilterTools)
     }
 
-    fun groupOne(group: OrganizerGroup): String = when (group) {
-        OrganizerGroup.Categories -> "category"
-        OrganizerGroup.Foods -> "ingredient"
-        OrganizerGroup.Tags -> "tag"
-        OrganizerGroup.Tools -> "tool"
+    fun groupOne(group: OrganizerGroup): UiText = when (group) {
+        OrganizerGroup.Categories -> uiText(StringKey.FilterCategoryOne)
+        OrganizerGroup.Foods -> uiText(StringKey.FilterIngredientOne)
+        OrganizerGroup.Tags -> uiText(StringKey.FilterTagOne)
+        OrganizerGroup.Tools -> uiText(StringKey.FilterToolOne)
     }
 
-    fun pickerHint(group: OrganizerGroup): String? = when (group) {
-        OrganizerGroup.Foods -> "Pick what you have on hand. “All of these” finds recipes that use every one."
-        OrganizerGroup.Tools -> "Handy when the oven’s busy or you only packed one pan."
+    fun pickerHint(group: OrganizerGroup): UiText? = when (group) {
+        OrganizerGroup.Foods -> uiText(StringKey.FilterIngredientsHint)
+        OrganizerGroup.Tools -> uiText(StringKey.FilterToolsHint)
         else -> null
     }
 
-    fun sortLabel(key: RecipeSortKey): String = when (key) {
-        RecipeSortKey.DateAdded -> "Date added"
-        RecipeSortKey.Name -> "Name"
-        RecipeSortKey.Rating -> "Rating"
-        RecipeSortKey.TotalTime -> "Total time"
-        RecipeSortKey.LastMade -> "Last made"
-        RecipeSortKey.LastEdited -> "Last edited"
-        RecipeSortKey.Random -> "Surprise me"
+    fun sortLabel(key: RecipeSortKey): UiText = when (key) {
+        RecipeSortKey.DateAdded -> uiText(StringKey.SortDateAdded)
+        RecipeSortKey.Name -> uiText(StringKey.SortName)
+        RecipeSortKey.Rating -> uiText(StringKey.SortRating)
+        RecipeSortKey.TotalTime -> uiText(StringKey.SortTotalTime)
+        RecipeSortKey.LastMade -> uiText(StringKey.SortLastMade)
+        RecipeSortKey.LastEdited -> uiText(StringKey.SortLastEdited)
+        RecipeSortKey.Random -> uiText(StringKey.SortRandom)
     }
 
     /** The two directions, default first; empty for "Surprise me". */
-    fun sortDirections(key: RecipeSortKey): List<String> = when (key) {
-        RecipeSortKey.DateAdded -> listOf("Newest first", "Oldest first")
-        RecipeSortKey.Name -> listOf("A to Z", "Z to A")
-        RecipeSortKey.Rating -> listOf("Highest first", "Lowest first")
-        RecipeSortKey.TotalTime -> listOf("Quickest first", "Longest first")
-        RecipeSortKey.LastMade -> listOf("Longest ago", "Most recent")
-        RecipeSortKey.LastEdited -> listOf("Recently edited", "Least recent")
+    fun sortDirections(key: RecipeSortKey): List<UiText> = when (key) {
+        RecipeSortKey.DateAdded -> listOf(uiText(StringKey.SortNewestFirst), uiText(StringKey.SortOldestFirst))
+        RecipeSortKey.Name -> listOf(uiText(StringKey.SortAToZ), uiText(StringKey.SortZToA))
+        RecipeSortKey.Rating -> listOf(uiText(StringKey.SortHighestFirst), uiText(StringKey.SortLowestFirst))
+        RecipeSortKey.TotalTime -> listOf(uiText(StringKey.SortQuickestFirst), uiText(StringKey.SortLongestFirst))
+        RecipeSortKey.LastMade -> listOf(uiText(StringKey.SortLongestAgo), uiText(StringKey.SortMostRecent))
+        RecipeSortKey.LastEdited -> listOf(uiText(StringKey.SortRecentlyEdited), uiText(StringKey.SortLeastRecent))
         RecipeSortKey.Random -> emptyList()
     }
 
     /** The Sort chip on the rail. */
-    fun sortChip(sort: RecipeSort): String = when (sort.key) {
-        RecipeSortKey.Random -> "Shuffled"
-        RecipeSortKey.LastMade -> if (sort.reversed) "Made most recently" else "Longest since made"
+    fun sortChip(sort: RecipeSort): UiText = when (sort.key) {
+        RecipeSortKey.Random -> uiText(StringKey.SortShuffled)
+        RecipeSortKey.LastMade -> if (sort.reversed) uiText(StringKey.SortMadeMostRecently) else uiText(StringKey.SortLongestSinceMade)
         else -> sortDirections(sort.key)[if (sort.reversed) 1 else 0]
     }
 
-    fun shortcut(shortcut: RecipeShortcut): String = when (shortcut.key) {
-        ShortcutKeys.FAVORITES -> "Favorites"
-        ShortcutKeys.QUICK -> "30 min or less"
-        ShortcutKeys.NOT_LATELY -> "Not made lately"
-        ShortcutKeys.TOP_RATED -> "4+ stars"
-        else -> shortcut.label.orEmpty()
+    fun shortcut(shortcut: RecipeShortcut): UiText = when (shortcut.key) {
+        ShortcutKeys.FAVORITES -> uiText(StringKey.ShortcutFavorites)
+        ShortcutKeys.QUICK -> uiText(StringKey.FilterWithin30Minutes)
+        ShortcutKeys.NOT_LATELY -> uiText(StringKey.ShortcutNotLately)
+        ShortcutKeys.TOP_RATED -> uiText(StringKey.FilterFourStars)
+        else -> shortcut.label.orEmpty().asUiText()
     }
 
     /** Why a shortcut is in the row, under its name in its menu. */
-    fun shortcutWhy(shortcut: RecipeShortcut, autoUpdate: Boolean): String {
-        if (shortcut.pinned) return "Pinned, so it stays in your row."
-        val origin = if (isStarter(shortcut)) "A starter shortcut." else "Added because you pick it often."
-        return if (autoUpdate) "$origin It goes away if you don’t use it for a month." else origin
+    fun shortcutWhy(shortcut: RecipeShortcut, autoUpdate: Boolean): UiText {
+        if (shortcut.pinned) return uiText(StringKey.ShortcutWhyPinned)
+        val origin = uiText(if (isStarter(shortcut)) StringKey.ShortcutWhyStarter else StringKey.ShortcutWhyLearned)
+        return if (autoUpdate) listOf(origin, uiText(StringKey.ShortcutGoesAway)).joined(" ") else origin
     }
 
     /** A shortcut's line in the Shortcuts list. */
-    fun shortcutKind(shortcut: RecipeShortcut): String = when {
-        shortcut.pinned -> "Pinned"
-        isStarter(shortcut) -> "Starter shortcut"
-        else -> "Learned from your picks"
+    fun shortcutKind(shortcut: RecipeShortcut): UiText = when {
+        shortcut.pinned -> uiText(StringKey.ShortcutPinned)
+        isStarter(shortcut) -> uiText(StringKey.ShortcutStarter)
+        else -> uiText(StringKey.ShortcutLearned)
     }
 
     /** One of the shortcuts the row starts with, rather than one learned from use. */
     fun isStarter(shortcut: RecipeShortcut): Boolean = ShortcutKeys.defaults.any { it.key == shortcut.key }
 
     /** A rail chip for a group: its title, or the first pick and how many more. */
-    fun groupChip(group: OrganizerGroup, filter: OrganizerFilter, names: FilterNames): String {
+    fun groupChip(group: OrganizerGroup, filter: OrganizerFilter, names: FilterNames): UiText {
         val picked = filter.ids.map { names.organizer(group, it) }.sorted()
         return when {
             picked.isEmpty() -> groupTitle(group)
-            picked.size == 1 -> picked.single()
-            else -> "${picked.first()} +${picked.size - 1}"
+            picked.size == 1 -> picked.single().asUiText()
+            else -> "${picked.first()} +${picked.size - 1}".asUiText()
         }
     }
 
     /** A "loosen" suggestion when nothing matches. */
-    fun loosen(atom: FilterAtom, names: FilterNames): String = when (atom) {
-        FilterAtom.Favorites -> "Remove “Favorites”"
-        is FilterAtom.Time -> "Remove “${readyIn(atom.readyIn)}”"
-        is FilterAtom.Rating -> "Remove “${rating(atom.rating)}”"
-        is FilterAtom.Made -> "Remove “${lastMade(atom.lastMade)}”"
-        is FilterAtom.Organizer -> "Remove “${names.organizer(atom.group, atom.id)}”"
-        is FilterAtom.MatchAll -> "Match any ${groupOne(atom.group)}, not all"
-        is FilterAtom.AddedBy -> "Remove “Added by ${names.member(atom.userId)}”"
+    fun loosen(atom: FilterAtom, names: FilterNames): UiText = when (atom) {
+        FilterAtom.Favorites -> uiText(StringKey.FilterRemove, uiText(StringKey.ShortcutFavorites))
+        is FilterAtom.Time -> uiText(StringKey.FilterRemove, readyIn(atom.readyIn))
+        is FilterAtom.Rating -> uiText(StringKey.FilterRemove, rating(atom.rating))
+        is FilterAtom.Made -> uiText(StringKey.FilterRemove, lastMade(atom.lastMade))
+        is FilterAtom.Organizer -> uiText(StringKey.FilterRemove, names.organizer(atom.group, atom.id))
+        is FilterAtom.MatchAll -> uiText(StringKey.FilterMatchAny, groupOne(atom.group))
+        is FilterAtom.AddedBy -> uiText(StringKey.FilterRemoveAddedBy, names.member(atom.userId))
     }
 
-    fun showRecipes(count: Int?): String = when (count) {
-        null -> "Show recipes"
-        0 -> "No recipes match"
-        1 -> "Show 1 recipe"
-        else -> "Show $count recipes"
+    fun showRecipes(count: Int?): UiText = when (count) {
+        null -> uiText(StringKey.FilterShowRecipes)
+        0 -> uiText(StringKey.FilterNoRecipesMatch)
+        else -> UiText.Plural(PluralKey.ShowRecipeCount, count)
     }
 
     /** One sentence describing [filters], for Save as cookbook and a cookbook's header. */
-    fun summary(filters: RecipeFilters, names: FilterNames): String {
-        fun list(group: OrganizerGroup, lower: Boolean): String {
+    fun summary(filters: RecipeFilters, names: FilterNames): UiText {
+        fun list(group: OrganizerGroup, lower: Boolean): UiText {
             val filter = filters[group]
             val words = filter.ids.map { names.organizer(group, it) }.filter { it.isNotBlank() }.sorted()
                 .map { if (lower) it.lowercase() else it }
             // Names this device doesn't know (a saved cookbook's ingredients): say how many instead.
-            if (words.size < filter.ids.size) {
-                val n = filter.ids.size
-                return if (n == 1) "1 ${groupOne(group)}" else "$n ${groupTitle(group).lowercase()}"
-            }
-            return join(words, filter.matchAll)
+            if (words.size < filter.ids.size) return UiText.Plural(groupCount(group), filter.ids.size)
+            return words.joinedWords(filter.matchAll)
         }
-        var lead = if (filters.categories.isActive) list(OrganizerGroup.Categories, false) + " recipes" else "Recipes"
-        if (filters.favoritesOnly) lead = "Favorite " + lead.lowercase()
-        val parts = mutableListOf<String>()
-        if (filters.foods.isActive) parts += "with " + list(OrganizerGroup.Foods, true)
-        if (filters.tags.isActive) parts += "tagged " + list(OrganizerGroup.Tags, false)
-        if (filters.tools.isActive) parts += "using " + list(OrganizerGroup.Tools, true)
+        val favorites = filters.favoritesOnly
+        val lead = if (filters.categories.isActive) {
+            uiText(
+                if (favorites) StringKey.SummaryFavoriteCategoryRecipes else StringKey.SummaryCategoryRecipes,
+                list(OrganizerGroup.Categories, lower = favorites),
+            )
+        } else {
+            uiText(if (favorites) StringKey.SummaryFavoriteRecipes else StringKey.SummaryRecipes)
+        }
+        val parts = mutableListOf<UiText>()
+        if (filters.foods.isActive) parts += uiText(StringKey.SummaryWith, list(OrganizerGroup.Foods, true))
+        if (filters.tags.isActive) parts += uiText(StringKey.SummaryTagged, list(OrganizerGroup.Tags, false))
+        if (filters.tools.isActive) parts += uiText(StringKey.SummaryUsing, list(OrganizerGroup.Tools, true))
         when (filters.readyIn) {
             ReadyIn.Any -> Unit
-            ReadyIn.OverAnHour -> parts += "that take over an hour"
-            ReadyIn.Within60 -> parts += "ready in an hour or less"
-            else -> parts += "ready in ${filters.readyIn.maxMinutes} minutes or less"
+            ReadyIn.OverAnHour -> parts += uiText(StringKey.SummaryOverAnHour)
+            ReadyIn.Within60 -> parts += uiText(StringKey.SummaryWithinAnHour)
+            ReadyIn.Within15 -> parts += uiText(StringKey.SummaryWithinMinutes, 15)
+            ReadyIn.Within30 -> parts += uiText(StringKey.SummaryWithinMinutes, 30)
         }
         when (filters.minRating) {
             MinRating.Any -> Unit
-            MinRating.Five -> parts += "rated 5 stars"
-            else -> parts += "rated ${filters.minRating.stars} stars or more"
+            MinRating.Five -> parts += uiText(StringKey.SummaryRatedFive)
+            MinRating.Four -> parts += uiText(StringKey.SummaryRatedAtLeast, 4)
+            MinRating.Three -> parts += uiText(StringKey.SummaryRatedAtLeast, 3)
         }
         when (filters.lastMade) {
             LastMadeFilter.Any -> Unit
-            LastMadeFilter.Never -> parts += "you haven’t made yet"
-            LastMadeFilter.NotInTheLastMonth -> parts += "not made in the last month"
+            LastMadeFilter.Never -> parts += uiText(StringKey.SummaryNeverMade)
+            LastMadeFilter.NotInTheLastMonth -> parts += uiText(StringKey.SummaryNotMadeLately)
         }
         if (filters.addedBy.isNotEmpty()) {
-            parts += "added by " + join(filters.addedBy.map { names.member(it) }.sorted(), all = false)
+            parts += uiText(
+                StringKey.SummaryAddedBy,
+                filters.addedBy.map { names.member(it) }.sorted().joinedWords(all = false),
+            )
         }
         // The first detail follows the lead without a comma: "Dinner recipes ready in 30 minutes".
-        val rest = parts.joinToString(", ")
-        return (if (rest.isEmpty()) lead else "$lead $rest") + "."
+        return if (parts.isEmpty()) uiText(StringKey.SummaryPlain, lead)
+        else uiText(StringKey.SummaryDetailed, lead, parts.joined(", "))
     }
 
     /** A card's "last made" line while sorting by it. */
-    fun madeAgo(lastMade: Instant?, now: Instant): String {
-        if (lastMade == null) return "Never made"
+    fun madeAgo(lastMade: Instant?, now: Instant): UiText {
+        if (lastMade == null) return uiText(StringKey.FilterNeverMade)
         val days = (now - lastMade).inWholeDays
         return when {
-            days <= 0 -> "Made today"
-            days == 1L -> "Made yesterday"
-            days < 14 -> "Made $days days ago"
-            days < 60 -> "Made ${(days / 7.0).roundToInt()} weeks ago"
-            else -> "Made ${(days / 30.0).roundToInt()} months ago"
+            days <= 0 -> uiText(StringKey.MadeToday)
+            days == 1L -> uiText(StringKey.MadeYesterday)
+            days < 14 -> UiText.Plural(PluralKey.MadeDaysAgo, days.toInt())
+            days < 60 -> UiText.Plural(PluralKey.MadeWeeksAgo, (days / 7.0).roundToInt())
+            else -> UiText.Plural(PluralKey.MadeMonthsAgo, (days / 30.0).roundToInt())
         }
     }
 
-    private fun join(words: List<String>, all: Boolean): String = when (words.size) {
-        0 -> ""
-        1 -> words.single()
-        else -> words.dropLast(1).joinToString(", ") + (if (all) " and " else " or ") + words.last()
+    private fun groupCount(group: OrganizerGroup): PluralKey = when (group) {
+        OrganizerGroup.Categories -> PluralKey.CategoryCount
+        OrganizerGroup.Foods -> PluralKey.IngredientCount
+        OrganizerGroup.Tags -> PluralKey.TagCount
+        OrganizerGroup.Tools -> PluralKey.ToolCount
     }
 }

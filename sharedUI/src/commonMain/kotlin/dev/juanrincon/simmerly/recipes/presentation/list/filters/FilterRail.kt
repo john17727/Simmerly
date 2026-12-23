@@ -48,6 +48,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.unit.Dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.domain.query.isOn
@@ -94,7 +95,7 @@ internal fun FilterRail(
     ) {
         FiltersButton(count = filters.activeCount, onClick = onOpenFilters)
         RailChip(
-            label = FilterText.sortChip(state.query.sort),
+            label = FilterText.sortChip(state.query.sort).asString(),
             selected = false,
             leadingIcon = Icons.Rounded.SwapVert,
             dropdown = true,
@@ -105,7 +106,7 @@ internal fun FilterRail(
         state.shortcuts.shortcuts.forEach { shortcut ->
             val on = shortcut.isOn(filters)
             RailChip(
-                label = FilterText.shortcut(shortcut),
+                label = FilterText.shortcut(shortcut).asString(),
                 selected = on,
                 leadingIcon = if (on) Icons.Rounded.Check else shortcutIcon(shortcut.key),
                 highlighted = shortcut.isNew,
@@ -117,7 +118,7 @@ internal fun FilterRail(
         OrganizerGroup.entries.forEach { group ->
             val disabled = group == OrganizerGroup.Foods && state.offline
             RailChip(
-                label = FilterText.groupChip(group, filters[group], state),
+                label = FilterText.groupChip(group, filters[group], state).asString(),
                 selected = filters[group].isActive,
                 leadingIcon = if (disabled) Icons.Rounded.CloudOff else groupIcon(group),
                 dropdown = true,

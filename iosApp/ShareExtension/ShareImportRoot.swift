@@ -130,7 +130,7 @@ struct ShareImportView: View {
                 pageCard(url)
                 HStack(spacing: 16) {
                     ProgressView()
-                    Text(ImportText.shared.progress(phase: box.value.phase))
+                    Text(ImportText.shared.progress(phase: box.value.phase).localized)
                         .font(SimmerlyFont.bodyLarge.weight(.semibold))
                 }
                 .frame(minHeight: 48)
@@ -156,7 +156,7 @@ struct ShareImportView: View {
                 )
                 pageCard(url)
             case .failed(let box):
-                heading("No recipe came back", ImportText.shared.error(error: box.value.error, way: .Link))
+                heading("No recipe came back", ImportText.shared.error(error: box.value.error, way: .Link).localized)
                 pageCard(url)
                 note(String(localized: "Simmerly has other ways to get it, like opening the page itself."))
             }

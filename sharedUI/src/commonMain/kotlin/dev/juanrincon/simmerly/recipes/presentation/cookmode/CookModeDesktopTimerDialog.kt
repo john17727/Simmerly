@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerPreset
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.NewTimerDraft
 import dev.juanrincon.simmerly.theme.Simmerly
@@ -187,7 +188,7 @@ internal fun DesktopNewTimerDialog(
                         presets.forEach { preset ->
                             val selected = preset.duration.inWholeSeconds.toInt() == totalSeconds
                             SelectableChip(
-                                label = preset.label,
+                                label = preset.label.asString(),
                                 selected = selected,
                                 role = Role.RadioButton,
                                 onClick = {

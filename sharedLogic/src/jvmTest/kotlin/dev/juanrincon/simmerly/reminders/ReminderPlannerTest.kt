@@ -8,6 +8,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.english
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.domain.PlannedRecipe
@@ -115,8 +116,8 @@ class ReminderPlannerTest {
             entry(3, "Caesar Salad"),
         )
         val content = ReminderPlanner.mealContent(today, MealReminder(enabled = true), entries)!!
-        assertThat(content.title).isEqualTo("Tonight: Sheet Pan Chicken and Roasted Carrots +1 more")
-        assertThat(content.body).isEqualTo("Ready in 40 min. Serves 4. Also planned: Caesar Salad.")
+        assertThat(content.title.english()).isEqualTo("Tonight: Sheet Pan Chicken and Roasted Carrots +1 more")
+        assertThat(content.body.english()).isEqualTo("Ready in 40 min. Serves 4. Also planned: Caesar Salad.")
         assertThat(content.recipeId).isEqualTo("r1")
         assertThat(content.addToList).isTrue()
     }
@@ -127,8 +128,8 @@ class ReminderPlannerTest {
         val content = ReminderPlanner.mealContent(
             today, MealReminder(enabled = true, meal = MealType.Breakfast), entries,
         )!!
-        assertThat(content.title).isEqualTo("This morning: Pancakes")
-        assertThat(content.body).isEqualTo("Ready in 25 min. Serves 4.")
+        assertThat(content.title.english()).isEqualTo("This morning: Pancakes")
+        assertThat(content.body.english()).isEqualTo("Ready in 25 min. Serves 4.")
     }
 
     @Test
@@ -136,7 +137,7 @@ class ReminderPlannerTest {
         val week = listOf(entry(1, "Any day soup", endDate = LocalDate(2026, 12, 13)))
         val nudge = ReminderPlanner.mealContent(today, MealReminder(enabled = true, nudgeWhenEmpty = true), week)
         assertThat(nudge).isNotNull()
-        assertThat(nudge!!.title).isEqualTo("Nothing planned for dinner yet")
+        assertThat(nudge!!.title.english()).isEqualTo("Nothing planned for dinner yet")
         assertThat(nudge.addToList).isFalse()
         assertThat(ReminderPlanner.mealContent(today, MealReminder(enabled = true, nudgeWhenEmpty = false), week))
             .isNull()
@@ -153,7 +154,7 @@ class ReminderPlannerTest {
         )
         val content = ReminderPlanner.planContent(today, DayOfWeek.MONDAY, entries)
         assertThat(content.date).isEqualTo(LocalDate(2026, 12, 14))
-        assertThat(content.body).isEqualTo("2 of 7 days planned so far.")
+        assertThat(content.body.english()).isEqualTo("2 of 7 days planned so far.")
     }
 
     @Test
@@ -181,7 +182,7 @@ class ReminderPlannerTest {
         // Today's 16:00 has passed and the other days have nothing planned.
         assertThat(upcoming.map { it.id }).containsExactly(ReminderPlanner.idFor(ReminderKind.Meal, tomorrow))
         assertThat(upcoming.single().at).isEqualTo(at(16, date = tomorrow))
-        assertThat(upcoming.single().content.title).isEqualTo("Tonight: Sheet Pan Chicken")
+        assertThat(upcoming.single().content.title.english()).isEqualTo("Tonight: Sheet Pan Chicken")
 
         val nudging = ReminderPlanner.upcoming(
             now = at(9), zone = zone,
@@ -203,9 +204,9 @@ class ReminderPlannerTest {
             entries = entries, firstDay = DayOfWeek.MONDAY, formatTime = { "6:30 PM" },
         )
         assertThat(upcoming.map { it.at }).containsExactly(at(17, 50), at(10, date = LocalDate(2026, 12, 13)))
-        assertThat(upcoming[0].content.body)
+        assertThat(upcoming[0].content.body.english())
             .isEqualTo("Sheet Pan Chicken takes 40 min. Start now to eat by 6:30 PM.")
-        assertThat(upcoming[1].content.title).isEqualTo("Plan next week")
+        assertThat(upcoming[1].content.title.english()).isEqualTo("Plan next week")
     }
 
     @Test

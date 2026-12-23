@@ -1,5 +1,11 @@
 package dev.juanrincon.simmerly.reminders.domain
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.joinedWords
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.recipes.domain.parseDurations
@@ -24,8 +30,8 @@ enum class ReminderKind { Meal, Cook, Plan }
 /** What a reminder notification says and where its taps go. */
 data class ReminderContent(
     val kind: ReminderKind,
-    val title: String,
-    val body: String,
+    val title: UiText,
+    val body: UiText,
     /** The day it's about: tapping opens the meal plan here, "Add to list" opens this day's cart. */
     val date: LocalDate,
     /** "View recipe" target; null hides the action. */
@@ -58,8 +64,8 @@ data class CookPlan(
 const val REMINDER_HORIZON_DAYS = 8
 
 /**
- * Pure scheduling and wording for reminders. Text is English, like the rest of the app; it's built
- * here because the notification is posted from the background, without the UI's resources.
+ * Pure scheduling and wording for reminders. The text is a [UiText]; whoever posts the notification
+ * resolves it, in the background too.
  */
 object ReminderPlanner {
 
@@ -181,23 +187,30 @@ object ReminderPlanner {
             if (!reminder.nudgeWhenEmpty) return null
             return ReminderContent(
                 kind = ReminderKind.Meal,
-                title = "Nothing planned for ${reminder.meal.word()} yet",
-                body = "Pick something now so ${reminder.meal.when_()} is easy.",
+                title = uiText(reminder.meal.pick(StringKey.ReminderEmptyBreakfastTitle, StringKey.ReminderEmptyLunchTitle, StringKey.ReminderEmptyDinnerTitle)),
+                body = uiText(reminder.meal.pick(StringKey.ReminderEmptyBreakfastBody, StringKey.ReminderEmptyLunchBody, StringKey.ReminderEmptyDinnerBody)),
                 date = date,
             )
         }
         val names = meals.map { it.displayName() }
-        val title = buildString {
-            append(reminder.meal.prefix()).append(": ")
-            append(names.take(2).joinToString(" and "))
-            if (names.size > 2) append(" +").append(names.size - 2).append(" more")
-        }
+        val shown = names.take(2).joinedWords(all = true)
+        val title = uiText(
+            reminder.meal.pick(StringKey.ReminderBreakfastTitle, StringKey.ReminderLunchTitle, StringKey.ReminderDinnerTitle),
+            if (names.size > 2) uiText(StringKey.ReminderMoreMeals, shown, names.size - 2) else shown,
+        )
         val first = meals.first()
-        val body = buildList {
-            first.recipe?.let { totalMinutes(it.totalTime) }?.let { add("Ready in ${formatMinutes(it)}.") }
-            first.servings?.let { add("Serves ${formatServings(it)}.") }
-            if (names.size > 2) add("Also planned: ${names.drop(2).joinToString(", ")}.")
-        }.joinToString(" ").ifEmpty { first.text.ifBlank { "Planned for ${reminder.meal.when_()}." } }
+        val details = buildList {
+            first.recipe?.let { totalMinutes(it.totalTime) }?.let { add(uiText(StringKey.ReminderReadyIn, formatMinutes(it))) }
+            first.servings?.let { add(uiText(StringKey.ReminderServes, formatServings(it))) }
+            if (names.size > 2) add(uiText(StringKey.ReminderAlsoPlanned, names.drop(2).joinToString(", ")))
+        }
+        val body = when {
+            details.isNotEmpty() -> details.joined(" ")
+            first.text.isNotBlank() -> first.text.asUiText()
+            else -> uiText(
+                reminder.meal.pick(StringKey.ReminderPlannedBreakfast, StringKey.ReminderPlannedLunch, StringKey.ReminderPlannedDinner)
+            )
+        }
         return ReminderContent(
             kind = ReminderKind.Meal,
             title = title,
@@ -211,8 +224,8 @@ object ReminderPlanner {
 
     fun cookContent(plan: CookPlan, readyBy: String) = ReminderContent(
         kind = ReminderKind.Cook,
-        title = "Time to start cooking",
-        body = "${plan.recipeName} takes ${formatMinutes(plan.minutes)}. Start now to eat by $readyBy.",
+        title = uiText(StringKey.ReminderCookTitle),
+        body = uiText(StringKey.ReminderCookBody, plan.recipeName, formatMinutes(plan.minutes), readyBy),
         date = plan.date,
         recipeId = plan.recipeId,
         imageUrl = plan.imageUrl.takeIf { it.isNotBlank() },
@@ -229,11 +242,11 @@ object ReminderPlanner {
         val planned = days.count { day -> entries.any { !it.isWholeWeek && it.date == day } }
         return ReminderContent(
             kind = ReminderKind.Plan,
-            title = "Plan next week",
+            title = uiText(StringKey.ReminderPlanTitle),
             body = when (planned) {
-                0 -> "Nothing's planned for next week yet."
-                7 -> "Every day next week has a plan. Check it over?"
-                else -> "$planned of 7 days planned so far."
+                0 -> uiText(StringKey.ReminderPlanEmpty)
+                7 -> uiText(StringKey.ReminderPlanFull)
+                else -> uiText(StringKey.ReminderPlanSoFar, planned)
             },
             date = start,
         )
@@ -266,13 +279,13 @@ fun totalMinutes(text: String?): Int? {
     return minutes.toInt().takeIf { it > 0 }
 }
 
-fun formatMinutes(minutes: Int): String {
+fun formatMinutes(minutes: Int): UiText {
     val h = minutes / 60
     val m = minutes % 60
     return when {
-        h == 0 -> "$m min"
-        m == 0 -> "$h h"
-        else -> "$h h $m min"
+        h == 0 -> uiText(StringKey.DurationMinutes, m)
+        m == 0 -> uiText(StringKey.DurationHours, h)
+        else -> uiText(StringKey.DurationHoursMinutes, h, m)
     }
 }
 
@@ -281,16 +294,8 @@ private fun formatServings(value: Double): String =
 
 private fun MealPlanEntry.displayName(): String = recipe?.name?.takeIf { it.isNotBlank() } ?: title
 
-private fun MealType.word(): String = name.lowercase()
-
-private fun MealType.prefix(): String = when (this) {
-    MealType.Breakfast -> "This morning"
-    MealType.Lunch -> "Lunch today"
-    else -> "Tonight"
-}
-
-private fun MealType.when_(): String = when (this) {
-    MealType.Breakfast -> "breakfast"
-    MealType.Lunch -> "lunch"
-    else -> "tonight"
+private fun MealType.pick(breakfast: StringKey, lunch: StringKey, dinner: StringKey): StringKey = when (this) {
+    MealType.Breakfast -> breakfast
+    MealType.Lunch -> lunch
+    else -> dinner
 }

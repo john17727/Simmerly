@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly
 
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookText
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
 import dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
@@ -60,19 +61,19 @@ fun RecipeListState.pickerRows(group: OrganizerGroup, query: String): List<Organ
     return selected + candidates.filterNot { it.id in picked }
 }
 
-fun RecipeListState.groupChip(group: OrganizerGroup): String = FilterText.groupChip(group, filters[group], this)
+fun RecipeListState.groupChip(group: OrganizerGroup): UiText = FilterText.groupChip(group, filters[group], this)
 
-fun RecipeListState.summary(): String = FilterText.summary(filters, this)
+fun RecipeListState.summary(): UiText = FilterText.summary(filters, this)
 
-fun RecipeListState.loosenLabel(atom: FilterAtom): String = FilterText.loosen(atom, this)
+fun RecipeListState.loosenLabel(atom: FilterAtom): UiText = FilterText.loosen(atom, this)
 
 fun RecipeShortcut.isOnIn(filters: RecipeFilters): Boolean = isOn(filters)
 
 /** "Made 3 weeks ago", for a card while the list is sorted by last made. */
-fun RecipeSummary.madeLabel(): String = FilterText.madeAgo(lastMade, Clock.System.now())
+fun RecipeSummary.madeLabel(): UiText = FilterText.madeAgo(lastMade, Clock.System.now())
 
 /** What [cookbook] shows, in words, with this state's names for its organizers. */
-fun RecipeListState.cookbookSummary(cookbook: Cookbook): String = CookbookText.summary(cookbook, this)
+fun RecipeListState.cookbookSummary(cookbook: Cookbook): UiText = CookbookText.summary(cookbook, this)
 
 /** Kotlin equality, which Swift's `==` on bridged classes doesn't promise. */
 fun RecipeFilters.sameAs(other: RecipeFilters?): Boolean = this == other

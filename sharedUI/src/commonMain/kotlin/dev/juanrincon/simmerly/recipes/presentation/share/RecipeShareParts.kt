@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.QrCode
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.share.presentation.RecipeShareIntent
@@ -640,7 +641,7 @@ internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> U
                             Column {
                                 Text(stringResource(Res.string.share_link_until, link.until), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 link.created?.let {
-                                    Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                                    Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -742,7 +743,7 @@ internal fun PartCheckboxes(parts: ShareParts, recipe: RecipeDetailUi, onEvent: 
 internal fun ServingsNote(recipe: RecipeDetailUi) {
     if (recipe.servings <= 0.0 || recipe.ingredients.isEmpty()) return
     Text(
-        stringResource(Res.string.recipe_amounts_note, recipe.formattedServings),
+        stringResource(Res.string.recipe_amounts_note, recipe.formattedServings.asString()),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

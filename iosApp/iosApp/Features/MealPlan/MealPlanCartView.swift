@@ -117,8 +117,8 @@ struct MealPlanCartView: View {
                             SimmerlyCheckbox(checked: row.selected)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(rowText(row)).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurface)
-                                if !row.note.isEmpty {
-                                    Text(row.note).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                if let note = row.note?.localized {
+                                    Text(note).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
                                 }
                             }
                         }

@@ -80,7 +80,7 @@ private struct TimerChip: View {
                     Text(formatTimer(millis: timer.remainingMillis(nowMillis: nowMillis)))
                         .font(SimmerlyFont.labelLarge)
                         .foregroundStyle(SimmerlyColor.onSurface)
-                    Text(timer.label)
+                    Text(timer.label.localized)
                         .font(SimmerlyFont.labelSmall)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                         .lineLimit(1)
@@ -182,9 +182,9 @@ private struct TimerListEntry: View {
         finished ? SimmerlyColor.onPrimary.opacity(0.8) : SimmerlyColor.onSurfaceVariant
     }
     private var subtitle: String {
-        if finished { return String(localized: "\(timer.label) · finished") }
-        if timer.isPaused { return String(localized: "\(timer.label) · paused") }
-        return "\(timer.label) · \(formatPresetLength(millis: timer.totalMillis))"
+        if finished { return String(localized: "\(timer.label.localized) · finished") }
+        if timer.isPaused { return String(localized: "\(timer.label.localized) · paused") }
+        return "\(timer.label.localized) · \(formatPresetLength(millis: timer.totalMillis))"
     }
 
     var body: some View {
@@ -322,7 +322,7 @@ private struct PresetChipRow: View {
         FlowLayout(spacing: 8) {
             ForEach(Array(presets.enumerated()), id: \.offset) { _, preset in
                 Button(action: { onSelect(preset) }) {
-                    Text(preset.label)
+                    Text(preset.label.localized)
                         .font(SimmerlyFont.bodyMedium)
                         .foregroundStyle(SimmerlyColor.onSurface)
                         .padding(.horizontal, 14)

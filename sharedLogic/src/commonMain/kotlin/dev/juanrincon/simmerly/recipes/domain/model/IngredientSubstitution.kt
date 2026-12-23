@@ -1,5 +1,10 @@
 package dev.juanrincon.simmerly.recipes.domain.model
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.uiText
+
 /**
  * What an ingredient may be replaced with: a food, a note ("your favorite soft herb"), or both.
  * Mealie keeps these apart from the ingredient's own text and gives them no amount.
@@ -7,10 +12,11 @@ package dev.juanrincon.simmerly.recipes.domain.model
 data class IngredientSubstitution(val foodId: String?, val foodName: String?, val note: String)
 
 /** "or parsley, or your favorite soft herb", or null when there is nothing to show. */
-fun List<IngredientSubstitution>.toText(): String? = this
+fun List<IngredientSubstitution>.toText(): UiText? = this
     .map { sub ->
         listOfNotNull(sub.foodName?.trim()?.lowercase(), sub.note.trim()).filter { it.isNotEmpty() }.joinToString(", ")
     }
     .filter { it.isNotEmpty() }
     .takeIf { it.isNotEmpty() }
-    ?.joinToString(prefix = "or ", separator = ", or ")
+    ?.map { uiText(StringKey.SubstitutionOption, it) }
+    ?.joined(", ")

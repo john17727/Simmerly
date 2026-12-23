@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.print.PrintBlock
 import dev.juanrincon.simmerly.recipes.print.PrintDocument
 import dev.juanrincon.simmerly.recipes.print.PrintPage
@@ -72,6 +74,8 @@ class RecipePrintout internal constructor(
     val document: PrintDocument,
     private val photo: ImageBitmap?,
     internal val labels: PrintLabels,
+    /** The [UiText]s in [document], read ahead like [labels]. */
+    private val words: Map<UiText, String>,
     private val bodyFont: FontFamily,
     private val titleFont: FontFamily,
     private val fontResolver: FontFamily.Resolver,
@@ -82,7 +86,7 @@ class RecipePrintout internal constructor(
         // Small paper, like A5, gets the same page made smaller instead of very narrow columns.
         val shrink = (width / MIN_WIDTH).coerceAtMost(1f)
         fun layout(size: BodySize) = PrintLayout(
-            document, photo, labels, width / shrink, height / shrink, size, bodyFont, titleFont,
+            document, photo, labels, words, width / shrink, height / shrink, size, bodyFont, titleFont,
             // Not shared: a measurer keeps its own cache, which isn't meant for several threads.
             TextMeasurer(fontResolver, locales, Density(1f), LayoutDirection.Ltr, cacheSize = 0),
         )
@@ -104,8 +108,10 @@ internal fun rememberPrintout(document: PrintDocument, photo: ImageBitmap?): Rec
     val resolver = LocalFontFamilyResolver.current
     val locales = LocalLocaleList.current
     val labels = printLabels()
-    return remember(document, photo, labels, body, title, resolver, locales) {
-        RecipePrintout(document, photo, labels, body, title, resolver, locales)
+    val words = (document.facts.map { it.label } + document.ingredients.flatMap { it.items }.map { it.name })
+        .distinct().associateWith { it.asString() }
+    return remember(document, photo, labels, words, body, title, resolver, locales) {
+        RecipePrintout(document, photo, labels, words, body, title, resolver, locales)
     }
 }
 
@@ -153,6 +159,7 @@ internal class PrintLayout(
     private val document: PrintDocument,
     private val photo: ImageBitmap?,
     private val labels: PrintLabels,
+    private val words: Map<UiText, String>,
     private val width: Float,
     private val height: Float,
     size: BodySize,
@@ -213,7 +220,7 @@ internal class PrintLayout(
         var y = 0f
         return document.facts.map { fact ->
             val text = buildAnnotatedString {
-                withStyle(SpanStyle(color = GRAY)) { append(fact.label) }
+                withStyle(SpanStyle(color = GRAY)) { append(words.getValue(fact.label)) }
                 append(" ")
                 withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(fact.value) }
             }
@@ -316,7 +323,7 @@ internal class PrintLayout(
                         withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(amount) }
                         append(" ")
                     }
-                    append(item.name)
+                    append(words.getValue(item.name))
                 }
                 add(Ingredient(measure(text, style(14, 19), INGREDIENTS_WIDTH - 21f), before = if (last() is Ingredient) 8f else 4f))
             }

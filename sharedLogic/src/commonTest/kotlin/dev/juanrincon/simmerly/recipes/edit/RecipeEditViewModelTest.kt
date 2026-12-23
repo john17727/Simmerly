@@ -10,6 +10,8 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.profile.FakeGroupRepository
 import dev.juanrincon.simmerly.profile.FakeProfileRepository
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
@@ -398,7 +400,7 @@ class RecipeEditViewModelTest {
         val added = awaitStateMatching { it.isDirty }.draft.items.last()
         // The empty second row is gone.
         assertThat(added.substitutions).isEqualTo(listOf(EditSubstitution(EditFood("f4", "Parsley"))))
-        assertThat(added.substitutionText).isEqualTo("or parsley")
+        assertThat(added.substitutionText).isEqualTo(uiText(StringKey.SubstitutionOption, "parsley"))
     }
 
     @Test

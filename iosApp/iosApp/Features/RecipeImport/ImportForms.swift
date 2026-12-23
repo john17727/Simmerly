@@ -629,7 +629,7 @@ private struct ImportFormStatus: View {
             Section {
                 ImportBanner(
                     icon: "exclamationmark.circle",
-                    text: ImportText.shared.error(error: error, way: state.way),
+                    text: ImportText.shared.error(error: error, way: state.way).localized,
                     container: SimmerlyColor.errorContainer,
                     content: SimmerlyColor.onErrorContainer
                 )

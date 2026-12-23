@@ -29,7 +29,7 @@ struct SignInForm: View {
             if state.serverInfo == nil {
                 continueButton
             }
-            if let provider = state.ssoProviderName {
+            if let provider = state.ssoProviderName?.localized {
                 ssoSection(provider: provider)
             }
             if state.showCredentialForm {

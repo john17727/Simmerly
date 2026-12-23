@@ -10,6 +10,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.offline.domain.formatBytes
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
@@ -78,7 +79,8 @@ internal fun ImportFile.text(): SourceText = when (kind) {
     )
 }
 
-internal fun ImportError.text(way: ImportWay): String = ImportText.error(this, way)
+@Composable
+internal fun ImportError.text(way: ImportWay): String = ImportText.error(this, way).asString()
 
 /** "Dec 16", with the year when it isn't this one. */
 internal fun Instant.shortDate(now: Instant = Clock.System.now(), zone: TimeZone = TimeZone.currentSystemDefault()): String {

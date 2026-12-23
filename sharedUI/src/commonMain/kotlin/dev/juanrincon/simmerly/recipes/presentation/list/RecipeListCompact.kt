@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.simmerly.recipes.presentation.imports.ImportJobCards
@@ -254,7 +255,7 @@ internal fun RecipeList(
                     onClick = { onRecipeSelected(item.id) },
                     onFavoriteClick = { onEvent(RecipeListIntent.OnFavoriteToggled(item.id, it)) },
                     sharedTransitionScope = sharedTransitionScope,
-                    madeLabel = if (sortByMade) FilterText.madeAgo(item.lastMade, now) else null,
+                    madeLabel = if (sortByMade) FilterText.madeAgo(item.lastMade, now).asString() else null,
                     modifier = Modifier.fillMaxWidth().animateItem()
                 )
             }

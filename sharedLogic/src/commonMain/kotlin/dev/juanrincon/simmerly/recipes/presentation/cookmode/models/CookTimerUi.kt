@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode.models
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -15,7 +16,7 @@ enum class TimerOrigin { DETECTED, USER }
  */
 data class CookTimerUi(
     val id: String,
-    val label: String,
+    val label: UiText,
     val total: Duration,
     val deadlineEpochMillis: Long? = null,
     val pausedRemainingMillis: Long? = null,

@@ -62,6 +62,7 @@
 				Core/DesignSystem/AppSettingsObserver.swift,
 				Core/DesignSystem/SimmerlyColor.swift,
 				Core/DesignSystem/SimmerlyFont.swift,
+				"Core/DesignSystem/UiText+Localized.swift",
 				Core/Kotlin/KotlinEnumBridging.swift,
 				Core/Kotlin/KotlinTypes.swift,
 				Core/Observable/KotlinSendable.swift,

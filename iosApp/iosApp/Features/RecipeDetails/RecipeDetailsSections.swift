@@ -18,7 +18,7 @@ struct IngredientsSection: View {
                         .font(SimmerlyFont.headlineSmall)
                     Spacer(minLength: 0)
                     StepperPill(
-                        label: recipe.formattedServings,
+                        label: recipe.formattedServings.localized,
                         showButtons: recipe.isParsed,
                         canDecrease: recipe.servings > 1,
                         onDecrease: onRemoveServing,
@@ -174,7 +174,7 @@ private struct IngredientEntry: View {
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyPalette.neutral500)
                     }
-                    if let substitutions = ingredient.substitutionText {
+                    if let substitutions = ingredient.substitutionText?.localized {
                         Text(substitutions)
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyPalette.neutral500)
@@ -256,8 +256,8 @@ private struct InstructionEntry: View {
 
                 VStack(alignment: .leading, spacing: 16) {
                     // Skip the generated "Step N" heading — the badge to the left already says it.
-                    if instruction.hasOwnSummary && !instruction.summary.isEmpty {
-                        Text(instruction.summary)
+                    if let summary = instruction.ownSummary, !summary.isEmpty {
+                        Text(summary)
                             .font(SimmerlyFont.titleLarge)
                             .foregroundStyle(SimmerlyColor.secondary)
                     }
@@ -324,7 +324,7 @@ private struct IngredientChip: View {
                 Text(quantity)
                     .fontWeight(.bold)
             }
-            Text(ingredient.chipLabel)
+            Text(ingredient.chipLabel.localized)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)
@@ -376,20 +376,20 @@ struct NutritionSection: View {
     /// Headline-fact tiles per row: 2 on a phone, 4 on wider layouts.
     var tileColumns = 2
 
-    /// Headline facts shown as tiles: the label sharedLogic gives an entry, to the short form shown.
-    private static let tileLabels = [
-        ("Calories", String(localized: "Cal")),
-        ("Protein", String(localized: "Protein")),
-        ("Carbohydrates", String(localized: "Carbs")),
-        ("Fat", String(localized: "Fat")),
+    /// Headline facts shown as tiles, each with its short label.
+    private static let tileLabels: [(NutritionFact, String)] = [
+        (.Calories, String(localized: "Cal")),
+        (.Protein, String(localized: "Protein")),
+        (.Carbohydrates, String(localized: "Carbs")),
+        (.Fat, String(localized: "Fat")),
     ]
 
     var body: some View {
         let entries = nutrition.entries
-        let tiles: [(String, String)] = Self.tileLabels.compactMap { label, short in
-            entries.first { $0.label == label }.map { (short, Self.abbreviateUnit($0.value)) }
+        let tiles: [(String, String)] = Self.tileLabels.compactMap { fact, short in
+            entries.first { $0.fact == fact }.map { (short, $0.shortValue.localized) }
         }
-        let rest = entries.filter { entry in !Self.tileLabels.contains { $0.0 == entry.label } }
+        let rest = entries.filter { entry in !Self.tileLabels.contains { $0.0 == entry.fact } }
         SectionCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Nutrition")
@@ -422,14 +422,14 @@ struct NutritionSection: View {
                 // NutritionUi.kt so both platforms render the same facts.
                 ForEach(Array(chunks(rest, size: 2).enumerated()), id: \.offset) { _, row in
                     HStack(alignment: .top, spacing: 24) {
-                        ForEach(row, id: \.label) { entry in
+                        ForEach(row, id: \.fact) { entry in
                             VStack(alignment: .leading, spacing: 0) {
                                 Divider().overlay(SimmerlyColor.surfaceContainer)
                                 HStack {
-                                    Text(entry.label)
+                                    Text(entry.label.localized)
                                         .font(SimmerlyFont.bodySmall)
                                     Spacer()
-                                    Text(entry.value)
+                                    Text(entry.value.localized)
                                         .font(SimmerlyFont.bodySmall)
                                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                                 }
@@ -449,14 +449,6 @@ struct NutritionSection: View {
 
     private func chunks<T>(_ items: [T], size: Int) -> [[T]] {
         stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
-    }
-
-    /// "30 grams" -> "30g", "400 milligrams" -> "400mg", "620 calories" -> "620 kcal".
-    private static func abbreviateUnit(_ value: String) -> String {
-        value
-            .replacingOccurrences(of: #"\s*milligrams?\b"#, with: "mg", options: [.regularExpression, .caseInsensitive])
-            .replacingOccurrences(of: #"\s*grams?\b"#, with: "g", options: [.regularExpression, .caseInsensitive])
-            .replacingOccurrences(of: #"\s*(kilocalories|calories)\b"#, with: " kcal", options: [.regularExpression, .caseInsensitive])
     }
 }
 

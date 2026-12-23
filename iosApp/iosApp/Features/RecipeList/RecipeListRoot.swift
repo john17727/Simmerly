@@ -97,7 +97,7 @@ final class RecipeListModel {
             snackbar = SnackbarMessage(text: String(localized: "Pinned. It stays in your row."))
         case .shortcutLearned(let box):
             let learned = box.value
-            let name = FilterText.shared.shortcut(shortcut: learned.shortcut)
+            let name = FilterText.shared.shortcut(shortcut: learned.shortcut).localized
             let key = learned.shortcut.key
             snackbar = SnackbarMessage(
                 text: String(localized: "“\(name)” is now a shortcut. You’ve picked it on \(learned.days) different days lately."),

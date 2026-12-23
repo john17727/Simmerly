@@ -127,6 +127,7 @@ internal fun CookModeDesktopConsole(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
+    val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -141,7 +142,7 @@ internal fun CookModeDesktopConsole(
                 when (event.key) {
                     Key.DirectionRight -> onEvent(CookModeIntent.NextStep)
                     Key.DirectionLeft -> onEvent(CookModeIntent.PreviousStep)
-                    Key.T -> onEvent(CookModeIntent.ShowNewTimerSheet)
+                    Key.T -> onEvent(CookModeIntent.ShowNewTimerSheet(stepName))
                     Key.Escape -> onExit()
                     else -> return@onPreviewKeyEvent false
                 }
@@ -405,7 +406,7 @@ private fun StepRailRow(
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                step.instruction.summary,
+                step.instruction.summary.asString(),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
                 ),
@@ -505,7 +506,7 @@ private fun DesktopStepStage(
                 Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            step.instruction.summary,
+                            step.instruction.summary.asString(),
                             style = MaterialTheme.typography.displaySmall.copy(
                                 fontFamily = dmSerifDisplayFontFamily(),
                                 fontSize = 46.sp,
@@ -675,7 +676,7 @@ private fun UpNextCard(step: CookStepUi, modifier: Modifier = Modifier) {
     ) {
         Eyebrow(stringResource(Res.string.cook_up_next), modifier = Modifier.padding(bottom = 8.dp))
         Text(
-            step.instruction.summary,
+            step.instruction.summary.asString(),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 4.dp)
         )

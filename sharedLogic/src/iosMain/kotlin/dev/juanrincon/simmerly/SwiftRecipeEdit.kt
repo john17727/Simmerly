@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
@@ -44,7 +45,7 @@ class EditIngredientRow internal constructor(
     val title: String,
     val amount: String,
     val note: String,
-    val substitutions: String?,
+    val substitutions: UiText?,
 )
 
 val RecipeEditState.ingredientRows: List<EditIngredientRow>
@@ -63,14 +64,14 @@ val RecipeEditState.ingredientRows: List<EditIngredientRow>
         }
     }
 
-/** An ingredient a step can be linked to, by its short name. */
+/** An ingredient a step can be linked to, by its short name; blank while it has none. */
 class EditLinkRow internal constructor(val key: String, val label: String, val amount: String)
 
 val RecipeEditState.linkRows: List<EditLinkRow>
     get() = draft.items.map { item ->
         EditLinkRow(
             key = item.key,
-            label = item.label.ifBlank { "Ingredient" },
+            label = item.label,
             amount = if (item.isPlainText) "" else item.amountText(),
         )
     }
@@ -199,7 +200,7 @@ val RecipeEditState.readerRows: List<ReaderRow>
 /** The line as the list shows it once it's settled. */
 val CheckLine.settledAmount: String get() = toItem().amountText()
 val CheckLine.settledText: String get() = toItem().displayText().markdownToPlainText()
-val CheckLine.settledSubstitutions: String? get() = toItem().substitutionText
+val CheckLine.settledSubstitutions: UiText? get() = toItem().substitutionText
 
 /** What the line will read as, for "Shows as". */
 val CheckLine.showsAs: String get() = preview().displayText()

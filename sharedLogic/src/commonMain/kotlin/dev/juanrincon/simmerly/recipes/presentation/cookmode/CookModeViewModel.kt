@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
 import androidx.lifecycle.ViewModel
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
@@ -64,7 +68,7 @@ class CookModeViewModel(
                 val selected = state.selectedRangeOptionOrDefault ?: return@intent
                 startDetectedTimer(selected, event.label)
             }
-            CookModeIntent.ShowNewTimerSheet -> showNewTimerSheet()
+            is CookModeIntent.ShowNewTimerSheet -> showNewTimerSheet(event.label)
             is CookModeIntent.UpdateTimerDraft -> intent {
                 reduce { state.copy(newTimerDraft = event.draft) }
             }
@@ -234,7 +238,7 @@ class CookModeViewModel(
         }
     }
 
-    private fun startDetectedTimer(duration: Duration, label: String) = intent {
+    private fun startDetectedTimer(duration: Duration, label: UiText) = intent {
         val timer = CookTimerUi(
             id = newTimerId(),
             label = label,
@@ -246,10 +250,10 @@ class CookModeViewModel(
         alerts.schedule(timer)
     }
 
-    private fun showNewTimerSheet() = intent {
+    private fun showNewTimerSheet(label: String) = intent {
         reduce {
             state.copy(
-                newTimerDraft = NewTimerDraft(label = state.currentStep?.instruction?.summary.orEmpty())
+                newTimerDraft = NewTimerDraft(label = label)
             )
         }
     }
@@ -261,7 +265,7 @@ class CookModeViewModel(
 
         val timer = CookTimerUi(
             id = newTimerId(),
-            label = draft.label.ifBlank { "Timer" },
+            label = draft.label.takeIf { it.isNotBlank() }?.asUiText() ?: uiText(StringKey.TimerDefaultName),
             total = total,
             deadlineEpochMillis = clock.now().toEpochMilliseconds() + total.inWholeMilliseconds,
             origin = TimerOrigin.USER

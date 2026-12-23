@@ -59,6 +59,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
 import dev.juanrincon.simmerly.recipes.domain.query.MinRating
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
@@ -179,7 +181,7 @@ internal fun SortOptions(
                 ) {
                     Icon(sortIcon(key), contentDescription = null, modifier = Modifier.size(24.dp))
                     Text(
-                        FilterText.sortLabel(key),
+                        FilterText.sortLabel(key).asString(),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.weight(1f),
@@ -197,7 +199,7 @@ internal fun SortOptions(
                                     selected = sort.reversed == (index == 1),
                                     onClick = { onEvent(RecipeListIntent.OnSortDirectionPicked(reversed = index == 1)) },
                                     shape = SegmentedButtonDefaults.itemShape(index, directions.size),
-                                ) { Text(label) }
+                                ) { Text(label.asString()) }
                             }
                         }
                     } else {
@@ -263,7 +265,7 @@ internal fun ShowRecipesButton(count: Int?, onClick: () -> Unit, modifier: Modif
             )
         } else ButtonDefaults.buttonColors(),
         modifier = modifier.fillMaxWidth(),
-    ) { Text(FilterText.showRecipes(count)) }
+    ) { Text(FilterText.showRecipes(count).asString()) }
 }
 
 /**
@@ -345,7 +347,7 @@ internal fun FiltersBody(
             Column(Modifier.weight(1f)) {
                 Text(stringResource(Res.string.filters_shortcuts), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    state.shortcuts.shortcuts.joinToString { FilterText.shortcut(it) }.ifEmpty { stringResource(Res.string.filters_none_yet) },
+                    state.shortcuts.shortcuts.map { FilterText.shortcut(it).asString() }.joinToString().ifEmpty { stringResource(Res.string.filters_none_yet) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -369,7 +371,7 @@ private fun <T> ChoiceSection(
     title: String,
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: (T) -> UiText,
     onPick: (T) -> Unit,
 ) {
     SectionTitle(title)
@@ -382,7 +384,7 @@ private fun <T> ChoiceSection(
             FilterChip(
                 selected = on,
                 onClick = { onPick(option) },
-                label = { Text(label(option)) },
+                label = { Text(label(option).asString()) },
                 leadingIcon = if (on) {
                     { Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
                 } else null,
@@ -402,7 +404,7 @@ private fun OrganizerSection(
 ) {
     val filter = state.filters[group]
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(end = 12.dp)) {
-        SectionTitle(FilterText.groupTitle(group), Modifier.weight(1f))
+        SectionTitle(FilterText.groupTitle(group).asString(), Modifier.weight(1f))
         if (filter.ids.size > 1) {
             TextButton(onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, !filter.matchAll)) }) {
                 Text(if (filter.matchAll) stringResource(Res.string.filters_has_all_of_these) else stringResource(Res.string.filters_has_any_of_these))
@@ -434,7 +436,7 @@ private fun OrganizerSection(
         AssistChip(
             onClick = onAdd,
             enabled = !disabled,
-            label = { Text(if (filter.isActive) stringResource(Res.string.common_add) else stringResource(Res.string.filters_add, FilterText.groupOne(group))) },
+            label = { Text(if (filter.isActive) stringResource(Res.string.common_add) else stringResource(Res.string.filters_add, FilterText.groupOne(group).asString())) },
             leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
         )
     }

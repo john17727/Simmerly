@@ -168,7 +168,7 @@ extension ProfileRow {
             let time = state.server?.lastSyncedAt.map { ProfileTime.clock($0.date) } ?? "—"
             return String(localized: "Offline · last synced \(time)")
         case .Error:
-            return String(localized: "Not responding · \(state.errorDetail ?? "")")
+            return String(localized: "Not responding · \(state.errorDetail?.localized ?? "")")
         case .Ready:
             if version.isEmpty { return String(localized: "Mealie server") }
             if state.showUpdate || state.server?.latestVersion == nil {

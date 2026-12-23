@@ -30,7 +30,7 @@ struct ShortcutsList: View {
                     ForEach(missing, id: \.self) { key in
                         let shortcut = RecipeShortcut(key: key, label: nil, pinned: true, isNew: false, lastUsedDay: nil)
                         HStack {
-                            Label(FilterText.shared.shortcut(shortcut: shortcut), systemImage: shortcutSystemImage(key))
+                            Label(FilterText.shared.shortcut(shortcut: shortcut).localized, systemImage: shortcutSystemImage(key))
                             Spacer()
                             Button {
                                 onEvent(RecipeListIntent.OnShortcutRestored(index: Int32(settings.shortcuts.count), shortcut: shortcut))
@@ -39,7 +39,7 @@ struct ShortcutsList: View {
                             }
                             .buttonStyle(.borderless)
                             .disabled(settings.isFull)
-                            .accessibilityLabel("Add \(FilterText.shared.shortcut(shortcut: shortcut))")
+                            .accessibilityLabel("Add \(FilterText.shared.shortcut(shortcut: shortcut).localized)")
                         }
                     }
                 } header: {
@@ -69,12 +69,12 @@ struct ShortcutsList: View {
     }
 
     private func row(_ shortcut: RecipeShortcut) -> some View {
-        let label = FilterText.shared.shortcut(shortcut: shortcut)
+        let label = FilterText.shared.shortcut(shortcut: shortcut).localized
         return HStack(spacing: 12) {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label)
-                    Text(FilterText.shared.shortcutKind(shortcut: shortcut))
+                    Text(FilterText.shared.shortcutKind(shortcut: shortcut).localized)
                         .font(SimmerlyFont.bodyMedium)
                         .foregroundStyle(shortcut.pinned ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
                 }
@@ -127,7 +127,7 @@ struct NoMatchesView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: atomSystemImage(suggestion.atom))
                                     .frame(width: 20)
-                                Text(state.loosenLabel(atom: suggestion.atom))
+                                Text(state.loosenLabel(atom: suggestion.atom).localized)
                                     .font(SimmerlyFont.bodyLarge)
                                     .foregroundStyle(SimmerlyColor.onSurface)
                                     .multilineTextAlignment(.leading)

@@ -1,5 +1,8 @@
 package dev.juanrincon.simmerly.recipes.share.presentation
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.mealplan.presentation.displayName
 import dev.juanrincon.simmerly.mealplan.presentation.monthDayLabel
 import dev.juanrincon.simmerly.mealplan.presentation.monthName
@@ -25,7 +28,7 @@ data class ShareLinkUi(
     /** "Jan 22, 2027" */
     val until: String,
     /** "Created today" or "Created Nov 30"; null when the server didn't say. */
-    val created: String?,
+    val created: UiText?,
 )
 
 data class RecipeShareState(
@@ -80,9 +83,9 @@ internal fun ShareLink.toUi(today: LocalDate, zone: TimeZone): ShareLinkUi {
         until = "${until.monthDayLabel()}, ${until.year}",
         created = made?.let {
             when {
-                it == today -> "Created today"
-                it.year == today.year -> "Created ${it.monthDayLabel()}"
-                else -> "Created ${it.monthDayLabel()}, ${it.year}"
+                it == today -> uiText(StringKey.ShareLinkCreatedToday)
+                it.year == today.year -> uiText(StringKey.ShareLinkCreatedOn, it.monthDayLabel())
+                else -> uiText(StringKey.ShareLinkCreatedOn, "${it.monthDayLabel()}, ${it.year}")
             }
         },
     )

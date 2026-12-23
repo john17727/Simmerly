@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookSideEffect
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterSheetsHost
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FiltersBody
@@ -160,5 +161,6 @@ fun CookbookFiltersScreen(
 }
 
 /** "12 recipes would be in Quick dinners (now 9)." */
+@Composable
 internal fun filterComparison(count: Int?, name: String, now: Int?): String =
-    CookbookText.filterComparison(count, name, now)
+    CookbookText.filterComparison(count, name, now).asString()

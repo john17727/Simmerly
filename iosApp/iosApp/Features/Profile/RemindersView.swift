@@ -127,7 +127,7 @@ struct RemindersView: View {
         guard let tonight = state.cookTonight else {
             return String(localized: "Recipes without a total time don’t get this reminder.")
         }
-        let takes = ExportedKotlinPackages.dev.juanrincon.simmerly.reminders.domain.formatMinutes(minutes: tonight.minutes)
+        let takes = ExportedKotlinPackages.dev.juanrincon.simmerly.reminders.domain.formatMinutes(minutes: tonight.minutes).localized
         return String(localized: "Tonight that’s a nudge at \(clock(tonight.at)). \(tonight.recipeName) takes \(takes). Recipes without a total time don’t get this reminder.")
     }
 }
@@ -183,8 +183,8 @@ private struct NotificationPreview: View {
         let reminder = state.reminders.meal
         let preview = state.preview
         let sample = sampleCopy(reminder.meal)
-        let title = preview?.title ?? sample.title
-        let body = preview?.body ?? sample.body
+        let title = preview?.title.localized ?? sample.title
+        let body = preview?.body.localized ?? sample.body
         PreviewStage(
             caption: String(localized: "Preview. Add to list opens that day’s recipes, ready to add to a list."),
             cardSpacing: 8

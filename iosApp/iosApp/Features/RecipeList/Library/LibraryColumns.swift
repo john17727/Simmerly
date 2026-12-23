@@ -28,8 +28,8 @@ struct LibraryRecipesColumn: View {
                     CookbookHeader(
                         cookbook: cookbook,
                         summary: editing
-                            ? FilterText.shared.summary(filters: state.filters, names: state)
-                            : state.cookbookSummary(cookbook: cookbook),
+                            ? FilterText.shared.summary(filters: state.filters, names: state).localized
+                            : state.cookbookSummary(cookbook: cookbook).localized,
                         editing: editing
                     )
                 }
@@ -61,7 +61,7 @@ struct LibraryRecipesColumn: View {
                         RecipeCard(
                             recipe: recipe,
                             selected: recipe.id == selectedRecipeId,
-                            madeLabel: sortByMade ? recipe.madeLabel() : nil,
+                            madeLabel: sortByMade ? recipe.madeLabel().localized : nil,
                             onFavoriteToggled: { list.send(RecipeListIntent.OnFavoriteToggled(recipeId: recipe.id, favorite: $0)) },
                             onTap: { onRecipeTapped(recipe) }
                         )
@@ -170,15 +170,15 @@ struct LibraryPlaceholder: View {
                     if library.editing != nil {
                         PreviewPane(
                             name: cookbook.name,
-                            before: state.cookbookSummary(cookbook: cookbook),
+                            before: state.cookbookSummary(cookbook: cookbook).localized,
                             beforeCount: cookbook.total.map { Int($0) },
-                            after: FilterText.shared.summary(filters: state.filters, names: state),
+                            after: FilterText.shared.summary(filters: state.filters, names: state).localized,
                             afterCount: (state.filters.isEmpty ? state.libraryCount : state.resultCount).map { Int($0) }
                         )
                     } else {
                         CoverPane(
                             cookbook: cookbook,
-                            summary: state.cookbookSummary(cookbook: cookbook),
+                            summary: state.cookbookSummary(cookbook: cookbook).localized,
                             count: (state.libraryCount ?? cookbook.total).map { Int($0) },
                             offline: state.offline,
                             onChangeFilters: library.startEditing,
@@ -268,14 +268,14 @@ private struct CoverPane: View {
     private var meta: String {
         [
             String(localized: "Cookbook"),
-            CookbookText.shared.recipeCount(count: count.map { Int32($0) }),
+            CookbookText.shared.recipeCount(count: count.map { Int32($0) }).localized,
             cookbook.isMine ? "" : cookbook.householdName,
             cookbook.public ? String(localized: "Public") : "",
         ].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var note: String? {
-        if !cookbook.isMine { return CookbookText.shared.otherHouseholdNote(cookbook: cookbook) }
+        if !cookbook.isMine { return CookbookText.shared.otherHouseholdNote(cookbook: cookbook).localized }
         if offline { return String(localized: "You’re offline. Changing a cookbook needs your server.") }
         if cookbook.isAdvanced {
             return String(localized: "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.")
@@ -330,7 +330,7 @@ private struct PreviewPane: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(label).font(SimmerlyFont.labelMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
             Text(summary).font(SimmerlyFont.bodyMedium)
-            Text(count.map { CookbookText.shared.recipeCount(count: Int32($0)) } ?? String(localized: "Counting…"))
+            Text(count.map { CookbookText.shared.recipeCount(count: Int32($0)).localized } ?? String(localized: "Counting…"))
                 .font(SimmerlyFont.bodySmall)
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
         }

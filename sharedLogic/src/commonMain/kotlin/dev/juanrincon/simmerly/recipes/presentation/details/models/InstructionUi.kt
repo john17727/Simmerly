@@ -1,11 +1,12 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 
 data class InstructionUi(
     val id: String,
     val title: String?,
-    val summary: String,
+    val summary: UiText,
     val text: String,
     val images: List<String> = emptyList(),
     /**
@@ -24,4 +25,7 @@ data class InstructionUi(
 ) {
     /** [text] without its markdown, for short previews of the step. */
     val plainText: String get() = text.markdownToPlainText()
+
+    /** What the recipe calls this step; null when it didn't name it. */
+    val ownSummary: String? get() = (summary as? UiText.Dynamic)?.text?.takeIf { hasOwnSummary }
 }

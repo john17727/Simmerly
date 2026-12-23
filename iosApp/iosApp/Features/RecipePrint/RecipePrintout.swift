@@ -90,7 +90,7 @@ final class PrintLayout {
         var facts: [(text: PrintText, at: CGPoint)] = []
         for fact in document.facts {
             let text = PrintText(
-                [.init(fact.label + " ", .body(14), Ink.gray), .init(fact.value, .body(14, weight: 600))], line: 20, width: titleWidth
+                [.init(fact.label.localized + " ", .body(14), Ink.gray), .init(fact.value, .body(14, weight: 600))], line: 20, width: titleWidth
             )
             if x > 0, x + text.usedWidth > titleWidth {
                 x = 0
@@ -290,7 +290,7 @@ final class PrintLayout {
             for (position, ingredient) in section.items.enumerated() {
                 var runs: [PrintText.Run] = []
                 if let amount = ingredient.amount { runs.append(.init(amount + " ", .body(14, weight: 700))) }
-                runs.append(.init(ingredient.name, .body(14)))
+                runs.append(.init(ingredient.name.localized, .body(14)))
                 let text = PrintText(runs, line: 19, width: width - 21)
                 let followsIngredient = position > 0 || (section.title == nil && index > 0)
                 items.append(Item(text: text, kind: .ingredient, part: .ingredients, before: followsIngredient ? 8 : 4))

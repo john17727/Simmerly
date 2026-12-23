@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeShortcut
@@ -190,13 +191,13 @@ internal fun OrganizerPickerBody(
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
             BackOrClose(back = back, onClick = onBack, backLabel = stringResource(Res.string.filters_back_to_filters))
-            Text(FilterText.groupTitle(group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(FilterText.groupTitle(group).asString(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text(stringResource(Res.string.common_clear)) }
         }
         OutlinedTextField(
             value = query,
             onValueChange = { if (isFoods) onEvent(RecipeListIntent.OnFoodSearchChanged(it)) else localQuery = it },
-            placeholder = { Text(stringResource(Res.string.filters_search, FilterText.groupTitle(group).lowercase())) },
+            placeholder = { Text(stringResource(Res.string.filters_search, FilterText.groupTitle(group).asString().lowercase())) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -204,7 +205,7 @@ internal fun OrganizerPickerBody(
         )
         FilterText.pickerHint(group)?.let {
             Text(
-                it,
+                it.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
@@ -238,8 +239,8 @@ internal fun OrganizerPickerBody(
                 item {
                     val text = when {
                         isFoods && state.foodSearch.failed -> stringResource(Res.string.filters_couldnt_reach_your_server_try_again)
-                        query.isNotBlank() -> stringResource(Res.string.filters_no_match, FilterText.groupTitle(group).lowercase(), query.trim())
-                        else -> stringResource(Res.string.filters_no_yet, FilterText.groupTitle(group).lowercase())
+                        query.isNotBlank() -> stringResource(Res.string.filters_no_match, FilterText.groupTitle(group).asString().lowercase(), query.trim())
+                        else -> stringResource(Res.string.filters_no_yet, FilterText.groupTitle(group).asString().lowercase())
                     }
                     Text(
                         text,
@@ -302,7 +303,7 @@ internal fun SaveCookbookFields(
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.filters_shows), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(FilterText.summary(state.filters, state), style = MaterialTheme.typography.bodyLarge)
+            Text(FilterText.summary(state.filters, state).asString(), style = MaterialTheme.typography.bodyLarge)
             Text(
                 pluralStringResource(Res.plurals.filters_cookbook_preview, state.resultCount ?: 0, state.resultCount?.toString() ?: "…"),
                 style = MaterialTheme.typography.bodySmall,
@@ -326,9 +327,9 @@ internal fun ShortcutMenuSheet(
     onDismiss: () -> Unit,
 ) {
     FilterSheet(onDismiss = onDismiss) {
-        SheetTitle(FilterText.shortcut(shortcut))
+        SheetTitle(FilterText.shortcut(shortcut).asString())
         Text(
-            FilterText.shortcutWhy(shortcut, autoUpdate),
+            FilterText.shortcutWhy(shortcut, autoUpdate).asString(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -430,11 +431,11 @@ private fun ShortcutsList(
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
     )
     settings.shortcuts.forEach { shortcut ->
-        val label = FilterText.shortcut(shortcut)
+        val label = FilterText.shortcut(shortcut).asString()
         ListItem(
             supportingContent = {
                 Text(
-                    FilterText.shortcutKind(shortcut),
+                    FilterText.shortcutKind(shortcut).asString(),
                     color = if (shortcut.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
@@ -470,7 +471,7 @@ private fun ShortcutsList(
         )
         missing.forEach { key ->
             val shortcut = RecipeShortcut(key, pinned = true)
-            val label = FilterText.shortcut(shortcut)
+            val label = FilterText.shortcut(shortcut).asString()
             ListItem(
                 leadingContent = { Icon(shortcutIcon(key), contentDescription = null) },
                 trailingContent = {

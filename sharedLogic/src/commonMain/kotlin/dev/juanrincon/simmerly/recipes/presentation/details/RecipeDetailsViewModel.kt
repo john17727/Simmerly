@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.recipes.presentation.details
 import androidx.lifecycle.ViewModel
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.initialload.domain.UserRepository
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
@@ -466,11 +467,11 @@ class RecipeDetailsViewModel(
 
     private fun addedMessage(target: AddToListTarget, count: Int): UiText = when (target) {
         is AddToListTarget.Existing ->
-            if (count == 1) UiText.Resource(StringKey.ItemAddedToList, listOf(target.name))
-            else UiText.Resource(StringKey.ItemsAddedToList, listOf(count.toString(), target.name))
+            if (count == 1) uiText(StringKey.ItemAddedToList, target.name)
+            else uiText(StringKey.ItemsAddedToList, count, target.name)
         is AddToListTarget.New ->
-            if (count == 1) UiText.Resource(StringKey.ListCreatedWithItem, listOf(target.name))
-            else UiText.Resource(StringKey.ListCreatedWithItems, listOf(target.name, count.toString()))
+            if (count == 1) uiText(StringKey.ListCreatedWithItem, target.name)
+            else uiText(StringKey.ListCreatedWithItems, target.name, count)
     }
 
     private fun updateFailed() =

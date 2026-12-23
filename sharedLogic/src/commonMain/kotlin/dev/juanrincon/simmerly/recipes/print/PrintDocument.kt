@@ -1,9 +1,14 @@
 package dev.juanrincon.simmerly.recipes.print
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.core.utils.format
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
-import dev.juanrincon.simmerly.recipes.share.presentation.plainLine
+import dev.juanrincon.simmerly.recipes.share.presentation.plainAmountAndName
 import dev.juanrincon.simmerly.recipes.share.presentation.plainTitle
 import dev.juanrincon.simmerly.recipes.share.presentation.toMessageText
 import dev.juanrincon.simmerly.settings.domain.AmountFormat
@@ -20,12 +25,12 @@ data class PrintDocument(
     val source: String?,
 )
 
-data class PrintFact(val label: String, val value: String)
+data class PrintFact(val label: UiText, val value: String)
 
 data class PrintIngredientSection(val title: String?, val items: List<PrintIngredient>)
 
 /** [amount] is printed in bold. Null when the line has none, or was never split into its parts. */
-data class PrintIngredient(val amount: String?, val name: String)
+data class PrintIngredient(val amount: String?, val name: UiText)
 
 data class PrintStep(
     val number: Int,
@@ -42,10 +47,10 @@ data class PrintNote(val title: String?, val text: String)
 fun RecipeDetailUi.printDocument(format: AmountFormat): PrintDocument = PrintDocument(
     title = plainTitle,
     facts = listOfNotNull(
-        PrintFact("Serves", servings.format(1)).takeIf { servings > 0.0 },
-        fact("Prep", prepTime),
-        fact("Cook", performTime),
-        fact("Total", totalTime),
+        PrintFact(uiText(StringKey.PrintServes), servings.format(1)).takeIf { servings > 0.0 },
+        fact(uiText(StringKey.PrintPrep), prepTime),
+        fact(uiText(StringKey.PrintCook), performTime),
+        fact(uiText(StringKey.PrintTotal), totalTime),
     ),
     ingredients = ingredientSections.map { section ->
         PrintIngredientSection(section.title?.toMessageText(), section.ingredients.map { it.printed(format) })
@@ -54,7 +59,7 @@ fun RecipeDetailUi.printDocument(format: AmountFormat): PrintDocument = PrintDoc
         PrintStep(
             number = index + 1,
             section = step.title?.toMessageText()?.takeIf { it.isNotEmpty() },
-            summary = step.summary.takeIf { step.hasOwnSummary }?.toMessageText()?.asSentence(),
+            summary = step.ownSummary?.toMessageText()?.asSentence(),
             text = step.text.toMessageText(),
         )
     },
@@ -67,13 +72,14 @@ fun RecipeDetailUi.printDocument(format: AmountFormat): PrintDocument = PrintDoc
         ?.removeSuffix("/")?.takeIf { it.isNotEmpty() },
 )
 
-private fun fact(label: String, value: String?): PrintFact? =
+private fun fact(label: UiText, value: String?): PrintFact? =
     value?.takeIf { it.isNotBlank() }?.let { PrintFact(label, it) }
 
 private fun IngredientUi.printed(format: AmountFormat): PrintIngredient {
-    val line = plainLine(format)
+    val line = plainAmountAndName(format)
     val amount = formattedQuantity(format)?.takeIf { it.isNotBlank() && line.startsWith(it) }
-    return PrintIngredient(amount, if (amount == null) line else line.removePrefix(amount).trimStart())
+    val name = if (amount == null) line else line.removePrefix(amount).trimStart()
+    return PrintIngredient(amount, listOfNotNull(name.asUiText(), substitutionText).joined("; "))
 }
 
 private fun String.asSentence(): String? = when {

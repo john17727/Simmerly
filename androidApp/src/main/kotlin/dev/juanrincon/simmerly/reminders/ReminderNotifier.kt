@@ -15,6 +15,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import dev.juanrincon.simmerly.MainActivity
 import dev.juanrincon.simmerly.R
+import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.reminders.domain.ReminderContent
 import java.net.HttpURLConnection
 import java.net.URL
@@ -31,7 +32,7 @@ class ReminderNotifier(private val context: Context) {
         NotificationManagerCompat.from(context).createNotificationChannel(channel)
     }
 
-    fun post(content: ReminderContent) {
+    suspend fun post(content: ReminderContent) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -40,11 +41,12 @@ class ReminderNotifier(private val context: Context) {
         ) return
 
         val id = NOTIFICATION_BASE_ID + content.kind.ordinal
+        val body = content.body.asStringSuspend()
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_reminder)
-            .setContentTitle(content.title)
-            .setContentText(content.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(content.body))
+            .setContentTitle(content.title.asStringSuspend())
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(open(ReminderLinks.plan(content.date, id), requestCode = id))

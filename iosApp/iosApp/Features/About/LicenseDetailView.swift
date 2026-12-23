@@ -75,7 +75,7 @@ struct LicenseDetailView: View {
         var facts: [(label: String, value: String)] = []
         if !project.author.isEmpty { facts.append((String(localized: "Author"), project.author)) }
         if project.kind == .Font {
-            if let usedFor = project.usedFor { facts.append((String(localized: "Used for"), usedFor)) }
+            if let usedFor = project.usedFor?.localized { facts.append((String(localized: "Used for"), usedFor)) }
         } else if let version = project.version {
             facts.append((String(localized: "Version"), version))
         }

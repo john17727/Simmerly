@@ -226,7 +226,7 @@ private struct CheckLineRow: View {
                         .font(SimmerlyFont.bodyMedium)
                         .strikethrough(line.removed)
                         .foregroundStyle(line.removed ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
-                    if !asWritten, let substitutions = line.settledSubstitutions {
+                    if !asWritten, let substitutions = line.settledSubstitutions?.localized {
                         Text(substitutions).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
                     Text(status)

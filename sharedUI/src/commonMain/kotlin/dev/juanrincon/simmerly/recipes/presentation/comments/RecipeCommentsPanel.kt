@@ -45,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.recipes.presentation.comments.models.CommentUi
 import dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsIntent
@@ -234,7 +236,7 @@ private fun PanelComment(comment: CommentUi, modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    comment.date,
+                    comment.date.asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -255,7 +257,7 @@ fun RecipeCommentsPanelPreview() {
                         id = "1",
                         author = "Juan Rincon",
                         text = "This is a comment",
-                        date = "3 days ago",
+                        date = UiText.Dynamic("3 days ago"),
                         isAuthor = true,
                         image = ""
                     ),
@@ -263,7 +265,7 @@ fun RecipeCommentsPanelPreview() {
                         id = "2",
                         author = "Sara Velasco",
                         text = "This is another comment",
-                        date = "2 hours ago",
+                        date = UiText.Dynamic("2 hours ago"),
                         isAuthor = false,
                         image = ""
                     ),
@@ -271,7 +273,7 @@ fun RecipeCommentsPanelPreview() {
                         id = "3",
                         author = "Sara Velasco",
                         text = "This is a very long comment about how long comments are great at testing the ui format for long comments",
-                        date = "2 hours ago",
+                        date = UiText.Dynamic("2 hours ago"),
                         isAuthor = false,
                         image = ""
                     )

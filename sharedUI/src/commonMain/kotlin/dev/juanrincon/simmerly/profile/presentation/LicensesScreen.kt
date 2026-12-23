@@ -76,6 +76,8 @@ import dev.juanrincon.simmerly.about.presentation.LicensesState
 import dev.juanrincon.simmerly.about.presentation.LicensesViewModel
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenHeader
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
@@ -461,16 +463,16 @@ internal fun LicenseDetailBody(project: OpenSourceProject, text: String?, modifi
         OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column {
                 val facts = buildList {
-                    if (project.author.isNotBlank()) add(Res.string.license_author to project.author)
+                    if (project.author.isNotBlank()) add(Res.string.license_author to UiText.Dynamic(project.author))
                     when {
                         project.kind == ProjectKind.Font -> project.usedFor?.let { add(Res.string.license_used_for to it) }
-                        project.version != null -> add(Res.string.license_version to project.version!!)
+                        project.version != null -> add(Res.string.license_version to UiText.Dynamic(project.version!!))
                     }
                 }
                 facts.forEachIndexed { index, [label, value] ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     FactRow(stringResource(label)) {
-                        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(value.asString(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     }
                 }
                 if (facts.isNotEmpty()) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

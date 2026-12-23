@@ -7,6 +7,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckSource
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
@@ -153,7 +155,7 @@ class IngredientCheckTest {
 
         assertThat(result.items.map { it.key }).containsExactly("a", "c", "d")
         assertThat(result.items[0].food).isEqualTo(butter)
-        assertThat(result.items[0].substitutionText).isEqualTo("or parsley")
+        assertThat(result.items[0].substitutionText).isEqualTo(uiText(StringKey.SubstitutionOption, "parsley"))
         assertThat(result.items.drop(1)).isEqualTo(rows.drop(2))
         assertThat(result.steps.single().linkedKeys).containsExactly("a")
     }

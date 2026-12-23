@@ -11,6 +11,7 @@ import dev.juanrincon.simmerly.auth.domain.SsoError
 import dev.juanrincon.simmerly.auth.domain.normalizeServerAddress
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
 import dev.juanrincon.simmerly.welcome.presentation.orbit.ServerStatus
 import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
@@ -173,7 +174,7 @@ class WelcomeViewModel(
     private suspend fun org.orbitmvi.orbit.syntax.Syntax<WelcomeState, WelcomeSideEffect>.postSsoFailed() {
         val provider = state.ssoProviderName ?: return
         postSideEffect(
-            WelcomeSideEffect.SsoFailed(UiText.Resource(StringKey.SsoFailed, listOf(provider)))
+            WelcomeSideEffect.SsoFailed(uiText(StringKey.SsoFailed, provider))
         )
     }
 

@@ -11,6 +11,7 @@ import dev.juanrincon.simmerly.auth.FakeAuthRepository
 import dev.juanrincon.simmerly.auth.aServerInfo
 import dev.juanrincon.simmerly.auth.data.AppSchemeRedirectReceiver
 import dev.juanrincon.simmerly.auth.domain.SsoError
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.welcome.presentation.orbit.ServerStatus
 import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
 import arrow.core.right
@@ -270,7 +271,7 @@ class WelcomeViewModelTest {
             assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Exchanging)
             assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Idle)
             assertThat(awaitSideEffect()).isEqualTo(
-                WelcomeSideEffect.SsoFailed(UiText.Resource(StringKey.SsoFailed, listOf("Pocket ID")))
+                WelcomeSideEffect.SsoFailed(uiText(StringKey.SsoFailed, "Pocket ID"))
             )
         }
     }
@@ -283,7 +284,7 @@ class WelcomeViewModelTest {
             assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Exchanging)
             val restored = awaitInternalState()
             assertThat(restored.serverAddress).isEqualTo("server.com")
-            assertThat(restored.ssoProviderName).isEqualTo("Pocket ID")
+            assertThat(restored.ssoProviderName).isEqualTo(UiText.Dynamic("Pocket ID"))
             assertThat(awaitInternalState().sso).isEqualTo(SsoStatus.Idle)
         }
     }

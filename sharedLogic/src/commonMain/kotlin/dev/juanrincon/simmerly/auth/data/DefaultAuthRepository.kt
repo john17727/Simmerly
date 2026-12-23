@@ -25,7 +25,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 
-private const val DEFAULT_PROVIDER_NAME = "single sign-on"
 
 /** How long sign-out waits for the server before going ahead without it. */
 private val LOGOUT_TIMEOUT = 3.seconds
@@ -95,7 +94,7 @@ internal class DefaultAuthRepository(
             passwordLoginAllowed = about.allowPasswordLogin,
             sso = config?.let {
                 SsoProvider(
-                    name = about.oidcProviderName.ifBlank { DEFAULT_PROVIDER_NAME },
+                    name = about.oidcProviderName,
                     authorizationEndpoint = it.authorizationEndpoint,
                     clientId = it.clientId,
                     scope = it.scope,

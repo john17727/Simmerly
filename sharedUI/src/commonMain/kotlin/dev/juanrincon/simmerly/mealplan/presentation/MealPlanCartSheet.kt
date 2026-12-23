@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.utils.formatAmount
@@ -470,8 +471,8 @@ private fun IngredientRow(row: CartRow, onToggle: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 color = if (row.selected) scheme.onSurface else scheme.onSurfaceVariant,
             )
-            if (row.note.isNotBlank()) {
-                Text(row.note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            row.note?.let {
+                Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
         }
     }

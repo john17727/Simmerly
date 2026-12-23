@@ -68,7 +68,7 @@ struct MiseEnPlaceView: View {
                             enabled: recipe.servings > 1,
                             action: { onEvent(CookModeIntent.RemoveServing.shared) }
                         )
-                        Text(recipe.formattedServings)
+                        Text(recipe.formattedServings.localized)
                             .font(SimmerlyFont.labelMedium)
                             .foregroundStyle(SimmerlyColor.onSurface)
                             .frame(minWidth: 76)
@@ -80,7 +80,7 @@ struct MiseEnPlaceView: View {
                         )
                     }
                 } else {
-                    Text(recipe.formattedServings)
+                    Text(recipe.formattedServings.localized)
                         .font(SimmerlyFont.bodySmall)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                 }
@@ -169,7 +169,7 @@ private struct CheckableIngredientRow: View {
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
-                    if let substitutions = ingredient.substitutionText {
+                    if let substitutions = ingredient.substitutionText?.localized {
                         Text(substitutions)
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -271,7 +271,7 @@ private struct ServingStepperButton: View {
             baseQuantity: 100.0,
             scaled: false,
             title: nil,
-            substitutionText: "or pancetta, or any fatty bacon",
+            substitutionText: UiText.Dynamic(text: "or pancetta, or any fatty bacon"),
             linkedRecipe: nil
         ),
         IngredientUi(
@@ -305,7 +305,7 @@ private struct ServingStepperButton: View {
         InstructionUi(
             id: "step-1",
             title: nil,
-            summary: "Step 1",
+            summary: UiText.Dynamic(text: "Step 1"),
             text: "Bring a large pot of salted water to a boil. Cook the spaghetti for 15–17 minutes, until al dente.",
             images: [],
             hasOwnSummary: false,
@@ -315,7 +315,7 @@ private struct ServingStepperButton: View {
         InstructionUi(
             id: "step-2",
             title: nil,
-            summary: "Step 2",
+            summary: UiText.Dynamic(text: "Step 2"),
             text: "Cut the guanciale into short batons. Cook for 8 minutes, until the fat has run clear and the edges are crisp.",
             images: [],
             hasOwnSummary: false,
@@ -325,7 +325,7 @@ private struct ServingStepperButton: View {
         InstructionUi(
             id: "step-3",
             title: nil,
-            summary: "Step 3",
+            summary: UiText.Dynamic(text: "Step 3"),
             text: "Whisk the eggs and grated pecorino into a thick paste. Grind in the pepper.",
             images: [],
             hasOwnSummary: false,

@@ -52,6 +52,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.font.FontWeight
+import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import kotlinx.coroutines.launch
@@ -180,7 +181,7 @@ internal fun CollectListEffects(
                     RecipeListSideEffect.ShortcutPinned -> snackbar.showSnackbar(getString(Res.string.recipes_pinned_it_stays_in_your_row))
                     is RecipeListSideEffect.ShortcutLearned -> {
                         val result = snackbar.showSnackbar(
-                            getString(Res.string.recipes_is_now_a_shortcut_youve_picked, FilterText.shortcut(effect.shortcut), effect.days),
+                            getString(Res.string.recipes_is_now_a_shortcut_youve_picked, FilterText.shortcut(effect.shortcut).asStringSuspend(), effect.days),
                             actionLabel = getString(Res.string.common_undo),
                             duration = SnackbarDuration.Long,
                         )
