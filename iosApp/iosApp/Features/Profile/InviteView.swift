@@ -272,7 +272,7 @@ private struct ReadyStep: View {
     }
 }
 
-private struct LinkCopyRow: View {
+struct LinkCopyRow: View {
     let meta: String
     let link: String
     @State private var copied = false
@@ -373,7 +373,7 @@ private struct EmailSection: View {
 // MARK: - Pieces
 
 /// A sharp QR code drawn with CoreImage, black on white, scaled without smoothing.
-private struct QRCodeImage: View {
+struct QRCodeImage: View {
     let text: String
 
     var body: some View {
@@ -400,7 +400,7 @@ private struct QRCodeImage: View {
     }
 }
 
-private struct FilledButton: View {
+struct FilledButton: View {
     let title: String
     let icon: String
     var busy = false
@@ -445,7 +445,11 @@ private func usesLeftText(_ count: Int) -> String {
 /// `mealie.home.lan/register?token=8f3a…c21d`.
 func displayLink(_ link: String) -> String {
     let bare = link.range(of: "://").map { String(link[$0.upperBound...]) } ?? link
-    guard let marker = bare.range(of: "token=") else { return bare }
+    guard let marker = bare.range(of: "token=") else {
+        // A shared recipe's id is the end of the path instead.
+        let id = bare.split(separator: "/").last ?? ""
+        return id.count > 12 ? "\(bare.dropLast(id.count))\(id.prefix(4))…\(id.suffix(4))" : bare
+    }
     let token = bare[marker.upperBound...]
     let short = token.count > 12 ? "\(token.prefix(4))…\(token.suffix(4))" : String(token)
     return bare[..<marker.upperBound] + short

@@ -4,6 +4,207 @@
     "" : {
 
     },
+    "%@ may only open on your Wi-Fi, so this link might not work for people elsewhere." : {
+
+    },
+    "%lld pages" : {
+
+    },
+    "1 day" : {
+
+    },
+    "1 page" : {
+
+    },
+    "1 week" : {
+
+    },
+    "30 days" : {
+
+    },
+    "All links" : {
+
+    },
+    "Amounts are for %@, as set on the recipe page." : {
+
+    },
+    "Anyone with the link can see this recipe in a browser, without an account. If you edit the recipe, they see the new version." : {
+
+    },
+    "Copy link that works until %@" : {
+
+    },
+    "Couldn't create the link. Your server didn't answer." : {
+
+    },
+    "Couldn't duplicate the recipe. Your server didn't answer." : {
+
+    },
+    "Couldn't load the photo, so it's left out" : {
+
+    },
+    "Couldn't print the recipe" : {
+
+    },
+    "Couldn't turn off the link. Your server didn't answer." : {
+
+    },
+    "Create another link" : {
+
+    },
+    "Create link" : {
+
+    },
+    "Creating…" : {
+
+    },
+    "Duplicate" : {
+
+    },
+    "Duplicate recipe" : {
+
+    },
+    "Duplicating…" : {
+
+    },
+    "Give the copy a name" : {
+
+    },
+    "Ingredients and notes, continued" : {
+
+    },
+    "Ingredients and steps, continued" : {
+
+    },
+    "Ingredients, continued" : {
+
+    },
+    "It stops working right away for everyone who has it. You can't turn it back on, but you can create a new one." : {
+
+    },
+    "Keep link" : {
+
+    },
+    "Link" : {
+
+    },
+    "Link copied" : {
+
+    },
+    "Link turned off" : {
+
+    },
+    "Link works for" : {
+
+    },
+    "Link works until" : {
+
+    },
+    "Links are made by your server. Sharing as text works without it." : {
+
+    },
+    "Links that work now" : {
+
+    },
+    "Mark as made today" : {
+
+    },
+    "New link" : {
+
+    },
+    "Notes, continued" : {
+
+    },
+    "Original link" : {
+
+    },
+    "Page %lld of %lld" : {
+
+    },
+    "Pick a date" : {
+
+    },
+    "Preview of the first two printed pages" : {
+
+    },
+    "Preview of the printed page" : {
+
+    },
+    "Print" : {
+
+    },
+    "Print recipe" : {
+
+    },
+    "Print the photo" : {
+
+    },
+    "QR code for the recipe link" : {
+
+    },
+    "Scan with a phone camera to open the recipe" : {
+
+    },
+    "Sends the recipe as a message. Works for anyone, even if they can't reach your server." : {
+
+    },
+    "Share" : {
+
+    },
+    "Share as text instead" : {
+
+    },
+    "Share recipe" : {
+
+    },
+    "Share text" : {
+
+    },
+    "Steps, continued" : {
+
+    },
+    "Stops working after %@." : {
+
+    },
+    "Takes more ink and space" : {
+
+    },
+    "Tap a link to share it or show its QR code. Links made in Mealie's web app are here too." : {
+
+    },
+    "Text" : {
+
+    },
+    "The copy keeps the photo, ingredients, steps, tags and notes. Comments and the timeline stay with the original." : {
+
+    },
+    "This is your copy" : {
+
+    },
+    "Turn off" : {
+
+    },
+    "Turn off link" : {
+
+    },
+    "Turn off link that works until %@" : {
+
+    },
+    "Turn off this link?" : {
+
+    },
+    "Until %@" : {
+
+    },
+    "Works until %@" : {
+
+    },
+    "You can change this later" : {
+
+    },
+    "Your server looks like it's on your home network" : {
+
+    },
     "· only admins see this" : {
 
     },
