@@ -140,7 +140,7 @@ private const val DISABLED_ALPHA = 0.45f
 
 /** Edit profile as its own phone screen. The token dialog is a bottom sheet here. */
 @Composable
-fun EditProfileScreen(
+fun EditProfileRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EditProfileViewModel = koinViewModel(),
@@ -170,7 +170,7 @@ fun EditProfileScreen(
  * scrolls; the token dialog is centred over the window.
  */
 @Composable
-fun EditProfilePane(
+fun EditProfilePaneRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EditProfileViewModel = koinViewModel(),

@@ -2,7 +2,7 @@ import SwiftUI
 import Shared
 import UserNotifications
 
-/// Bridges `RemindersViewModel` into SwiftUI, mirroring `RemindersContent` in
+/// Bridges `RemindersViewModel` into SwiftUI, mirroring `RemindersPaneRoute` in
 /// profile/presentation/RemindersScreen.kt, including when to ask for notifications.
 @MainActor
 @Observable

@@ -2,7 +2,7 @@ import SwiftUI
 import Shared
 
 /// The current server, the address of the next one and Continue; then "Switch to <host>?" in a
-/// sheet. Mirrors SwitchServerLayout in profile/presentation/SwitchServerScreen.kt.
+/// sheet. Mirrors SwitchServerScreen in profile/presentation/SwitchServerScreen.kt.
 struct SwitchServerView: View {
     let state: SwitchServerState
     let onEvent: (SwitchServerIntent) -> Void

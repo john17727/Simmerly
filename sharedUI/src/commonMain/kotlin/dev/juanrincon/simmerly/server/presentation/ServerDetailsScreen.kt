@@ -242,7 +242,7 @@ internal const val SERVER_BACKUPS_PAGE = "backups"
 
 /** Server details on a phone, full screen. Storage and Backups open as [onOpenPage]. */
 @Composable
-fun ServerDetailsScreen(
+fun ServerDetailsRoute(
     onBack: () -> Unit,
     onSwitchServer: () -> Unit,
     onOpenPage: (String) -> Unit,
@@ -302,21 +302,21 @@ fun ServerPane(
                 onBack = close,
             )
             if (page == SERVER_STORAGE_PAGE) {
-                ServerStorageContent(snackbar = snackbar, onOpenBackups = { open(SERVER_BACKUPS_PAGE) })
+                ServerStoragePaneRoute(snackbar = snackbar, onOpenBackups = { open(SERVER_BACKUPS_PAGE) })
             } else {
-                ServerBackupsContent(snackbar = snackbar, pane = true)
+                ServerBackupsPaneRoute(snackbar = snackbar, pane = true)
             }
         }
         else -> {
             SubScreenHeader(breadcrumb = breadcrumb, title = stringResource(Res.string.server_title), onBack = onBack)
-            ServerDetailsContent(snackbar = snackbar, onSwitchServer = onSwitchServer, onOpenPage = open)
+            ServerDetailsPaneRoute(snackbar = snackbar, onSwitchServer = onSwitchServer, onOpenPage = open)
         }
     }
 }
 
 /** The body without a header, for the two-pane layout. */
 @Composable
-fun ServerDetailsContent(
+fun ServerDetailsPaneRoute(
     snackbar: SnackbarHostState,
     onSwitchServer: () -> Unit,
     onOpenPage: (String) -> Unit,

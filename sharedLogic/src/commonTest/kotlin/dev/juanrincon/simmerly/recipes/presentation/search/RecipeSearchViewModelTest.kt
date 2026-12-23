@@ -10,6 +10,7 @@ import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
 import dev.juanrincon.simmerly.recipes.aRecipeSummary
 import dev.juanrincon.simmerly.recipes.presentation.search.orbit.RecipeSearchIntent
+import dev.juanrincon.simmerly.recipes.presentation.search.orbit.RecipeSearchState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -95,6 +96,26 @@ class RecipeSearchViewModelTest {
             assertThat(state.recentQueries[0]).isEqualTo("pasta")
             cancelAndIgnoreRemainingItems()
         }
+    }
+
+    // endregion
+
+    // region Matching
+
+    @Test
+    fun suggestionsAndResultsMatchNamesIgnoringCase() {
+        val pasta = aRecipeSummary(id = "1").copy(name = "Creamy Pasta")
+        val pizza = aRecipeSummary(id = "2").copy(name = "Pizza")
+        val state = RecipeSearchState(recipes = listOf(pasta, pizza), searchQuery = "PIZ", submittedQuery = "pasta")
+        assertThat(state.suggestions).isEqualTo(listOf(pizza))
+        assertThat(state.results).isEqualTo(listOf(pasta))
+    }
+
+    @Test
+    fun suggestionsAndResultsAreEmptyWithoutAQuery() {
+        val state = RecipeSearchState(recipes = listOf(aRecipeSummary()))
+        assertThat(state.suggestions).isEmpty()
+        assertThat(state.results).isEmpty()
     }
 
     // endregion

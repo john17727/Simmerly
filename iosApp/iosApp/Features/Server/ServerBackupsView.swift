@@ -2,7 +2,7 @@ import SwiftUI
 import Shared
 
 /// Back up now and Upload, the backups on the server, and the restore and delete flows. Mirrors
-/// ServerBackupsContent in server/presentation/ServerBackupsScreen.kt: on iPhone a row opens its
+/// ServerBackupsPaneRoute in server/presentation/ServerBackupsScreen.kt: on iPhone a row opens its
 /// actions; on iPad rows carry a Download button and a menu, and the wording says "this device".
 struct ServerBackupsView: View {
     let state: ServerBackupsState

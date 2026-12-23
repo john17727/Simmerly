@@ -62,7 +62,7 @@ import simmerly.shared.generated.resources.cookbooks_ingredient_filtering_needs_
  * Save sends them to the server, which refills the cookbook.
  */
 @Composable
-fun CookbookFiltersScreen(
+fun CookbookFiltersRoute(
     cookbookId: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,

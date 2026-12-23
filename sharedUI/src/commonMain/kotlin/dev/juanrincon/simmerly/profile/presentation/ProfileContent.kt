@@ -2,9 +2,9 @@ package dev.juanrincon.simmerly.profile.presentation
 
 import dev.juanrincon.simmerly.server.presentation.SERVER_BACKUPS_PAGE
 import dev.juanrincon.simmerly.server.presentation.SERVER_STORAGE_PAGE
-import dev.juanrincon.simmerly.server.presentation.ServerBackupsScreen
-import dev.juanrincon.simmerly.server.presentation.ServerDetailsScreen
-import dev.juanrincon.simmerly.server.presentation.ServerStorageScreen
+import dev.juanrincon.simmerly.server.presentation.ServerBackupsRoute
+import dev.juanrincon.simmerly.server.presentation.ServerDetailsRoute
+import dev.juanrincon.simmerly.server.presentation.ServerStorageRoute
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -229,7 +229,7 @@ fun ProfileContent(
     }
 
     if (switchOpen) {
-        SwitchServerScreen(asDialog = true, onClose = { switchOpen = false })
+        SwitchServerRoute(asDialog = true, onClose = { switchOpen = false })
     }
 
     state.signOut?.let { signOut ->
@@ -257,61 +257,61 @@ internal fun ProfileSubScreen(
     val prompt = page?.let(::promptOfPage)
     when (row) {
         ProfileRow.ServerStatus if page == SERVER_STORAGE_PAGE -> {
-            ServerStorageScreen(onBack = onBack, onOpenBackups = { onOpenPage(SERVER_BACKUPS_PAGE) }, modifier = modifier)
+            ServerStorageRoute(onBack = onBack, onOpenBackups = { onOpenPage(SERVER_BACKUPS_PAGE) }, modifier = modifier)
         }
         ProfileRow.ServerStatus if page == SERVER_BACKUPS_PAGE -> {
-            ServerBackupsScreen(onBack = onBack, modifier = modifier)
+            ServerBackupsRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.ServerStatus -> {
-            ServerDetailsScreen(onBack = onBack, onSwitchServer = onSwitchServer, onOpenPage = onOpenPage, modifier = modifier)
+            ServerDetailsRoute(onBack = onBack, onSwitchServer = onSwitchServer, onOpenPage = onOpenPage, modifier = modifier)
         }
         ProfileRow.OfflineRecipes if page == OFFLINE_SAVED_PAGE -> {
-            SavedRecipesScreen(onBack = onBack, modifier = modifier)
+            SavedRecipesRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.Appearance -> {
-            AppearanceScreen(onBack = onBack, modifier = modifier)
+            AppearanceRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.SwitchServer -> {
-            SwitchServerScreen(asDialog = false, onClose = onBack, modifier = modifier)
+            SwitchServerRoute(asDialog = false, onClose = onBack, modifier = modifier)
         }
         ProfileRow.EditProfile -> {
-            EditProfileScreen(onBack = onBack, modifier = modifier)
+            EditProfileRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.StartScreen -> {
-            StartScreenScreen(onBack = onBack, modifier = modifier)
+            StartScreenRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.Amounts -> {
-            AmountsScreen(onBack = onBack, modifier = modifier)
+            AmountsRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.Reminders -> {
-            RemindersScreen(onBack = onBack, modifier = modifier)
+            RemindersRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.HouseholdSettings -> {
-            HouseholdSettingsScreen(onBack = onBack, modifier = modifier)
+            HouseholdSettingsRoute(onBack = onBack, modifier = modifier)
         }
         ProfileRow.Members -> {
-            MembersScreen(onBack = onBack, onInvite = onInvite, onOpenWeb = onOpenWeb, modifier = modifier)
+            MembersRoute(onBack = onBack, onInvite = onInvite, onOpenWeb = onOpenWeb, modifier = modifier)
         }
         ProfileRow.GroupSettings if page == PROMPTS_PAGE -> {
-            AiPromptsScreen(onBack = onBack, onOpenPrompt = { onOpenPage(promptPage(it)) }, modifier = modifier)
+            AiPromptsRoute(onBack = onBack, onOpenPrompt = { onOpenPage(promptPage(it)) }, modifier = modifier)
         }
         ProfileRow.GroupSettings if prompt != null -> {
-            AiPromptEditScreen(name = prompt, onClose = onBack, modifier = modifier)
+            AiPromptEditRoute(name = prompt, onClose = onBack, modifier = modifier)
         }
         ProfileRow.GroupSettings -> {
-            GroupSettingsScreen(onBack = onBack, onOpenPrompts = { onOpenPage(PROMPTS_PAGE) }, modifier = modifier)
+            GroupSettingsRoute(onBack = onBack, onOpenPrompts = { onOpenPage(PROMPTS_PAGE) }, modifier = modifier)
         }
         ProfileRow.SendFeedback -> {
-            SendFeedbackScreen(onClose = onBack, modifier = modifier)
+            SendFeedbackRoute(onClose = onBack, modifier = modifier)
         }
         ProfileRow.Licenses if page?.startsWith(LICENSE_PAGE_PREFIX) == true -> {
-            LicenseDetailScreen(id = page.removePrefix(LICENSE_PAGE_PREFIX), onBack = onBack, modifier = modifier)
+            LicenseDetailRoute(id = page.removePrefix(LICENSE_PAGE_PREFIX), onBack = onBack, modifier = modifier)
         }
         ProfileRow.Licenses -> {
-            LicensesScreen(onBack = onBack, onOpenProject = { onOpenPage(licensePage(it)) }, modifier = modifier)
+            LicensesRoute(onBack = onBack, onOpenProject = { onOpenPage(licensePage(it)) }, modifier = modifier)
         }
         ProfileRow.OfflineRecipes -> {
-            OfflineRecipesScreen(
+            OfflineRecipesRoute(
                 onBack = onBack,
                 onSeeAll = { onOpenPage(OFFLINE_SAVED_PAGE) },
                 modifier = modifier

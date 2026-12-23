@@ -94,7 +94,7 @@ private val WeekDays = listOf(DayOfWeek.SUNDAY) + DayOfWeek.entries.filter { it 
 
 /** Household settings as its own phone screen; the week picker is a bottom sheet here. */
 @Composable
-fun HouseholdSettingsScreen(
+fun HouseholdSettingsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HouseholdSettingsViewModel = koinViewModel(),
@@ -126,7 +126,7 @@ fun HouseholdSettingsScreen(
  * scrolls and places [snackbar]'s host; the week picker is a centred dialog.
  */
 @Composable
-fun HouseholdSettingsContent(
+fun HouseholdSettingsPaneRoute(
     snackbar: SnackbarHostState,
     modifier: Modifier = Modifier,
     viewModel: HouseholdSettingsViewModel = koinViewModel(),

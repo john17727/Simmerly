@@ -134,7 +134,7 @@ import simmerly.shared.generated.resources.shopping_you_have_no_shopping_lists_y
 import simmerly.shared.generated.resources.shopping_your_household_has_no_shopping_lists
 
 @Composable
-fun ShoppingListsScreen(
+fun ShoppingListsRoute(
     onListSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     selectedListId: String? = null,
@@ -151,18 +151,35 @@ fun ShoppingListsScreen(
         }
     }
 
+    ShoppingListsScreen(
+        state = state,
+        selectedListId = selectedListId,
+        onEvent = viewModel::onEvent,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ShoppingListsScreen(
+    state: ShoppingListsState,
+    selectedListId: String?,
+    onEvent: (ShoppingListsIntent) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     if (isTwoPaneWidth()) {
         ShoppingListsExpanded(
             state = state,
             selectedListId = selectedListId,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             snackbarHostState = snackbarHostState,
             modifier = modifier,
         )
     } else {
-        Content(
+        ShoppingListsCompact(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             snackbarHostState = snackbarHostState,
             modifier = modifier,
         )
@@ -170,7 +187,7 @@ fun ShoppingListsScreen(
 }
 
 @Composable
-private fun Content(
+private fun ShoppingListsCompact(
     state: ShoppingListsState,
     onEvent: (ShoppingListsIntent) -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -682,7 +699,7 @@ private fun itemSummary(itemCount: Int, checkedCount: Int): String {
 @Composable
 private fun ShoppingListsPreview() {
     SimmerlyTheme {
-        Content(
+        ShoppingListsCompact(
             state = ShoppingListsState(
                 allLists = previewLists,
                 lists = previewLists,

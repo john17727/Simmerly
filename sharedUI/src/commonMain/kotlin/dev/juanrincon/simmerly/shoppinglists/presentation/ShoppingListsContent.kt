@@ -22,8 +22,8 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.juanrincon.simmerly.core.presentation.navigation.AppNavRequest
 import dev.juanrincon.simmerly.core.presentation.navigation.rememberTwoPaneDirective
-import dev.juanrincon.simmerly.shoppinglists.presentation.detail.ShoppingListDetailScreen
-import dev.juanrincon.simmerly.shoppinglists.presentation.list.ShoppingListsScreen
+import dev.juanrincon.simmerly.shoppinglists.presentation.detail.ShoppingListDetailRoute
+import dev.juanrincon.simmerly.shoppinglists.presentation.list.ShoppingListsRoute
 import dev.juanrincon.simmerly.shoppinglists.presentation.navigation.ShoppingListDestinations
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.modules.SerializersModule
@@ -86,7 +86,7 @@ fun ShoppingListsContent(
                     }
                 )
             ) {
-                ShoppingListsScreen(
+                ShoppingListsRoute(
                     selectedListId = (backStack.lastOrNull() as? ShoppingListDestinations.Detail)?.listId,
                     onListSelected = { listId ->
                         backStack.removeAll { it is ShoppingListDestinations.Detail }
@@ -98,7 +98,7 @@ fun ShoppingListsContent(
             entry<ShoppingListDestinations.Detail>(
                 metadata = ListDetailSceneStrategy.detailPane()
             ) { key ->
-                ShoppingListDetailScreen(
+                ShoppingListDetailRoute(
                     listId = key.listId,
                     onNavigateBack = { backStack.removeLastOrNull() },
                     modifier = Modifier.fillMaxSize()

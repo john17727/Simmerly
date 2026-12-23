@@ -21,7 +21,7 @@ import dev.juanrincon.simmerly.core.data.ImageCaches
 import dev.juanrincon.simmerly.core.presentation.LocalKeepScreenOnEnabled
 import dev.juanrincon.simmerly.core.presentation.images.OfflineImageMapper
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
-import dev.juanrincon.simmerly.initialload.presentation.InitialLoadScreen
+import dev.juanrincon.simmerly.initialload.presentation.InitialLoadRoute
 import dev.juanrincon.simmerly.navigation.app.AppContent
 import dev.juanrincon.simmerly.navigation.auth.AuthDestinations
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
@@ -32,7 +32,7 @@ import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import dev.juanrincon.simmerly.splash.presentation.SplashScreen
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
-import dev.juanrincon.simmerly.welcome.presentation.WelcomeContent
+import dev.juanrincon.simmerly.welcome.presentation.WelcomeRoute
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.koin.compose.koinInject
@@ -152,7 +152,7 @@ fun SimmerlyApp(
             when (key) {
                 is AuthDestinations.Login -> {
                     NavEntry(key) {
-                        WelcomeContent()
+                        WelcomeRoute()
                     }
                 }
 
@@ -164,7 +164,7 @@ fun SimmerlyApp(
 
                 is AuthDestinations.InitialLoad -> {
                     NavEntry(key) {
-                        InitialLoadScreen(
+                        InitialLoadRoute(
                             onLoadComplete = {
                                 // The load reports done even when its requests fail, and those
                                 // failures can be what ended the session. By then the stack has
@@ -183,7 +183,7 @@ fun SimmerlyApp(
 
                 is AuthDestinations.SwitchSignIn -> {
                     NavEntry(key) {
-                        WelcomeContent()
+                        WelcomeRoute()
                     }
                 }
 

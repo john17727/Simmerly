@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
@@ -54,9 +55,11 @@ import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
 import dev.juanrincon.simmerly.settings.domain.AccentColor
+import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.RecipeTextSize
 import dev.juanrincon.simmerly.settings.domain.ThemeMode
 import dev.juanrincon.simmerly.theme.LocalRecipeTextScale
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.theme.palette
 import dev.juanrincon.simmerly.theme.rememberDynamicColorScheme
 import org.jetbrains.compose.resources.painterResource
@@ -67,7 +70,7 @@ import simmerly.shared.generated.resources.Res
 
 /** Appearance as its own phone screen: back arrow, serif title, then the settings. */
 @Composable
-fun AppearanceScreen(
+fun AppearanceRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
@@ -77,7 +80,7 @@ fun AppearanceScreen(
         onBack = onBack,
         modifier = modifier.fillMaxSize(),
     ) { padding ->
-        AppearanceContent(
+        AppearancePaneRoute(
             Modifier.padding(padding).verticalScroll(rememberScrollState()),
             viewModel
         )
@@ -86,11 +89,32 @@ fun AppearanceScreen(
 
 /** The Appearance settings without a header, so the two-pane layout can supply its own. */
 @Composable
-fun AppearanceContent(
+fun AppearancePaneRoute(
     modifier: Modifier = Modifier,
     viewModel: AppearanceViewModel = koinViewModel(),
 ) {
     val settings by viewModel.settings.collectAsState()
+    AppearanceBody(
+        settings = settings,
+        onThemeMode = viewModel::onThemeModeSelected,
+        onPureBlack = viewModel::onPureBlackChanged,
+        onDynamicColor = viewModel::onDynamicColorChanged,
+        onAccent = viewModel::onAccentSelected,
+        onRecipeTextSize = viewModel::onRecipeTextSizeSelected,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun AppearanceBody(
+    settings: DeviceSettings,
+    onThemeMode: (ThemeMode) -> Unit,
+    onPureBlack: (Boolean) -> Unit,
+    onDynamicColor: (Boolean) -> Unit,
+    onAccent: (AccentColor) -> Unit,
+    onRecipeTextSize: (RecipeTextSize) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val darkNow = when (settings.themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false
@@ -105,7 +129,7 @@ fun AppearanceContent(
         RecipePreview()
 
         GroupLabel(stringResource(Res.string.profile_appearance_theme)) {
-            ThemeSelector(settings.themeMode, viewModel::onThemeModeSelected)
+            ThemeSelector(settings.themeMode, onThemeMode)
             Text(
                 stringResource(
                     when (settings.themeMode) {
@@ -123,7 +147,7 @@ fun AppearanceContent(
                 title = stringResource(Res.string.profile_pure_black),
                 subtitle = stringResource(Res.string.profile_pure_black_sub),
                 checked = settings.pureBlack,
-                onCheckedChange = viewModel::onPureBlackChanged,
+                onCheckedChange = onPureBlack,
                 enabled = darkNow,
             )
         }
@@ -135,7 +159,7 @@ fun AppearanceContent(
                     title = stringResource(Res.string.profile_dynamic_color_title),
                     subtitle = stringResource(Res.string.profile_dynamic_color_sub),
                     checked = settings.dynamicColor,
-                    onCheckedChange = viewModel::onDynamicColorChanged,
+                    onCheckedChange = onDynamicColor,
                 )
             }
             val accentsEnabled = !(dynamicSupported && settings.dynamicColor)
@@ -154,7 +178,7 @@ fun AppearanceContent(
                         accent = accent,
                         selected = settings.accent == accent,
                         enabled = accentsEnabled,
-                        onClick = { viewModel.onAccentSelected(accent) },
+                        onClick = { onAccent(accent) },
                     )
                 }
             }
@@ -169,7 +193,7 @@ fun AppearanceContent(
         }
 
         GroupLabel(stringResource(Res.string.profile_appearance_recipe_text)) {
-            TextSizeSlider(settings.recipeTextSize, viewModel::onRecipeTextSizeSelected)
+            TextSizeSlider(settings.recipeTextSize, onRecipeTextSize)
         }
     }
 }
@@ -339,5 +363,37 @@ private fun PreviewPill(icon: ImageVector, label: String, filled: Boolean) {
             Icon(icon, null, Modifier.size(16.dp))
             Text(label, style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+@Preview
+@Composable
+private fun AppearanceLightPreview() =
+    AppearancePreview(DeviceSettings(themeMode = ThemeMode.Light, dynamicColor = false))
+
+@Preview
+@Composable
+private fun AppearanceDarkPreview() = AppearancePreview(
+    DeviceSettings(
+        themeMode = ThemeMode.Dark,
+        pureBlack = true,
+        dynamicColor = false,
+        accent = AccentColor.Ocean,
+        recipeTextSize = RecipeTextSize.Large,
+    )
+)
+
+@Composable
+private fun AppearancePreview(settings: DeviceSettings) = SimmerlyTheme(
+    darkTheme = settings.themeMode == ThemeMode.Dark,
+    accent = settings.accent,
+    pureBlack = settings.pureBlack,
+    recipeTextScale = settings.recipeTextSize.scale,
+) {
+    Surface {
+        AppearanceBody(
+            settings = settings,
+            onThemeMode = {}, onPureBlack = {}, onDynamicColor = {}, onAccent = {}, onRecipeTextSize = {},
+        )
     }
 }

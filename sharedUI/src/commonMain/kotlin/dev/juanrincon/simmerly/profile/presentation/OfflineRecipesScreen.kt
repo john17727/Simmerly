@@ -111,7 +111,7 @@ private const val BAR_MIN_SCALE_BYTES = 45_000_000L
 
 /** Offline recipes as its own phone screen. "See all" opens [onSeeAll], a screen of its own. */
 @Composable
-fun OfflineRecipesScreen(
+fun OfflineRecipesRoute(
     onBack: () -> Unit,
     onSeeAll: () -> Unit,
     modifier: Modifier = Modifier,
@@ -140,7 +140,7 @@ fun OfflineRecipesScreen(
 
 /** Every saved recipe as its own phone screen, under the same top app bar as the other settings. */
 @Composable
-fun SavedRecipesScreen(
+fun SavedRecipesRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: OfflineRecipesViewModel = koinViewModel(),
@@ -166,7 +166,7 @@ fun SavedRecipesScreen(
  * [snackbar] shows "Offline copies removed" with Undo; the caller places its host.
  */
 @Composable
-fun OfflineRecipesPane(
+fun OfflineRecipesPaneRoute(
     breadcrumb: String,
     onBack: () -> Unit,
     snackbar: SnackbarHostState,

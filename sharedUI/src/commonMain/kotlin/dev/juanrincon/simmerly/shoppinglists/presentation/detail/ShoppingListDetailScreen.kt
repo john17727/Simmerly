@@ -135,7 +135,7 @@ import simmerly.shared.generated.resources.shopping_rename_list
 import simmerly.shared.generated.resources.shopping_scroll_to_top
 
 @Composable
-fun ShoppingListDetailScreen(
+fun ShoppingListDetailRoute(
     listId: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -163,18 +163,35 @@ fun ShoppingListDetailScreen(
         }
     }
 
+    ShoppingListDetailScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onNavigateBack = onNavigateBack,
+        snackbarHostState = snackbarHostState,
+        modifier = modifier,
+    )
+}
+
+@Composable
+internal fun ShoppingListDetailScreen(
+    state: ShoppingListDetailState,
+    onEvent: (ShoppingListDetailIntent) -> Unit,
+    onNavigateBack: () -> Unit,
+    snackbarHostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+) {
     if (isTwoPaneWidth()) {
         ShoppingListDetailExpanded(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             snackbarHostState = snackbarHostState,
             modifier = modifier,
         )
-        ListDetailDialogs(state = state, onEvent = viewModel::onEvent)
+        ListDetailDialogs(state = state, onEvent = onEvent)
     } else {
-        Content(
+        ShoppingListDetailCompact(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             onNavigateBack = onNavigateBack,
             snackbarHostState = snackbarHostState,
             modifier = modifier,
@@ -183,7 +200,7 @@ fun ShoppingListDetailScreen(
 }
 
 @Composable
-private fun Content(
+private fun ShoppingListDetailCompact(
     state: ShoppingListDetailState,
     onEvent: (ShoppingListDetailIntent) -> Unit,
     onNavigateBack: () -> Unit,
@@ -719,7 +736,7 @@ private fun ShoppingListDetailPreview() {
             checked = checked,
         )
     SimmerlyTheme {
-        Content(
+        ShoppingListDetailCompact(
             state = ShoppingListDetailState(
                 isLoading = false,
                 name = text("Sunday brunch"),

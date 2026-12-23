@@ -75,7 +75,7 @@ import simmerly.shared.generated.resources.meal_plan_this_week
 
 /** The Meal plan tab on a phone: week strip, any-day entries, and the selected day's meals. */
 @Composable
-fun MealPlanScreen(
+fun MealPlanRoute(
     onOpenRecipe: (recipeId: String) -> Unit,
     onOpenShoppingList: (listId: String) -> Unit,
     onOpenCart: (MealPlanDestinations.Cart) -> Unit,
@@ -145,11 +145,7 @@ fun MealPlanScreen(
             )
         },
     )
-    when {
-        isTwoPaneWidth() -> MealPlanDesktop(state, actions, snackbarHostState, modifier)
-        isMediumWidthOrWider() -> MealPlanFoldable(state, actions, snackbarHostState, modifier)
-        else -> MealPlanPhone(state, actions, snackbarHostState, onOpenCalendar = { showCalendar = true }, modifier = modifier)
-    }
+    MealPlanScreen(state, actions, snackbarHostState, onOpenCalendar = { showCalendar = true }, modifier = modifier)
 
     if (showCalendar) {
         MealPlanCalendarSheet(
@@ -180,6 +176,21 @@ fun MealPlanScreen(
 
 /** Which "Add to shopping list" a button opens: the day, the week, or one entry. */
 enum class CartRequestScope { Day, Week, Entry }
+
+@Composable
+internal fun MealPlanScreen(
+    state: MealPlanState,
+    actions: PlanActions,
+    snackbarHostState: SnackbarHostState,
+    onOpenCalendar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        isTwoPaneWidth() -> MealPlanDesktop(state, actions, snackbarHostState, modifier)
+        isMediumWidthOrWider() -> MealPlanFoldable(state, actions, snackbarHostState, modifier)
+        else -> MealPlanPhone(state, actions, snackbarHostState, onOpenCalendar, modifier)
+    }
+}
 
 @Composable
 internal fun MealPlanPhone(

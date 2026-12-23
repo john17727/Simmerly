@@ -63,7 +63,7 @@ import simmerly.shared.generated.resources.recipe_this_recipe_is_locked_only_the
 import simmerly.shared.generated.resources.recipe_view_plan
 
 @Composable
-fun RecipeDetailsScreen(
+fun RecipeDetailsRoute(
     recipeId: String,
     modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
@@ -175,7 +175,7 @@ fun RecipeDetailsScreen(
             },
         )
     }
-    Content(
+    RecipeDetailsScreen(
         state = state,
         quickLook = quickLook,
         onAddToMealPlan = { mealPlanSheetOpen = true },
@@ -211,7 +211,7 @@ fun RecipeDetailsScreen(
 }
 
 @Composable
-private fun Content(
+internal fun RecipeDetailsScreen(
     state: RecipeDetailsState,
     quickLook: QuickLook?,
     onEvent: (RecipeDetailsIntent) -> Unit,

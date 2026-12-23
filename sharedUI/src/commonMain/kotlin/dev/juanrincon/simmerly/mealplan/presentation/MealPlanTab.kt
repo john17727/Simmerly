@@ -65,7 +65,7 @@ fun MealPlanTab(
             // says what's on screen and survives process death), and a new date moves the same
             // screen rather than opening another.
             entry<MealPlanDestinations.Plan>(clazzContentKey = { PLAN_CONTENT_KEY }) { key ->
-                MealPlanScreen(
+                MealPlanRoute(
                     date = key.date,
                     onDateChanged = { date ->
                         val at = backStack.indexOfFirst { it is MealPlanDestinations.Plan }

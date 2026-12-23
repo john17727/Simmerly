@@ -89,7 +89,7 @@ import simmerly.shared.generated.resources.timeline_timeline
 
 /** The recipe's timeline: last made, type filters, sort, and the entries on a rail. */
 @Composable
-fun TimelineScreen(
+fun TimelineRoute(
     recipeId: String,
     onNavigateBack: () -> Unit,
     onEditEvent: (eventId: String) -> Unit,
@@ -103,7 +103,7 @@ fun TimelineScreen(
             is TimelineSideEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message.asStringSuspend())
         }
     }
-    TimelineContent(
+    TimelineScreen(
         state = state,
         onEvent = viewModel::onEvent,
         onNavigateBack = onNavigateBack,
@@ -114,7 +114,7 @@ fun TimelineScreen(
 }
 
 @Composable
-internal fun TimelineContent(
+internal fun TimelineScreen(
     state: TimelineState,
     onEvent: (TimelineIntent) -> Unit,
     onNavigateBack: () -> Unit,
