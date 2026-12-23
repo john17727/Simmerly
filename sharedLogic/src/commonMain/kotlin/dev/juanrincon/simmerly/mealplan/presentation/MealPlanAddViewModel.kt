@@ -138,7 +138,7 @@ class MealPlanAddViewModel(
     }
 
     private fun observeWeek() = intent {
-        view.map { (date, first) -> date.startOfWeek(first) }
+        view.map { [date, first] -> date.startOfWeek(first) }
             .distinctUntilChanged()
             .flatMapLatest { start -> repository.observe(start, start.plusDays(6)) }
             .collect { result ->

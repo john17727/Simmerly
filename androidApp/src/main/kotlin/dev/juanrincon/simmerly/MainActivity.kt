@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         // A tapped reminder or one of its actions; actions don't dismiss the notification themselves.
-        val (request, notificationId) = intent.data?.let(ReminderLinks::parse) ?: return
+        val [request, notificationId] = intent.data?.let(ReminderLinks::parse) ?: return
         notificationId?.let { NotificationManagerCompat.from(this).cancel(it) }
         ExternalNavRequests.send(request)
     }

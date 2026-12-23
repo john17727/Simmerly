@@ -109,7 +109,7 @@ object ReminderPlanner {
                 totalMinutes(recipe.totalTime)?.let { recipe to it }
             }
             .maxByOrNull { it.second } ?: return null
-        val (recipe, minutes) = longest
+        val [recipe, minutes] = longest
         return CookPlan(
             date = date,
             fireAt = date.atTime(readyBy).toInstant(zone) - minutes.minutes,

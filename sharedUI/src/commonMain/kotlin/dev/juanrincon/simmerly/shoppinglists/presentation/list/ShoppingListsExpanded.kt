@@ -241,7 +241,7 @@ private fun CompactListCard(
 /** The one-line summary of where a list's items came from. */
 @Composable
 private fun CompactFooter(footer: ListCardFooterUi) {
-    val (icon, text) = when (footer) {
+    val [icon, text] = when (footer) {
         ListCardFooterUi.Empty -> Icons.Rounded.EditNote to stringResource(Res.string.shopping_no_items_yet)
         is ListCardFooterUi.OneRecipe -> Icons.Rounded.Restaurant to footer.recipe.name.asString()
         is ListCardFooterUi.SeveralRecipes -> {

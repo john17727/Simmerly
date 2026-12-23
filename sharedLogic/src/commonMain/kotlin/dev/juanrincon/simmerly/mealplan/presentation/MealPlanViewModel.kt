@@ -93,7 +93,7 @@ class MealPlanViewModel(
 
     /** The cached window is the month grid around the selected date, so the calendar dots work. */
     private fun observePlan() = intent {
-        view.map { (date, first) -> date.monthGridStart(first) }
+        view.map { [date, first] -> date.monthGridStart(first) }
             .distinctUntilChanged()
             .flatMapLatest { start ->
                 reduce { state.copy(isLoading = true, hasError = false, isOffline = false) }

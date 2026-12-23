@@ -199,7 +199,7 @@ private fun ThemeSelector(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        options.forEachIndexed { index, (mode, icon, label) ->
+        options.forEachIndexed { index, [mode, icon, label] ->
             ToggleButton(
                 checked = mode == selected,
                 onCheckedChange = {

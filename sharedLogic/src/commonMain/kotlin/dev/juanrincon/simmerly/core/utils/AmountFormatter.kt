@@ -74,7 +74,7 @@ private val EASY_FRACTIONS = listOf(
 private fun easyFraction(quantity: Double): String {
     if (quantity <= 0.0) return "0"
     var whole = floor(quantity).toLong()
-    val (value, glyph) = EASY_FRACTIONS.minBy { abs(it.first - (quantity - whole)) }
+    val [value, glyph] = EASY_FRACTIONS.minBy { abs(it.first - (quantity - whole)) }
     if (value == 1.0) whole += 1
     return when {
         whole == 0L && glyph.isEmpty() -> "⅛"
@@ -92,7 +92,7 @@ private fun sixteenths(quantity: Double): String {
         n = 0
     }
     if (n == 0L) return if (whole == 0L && quantity > 0.0) "1/16" else whole.toString()
-    EASY_FRACTIONS.firstOrNull { it.second.isNotEmpty() && abs(it.first - n / 16.0) < 1e-9 }?.let { (_, glyph) ->
+    EASY_FRACTIONS.firstOrNull { it.second.isNotEmpty() && abs(it.first - n / 16.0) < 1e-9 }?.let { [_, glyph] ->
         return if (whole == 0L) glyph else "$whole$glyph"
     }
     var d = 16L
@@ -108,7 +108,7 @@ private fun exactFraction(quantity: Double): String {
     val frac = quantity - whole
     if (frac < 0.01) return whole.toString()
     if (frac > 0.99) return (whole + 1).toString()
-    EASY_FRACTIONS.firstOrNull { it.second.isNotEmpty() && abs(it.first - frac) < 0.01 }?.let { (_, glyph) ->
+    EASY_FRACTIONS.firstOrNull { it.second.isNotEmpty() && abs(it.first - frac) < 0.01 }?.let { [_, glyph] ->
         return if (whole == 0L) glyph else "$whole$glyph"
     }
     val n = (frac * 16).roundToLong()
