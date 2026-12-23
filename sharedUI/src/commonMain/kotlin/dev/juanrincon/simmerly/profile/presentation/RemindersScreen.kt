@@ -65,6 +65,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.core.presentation.clockLabel
+import dev.juanrincon.simmerly.core.presentation.displayName
+import dev.juanrincon.simmerly.core.presentation.narrowName
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.core.presentation.rememberNotificationPermissionRequest
@@ -73,7 +76,6 @@ import dev.juanrincon.simmerly.mealplan.presentation.label
 import dev.juanrincon.simmerly.profile.presentation.components.PreviewStage
 import dev.juanrincon.simmerly.profile.presentation.components.SubScreenScaffold
 import dev.juanrincon.simmerly.reminders.domain.NotificationStatus
-import dev.juanrincon.simmerly.reminders.domain.formatClock
 import dev.juanrincon.simmerly.reminders.domain.formatMinutes
 import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import dev.juanrincon.simmerly.settings.presentation.RemindersUiState
@@ -169,7 +171,7 @@ internal fun RemindersBody(
     modifier: Modifier = Modifier,
 ) {
     val is24 = rememberIs24HourClock()
-    val format: (LocalTime) -> String = { formatTime(it, is24) }
+    val format: (LocalTime) -> String = { it.clockLabel(is24) }
     val r = state.reminders
     Column(
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -226,7 +228,7 @@ internal fun RemindersBody(
             icon = Icons.Rounded.EditCalendar,
             title = stringResource(Res.string.reminders_plan_title),
             subtitle = if (r.plan.enabled) {
-                stringResource(Res.string.reminders_plan_sub, r.plan.day.plural(), format(r.plan.time))
+                stringResource(Res.string.reminders_plan_sub, r.plan.day.displayName(), format(r.plan.time))
             } else {
                 stringResource(Res.string.reminders_off)
             },
@@ -590,10 +592,10 @@ private fun WeekdayRow(firstDay: DayOfWeek, selected: DayOfWeek, onSelect: (DayO
                             onSelect(day)
                         },
                     )
-                    .semantics { contentDescription = day.fullName() },
+                    .semantics { contentDescription = day.displayName() },
             ) {
                 Text(
-                    day.fullName().take(1),
+                    day.narrowName(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (on) scheme.onPrimary else scheme.onSurfaceVariant,
@@ -626,10 +628,3 @@ private fun MealType.sample() = when (this) {
     MealType.Lunch -> Res.string.reminders_sample_lunch_title to Res.string.reminders_sample_lunch_body
     else -> Res.string.reminders_sample_dinner_title to Res.string.reminders_sample_dinner_body
 }
-
-
-private fun DayOfWeek.plural(): String = fullName() + "s"
-
-internal fun formatTime(time: LocalTime, is24: Boolean): String =
-    if (is24) "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}"
-    else formatClock(time)

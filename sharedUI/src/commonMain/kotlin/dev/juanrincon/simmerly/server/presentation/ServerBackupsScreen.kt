@@ -83,6 +83,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.clockLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
+import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsCard
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsSection
@@ -812,11 +815,12 @@ private fun backupSubtitle(backup: BackupFile): String =
 
 /** "Dec 12", for titles. */
 private fun backupDay(backup: BackupFile): String =
-    backup.date?.let { formatBackupTime(it).substringBefore(",") } ?: backup.name
+    backup.date?.let { it.date.monthDayLabel() } ?: backup.name
 
-/** "9:41 AM". */
+/** "9:41 AM" or "09:41". */
+@Composable
 private fun backupTime(backup: BackupFile): String =
-    backup.date?.let { formatBackupTime(it).substringAfter(", ") } ?: backup.name
+    backup.date?.let { it.time.clockLabel(rememberIs24HourClock()) } ?: backup.name
 
 private fun isToday(date: LocalDateTime): Boolean =
     date.date == Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date

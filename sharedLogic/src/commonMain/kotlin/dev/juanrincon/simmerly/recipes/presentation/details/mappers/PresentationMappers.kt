@@ -4,6 +4,7 @@ import dev.juanrincon.simmerly.core.presentation.PluralKey
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.longDayYearLabel
 import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
 import dev.juanrincon.simmerly.core.utils.nullIfEmpty
@@ -142,13 +143,7 @@ private fun formatCommentDate(date: Instant): UiText {
             UiText.Plural(PluralKey.WeeksAgo, (diffMillis / weekMs).toInt())
         }
 
-        else -> {
-            val localDateTime = date.toLocalDateTime(TimeZone.currentSystemDefault())
-            val dayName =
-                localDateTime.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
-            val monthName = localDateTime.month.name.lowercase().replaceFirstChar { it.uppercase() }
-            "$dayName, $monthName ${localDateTime.day}, ${localDateTime.year}".asUiText()
-        }
+        else -> date.toLocalDateTime(TimeZone.currentSystemDefault()).date.longDayYearLabel().asUiText()
     }
 }
 

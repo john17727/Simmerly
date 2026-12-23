@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.LunchDining
 import androidx.compose.material.icons.rounded.RiceBowl
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
 import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.PlannedMeta
 import org.jetbrains.compose.resources.StringResource

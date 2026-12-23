@@ -193,3 +193,9 @@ aboutLibraries {
 tasks.matching { it.name == "embedSwiftExportForXcode" }.configureEach {
     dependsOn("exportLibraryDefinitions")
 }
+
+// Dates and times follow the region, so tests that check their text need a fixed one.
+tasks.withType<Test>().configureEach {
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
+}

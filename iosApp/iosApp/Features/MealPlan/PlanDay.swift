@@ -100,10 +100,7 @@ enum PlanDay {
 
     /// "Nov 23 – 29", or "Nov 30 – Dec 6" across months.
     static func weekRange(_ start: Int, _ end: Int) -> String {
-        if month(start) == month(end) {
-            return "\(monthDay(start)) – \(dayOfMonth(end))"
-        }
-        return "\(monthDay(start)) – \(monthDay(end))"
+        ExportedKotlinPackages.dev.juanrincon.simmerly.core.presentation.weekRangeLabel(start: kotlin(start), end: kotlin(end))
     }
 }
 

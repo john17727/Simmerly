@@ -22,9 +22,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
+import dev.juanrincon.simmerly.core.presentation.shortDayLabel
 import dev.juanrincon.simmerly.mealplan.presentation.RecipeMealPlanSheet
 import dev.juanrincon.simmerly.mealplan.presentation.labelRes
-import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier

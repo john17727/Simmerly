@@ -57,7 +57,7 @@ struct StartScreenView: View {
                 heading: String(localized: "Open the meal plan on"),
                 options: [
                     RadioOption(value: MealPlanStart.Today, label: String(localized: "Today"), sub: String(localized: "Jump straight to today’s meals")),
-                    RadioOption(value: MealPlanStart.NextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After 8 PM, skips ahead to tomorrow’s first meal")),
+                    RadioOption(value: MealPlanStart.NextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After \(ExportedKotlinPackages.dev.juanrincon.simmerly.settings.StartScreenIos.shared.eveningClock()), skips ahead to tomorrow’s first meal")),
                 ],
                 selected: settings.mealPlanStart,
                 onSelect: model.selectMealPlanStart

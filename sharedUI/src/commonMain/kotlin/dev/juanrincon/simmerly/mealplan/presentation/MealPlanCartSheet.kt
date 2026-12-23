@@ -49,6 +49,8 @@ import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
+import dev.juanrincon.simmerly.core.presentation.shortDayLabel
+import dev.juanrincon.simmerly.core.presentation.weekRangeLabel
 import dev.juanrincon.simmerly.core.utils.formatAmount
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartEntry
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.CartRow

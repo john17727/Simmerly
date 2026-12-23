@@ -1,5 +1,7 @@
 package dev.juanrincon.simmerly.reminders
 
+import dev.juanrincon.simmerly.core.presentation.displayName
+import dev.juanrincon.simmerly.core.presentation.narrowName
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 
@@ -10,6 +12,9 @@ object RemindersIos {
 
     fun time(hour: Int, minute: Int): LocalTime = LocalTime(hour, minute)
 
-    /** "Sunday": English, like the rest of the app's wording. */
-    fun dayName(day: DayOfWeek): String = day.name.lowercase().replaceFirstChar { it.uppercase() }
+    /** "Sunday" */
+    fun dayName(day: DayOfWeek): String = day.displayName()
+
+    /** "S" */
+    fun dayLetter(day: DayOfWeek): String = day.narrowName()
 }

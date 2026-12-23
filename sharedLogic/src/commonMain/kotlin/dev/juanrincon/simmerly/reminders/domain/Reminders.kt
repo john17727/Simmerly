@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.reminders.domain
 import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.auth.domain.isSignedIn
 import dev.juanrincon.simmerly.auth.domain.observeSignedIn
+import dev.juanrincon.simmerly.core.presentation.clockLabel
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
 import dev.juanrincon.simmerly.settings.domain.ReminderSettings
@@ -66,7 +67,7 @@ class Reminders(
     }
 
     /** The notification [kind] shows now, or null when it shouldn't show (e.g. a quiet empty day). */
-    suspend fun content(kind: ReminderKind, formatTime: (LocalTime) -> String = ::formatClock): ReminderContent? {
+    suspend fun content(kind: ReminderKind, formatTime: (LocalTime) -> String = { it.clockLabel() }): ReminderContent? {
         if (!session.isSignedIn()) return null
         val reminders = settings.observe().first().reminders
         val now = clock.now()
@@ -131,11 +132,4 @@ class Reminders(
     private companion object {
         val DEBOUNCE = 500.milliseconds
     }
-}
-
-/** "6:30 PM". Platforms pass their own, locale-aware formatter where they have one. */
-fun formatClock(time: LocalTime): String {
-    val hour12 = if (time.hour % 12 == 0) 12 else time.hour % 12
-    val suffix = if (time.hour < 12) "AM" else "PM"
-    return "$hour12:${time.minute.toString().padStart(2, '0')} $suffix"
 }

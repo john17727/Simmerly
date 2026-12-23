@@ -11,6 +11,9 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.juanrincon.simmerly.core.presentation.asString
+import dev.juanrincon.simmerly.core.presentation.clockLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayYearLabel
 import dev.juanrincon.simmerly.offline.domain.formatBytes
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportFile
@@ -20,7 +23,6 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.ImportText
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportFileKind
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.kind
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
@@ -85,8 +87,7 @@ internal fun ImportError.text(way: ImportWay): String = ImportText.error(this, w
 /** "Dec 16", with the year when it isn't this one. */
 internal fun Instant.shortDate(now: Instant = Clock.System.now(), zone: TimeZone = TimeZone.currentSystemDefault()): String {
     val date = toLocalDateTime(zone).date
-    val year = if (date.year == now.toLocalDateTime(zone).date.year) "" else ", ${date.year}"
-    return "${date.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }} ${date.day}$year"
+    return if (date.year == now.toLocalDateTime(zone).date.year) date.monthDayLabel() else date.monthDayYearLabel()
 }
 
 /** "Today at 6:42 PM", "Dec 16 at 18:42". */
@@ -98,11 +99,5 @@ internal fun Instant.dayAndTime(
 ): String {
     val at = toLocalDateTime(zone)
     val day = if (at.date == now.toLocalDateTime(zone).date) stringResource(Res.string.common_today) else shortDate(now, zone)
-    return stringResource(Res.string.import_day_at_time, day, at.clock(is24Hour))
-}
-
-private fun LocalDateTime.clock(is24Hour: Boolean): String {
-    val minutes = minute.toString().padStart(2, '0')
-    if (is24Hour) return "${hour.toString().padStart(2, '0')}:$minutes"
-    return "${(hour % 12).let { if (it == 0) 12 else it }}:$minutes ${if (hour < 12) "AM" else "PM"}"
+    return stringResource(Res.string.import_day_at_time, day, at.time.clockLabel(is24Hour))
 }

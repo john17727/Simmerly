@@ -33,9 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.longMonthDayLabel
+import dev.juanrincon.simmerly.core.presentation.monthYearLabel
+import dev.juanrincon.simmerly.core.presentation.narrowName
 import dev.juanrincon.simmerly.mealplan.presentation.monthGridStart
-import dev.juanrincon.simmerly.mealplan.presentation.monthName
-import dev.juanrincon.simmerly.mealplan.presentation.monthYearLabel
 import dev.juanrincon.simmerly.mealplan.presentation.plusDays
 import dev.juanrincon.simmerly.mealplan.presentation.shiftMonths
 import kotlinx.datetime.DayOfWeek
@@ -44,7 +45,6 @@ import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.share_next_month
 import simmerly.shared.generated.resources.share_previous_month
-import simmerly.shared.generated.resources.share_weekday_letters
 
 /**
  * A small month for a dropdown under a button, where one click picks the day. Days before
@@ -79,9 +79,9 @@ internal fun DayPicker(
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics { }) {
-            stringResource(Res.string.share_weekday_letters).forEach {
+            for (weekday in 0 until 7) {
                 Text(
-                    it.toString(),
+                    start.plusDays(weekday).dayOfWeek.narrowName(),
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -112,7 +112,7 @@ private fun Day(day: LocalDate, isSelected: Boolean, enabled: Boolean, size: Dp,
             .clip(CircleShape)
             .background(if (isSelected) scheme.primary else Color.Transparent)
             .selectable(selected = isSelected, enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "${day.monthName()} ${day.day}" },
+            .semantics { contentDescription = day.longMonthDayLabel() },
     ) {
         Text(
             day.day.toString(),

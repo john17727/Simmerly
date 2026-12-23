@@ -2,10 +2,11 @@ package dev.juanrincon.simmerly.recipes.share.presentation
 
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.longDayLabel
+import dev.juanrincon.simmerly.core.presentation.longDayYearLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayLabel
+import dev.juanrincon.simmerly.core.presentation.monthDayYearLabel
 import dev.juanrincon.simmerly.core.presentation.uiText
-import dev.juanrincon.simmerly.mealplan.presentation.displayName
-import dev.juanrincon.simmerly.mealplan.presentation.monthDayLabel
-import dev.juanrincon.simmerly.mealplan.presentation.monthName
 import dev.juanrincon.simmerly.mealplan.presentation.plusDays
 import dev.juanrincon.simmerly.recipes.share.domain.ShareLink
 import dev.juanrincon.simmerly.recipes.share.domain.looksLikeHomeNetwork
@@ -63,9 +64,7 @@ data class RecipeShareState(
 
     /** "Friday, January 22, 2027"; the year only when it isn't this one. */
     val lastDayLabel: String
-        get() = with(lastDay) {
-            "${dayOfWeek.displayName()}, ${monthName()} $day" + if (year != today.year) ", $year" else ""
-        }
+        get() = with(lastDay) { if (year == today.year) longDayLabel() else longDayYearLabel() }
 
     /** "Jan 10" once a day was picked. */
     val pickedDateLabel: String?
@@ -80,12 +79,12 @@ internal fun ShareLink.toUi(today: LocalDate, zone: TimeZone): ShareLinkUi {
     return ShareLinkUi(
         id = id,
         url = url,
-        until = "${until.monthDayLabel()}, ${until.year}",
+        until = until.monthDayYearLabel(),
         created = made?.let {
             when {
                 it == today -> uiText(StringKey.ShareLinkCreatedToday)
                 it.year == today.year -> uiText(StringKey.ShareLinkCreatedOn, it.monthDayLabel())
-                else -> uiText(StringKey.ShareLinkCreatedOn, "${it.monthDayLabel()}, ${it.year}")
+                else -> uiText(StringKey.ShareLinkCreatedOn, it.monthDayYearLabel())
             }
         },
     )

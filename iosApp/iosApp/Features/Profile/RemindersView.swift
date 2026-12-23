@@ -407,7 +407,7 @@ private struct WeekdayRow: View {
                     if !on { AppHaptics.tick() }
                     onSelect(day)
                 } label: {
-                    Text(String(name.prefix(1)))
+                    Text(RemindersIos.shared.dayLetter(day: day))
                         .font(SimmerlyFont.labelLarge.weight(.semibold))
                         .foregroundStyle(on ? SimmerlyColor.onPrimary : SimmerlyColor.onSurfaceVariant)
                         .frame(width: 36, height: 36)
