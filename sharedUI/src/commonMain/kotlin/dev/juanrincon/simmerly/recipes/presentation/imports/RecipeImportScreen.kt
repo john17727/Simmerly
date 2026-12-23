@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
+import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportFileKind
@@ -33,6 +35,7 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportIn
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportSideEffect
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportState
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.kind
+import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -49,13 +52,6 @@ import simmerly.shared.generated.resources.import_read_by_the_ai_provider_your_g
 import simmerly.shared.generated.resources.import_simmerly_cant_reach_your_server_right_now
 import simmerly.shared.generated.resources.import_translate_to
 
-/**
- * One way of importing a recipe, from its form to the recipe. The form gives way to the progress,
- * and for a link, to "No recipe came back". Leaving never stops an import.
- *
- * It fills the screen on a phone and is a dialog over what was there on wider windows, which
- * [ImportSceneStrategy] keeps in place. Folding the device moves between the two with the input kept.
- */
 @Composable
 fun RecipeImportRoute(
     args: RecipeImportArgs,
@@ -68,20 +64,49 @@ fun RecipeImportRoute(
     viewModel: RecipeImportViewModel = koinViewModel { parametersOf(args) },
 ) {
     val state by viewModel.collectAsState()
-    var browsing by rememberSaveable { mutableStateOf(openPage) }
-    // Up here rather than in the form, which is rebuilt when the device folds.
-    var askForFile by rememberSaveable { mutableStateOf(args.drop == null) }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    // A picked file that can't be read, or is too big to send.
-    val onProblem: (String) -> Unit = { message -> scope.launch { snackbar.showSnackbar(message) } }
     viewModel.collectSideEffect { effect ->
         when (effect) {
             is RecipeImportSideEffect.Imported -> onImported(effect.recipeId)
             RecipeImportSideEffect.Close -> onClose()
         }
     }
-    val onEvent = viewModel::onEvent
+    RecipeImportScreen(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onClose = onClose,
+        onOpenRecipe = onOpenRecipe,
+        modifier = modifier,
+        openPage = openPage,
+        startWithPicker = args.drop == null,
+    )
+}
+
+/**
+ * One way of importing a recipe, from its form to the recipe. The form gives way to the progress,
+ * and for a link, to "No recipe came back". Leaving never stops an import.
+ *
+ * It fills the screen on a phone and is a dialog over what was there on wider windows, which
+ * [ImportSceneStrategy] keeps in place. Folding the device moves between the two with the input kept.
+ */
+@Composable
+internal fun RecipeImportScreen(
+    state: RecipeImportState,
+    onEvent: (RecipeImportIntent) -> Unit,
+    onClose: () -> Unit,
+    onOpenRecipe: (recipeId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Starts with the link's page open here; closing the page then closes the screen. */
+    openPage: Boolean = false,
+    /** Opens the file picker the first time the file form shows. */
+    startWithPicker: Boolean = false,
+) {
+    var browsing by rememberSaveable { mutableStateOf(openPage) }
+    // Up here rather than in the form, which is rebuilt when the device folds.
+    var askForFile by rememberSaveable { mutableStateOf(startWithPicker) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    // A picked file that can't be read, or is too big to send.
+    val onProblem: (String) -> Unit = { message -> scope.launch { snackbar.showSnackbar(message) } }
     val job = state.job
     val url = state.parsedUrl.takeIf { browsing && job == null }
     val onPage: (html: String, url: String) -> Unit = { html, pageUrl ->
@@ -232,4 +257,18 @@ internal fun NoteField(value: String, placeholder: String, onChange: (String) ->
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+@Preview
+@Composable
+private fun RecipeImportPreview() = ImportPreview(RecipeImportState(url = "https://www.example.com/miso-salmon"))
+
+@Preview
+@Composable
+private fun RecipeImportFailedPreview() =
+    ImportPreview(RecipeImportState(url = "https://www.example.org/family-lasagna", error = ImportError.NoRecipe))
+
+@Composable
+private fun ImportPreview(state: RecipeImportState) = SimmerlyTheme {
+    RecipeImportScreen(state = state, onEvent = {}, onClose = {}, onOpenRecipe = {})
 }
