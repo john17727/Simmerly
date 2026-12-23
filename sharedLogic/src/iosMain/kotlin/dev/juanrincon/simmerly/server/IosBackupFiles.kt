@@ -10,6 +10,7 @@ import kotlinx.io.files.SystemFileSystem
  * can't make. Swift copies a picked .zip into its temporary folder first, and saves a download to
  * one there before offering to move it into Files.
  */
+@Suppress("unused") // Used from Swift
 object IosBackupFiles {
     /** Uploads the .zip at [path], sent to Mealie as [fileName]. */
     fun uploadPicked(path: String, fileName: String, size: Long?): ServerBackupsIntent =

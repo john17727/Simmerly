@@ -5,7 +5,6 @@ import dev.juanrincon.simmerly.about.domain.FeedbackKind
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
 import dev.juanrincon.simmerly.settings.domain.SettingsRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -58,9 +57,8 @@ class FeedbackViewModel(
             }
         }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<FeedbackState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: FeedbackIntent) = intent {
         when (event) {

@@ -57,6 +57,7 @@ internal object AccountSharing {
  * The share extension's side. It runs the app's own import code, on a copy of the account and with
  * a database in memory, so nothing of the account is stored a second time.
  */
+@Suppress("unused") // Used from Swift
 object ShareExtension {
     private val opening = Mutex()
     private var started = false
@@ -118,8 +119,10 @@ object ShareExtension {
 enum class ShareDestination { NewImport, Recipe, Import }
 
 data class ShareOpenRequest(
+    @Suppress("unused") // Used from Swift
     val destination: ShareDestination,
     /** The link to import, the recipe's id or the import's id. */
+    @Suppress("unused") // Used from Swift
     val value: String,
 )
 
@@ -127,6 +130,7 @@ data class ShareOpenRequest(
  * Left in the app group's defaults rather than in the URL that opens the app: any web page can open
  * that URL, and it shouldn't be able to say what happens next.
  */
+@Suppress("unused") // Used from Swift
 object ShareOpenRequests {
     private const val DESTINATION = "open_destination"
     private const val VALUE = "open_value"

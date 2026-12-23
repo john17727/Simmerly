@@ -45,7 +45,9 @@ class CookModeViewModel(
         }
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<CookModeState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<CookModeSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: CookModeIntent) {

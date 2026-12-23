@@ -12,7 +12,6 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.PasswordError
 import dev.juanrincon.simmerly.profile.presentation.orbit.SignInMethod
 import dev.juanrincon.simmerly.profile.presentation.orbit.TokenDialog
 import dev.juanrincon.simmerly.recipes.domain.model.User
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import org.orbitmvi.orbit.OrbitContainer
@@ -27,9 +26,8 @@ class EditProfileViewModel(
     override val container: OrbitContainer<EditProfileState, EditProfileState, Nothing> =
         orbitContainer(initialState = EditProfileState()) { observe() }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<EditProfileState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: EditProfileIntent) {
         when (event) {

@@ -63,7 +63,9 @@ class RecipeDetailsViewModel(
     private var sourceName = ""
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<RecipeDetailsState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<RecipeDetailsSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: RecipeDetailsIntent) {
@@ -166,6 +168,7 @@ class RecipeDetailsViewModel(
      * spinner up until the awaited call returns, and an event is fire-and-forget so it can't
      * report when the refresh finished. Compose sends [RecipeDetailsIntent.Refresh].
      */
+    @Suppress("unused") // Used from Swift
     suspend fun refreshAndAwait() {
         refresh().join()
     }

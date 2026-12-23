@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
  * the reminders and the offline copies in step with their settings, runs their background tasks,
  * keeps recipe imports going, and shares the account with the share extension.
  */
+@Suppress("unused") // Used from Swift
 object IosBackgroundServices {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

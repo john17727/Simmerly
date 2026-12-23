@@ -74,6 +74,7 @@ class ShoppingListDetailViewModel(
 
     // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
     val stateFlow: StateFlow<ShoppingListDetailState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<ShoppingListDetailSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: ShoppingListDetailIntent) {
@@ -250,6 +251,7 @@ class ShoppingListDetailViewModel(
      * spinner up until the awaited call returns, and an event is fire-and-forget so it can't
      * report when the refresh finished. Compose sends [ShoppingListDetailIntent.OnRefresh].
      */
+    @Suppress("unused") // Used from Swift
     suspend fun refreshAndAwait() {
         refresh().join()
     }

@@ -11,7 +11,6 @@ import dev.juanrincon.simmerly.profile.presentation.orbit.MembersState
 import dev.juanrincon.simmerly.profile.presentation.orbit.MoveDialog
 import dev.juanrincon.simmerly.profile.presentation.orbit.PermissionChange
 import dev.juanrincon.simmerly.profile.presentation.orbit.with
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -30,9 +29,8 @@ class MembersViewModel(
     override val container: OrbitContainer<MembersState, MembersState, Nothing> =
         orbitContainer(initialState = MembersState()) { observe() }
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<MembersState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: MembersIntent) {
         when (event) {

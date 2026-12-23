@@ -43,7 +43,9 @@ class WelcomeViewModel(
     // through OrbitContainer's own generic parameters, which Kotlin/Native's Objective-C exporter
     // erases to untyped `id` in the generated header. Declaring them here as real members gives
     // SKIE a class-level Flow declaration it can specialize into a typed AsyncSequence in Swift.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<WelcomeState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<WelcomeSideEffect> get() = container.sideEffectFlow
 
     init {

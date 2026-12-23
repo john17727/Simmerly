@@ -10,7 +10,6 @@ import dev.juanrincon.simmerly.about.domain.filterProjects
 import dev.juanrincon.simmerly.about.domain.licenseFilters
 import dev.juanrincon.simmerly.about.domain.licenseText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import org.orbitmvi.orbit.OrbitContainer
@@ -58,9 +57,8 @@ class LicensesViewModel : OrbitContainerHost<LicensesState, LicensesState, Nothi
     override val container: OrbitContainer<LicensesState, LicensesState, Nothing> =
         orbitContainer(initialState = LicensesState())
 
-    // Concrete, non-generic accessors for Swift — see WelcomeViewModel for why these are needed.
+    // Concrete, non-generic accessor for Swift — see WelcomeViewModel for why this is needed.
     val stateFlow: StateFlow<LicensesState> get() = container.stateFlow
-    val sideEffectFlow: Flow<Nothing> get() = container.sideEffectFlow
 
     fun onEvent(event: LicensesIntent) {
         when (event) {

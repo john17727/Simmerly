@@ -26,6 +26,7 @@ import kotlin.time.Duration.Companion.seconds
  * Call [loadAround] as rows come on screen so the next page loads, the way reading an item from
  * `LazyPagingItems` does.
  */
+@Suppress("unused") // Used from Swift
 class RecipePages(viewModel: RecipeListViewModel) {
 
     private val _items = MutableStateFlow<List<RecipeSummary>>(emptyList())
@@ -75,7 +76,9 @@ class RecipePages(viewModel: RecipeListViewModel) {
 
 /** What [RecipePages] is doing, as plain flags. */
 data class PageStatus(
+    @Suppress("unused") // Used from Swift
     val isRefreshing: Boolean = true,
+    @Suppress("unused") // Used from Swift
     val isAppending: Boolean = false,
     val endReached: Boolean = false,
 )

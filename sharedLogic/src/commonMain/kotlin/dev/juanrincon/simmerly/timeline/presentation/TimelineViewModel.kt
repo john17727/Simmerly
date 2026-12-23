@@ -28,7 +28,9 @@ class TimelineViewModel(
         }
 
     // Concrete, non-generic accessors for Swift.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<TimelineState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<TimelineSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: TimelineIntent) {
@@ -51,6 +53,7 @@ class TimelineViewModel(
     }
 
     /** For SwiftUI's `.refreshable`; Compose sends [TimelineIntent.Refresh]. */
+    @Suppress("unused") // Used from Swift
     suspend fun refreshAndAwait() {
         refresh().join()
     }

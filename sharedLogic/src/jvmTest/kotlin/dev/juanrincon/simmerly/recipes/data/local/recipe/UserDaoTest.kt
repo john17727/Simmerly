@@ -8,7 +8,6 @@ import assertk.assertions.isNull
 import dev.juanrincon.simmerly.core.aUserEntity
 import dev.juanrincon.simmerly.core.buildTestDatabase
 import dev.juanrincon.simmerly.core.data.local.SimmerlyDatabase
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -116,9 +115,7 @@ class UserDaoTest {
 
     @Test
     fun upsertAllStoresUsers() = runTest {
-        runBlocking {
-            dao.upsertAll(listOf(aUserEntity(id = "user-1"), aUserEntity(id = "user-2")))
-        }
+        dao.upsertAll(listOf(aUserEntity(id = "user-1"), aUserEntity(id = "user-2")))
         // observeSelf returns LIMIT 1; verify at least one user is stored
         dao.observeSelf().test {
             assertThat(awaitItem()).isNotNull()

@@ -70,11 +70,13 @@ data class CookModeState(
     /** [currentStepTimerOptions] in milliseconds. `Duration` bridges to Swift as an opaque raw
      * Long (Kotlin's internal encoding, not a millisecond count), so Swift can't do arithmetic on
      * it directly — this is the list it actually wants. */
+    @Suppress("unused") // Used from Swift
     val currentStepTimerOptionsMillis: List<Long>
         get() = currentStepTimerOptions.map { it.inWholeMilliseconds }
 
     /** [selectedRangeOptionOrDefault] in milliseconds — see [currentStepTimerOptionsMillis] for
      * why this exists. */
+    @Suppress("unused") // Used from Swift
     val selectedRangeOptionMillis: Long?
         get() = selectedRangeOptionOrDefault?.inWholeMilliseconds
 
@@ -82,5 +84,6 @@ data class CookModeState(
      * 4Hz ticker field — see [dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel]'s
      * `runTicker`. Rendering off `==` on the full state would rebuild the whole screen on every
      * tick instead of just the timer countdowns. */
+    @Suppress("unused") // Used from Swift
     fun withoutNow(): CookModeState = copy(nowMillis = 0L)
 }

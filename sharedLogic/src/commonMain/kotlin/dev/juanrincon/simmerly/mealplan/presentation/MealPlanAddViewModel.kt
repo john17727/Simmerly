@@ -70,7 +70,9 @@ class MealPlanAddViewModel(
         }
 
     // Concrete, non-generic accessors for Swift.
+    @Suppress("unused") // Used from Swift
     val stateFlow: StateFlow<MealPlanAddState> get() = container.stateFlow
+    @Suppress("unused") // Used from Swift
     val sideEffectFlow: Flow<MealPlanAddSideEffect> get() = container.sideEffectFlow
 
     fun onEvent(event: MealPlanAddIntent) {

@@ -6,6 +6,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalTime
 
 /** Small conversions the SwiftUI Reminders screen needs, kept on this side of the bridge. */
+@Suppress("unused") // Used from Swift
 object RemindersIos {
     /** The week's seven days, starting on [firstDay]. */
     fun week(firstDay: DayOfWeek): List<DayOfWeek> = (0 until 7).map { DayOfWeek.entries[(firstDay.ordinal + it) % 7] }
