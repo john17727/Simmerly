@@ -53,7 +53,7 @@ struct MealPlanTabView: View {
                     )
                 case .timelineEdit(let recipeId, let eventId):
                     TimelineEditRoot(recipeId: recipeId, eventId: eventId, onFinished: { if !path.isEmpty { path.removeLast() } })
-                case .search, .cookbook, .allCookbooks:
+                case .search, .cookbook, .allCookbooks, .importReport:
                     EmptyView()
                 }
             }

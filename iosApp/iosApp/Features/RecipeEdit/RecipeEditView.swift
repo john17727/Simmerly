@@ -63,6 +63,7 @@ struct RecipeEditView: View {
     @Binding var snackbar: SnackbarMessage?
     let onEvent: (RecipeEditIntent) -> Void
     let onPhoto: @MainActor (UIImage) -> Void
+    var startOnIngredients = false
 
     @State private var width: CGFloat = 0
     @State private var tab = EditTab.details
@@ -89,6 +90,8 @@ struct RecipeEditView: View {
                 .snackbar(sheet.wrappedValue == nil ? $snackbar : .constant(nil))
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { newWidth in
+            // The first layout, so this is only the tab it opens on.
+            if width == 0 && startOnIngredients { tab = .ingredients }
             width = newWidth
             tab = tab.matching(EditLayout(width: newWidth))
         }

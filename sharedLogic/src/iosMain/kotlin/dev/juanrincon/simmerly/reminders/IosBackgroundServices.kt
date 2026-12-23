@@ -5,6 +5,7 @@ import dev.juanrincon.simmerly.offline.data.IosNetworkPath
 import dev.juanrincon.simmerly.offline.data.IosOfflineImages
 import dev.juanrincon.simmerly.offline.data.IosOfflineSyncScheduler
 import dev.juanrincon.simmerly.offline.domain.OfflineRecipes
+import dev.juanrincon.simmerly.recipes.imports.domain.RecipeImporter
 import dev.juanrincon.simmerly.reminders.domain.Reminders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,8 +14,8 @@ import kotlinx.coroutines.launch
 
 /**
  * What runs for the app's whole life on iOS, the counterpart of the Android `Application`: keeps
- * the reminders and the offline copies in step with their settings, and runs their background
- * tasks.
+ * the reminders and the offline copies in step with their settings, runs their background tasks,
+ * and keeps recipe imports going.
  */
 object IosBackgroundServices {
 
@@ -23,6 +24,7 @@ object IosBackgroundServices {
 
     private val reminders: Reminders get() = simmerlyKoin.koin.get()
     private val offline: OfflineRecipes get() = simmerlyKoin.koin.get()
+    private val importer: RecipeImporter get() = simmerlyKoin.koin.get()
     private val offlineScheduler: IosOfflineSyncScheduler get() = simmerlyKoin.koin.get()
 
     /** Once per process, after Koin has started. */
@@ -34,6 +36,7 @@ object IosBackgroundServices {
         scope.launch { IosOfflineImages.load() }
         reminders.start(scope)
         offline.start(scope)
+        importer.start(scope)
     }
 
     /** Back in the foreground: plans again from today, since days may have passed. */

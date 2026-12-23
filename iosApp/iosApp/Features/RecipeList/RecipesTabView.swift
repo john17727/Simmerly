@@ -13,23 +13,31 @@ struct RecipesTabView: View {
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
+    /// "Set up AI" from the import menu.
+    let onSetUpAi: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
     /// Shared by both layouts, so a deleted cookbook's Undo survives the window changing size.
     @State private var cookbooks = CookbooksModel()
+    @State private var imports = ImportHubModel()
 
     var body: some View {
         Group {
             if horizontalSizeClass == .regular {
                 RecipesSplitView(
                     cookbooks: cookbooks,
+                    imports: imports,
+                    onSetUpAi: onSetUpAi,
                     request: request,
-                onRequestHandled: onRequestHandled,
-                onOpenRecipeChanged: onOpenRecipeChanged,
-                onOpenShoppingList: onOpenShoppingList,
-                onOpenMealPlan: onOpenMealPlan
+                    onRequestHandled: onRequestHandled,
+                    onOpenRecipeChanged: onOpenRecipeChanged,
+                    onOpenShoppingList: onOpenShoppingList,
+                    onOpenMealPlan: onOpenMealPlan
                 )
             } else {
                 RecipesStackView(
                     cookbooks: cookbooks,
+                    imports: imports,
+                    onSetUpAi: onSetUpAi,
                     request: request,
                     onRequestHandled: onRequestHandled,
                     onOpenRecipeChanged: onOpenRecipeChanged,
@@ -39,12 +47,21 @@ struct RecipesTabView: View {
             }
         }
         .snackbar($cookbooks.snackbar)
+        .snackbar($imports.snackbar)
         .task { await cookbooks.activate() }
+        .task { await imports.activate() }
+        .sheet(item: $imports.open) { RecipeImportRoot(request: $0, hub: imports) }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { imports.resumed() }
+            if phase == .background { imports.backgrounded() }
+        }
     }
 }
 
 private struct RecipesStackView: View {
     let cookbooks: CookbooksModel
+    let imports: ImportHubModel
+    let onSetUpAi: () -> Void
     let request: String?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
@@ -59,6 +76,7 @@ private struct RecipesStackView: View {
         NavigationStack(path: $path) {
             RecipeListRoot(
                 cookbooks: cookbooks,
+                imports: imports,
                 openFilters: $openFilters,
                 onOpenCookbook: { path.append(.cookbook(id: $0)) },
                 onSeeAllCookbooks: { path.append(.allCookbooks(reorder: false)) },
@@ -70,6 +88,8 @@ private struct RecipesStackView: View {
                 case .detail(let recipeId):
                     RecipeDetailsRoot(
                         recipeId: recipeId,
+                        justImported: imports.quickLookRecipeId == recipeId,
+                        onQuickLookDismissed: imports.dismissQuickLook,
                         onNavigateToComments: { path.append(.comments(recipeId: $0)) },
                         onNavigateToTimeline: { path.append(.timeline(recipeId: $0)) },
                         onNavigateToShoppingList: onOpenShoppingList,
@@ -88,6 +108,12 @@ private struct RecipesStackView: View {
                 case .search:
                     RecipeSearchRoot(
                         onRecipeTapped: { path.append(.detail(recipeId: $0)) }
+                    )
+                case .importReport(let id):
+                    ImportReportRoot(
+                        reportId: id,
+                        onOpenRecipe: { path.append(.detail(recipeId: $0)) },
+                        onOpenPage: { imports.open = ImportRequest(way: .Link, url: $0, openPage: true) }
                     )
                 case .cookbook(let id):
                     CookbookRoot(
@@ -117,6 +143,16 @@ private struct RecipesStackView: View {
             }
         }
         .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
+        .onChange(of: path.isEmpty, initial: true) { _, onList in
+            accessory.importRecipe = onList ? { imports.isChoosingWay = true } : nil
+        }
+        .sheet(
+            isPresented: Binding(get: { imports.isChoosingWay }, set: { imports.isChoosingWay = $0 }),
+            onDismiss: imports.menuClosed
+        ) {
+            ImportMenu(hub: imports, onSetUpAi: onSetUpAi)
+                .presentationDragIndicator(.visible)
+        }
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
@@ -126,7 +162,17 @@ private struct RecipesStackView: View {
             path = [.detail(recipeId: recipeId)]
             onRequestHandled()
         }
-        .onChange(of: openRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
+        .onChange(of: openRecipeId, initial: true) { _, id in
+            onOpenRecipeChanged(id)
+            imports.recipeShown(id)
+        }
+        .modifier(ImportDestinations(
+            imports: imports,
+            openReportId: path.openReportId,
+            // On top of what's open, unlike a request: Back returns to where the import was started.
+            onOpenRecipe: { path.append(.detail(recipeId: $0)) },
+            onOpenReport: { path.append(.importReport(id: $0)) }
+        ))
     }
 
     /// Leaves `route` if it's on top. A deleted cookbook asks twice (the delete, then finding it
@@ -158,6 +204,8 @@ private struct RecipesStackView: View {
 /// the middle, and the open recipe, Search, or the open cookbook's cover on the right.
 private struct RecipesSplitView: View {
     let cookbooks: CookbooksModel
+    let imports: ImportHubModel
+    let onSetUpAi: () -> Void
     let request: String?
     let onRequestHandled: () -> Void
     let onOpenRecipeChanged: (String?) -> Void
@@ -179,6 +227,8 @@ private struct RecipesSplitView: View {
             LibraryRecipesColumn(
                 library: library,
                 selectedRecipeId: searching ? nil : selectedRecipeId,
+                imports: imports,
+                onSetUpAi: onSetUpAi,
                 onRecipeTapped: { open($0.id) },
                 onSearch: {
                     detailPath = []
@@ -224,6 +274,12 @@ private struct RecipesSplitView: View {
                         TimelineEditRoot(recipeId: recipeId, eventId: eventId, onFinished: { if !detailPath.isEmpty { detailPath.removeLast() } })
                     case .detail(let recipeId):
                         details(recipeId, onDeleted: { if !detailPath.isEmpty { detailPath.removeLast() } })
+                    case .importReport(let id):
+                        ImportReportRoot(
+                            reportId: id,
+                            onOpenRecipe: { detailPath.append(.detail(recipeId: $0)) },
+                            onOpenPage: { imports.open = ImportRequest(way: .Link, url: $0, openPage: true) }
+                        )
                     case .search, .cookbook, .allCookbooks:
                         // Search is the detail column's own root here, and cookbooks live in the sidebar.
                         EmptyView()
@@ -275,6 +331,8 @@ private struct RecipesSplitView: View {
             if gone == true, let id = library.selection { library.forget(id) }
         }
         .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
+        // Left over from the iPhone layout when the window grows.
+        .onAppear { accessory.importRecipe = nil }
         .fullScreenCover(item: $cookingSession) { session in
             CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
@@ -283,7 +341,16 @@ private struct RecipesSplitView: View {
             open(recipeId)
             onRequestHandled()
         }
-        .onChange(of: selectedRecipeId, initial: true) { _, id in onOpenRecipeChanged(id) }
+        .onChange(of: selectedRecipeId, initial: true) { _, id in
+            onOpenRecipeChanged(id)
+            imports.recipeShown(id)
+        }
+        .modifier(ImportDestinations(
+            imports: imports,
+            openReportId: detailPath.openReportId,
+            onOpenRecipe: open,
+            onOpenReport: { detailPath = [.importReport(id: $0)] }
+        ))
     }
 
     private func open(_ recipeId: String) {
@@ -301,6 +368,8 @@ private struct RecipesSplitView: View {
     private func details(_ recipeId: String, onDeleted: @escaping () -> Void) -> some View {
         RecipeDetailsRoot(
             recipeId: recipeId,
+            justImported: imports.quickLookRecipeId == recipeId,
+            onQuickLookDismissed: imports.dismissQuickLook,
             onNavigateToComments: { detailPath.append(.comments(recipeId: $0)) },
             onNavigateToTimeline: { detailPath.append(.timeline(recipeId: $0)) },
             onNavigateToShoppingList: onOpenShoppingList,
@@ -325,6 +394,40 @@ private struct RecipesSplitView: View {
 private struct CookingSession: Identifiable {
     let recipeId: String
     var id: String { recipeId }
+}
+
+/// Takes the layout where an import leads, and marks a list's results as seen on leaving them.
+private struct ImportDestinations: ViewModifier {
+    let imports: ImportHubModel
+    let openReportId: String?
+    let onOpenRecipe: (String) -> Void
+    let onOpenReport: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: imports.recipeToOpen, initial: true) { _, id in
+                guard let id else { return }
+                imports.recipeToOpen = nil
+                onOpenRecipe(id)
+            }
+            .onChange(of: imports.reportToOpen, initial: true) { _, id in
+                guard let id else { return }
+                imports.reportToOpen = nil
+                onOpenReport(id)
+            }
+            .onChange(of: openReportId) { seen, _ in
+                if let seen { imports.reportSeen(seen) }
+            }
+    }
+}
+
+private extension [AppRoute] {
+    var openReportId: String? {
+        for route in self {
+            if case .importReport(let id) = route { return id }
+        }
+        return nil
+    }
 }
 
 private extension View {

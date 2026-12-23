@@ -66,8 +66,13 @@ final class RecipeEditModel {
 /// changes, so closing the app loses nothing. Mirrors RecipeEditScreen.kt.
 struct RecipeEditRoot: View {
     @State private var model: RecipeEditModel
+    /// Opens on the ingredients and matches the plain text ones to foods, as its button would.
+    private let startMatching: Bool
+    @State private var matchPending: Bool
 
-    init(recipeId: String, onClose: @escaping () -> Void) {
+    init(recipeId: String, startMatching: Bool = false, onClose: @escaping () -> Void) {
+        self.startMatching = startMatching
+        _matchPending = State(initialValue: startMatching)
         _model = State(initialValue: RecipeEditModel(recipeId: recipeId, onClose: onClose))
     }
 
@@ -77,8 +82,14 @@ struct RecipeEditRoot: View {
             pickedPhoto: model.pickedPhoto,
             snackbar: $model.snackbar,
             onEvent: { model.send($0) },
-            onPhoto: { model.pickPhoto($0) }
+            onPhoto: { model.pickPhoto($0) },
+            startOnIngredients: startMatching
         )
+        .onChange(of: !model.state.isLoading && model.state.loadError == nil, initial: true) { _, ready in
+            guard ready, matchPending else { return }
+            matchPending = false
+            if model.state.draft.plainTextCount > 0 { model.send(RecipeEditIntent.MatchPlainText.shared) }
+        }
         .task { await model.activate() }
     }
 }

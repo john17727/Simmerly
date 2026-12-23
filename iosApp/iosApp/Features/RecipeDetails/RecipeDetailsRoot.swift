@@ -69,16 +69,29 @@ struct RecipeDetailsRoot: View {
     /// "View plan" after adding the recipe to the meal plan; gets the entry's first day (epoch day).
     let onOpenMealPlan: (Int) -> Void
     @State private var showMealPlan = false
-    @State private var editing = false
+    @State private var editing: EditStart?
+    /// Just imported: shows the "Give it a quick look" card until it's dismissed.
+    let justImported: Bool
+    let onQuickLookDismissed: () -> Void
+    @Environment(\.openURL) private var openURL
+
+    private enum EditStart: Identifiable {
+        case plain, matching
+        var id: Self { self }
+    }
 
     init(
         recipeId: String,
+        justImported: Bool = false,
+        onQuickLookDismissed: @escaping () -> Void = {},
         onNavigateToComments: @escaping (String) -> Void,
         onNavigateToTimeline: @escaping (String) -> Void,
         onNavigateToShoppingList: @escaping (String) -> Void,
         onOpenMealPlan: @escaping (Int) -> Void,
         onDeleted: @escaping () -> Void
     ) {
+        self.justImported = justImported
+        self.onQuickLookDismissed = onQuickLookDismissed
         self.onOpenMealPlan = onOpenMealPlan
         _model = State(
             initialValue: RecipeDetailsModel(
@@ -96,15 +109,7 @@ struct RecipeDetailsRoot: View {
             state: model.state,
             onAddServing: { model.send(RecipeDetailsIntent.AddServing.shared) },
             onRemoveServing: { model.send(RecipeDetailsIntent.RemoveServing.shared) },
-            onEdit: {
-                if model.state.editLocked {
-                    model.snackbar = SnackbarMessage(
-                        text: String(localized: "This recipe is locked. Only the person who added it can edit it.")
-                    )
-                } else {
-                    editing = true
-                }
-            },
+            onEdit: { edit(.plain) },
             onShowSettings: { model.send(RecipeDetailsIntent.ShowSettings.shared) },
             onAddToList: { model.send(RecipeDetailsIntent.OpenAddToList.shared) },
             onAddToMealPlan: { showMealPlan = true },
@@ -113,11 +118,12 @@ struct RecipeDetailsRoot: View {
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
             onToggleFavorite: { model.send(RecipeDetailsIntent.ToggleFavorite.shared) },
             onSetRating: { model.send(RecipeDetailsIntent.SetRating(rating: $0.map { $0 })) },
-            onRefresh: { await model.refresh() }
+            onRefresh: { await model.refresh() },
+            quickLook: quickLook
         )
         .snackbar($model.snackbar)
         .confirmationDialog(
-            "Delete \(model.state.recipe.title.localized)?",
+            justImported ? "Delete this import?" : "Delete \(model.state.recipe.title.localized)?",
             isPresented: Binding(
                 get: { model.state.showDeleteConfirm },
                 set: { isPresented in
@@ -130,12 +136,16 @@ struct RecipeDetailsRoot: View {
                 model.send(RecipeDetailsIntent.ConfirmDelete.shared)
             }
         } message: {
-            Text("The recipe will be removed for everyone in your household. This can't be undone.")
+            if justImported {
+                Text("The recipe is removed from your server for everyone. You can import it again later.")
+            } else {
+                Text("The recipe will be removed for everyone in your household. This can't be undone.")
+            }
         }
         .keepsScreenAwake()
         .task { await model.activate() }
-        .fullScreenCover(isPresented: $editing) {
-            RecipeEditRoot(recipeId: model.state.recipe.id, onClose: { editing = false })
+        .fullScreenCover(item: $editing) { start in
+            RecipeEditRoot(recipeId: model.state.recipe.id, startMatching: start == .matching, onClose: { editing = nil })
         }
         .sheet(isPresented: $showMealPlan) {
             MealPlanAddRoot(
@@ -187,5 +197,28 @@ struct RecipeDetailsRoot: View {
                 )
             }
         }
+    }
+
+    private func edit(_ start: EditStart) {
+        if model.state.editLocked {
+            model.snackbar = SnackbarMessage(
+                text: String(localized: "This recipe is locked. Only the person who added it can edit it.")
+            )
+        } else {
+            editing = start
+        }
+    }
+
+    private var quickLook: QuickLook? {
+        let recipe = model.state.recipe
+        guard justImported, !model.state.loading, !recipe.id.isEmpty else { return nil }
+        return QuickLook(
+            onMatch: recipe.ingredients.contains { $0.isPlainText } ? { edit(.matching) } : nil,
+            someMatched: recipe.isParsed,
+            onSeeOriginal: recipe.link.flatMap { URL(string: $0) }.map { url in { openURL(url) } },
+            onEdit: { edit(.plain) },
+            onDelete: { model.send(RecipeDetailsIntent.RequestDelete.shared) },
+            onDismiss: onQuickLookDismissed
+        )
     }
 }

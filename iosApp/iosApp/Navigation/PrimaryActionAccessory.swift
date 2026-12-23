@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// Primary call to action for the recipe detail screen, rendered in the tab view's bottom
-/// accessory area rather than the navigation bar.
+/// A screen's primary call to action, such as Start Cooking on a recipe, rendered in the tab
+/// view's bottom accessory area rather than the navigation bar.
 ///
 /// The accessory owns the whole row above the tab bar at full size, and shares it with a capsule
 /// once `tabBarMinimizeBehavior(.onScrollDown)` collapses the bar. Both are handled by filling
 /// whatever width the container offers, so this doesn't need to read the placement.
-struct StartCookingAccessory: View {
+struct PrimaryActionAccessory: View {
+    let title: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text("Start Cooking")
+            Text(title)
                 .font(SimmerlyFont.labelLarge)
                 // The system would pick white here, which is unreadable in dark mode where
                 // `primary` resolves to a light coral. `onPrimary` is the design system's answer.
@@ -25,7 +26,6 @@ struct StartCookingAccessory: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(FilledAccessoryButtonStyle())
-        .accessibilityLabel("Start Cooking")
     }
 }
 
@@ -63,7 +63,7 @@ private struct FilledAccessoryButtonStyle: ButtonStyle {
     }
     .tabBarMinimizeBehavior(.onScrollDown)
     .tabViewBottomAccessory {
-        StartCookingAccessory {
+        PrimaryActionAccessory(title: "Start Cooking") {
         }
     }
 }

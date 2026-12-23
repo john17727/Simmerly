@@ -8,6 +8,8 @@ enum AppRoute: Hashable {
     case timeline(recipeId: String)
     case timelineEdit(recipeId: String, eventId: String)
     case search
+    /// How a list of imported links went.
+    case importReport(id: String)
     case cookbook(id: String)
     /// `reorder` opens it reordering, from a cookbook's menu.
     case allCookbooks(reorder: Bool)
