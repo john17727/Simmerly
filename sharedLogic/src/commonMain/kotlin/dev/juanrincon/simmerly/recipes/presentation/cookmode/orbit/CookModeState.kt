@@ -34,7 +34,9 @@ data class CookModeState(
      * Cleared whenever the step changes, since the options belong to that step. */
     val selectedRangeOption: Duration? = null,
     val rating: Int = 0,
-    val noteDraft: String = ""
+    val noteDraft: String = "",
+    /** Done was tapped and the cook is being saved; the screen closes once it is. */
+    val isSaving: Boolean = false,
 ) {
     val steps get() = recipe.toCookSteps()
 

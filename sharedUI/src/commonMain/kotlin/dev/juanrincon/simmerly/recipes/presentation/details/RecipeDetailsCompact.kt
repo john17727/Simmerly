@@ -117,6 +117,7 @@ import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
 import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLookCard
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoriesAndTags
 import dev.juanrincon.simmerly.recipes.presentation.shared.HeroCategoryTagChips
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingInput
 import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeMetaRow
 import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeTimes
@@ -381,6 +382,7 @@ internal fun CompactRecipeDetails(
     onStartCooking: (recipeId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEdit: (recipeId: String) -> Unit = {},
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     onShare: () -> Unit = {},
     onPrint: () -> Unit = {},
@@ -520,6 +522,7 @@ internal fun CompactRecipeDetails(
                     state = state,
                     quickLook = quickLook,
                     onEvent = onEvent,
+                    onOrganizerClick = onOrganizerClick,
                     paddingValues = paddingValues,
                     sharedTransitionScope = sharedTransitionScope,
                     medium = medium,
@@ -536,6 +539,7 @@ internal fun CompactRecipeDetails(
 private fun CompactContent(
     state: RecipeDetailsState,
     onEvent: (RecipeDetailsIntent) -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     paddingValues: PaddingValues,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null,
@@ -561,6 +565,10 @@ private fun CompactContent(
             categories = recipe.categories,
             tags = recipe.tags,
             onDismiss = { showTagsSheet = false },
+            onOrganizerClick = { group, organizer ->
+                showTagsSheet = false
+                onOrganizerClick(group, organizer)
+            },
         )
     }
 
@@ -630,6 +638,7 @@ private fun CompactContent(
                             MediumRecipeSummary(
                                 state = state,
                                 onRatingChange = { onEvent(RecipeDetailsIntent.SetRating(it)) },
+                                onOrganizerClick = onOrganizerClick,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -940,6 +949,7 @@ internal fun RecipeSummary(
 internal fun MediumRecipeSummary(
     state: RecipeDetailsState,
     onRatingChange: (Double?) -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     modifier: Modifier = Modifier,
 ) {
     val recipe = state.recipe
@@ -972,7 +982,7 @@ internal fun MediumRecipeSummary(
                 Text(it, style = MaterialTheme.typography.bodyLarge)
             }
             RecipeTimes(recipe.totalTime, recipe.prepTime, recipe.performTime)
-            CategoriesAndTags(recipe.categories, recipe.tags)
+            CategoriesAndTags(recipe.categories, recipe.tags, onOrganizerClick = onOrganizerClick)
         }
     }
 }

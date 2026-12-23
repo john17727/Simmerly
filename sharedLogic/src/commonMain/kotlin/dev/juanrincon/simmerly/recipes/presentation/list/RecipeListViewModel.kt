@@ -184,6 +184,13 @@ class RecipeListViewModel(
                 it.with(event.group, it[event.group].copy(ids = emptySet(), matchAll = false))
             }
             RecipeListIntent.OnClearFilters -> setFilters { RecipeFilters() }
+            is RecipeListIntent.OnShowOnly -> intent {
+                val previous = state.filters
+                reduce { state.withFilters(RecipeFilters().toggle(event.group, event.organizer.id)) }
+                postSideEffect(
+                    RecipeListSideEffect.ShowingOnly(event.group, event.organizer, event.leftCookbook, previous)
+                )
+            }
             is RecipeListIntent.OnFoodSearchChanged -> searchFoods(event.query)
 
             is RecipeListIntent.OnShortcutTapped -> intent {

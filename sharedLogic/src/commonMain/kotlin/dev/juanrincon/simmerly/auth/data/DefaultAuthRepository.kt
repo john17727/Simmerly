@@ -43,7 +43,6 @@ internal class DefaultAuthRepository(
         username: String,
         password: String
     ): Either<LoginError, Unit> = either {
-        // TODO: Validate token by getting user data, potentially get auxiliary data from the server
         val response = networkClient.logIn(serverAddress, username, password)
             .mapLeft { error ->
                 when (error) {
@@ -59,25 +58,19 @@ internal class DefaultAuthRepository(
                     else -> LoginError.UnknownError
                 }
             }.bind()
+        // Tried once before it replaces anything: a proxy that drops the Authorization header, say,
+        // would otherwise sign in and then fail on every screen. The password was right, so a
+        // refusal here isn't about what was typed.
+        networkClient.checkToken(serverAddress, response.token).mapLeft { error ->
+            error.toTokenError().takeIf { it != LoginError.InvalidCredentials } ?: LoginError.UnknownError
+        }.bind()
         startSession(serverAddress, response.token, LoginMethod.Password, response.expiresIn)
     }
 
     override suspend fun login(serverAddress: String, apiKey: String): Either<LoginError, Unit> = either {
         // Checked first, so a mistyped token doesn't sign in only to fail on the first screen —
         // and doesn't end the session it would replace when switching servers.
-        networkClient.checkToken(serverAddress, apiKey).mapLeft { error ->
-            when (error) {
-                DataError.NetworkError.Unauthorized -> LoginError.InvalidCredentials
-
-                DataError.NetworkError.ServerError,
-                DataError.NetworkError.NoInternet -> LoginError.NetworkError
-
-                DataError.NetworkError.RequestTimeout,
-                DataError.NetworkError.UnresolvedAddress -> LoginError.UnresolvedAddress
-
-                else -> LoginError.UnknownError
-            }
-        }.bind()
+        networkClient.checkToken(serverAddress, apiKey).mapLeft { it.toTokenError() }.bind()
         startSession(serverAddress, apiKey, LoginMethod.ApiToken)
     }
 
@@ -212,4 +205,17 @@ internal class DefaultAuthRepository(
             withTimeoutOrNull(LOGOUT_TIMEOUT) { networkClient.logOut(address, token) }
         }
     }
+}
+
+/** Why [AuthNetworkClient.checkToken] failed. */
+private fun DataError.NetworkError<Unit>.toTokenError(): LoginError = when (this) {
+    DataError.NetworkError.Unauthorized -> LoginError.InvalidCredentials
+
+    DataError.NetworkError.ServerError,
+    DataError.NetworkError.NoInternet -> LoginError.NetworkError
+
+    DataError.NetworkError.RequestTimeout,
+    DataError.NetworkError.UnresolvedAddress -> LoginError.UnresolvedAddress
+
+    else -> LoginError.UnknownError
 }

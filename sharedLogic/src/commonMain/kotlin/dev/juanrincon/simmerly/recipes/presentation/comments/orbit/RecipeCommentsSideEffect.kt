@@ -1,3 +1,7 @@
 package dev.juanrincon.simmerly.recipes.presentation.comments.orbit
 
-sealed interface RecipeCommentsSideEffect
+import dev.juanrincon.simmerly.core.presentation.UiText
+
+sealed interface RecipeCommentsSideEffect {
+    data class ShowMessage(val message: UiText) : RecipeCommentsSideEffect
+}

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +48,7 @@ internal fun SelectableList(
     state: LazyListState,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
     /** False when something above the list already keeps it clear of the status bar. */
     underStatusBar: Boolean = true,
 ) {
@@ -137,6 +139,7 @@ internal fun SelectableList(
                         onRatingChange = { onRatingChanged(item.id, it) },
                         selected = isSelected,
                         animateSelection = true,
+                        onOrganizerClick = onOrganizerClick,
                         onClick = {
                             onRecipeSelected(item.id)
                         },

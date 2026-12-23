@@ -17,6 +17,7 @@ import dev.juanrincon.simmerly.recipes.aRecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerFilter
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.MinRating
 import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
@@ -251,6 +252,18 @@ class RecipeListViewModelTest {
         awaitUntil { state.offline }
         viewModel.onEvent(RecipeListIntent.OnClearFilters)
         awaitUntil { !state.offline && state.resultCount == null }
+    }
+
+    @Test
+    fun aTagTappedOnARecipeReplacesEveryFilterAndCanBeUndone() = runTest(testDispatcher) {
+        val before = RecipeFilters(favoritesOnly = true, readyIn = ReadyIn.Within15)
+        viewModel.onEvent(RecipeListIntent.OnFiltersChanged(before))
+        awaitUntil { state.filters == before }
+        val pasta = Organizer("t1", "Pasta")
+        viewModel.onEvent(RecipeListIntent.OnShowOnly(OrganizerGroup.Tags, pasta, leftCookbook = "Quick dinners"))
+        assertThat(awaitSideEffect())
+            .isEqualTo(RecipeListSideEffect.ShowingOnly(OrganizerGroup.Tags, pasta, "Quick dinners", before))
+        assertThat(state.filters).isEqualTo(RecipeFilters(tags = OrganizerFilter(setOf("t1"))))
     }
 
     @Test

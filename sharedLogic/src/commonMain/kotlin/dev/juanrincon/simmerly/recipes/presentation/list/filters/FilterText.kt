@@ -152,6 +152,16 @@ object FilterText {
         else -> UiText.Plural(PluralKey.ShowRecipeCount, count)
     }
 
+    /** What the list shows after a category or tag was tapped on a recipe, and the cookbook that closed. */
+    fun showingOnly(group: OrganizerGroup, name: String, leftCookbook: String?): UiText {
+        val showing = uiText(
+            if (group == OrganizerGroup.Categories) StringKey.ShowingCategory else StringKey.ShowingTagged,
+            name,
+        )
+        return if (leftCookbook == null) showing
+        else listOf(showing, uiText(StringKey.LeftCookbook, leftCookbook)).joined(" ")
+    }
+
     /** One sentence describing [filters], for Save as cookbook and a cookbook's header. */
     fun summary(filters: RecipeFilters, names: FilterNames): UiText {
         fun list(group: OrganizerGroup, lower: Boolean): UiText {

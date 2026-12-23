@@ -34,6 +34,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,6 +76,7 @@ import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.shared.CategoriesAndTags
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingInput
 import dev.juanrincon.simmerly.recipes.presentation.shared.RatingStars
 import dev.juanrincon.simmerly.recipes.presentation.shared.RecipeTimes
@@ -109,6 +114,11 @@ fun RecipeListRoute(
     openFilters: Boolean = false,
     onOpenFiltersHandled: () -> Unit = {},
     imports: RecipeImports? = null,
+    /** A category or tag tapped on a recipe, to filter by alone. */
+    showOnly: ShowOnly? = null,
+    onShowOnlyHandled: () -> Unit = {},
+    /** Undo on its message: the filters are back already, and this reopens the cookbook it left. */
+    onUndoShowOnly: () -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
     viewModel: RecipeListViewModel = koinViewModel(),
     cookbooksViewModel: CookbooksViewModel = koinViewModel(),
@@ -117,7 +127,8 @@ fun RecipeListRoute(
     val state by viewModel.stateFlow.collectAsState()
     val cookbooks by cookbooksViewModel.stateFlow.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    CollectListEffects(viewModel, snackbarHostState, onOpenCookbook)
+    CollectListEffects(viewModel, snackbarHostState, onOpenCookbook, onUndoShowOnly)
+    ShowOnlyEffect(showOnly, viewModel, cookbooks.shelf, onShowOnlyHandled)
     DeletedCookbookSnackbar(deletedCookbook, snackbarHostState, cookbooksViewModel::onEvent, onDeletedCookbookShown)
     imports?.let { ImportedSnackbar(it, snackbarHostState) }
     // The shelf is for browsing: it steps aside while anything is filtered or sorted.
@@ -139,6 +150,26 @@ fun RecipeListRoute(
         sharedTransitionScope = sharedTransitionScope,
         modifier = modifier
     )
+}
+
+/** A category or tag tapped on a recipe, and the cookbook the recipe was opened from. */
+@Immutable
+data class ShowOnly(val group: OrganizerGroup, val organizer: Organizer, val leftCookbookId: String?)
+
+/** Makes [showOnly] the only filter, once. */
+@Composable
+internal fun ShowOnlyEffect(
+    showOnly: ShowOnly?,
+    viewModel: RecipeListViewModel,
+    cookbooks: List<Cookbook>,
+    onHandled: () -> Unit,
+) {
+    LaunchedEffect(showOnly) {
+        if (showOnly == null) return@LaunchedEffect
+        val left = cookbooks.firstOrNull { it.id == showOnly.leftCookbookId }?.name
+        viewModel.onEvent(RecipeListIntent.OnShowOnly(showOnly.group, showOnly.organizer, left))
+        onHandled()
+    }
 }
 
 /** Says when an import finished out of sight. The recipe is already in the list by then. */
@@ -163,6 +194,7 @@ internal fun CollectListEffects(
     viewModel: RecipeListViewModel,
     snackbar: SnackbarHostState,
     onOpenCookbook: (String) -> Unit,
+    onUndoShowOnly: () -> Unit,
 ) {
     LaunchedEffect(viewModel) {
         // Each snackbar runs in its own child of this effect, so a waiting one doesn't hold up the
@@ -174,6 +206,19 @@ internal fun CollectListEffects(
                     is RecipeListSideEffect.CookbookSaved -> {
                         val result = snackbar.showSnackbar(getString(Res.string.recipes_is_in_cookbooks, effect.name), actionLabel = getString(Res.string.common_open))
                         if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.cookbookId)
+                    }
+                    is RecipeListSideEffect.ShowingOnly -> {
+                        // An earlier one's Undo would put back the wrong filters.
+                        snackbar.currentSnackbarData?.dismiss()
+                        val result = snackbar.showSnackbar(
+                            FilterText.showingOnly(effect.group, effect.organizer.name, effect.leftCookbook).asStringSuspend(),
+                            actionLabel = getString(Res.string.common_undo),
+                            duration = SnackbarDuration.Long,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            viewModel.onEvent(RecipeListIntent.OnFiltersChanged(effect.previous))
+                            onUndoShowOnly()
+                        }
                     }
                     RecipeListSideEffect.CookbookSaveFailed ->
                         snackbar.showSnackbar(getString(Res.string.recipes_couldnt_save_the_cookbook_check_your))
@@ -282,6 +327,8 @@ fun RecipeCard(
     /** Cross-fades between the collapsed and expanded card. Only the two-pane list needs it; leaving
      * it off avoids an `AnimatedContent` (and its transition) per card everywhere else. */
     animateSelection: Boolean = false,
+    /** A category or tag tapped on the expanded card. */
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
     /** "Made 3 weeks ago", shown in the meta row while the list is sorted by last made. */
     madeLabel: String? = null,
 ) {
@@ -329,7 +376,7 @@ fun RecipeCard(
                     recipe.performTime,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                 )
-                CategoriesAndTags(recipe.categories, recipe.tags)
+                CategoriesAndTags(recipe.categories, recipe.tags, onOrganizerClick = onOrganizerClick)
             }
         } else {
             val interactionSource = remember { MutableInteractionSource() }

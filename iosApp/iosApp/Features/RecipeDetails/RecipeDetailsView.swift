@@ -26,6 +26,8 @@ struct RecipeDetailsView: View {
     let onToggleFavorite: () -> Void
     /// A whole number of stars, or nil to clear the user's rating.
     let onSetRating: (Double?) -> Void
+    /// A category or tag was tapped, to see every recipe that has it.
+    let onOrganizerTapped: (OrganizerGroup, Organizer) -> Void
     /// Pull-to-refresh; SwiftUI keeps its spinner up until this returns.
     let onRefresh: () async -> Void
     /// The card on a recipe that was just imported.
@@ -35,6 +37,8 @@ struct RecipeDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showRateSheet = false
     @State private var showTagsSheet = false
+    /// Tapped in the sheet, and opened once that has closed.
+    @State private var pendingOrganizer: (group: OrganizerGroup, organizer: Organizer)?
     @State private var availableWidth: CGFloat = 0
 
     /// Section tops, keyed by tab, measured against `scrollSpace`.
@@ -148,9 +152,18 @@ struct RecipeDetailsView: View {
                 onSave: onSetRating
             )
         }
-        .sheet(isPresented: $showTagsSheet) {
-            CategoriesAndTagsSheet(categories: recipe.categories, tags: recipe.tags)
+        .sheet(isPresented: $showTagsSheet, onDismiss: openPendingOrganizer) {
+            CategoriesAndTagsSheet(categories: recipe.categories, tags: recipe.tags) { group, organizer in
+                pendingOrganizer = (group, organizer)
+                showTagsSheet = false
+            }
         }
+    }
+
+    private func openPendingOrganizer() {
+        guard let pending = pendingOrganizer else { return }
+        pendingOrganizer = nil
+        onOrganizerTapped(pending.group, pending.organizer)
     }
 
     private var content: some View {
@@ -304,7 +317,7 @@ struct RecipeDetailsView: View {
                         .font(SimmerlyFont.bodyLarge)
                 }
                 RecipeTimesBlock(totalTime: recipe.totalTime, prepTime: recipe.prepTime, cookTime: recipe.performTime)
-                CategoriesAndTagsRows(categories: recipe.categories, tags: recipe.tags)
+                CategoriesAndTagsRows(categories: recipe.categories, tags: recipe.tags, onOrganizerTapped: onOrganizerTapped)
             }
             .padding(.top, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -582,7 +595,6 @@ private struct RecipeDetailsSkeleton: View {
     recipe: previewRecipe,
     error: nil,
     mobileTabs: [.Overview, .Ingredients, .Instructions],
-    mode: .READ_ONLY,
     showSettings: false,
     baseServings: 2.0,
     addToList: nil,
@@ -612,6 +624,7 @@ private struct RecipeDetailsSkeleton: View {
             onNavigateToTimeline: {},
             onToggleFavorite: {},
             onSetRating: { _ in },
+            onOrganizerTapped: { _, _ in },
             onRefresh: {}
         )
     }
@@ -627,7 +640,6 @@ private struct RecipeDetailsSkeleton: View {
                 recipe: RecipeDetailUi.Companion.shared.emptyRecipe,
                 error: nil,
                 mobileTabs: [],
-                mode: .READ_ONLY,
                 showSettings: false,
                 baseServings: 0.0,
                 addToList: nil,
@@ -652,6 +664,7 @@ private struct RecipeDetailsSkeleton: View {
             onNavigateToTimeline: {},
             onToggleFavorite: {},
             onSetRating: { _ in },
+            onOrganizerTapped: { _, _ in },
             onRefresh: {}
         )
     }

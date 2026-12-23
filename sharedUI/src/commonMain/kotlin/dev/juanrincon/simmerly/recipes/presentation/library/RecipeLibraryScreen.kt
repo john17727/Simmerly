@@ -114,6 +114,9 @@ import dev.juanrincon.simmerly.recipes.presentation.imports.RecipeImports
 import dev.juanrincon.simmerly.recipes.presentation.imports.copiedLink
 import dev.juanrincon.simmerly.recipes.presentation.imports.haveCards
 import dev.juanrincon.simmerly.recipes.presentation.list.CollectListEffects
+import dev.juanrincon.simmerly.recipes.presentation.list.ShowOnly
+import dev.juanrincon.simmerly.recipes.presentation.list.ShowOnlyEffect
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import dev.juanrincon.simmerly.recipes.presentation.list.ImportedSnackbar
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeList
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
@@ -175,6 +178,12 @@ fun RecipeLibraryRoute(
     /** The results of a list of links, in place of the recipes (foldable). */
     importReport: (@Composable (Modifier) -> Unit)? = null,
     onCloseImportReport: () -> Unit = {},
+    /** A category or tag tapped on the open recipe's card (desktop). */
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
+    /** A category or tag tapped on a recipe, to filter All recipes by alone. */
+    showOnly: ShowOnly? = null,
+    onShowOnlyHandled: () -> Unit = {},
+    onUndoShowOnly: () -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
     allViewModel: RecipeListViewModel = koinViewModel(),
     cookbooksViewModel: CookbooksViewModel = koinViewModel(),
@@ -224,7 +233,8 @@ fun RecipeLibraryRoute(
         }
     }
 
-    CollectListEffects(listViewModel, snackbar, onOpenCookbook = library::select)
+    CollectListEffects(listViewModel, snackbar, onOpenCookbook = library::select, onUndoShowOnly = onUndoShowOnly)
+    ShowOnlyEffect(showOnly, allViewModel, cookbooks.shelf, onShowOnlyHandled)
     CollectCookbooksEffects(cookbooksViewModel, snackbar)
     if (bookViewModel != null) {
         // Deleted is handled where the delete is confirmed, so the Undo can't be lost if the
@@ -331,6 +341,7 @@ fun RecipeLibraryRoute(
         imports = imports,
         importReport = importReport,
         onCloseImportReport = onCloseImportReport,
+        onOrganizerClick = onOrganizerClick,
         sharedTransitionScope = sharedTransitionScope,
     )
 }
@@ -371,6 +382,7 @@ internal fun RecipeLibraryScreen(
     /** The results of a list of links, in place of the recipes (foldable). */
     importReport: (@Composable (Modifier) -> Unit)? = null,
     onCloseImportReport: () -> Unit = {},
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
     sharedTransitionScope: SharedTransitionScope? = null,
 ) {
     val desktop = isTwoPaneWidth()
@@ -564,6 +576,7 @@ internal fun RecipeLibraryScreen(
                         onEvent = onListEvent,
                         onRecipeSelected = onRecipeSelected,
                         onChangeFilters = { cookbook?.let(onChangeFilters) },
+                        onOrganizerClick = onOrganizerClick,
                         sharedTransitionScope = sharedTransitionScope,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
@@ -754,6 +767,7 @@ private fun LibraryRecipes(
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (String) -> Unit,
     onChangeFilters: () -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     sharedTransitionScope: SharedTransitionScope?,
     modifier: Modifier = Modifier,
 ) {
@@ -779,6 +793,7 @@ private fun LibraryRecipes(
             onRatingChanged = { id, rating -> onEvent(RecipeListIntent.OnRatingChanged(id, rating)) },
             selected = selectedRecipeId,
             onRecipeSelected = onRecipeSelected,
+            onOrganizerClick = onOrganizerClick,
             state = rememberLazyListState(),
             // The library shows its own messages.
             snackbarHostState = remember { SnackbarHostState() },

@@ -4,6 +4,14 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 
+/** Where a category or tag was tapped: Back from the filtered list returns to it. */
+@Serializable
+data class RecipeTrailStop(
+    val backStack: kotlin.collections.List<RecipeDestinations>,
+    /** The cookbook that was open, which Undo reopens. */
+    val cookbookId: String?,
+)
+
 @Serializable
 sealed interface RecipeDestinations : NavKey {
     @Serializable

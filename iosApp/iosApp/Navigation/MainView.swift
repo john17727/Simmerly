@@ -86,8 +86,8 @@ private struct MainTabs: View {
     @State private var pendingShoppingListId: String?
     /// A day the Meal Plan tab should show, set by the "View plan" snackbar action or a reminder.
     @State private var pendingMealPlanDay: MealPlanRequest?
-    /// A recipe the Recipes tab should open; only the start screen sends one today.
-    @State private var pendingRecipeId: String?
+    /// A recipe the Recipes tab should open, from the start screen, a reminder or the Meal Plan tab.
+    @State private var pendingRecipe: RecipeRequest?
     /// Where the share extension sent the Recipes tab.
     @State private var pendingImport: SharedImportRoute?
     /// Group settings on the Profile tab, from "Set up AI" when importing a recipe.
@@ -118,7 +118,7 @@ private struct MainTabs: View {
         case .profile: tab = .profile
         }
         _selectedTab = State(initialValue: tab)
-        _pendingRecipeId = State(initialValue: recipe)
+        _pendingRecipe = State(initialValue: recipe.map { RecipeRequest(recipeId: $0) })
         _pendingShoppingListId = State(initialValue: list)
         _pendingMealPlanDay = State(initialValue: day)
     }
@@ -130,8 +130,8 @@ private struct MainTabs: View {
                     switch tab {
                     case .recipes:
                         RecipesTabView(
-                            request: pendingRecipeId,
-                            onRequestHandled: { pendingRecipeId = nil },
+                            request: pendingRecipe,
+                            onRequestHandled: { pendingRecipe = nil },
                             importRequest: pendingImport,
                             onImportRequestHandled: { pendingImport = nil },
                             onOpenRecipeChanged: startModel.openRecipeChanged,
@@ -153,7 +153,11 @@ private struct MainTabs: View {
                             request: pendingMealPlanDay,
                             onRequestHandled: { pendingMealPlanDay = nil },
                             onOpenShoppingList: openShoppingList,
-                            onOpenMealPlan: openMealPlan
+                            onOpenMealPlan: openMealPlan,
+                            onShowRecipes: {
+                                pendingRecipe = $0
+                                selectedTab = .recipes
+                            }
                         )
                     case .profile:
                         ProfileTabView(request: pendingProfileRow, onRequestHandled: { pendingProfileRow = nil })
@@ -193,7 +197,7 @@ private struct MainTabs: View {
                 pendingMealPlanDay = MealPlanRequest(day: day, openCart: openCart)
                 selectedTab = .mealPlan
             case .recipe(let recipeId):
-                pendingRecipeId = recipeId
+                pendingRecipe = RecipeRequest(recipeId: recipeId)
                 selectedTab = .recipes
             case .sharedImport(let route):
                 pendingImport = route

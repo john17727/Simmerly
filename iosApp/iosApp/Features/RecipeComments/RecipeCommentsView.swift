@@ -28,7 +28,7 @@ struct RecipeCommentsView: View {
                     Image(systemName: "paperplane.fill")
                         .foregroundStyle(SimmerlyColor.primary)
                 }
-                .disabled(commentText.isEmpty)
+                .disabled(!state.canSend)
             }
             .padding(16)
         }

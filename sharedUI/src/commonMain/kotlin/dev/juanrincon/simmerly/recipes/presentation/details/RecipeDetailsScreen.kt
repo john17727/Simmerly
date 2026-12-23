@@ -39,7 +39,7 @@ import dev.juanrincon.simmerly.recipes.presentation.print.RecipePrint
 import dev.juanrincon.simmerly.recipes.presentation.share.RecipeShareModal
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
-import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeMode
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import dev.juanrincon.simmerly.recipes.presentation.imports.DeleteImportDialog
 import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
 import org.jetbrains.compose.resources.stringResource
@@ -73,6 +73,7 @@ fun RecipeDetailsRoute(
     onNavigateToShoppingList: (listId: String) -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEditRecipe: (recipeId: String) -> Unit = {},
+    onOrganizerClick: OnOrganizerClick = { _, _ -> },
     /** Shows the "Give it a quick look" card until it's dismissed. */
     justImported: Boolean = false,
     /** A copy that was just made: says so, with a shortcut to edit it. */
@@ -204,6 +205,7 @@ fun RecipeDetailsRoute(
                 onEditRecipe(id)
             }
         },
+        onOrganizerClick = onOrganizerClick,
         sharedTransitionScope = sharedTransitionScope,
         snackbarHostState = snackbarHostState,
         modifier = modifier
@@ -221,6 +223,7 @@ internal fun RecipeDetailsScreen(
     onStartCooking: (recipeId: String) -> Unit,
     onOpenTimeline: (recipeId: String) -> Unit,
     onEdit: (recipeId: String) -> Unit,
+    onOrganizerClick: OnOrganizerClick,
     onAddToMealPlan: () -> Unit,
     onShare: () -> Unit,
     onPrint: () -> Unit,
@@ -280,50 +283,43 @@ internal fun RecipeDetailsScreen(
 
     Row(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-            AnimatedContent(state.mode) { mode ->
-                when (mode) {
-                    RecipeMode.READ_ONLY -> {
-                        AnimatedContent(isExpanded) { expanded ->
-                            if (expanded) {
-                                ExpandedView(
-                                    state = state,
-                                    quickLook = quickLook,
-                                    onEvent = onEvent,
-                                    onToggleComments = onToggleComments,
-                                    commentsOpen = commentsOpen,
-                                    narrow = narrow,
-                                    onStartCooking = onStartCooking,
-                                    onOpenTimeline = onOpenTimeline,
-                                    onEdit = onEdit,
-                                    onAddToMealPlan = { onAddToMealPlan() },
-                                    onShare = onShare,
-                                    onPrint = onPrint,
-                                    modifier = modifier,
-                                )
-                            } else {
-                                CompactRecipeDetails(
-                                    state = state,
-                                    quickLook = quickLook,
-                                    onEvent = onEvent,
-                                    onNavigateBack = onNavigateBack,
-                                    onToggleComments = onToggleComments,
-                                    onStartCooking = onStartCooking,
-                                    onOpenTimeline = onOpenTimeline,
-                                    onEdit = onEdit,
-                                    onAddToMealPlan = { onAddToMealPlan() },
-                                    onShare = onShare,
-                                    onPrint = onPrint,
-                                    commentsOpen = commentsOpen,
-                                narrow = narrow,
-                                    sharedTransitionScope = sharedTransitionScope,
-                                    modifier = modifier,
-                                    snackbarHostState = snackbarHostState,
-                                )
-                            }
-                        }
-                    }
-
-                    RecipeMode.EDIT -> TODO()
+            AnimatedContent(isExpanded) { expanded ->
+                if (expanded) {
+                    ExpandedView(
+                        state = state,
+                        quickLook = quickLook,
+                        onEvent = onEvent,
+                        onToggleComments = onToggleComments,
+                        commentsOpen = commentsOpen,
+                        narrow = narrow,
+                        onStartCooking = onStartCooking,
+                        onOpenTimeline = onOpenTimeline,
+                        onEdit = onEdit,
+                        onAddToMealPlan = { onAddToMealPlan() },
+                        onShare = onShare,
+                        onPrint = onPrint,
+                        modifier = modifier,
+                    )
+                } else {
+                    CompactRecipeDetails(
+                        state = state,
+                        quickLook = quickLook,
+                        onEvent = onEvent,
+                        onNavigateBack = onNavigateBack,
+                        onToggleComments = onToggleComments,
+                        onStartCooking = onStartCooking,
+                        onOpenTimeline = onOpenTimeline,
+                        onEdit = onEdit,
+                        onOrganizerClick = onOrganizerClick,
+                        onAddToMealPlan = { onAddToMealPlan() },
+                        onShare = onShare,
+                        onPrint = onPrint,
+                        commentsOpen = commentsOpen,
+                        narrow = narrow,
+                        sharedTransitionScope = sharedTransitionScope,
+                        modifier = modifier,
+                        snackbarHostState = snackbarHostState,
+                    )
                 }
             }
             if (isMediumWidthOrWider()) {

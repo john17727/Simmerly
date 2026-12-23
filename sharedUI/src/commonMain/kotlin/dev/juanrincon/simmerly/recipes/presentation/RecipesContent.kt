@@ -15,6 +15,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.cookbooks.presentation.AllCookbooksRoute
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbookFiltersRoute
@@ -53,7 +54,10 @@ import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsPanel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeRoute
 import dev.juanrincon.simmerly.recipes.presentation.details.RecipeDetailsRoute
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListRoute
+import dev.juanrincon.simmerly.recipes.presentation.list.ShowOnly
 import dev.juanrincon.simmerly.recipes.presentation.navigation.RecipeDestinations
+import dev.juanrincon.simmerly.recipes.presentation.navigation.RecipeTrailStop
+import dev.juanrincon.simmerly.recipes.presentation.shared.OnOrganizerClick
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.juanrincon.simmerly.recipes.presentation.search.RecipeSearchRoute
@@ -169,6 +173,43 @@ fun RecipesContent(
             library.select(null)
         }
     }
+    // Tapping a category or tag on a recipe shows the list with only that filter on. The list is the
+    // bottom of the back stack, so what was above it is put aside here for Back to return to.
+    var trail by rememberSerializable { mutableStateOf(emptyList<RecipeTrailStop>()) }
+    var showOnly by remember { mutableStateOf<ShowOnly?>(null) }
+    // What the message's Undo is about: Back may have taken it off the trail already.
+    var lastStop by remember { mutableStateOf<RecipeTrailStop?>(null) }
+    val onOrganizerClick: OnOrganizerClick = { group, organizer ->
+        val destinations = backStack.filterIsInstance<RecipeDestinations>()
+        val cookbookId = library.selection
+            ?: destinations.filterIsInstance<RecipeDestinations.Cookbook>().lastOrNull()?.cookbookId
+        val stop = RecipeTrailStop(destinations, cookbookId)
+        trail = trail + stop
+        lastStop = stop
+        library.select(null)
+        backStack.removeAll { it !is RecipeDestinations.List }
+        showOnly = ShowOnly(group, organizer, cookbookId)
+    }
+    val undoShowOnly: () -> Unit = {
+        val cookbookId = lastStop?.cookbookId
+        if (trail.isNotEmpty() && trail.last() === lastStop) trail = trail.dropLast(1)
+        lastStop = null
+        if (cookbookId != null) {
+            if (libraryWidth) library.select(cookbookId) else openCookbook(cookbookId)
+        }
+    }
+    // Before NavDisplay, so the library's own Back (its pane, then its cookbook) comes first.
+    BackHandler(enabled = isAtRoot && trail.isNotEmpty()) {
+        val stop = trail.last()
+        trail = trail.dropLast(1)
+        backStack.addAll(
+            stop.backStack.filterNot {
+                // The window may have grown since: the library shows cookbooks itself.
+                it is RecipeDestinations.List || libraryWidth &&
+                    (it is RecipeDestinations.Cookbook || it is RecipeDestinations.Cookbooks || it is RecipeDestinations.CookbookFilters)
+            }
+        )
+    }
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
     LaunchedEffect(selectedRecipeId) { onOpenRecipeChanged(selectedRecipeId.ifEmpty { null }) }
     val isEditing = backStack.any { it is RecipeDestinations.Edit }
@@ -176,6 +217,7 @@ fun RecipesContent(
     LaunchedEffect(request) {
         when (request) {
             is AppNavRequest.OpenRecipe -> {
+                trail = emptyList()
                 backStack.removeAll { it !is RecipeDestinations.List }
                 backStack.add(RecipeDestinations.Detail(request.recipeId, request.justImported))
             }
@@ -245,6 +287,10 @@ fun RecipesContent(
                                 }
                             } else null,
                             onCloseImportReport = closeReport,
+                            onOrganizerClick = onOrganizerClick,
+                            showOnly = showOnly,
+                            onShowOnlyHandled = { showOnly = null },
+                            onUndoShowOnly = undoShowOnly,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -261,6 +307,9 @@ fun RecipesContent(
                         openFilters = openFiltersOnList,
                         onOpenFiltersHandled = { openFiltersOnList = false },
                         imports = imports,
+                        showOnly = showOnly,
+                        onShowOnlyHandled = { showOnly = null },
+                        onUndoShowOnly = undoShowOnly,
                     )
                 }
                 // Phone layouts only: wider windows show cookbooks in the library instead.
@@ -334,6 +383,7 @@ fun RecipesContent(
                         onStartCooking = { backStack.add(RecipeDestinations.CookMode(it)) },
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
                         onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
+                        onOrganizerClick = onOrganizerClick,
                         justImported = key.justImported,
                         justDuplicated = key.justDuplicated,
                         onOpenCopy = { showRecipe(RecipeDestinations.Detail(it, justDuplicated = true)) },

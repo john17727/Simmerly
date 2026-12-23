@@ -89,6 +89,7 @@ struct RecipeDetailsRoot: View {
     @State private var model: RecipeDetailsModel
     let onNavigateToComments: (String) -> Void
     let onNavigateToTimeline: (String) -> Void
+    let onOrganizerTapped: (OrganizerGroup, Organizer) -> Void
     /// "View plan" after adding the recipe to the meal plan; gets the entry's first day (epoch day).
     let onOpenMealPlan: (Int) -> Void
     @State private var showMealPlan = false
@@ -116,8 +117,10 @@ struct RecipeDetailsRoot: View {
         onNavigateToShoppingList: @escaping (String) -> Void,
         onOpenMealPlan: @escaping (Int) -> Void,
         onDeleted: @escaping () -> Void,
-        onOpenCopy: @escaping (String) -> Void
+        onOpenCopy: @escaping (String) -> Void,
+        onOrganizerTapped: @escaping (OrganizerGroup, Organizer) -> Void
     ) {
+        self.onOrganizerTapped = onOrganizerTapped
         self.justImported = justImported
         self.onQuickLookDismissed = onQuickLookDismissed
         self.onOpenMealPlan = onOpenMealPlan
@@ -151,6 +154,7 @@ struct RecipeDetailsRoot: View {
             onNavigateToTimeline: { onNavigateToTimeline(model.state.recipe.id) },
             onToggleFavorite: { model.send(RecipeDetailsIntent.ToggleFavorite.shared) },
             onSetRating: { model.send(RecipeDetailsIntent.SetRating(rating: $0.map { $0 })) },
+            onOrganizerTapped: onOrganizerTapped,
             onRefresh: { await model.refresh() },
             quickLook: quickLook
         )

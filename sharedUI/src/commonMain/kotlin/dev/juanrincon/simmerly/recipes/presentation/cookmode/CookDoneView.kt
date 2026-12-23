@@ -32,6 +32,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -68,7 +72,8 @@ internal fun CookDoneView(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val recipe = state.recipe
     val stepCount = state.steps.size
@@ -84,6 +89,7 @@ internal fun CookDoneView(
         // BottomSheetSceneStrategy), so topBar/bottomBar below pad themselves against the status
         // and navigation bars directly instead of relying on Scaffold's automatic accounting.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             IconButton(
                 onClick = onExit,
@@ -99,14 +105,14 @@ internal fun CookDoneView(
                     .navigationBarsPadding()
             ) {
                 Button(
-                    onClick = {
-                        onEvent(CookModeIntent.FinishCooking)
-                        onExit()
-                    },
+                    // Leaving is up to the ViewModel, once the cook is saved.
+                    onClick = { onEvent(CookModeIntent.FinishCooking) },
+                    enabled = !state.isSaving,
                     shape = RoundedCornerShape(percent = 50),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Text(stringResource(Res.string.common_done))
+                    if (state.isSaving) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    else Text(stringResource(Res.string.common_done))
                 }
                 TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.cook_back_to_the_recipe))

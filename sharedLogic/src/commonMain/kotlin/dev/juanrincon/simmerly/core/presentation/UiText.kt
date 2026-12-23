@@ -16,6 +16,8 @@ enum class StringKey {
     RecipeMadeToday,
     RecipeMadeFailed,
     RecipeMadeUndoFailed,
+    CommentPostFailed,
+    CookSaveFailed,
     RecipeDuplicateOffline,
     TimelineLoadFailed,
     TimelineSaveFailed,
@@ -74,6 +76,12 @@ enum class StringKey {
     ImportFinishing,
 
     // Filters
+    /** Args: category name. */
+    ShowingCategory,
+    /** Args: tag name. */
+    ShowingTagged,
+    /** Args: cookbook name. */
+    LeftCookbook,
     FilterAnyTime,
     FilterWithin15Minutes,
     FilterWithin30Minutes,

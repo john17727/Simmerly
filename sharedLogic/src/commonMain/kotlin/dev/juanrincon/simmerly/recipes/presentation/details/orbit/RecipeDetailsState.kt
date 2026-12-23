@@ -12,7 +12,6 @@ data class RecipeDetailsState(
     val recipe: RecipeDetailUi = RecipeDetailUi.emptyRecipe,
     val error: RecipesError? = null,
     val mobileTabs: List<RecipeTab> = emptyList(),
-    val mode: RecipeMode = RecipeMode.READ_ONLY,
     val showSettings: Boolean = false,
     /** The recipe's own servings as loaded, before the reader scaled them. */
     val baseServings: Double = 0.0,
@@ -37,9 +36,4 @@ data class DuplicateState(
     val failed: Boolean = false,
 ) {
     val isNameMissing: Boolean get() = name.isBlank()
-}
-
-enum class RecipeMode {
-    READ_ONLY,
-    EDIT
 }

@@ -16,19 +16,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
+import dev.juanrincon.simmerly.recipes.domain.query.Organizer
+import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.recipe_categories_and_tags_list
 import simmerly.shared.generated.resources.recipe_categories_and_tags_more
+import simmerly.shared.generated.resources.recipe_show_all_in_category
+import simmerly.shared.generated.resources.recipe_show_all_tagged
 
 internal enum class CategoryTagChipKind { Category, Tag, More }
+
+/** Opens Recipes with only the tapped category or tag on. */
+internal typealias OnOrganizerClick = (group: OrganizerGroup, organizer: Organizer) -> Unit
+
+/** Tells screen readers what tapping a category or tag does. */
+@Composable
+internal fun Modifier.showsAllWith(group: OrganizerGroup, name: String): Modifier {
+    val label = stringResource(
+        if (group == OrganizerGroup.Categories) Res.string.recipe_show_all_in_category else Res.string.recipe_show_all_tagged,
+        name,
+    )
+    return semantics { onClick(label = label, action = null) }
+}
 
 /**
  * A category / tag / "+N" chip sized by [height]: 28dp on the hero image, 40dp in the Categories

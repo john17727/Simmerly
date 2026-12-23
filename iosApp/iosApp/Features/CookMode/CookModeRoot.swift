@@ -16,6 +16,7 @@ final class CookModeModel {
     /// consumer of `model.state` four times a second — see `apply(_:)`.
     private(set) var nowMillis: Int64
     private(set) var didExit = false
+    var snackbar: SnackbarMessage?
 
     init(recipeId: String) {
         vm = SimmerlyViewModels.shared.cookMode(recipeId: recipeId)
@@ -37,6 +38,8 @@ final class CookModeModel {
                 switch effect.sealedType() {
                 case .exit:
                     self?.didExit = true
+                case .showMessage(let box):
+                    self?.snackbar = SnackbarMessage(text: box.value.message.localized)
                 case .timerFinished:
                     // The rail/sheet already show it; the buzz is for a cook who isn't looking.
                     // Backgrounded alerting is handled separately by IosCookTimerAlerts.
@@ -87,6 +90,8 @@ struct CookModeRoot: View {
                     .animation(.easeInOut(duration: 0.2), value: model.state.phase)
             }
         }
+        // Above Done and Back to the recipe.
+        .snackbar($model.snackbar, lift: 120)
         .keepsScreenAwake()
         .task { await model.activate() }
         .task {

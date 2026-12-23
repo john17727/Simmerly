@@ -33,6 +33,15 @@ sealed interface RecipeListIntent {
     data class OnMatchAllChanged(val group: OrganizerGroup, val matchAll: Boolean) : RecipeListIntent
     data class OnGroupCleared(val group: OrganizerGroup) : RecipeListIntent
     data object OnClearFilters : RecipeListIntent
+    /**
+     * A category or tag tapped on a recipe: [organizer] becomes the only filter, so filters left on
+     * from before can't empty the list. [leftCookbook] is the name of a cookbook this closed.
+     */
+    data class OnShowOnly(
+        val group: OrganizerGroup,
+        val organizer: Organizer,
+        val leftCookbook: String?,
+    ) : RecipeListIntent
     data class OnFoodSearchChanged(val query: String) : RecipeListIntent
 
     // Shortcuts

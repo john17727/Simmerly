@@ -103,12 +103,13 @@ fun Nutrition.toNutritionUi(): NutritionUi = NutritionUi(
     unsaturatedFatContent = unsaturatedFatContent
 )
 
-fun Comment.toCommentUi(): CommentUi = CommentUi(
+/** [currentUserId] is null until it's known, and then nobody is the author. */
+fun Comment.toCommentUi(currentUserId: String?): CommentUi = CommentUi(
     id = id,
     text = text,
     author = user.fullName,
     date = formatCommentDate(createdAt),
-    isAuthor = false, // TODO: Implement ability to map if user is author
+    isAuthor = user.id == currentUserId,
     image = user.image
 )
 

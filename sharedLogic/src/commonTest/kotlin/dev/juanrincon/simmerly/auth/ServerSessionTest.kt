@@ -146,6 +146,7 @@ class ServerSessionTest {
 
         assertThat(calls).containsExactly(
             "POST new.example.com/api/auth/token ",
+            "GET new.example.com/api/users/self Bearer new-token",
             "POST old.example.com/api/auth/logout Bearer old-token",
         )
         assertThat(session.serverAddress).isEqualTo(NEW)
@@ -172,6 +173,18 @@ class ServerSessionTest {
     }
 
     @Test
+    fun aTokenTheServerThenRefusesKeepsTheOldSessionAndDoesNotBlameThePassword() = runTest {
+        signedIn(LoginMethod.Password)
+        serverSwitch.begin(aServerInfo(NEW))
+
+        val result = repository(selfStatus = HttpStatusCode.Unauthorized).login(NEW, "user", "pass")
+
+        assertThat(result.leftOrNull()).isEqualTo(LoginError.UnknownError)
+        assertThat(session.token).isEqualTo("old-token")
+        assertThat(cleaner.clearCount).isEqualTo(0)
+    }
+
+    @Test
     fun theOldTokenNeverReachesTheNewServer() = runTest {
         signedIn(LoginMethod.Password)
         serverSwitch.begin(aServerInfo(NEW))
@@ -186,7 +199,10 @@ class ServerSessionTest {
     fun aSignInWithoutASwitchDoesNotCallTheOldServer() = runTest {
         repository().login(NEW, "user", "pass")
 
-        assertThat(calls).containsExactly("POST new.example.com/api/auth/token ")
+        assertThat(calls).containsExactly(
+            "POST new.example.com/api/auth/token ",
+            "GET new.example.com/api/users/self Bearer new-token",
+        )
         assertThat(serverSwitch.completed.value).isEqualTo(0)
     }
 
