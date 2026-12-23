@@ -85,6 +85,7 @@ internal fun ExpandedView(
     onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     onShare: () -> Unit = {},
+    onPrint: () -> Unit = {},
     quickLook: QuickLook? = null,
 ) {
     val recipe = state.recipe
@@ -146,7 +147,7 @@ internal fun ExpandedView(
                     onOpenTimeline = { onOpenTimeline(recipe.id) },
                     onEdit = { onEdit(recipe.id) },
                     onAddToMealPlan = { onAddToMealPlan(recipe.id) },
-                    onShare = onShare,
+                    onShare = onShare, onPrint = onPrint,
                     modifier = Modifier.fillMaxWidth()
                 )
                 AnimatedVisibility(
@@ -260,6 +261,7 @@ private fun ExpandedHeader(
     onEdit: () -> Unit,
     onAddToMealPlan: () -> Unit,
     onShare: () -> Unit,
+    onPrint: () -> Unit,
     commentsOpen: Boolean,
     narrow: Boolean,
     modifier: Modifier = Modifier
@@ -268,7 +270,7 @@ private fun ExpandedHeader(
     val actions = recipeActions(
         state, onEvent, { onShowComments() }, uriHandler::openUri, commentsOpen,
         onAddToMealPlan = { onAddToMealPlan() },
-        onShare = onShare,
+        onShare = onShare, onPrint = onPrint,
         onOpenTimeline = { onOpenTimeline() },
         onEdit = { onEdit() },
     )

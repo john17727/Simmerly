@@ -26,4 +26,5 @@ interface SettingsRepository {
     suspend fun setOfflineKeep(value: OfflineKeep)
     suspend fun setOfflinePhotos(value: OfflinePhotos)
     suspend fun setOfflineWifiOnly(value: Boolean)
+    suspend fun setPrintPhoto(value: Boolean)
 }

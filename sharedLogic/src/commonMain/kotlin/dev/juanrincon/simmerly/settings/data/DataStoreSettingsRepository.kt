@@ -65,6 +65,7 @@ internal class DataStoreSettingsRepository(
     private val offlineKeep = stringPreferencesKey("settings_offline_keep")
     private val offlinePhotos = stringPreferencesKey("settings_offline_photos")
     private val offlineWifiOnly = booleanPreferencesKey("settings_offline_wifi_only")
+    private val printPhoto = booleanPreferencesKey("settings_print_photo")
 
     override fun observe(): Flow<DeviceSettings> = store.data.map { p ->
         val defaults = DeviceSettings()
@@ -110,6 +111,7 @@ internal class DataStoreSettingsRepository(
                 photos = p[offlinePhotos].toEnum(defaults.offline.photos),
                 wifiOnly = p[offlineWifiOnly] ?: defaults.offline.wifiOnly,
             ),
+            printPhoto = p[printPhoto] ?: defaults.printPhoto,
         )
     }.distinctUntilChanged()
 
@@ -161,6 +163,7 @@ internal class DataStoreSettingsRepository(
     override suspend fun setOfflineKeep(value: OfflineKeep) = set(offlineKeep, value.name)
     override suspend fun setOfflinePhotos(value: OfflinePhotos) = set(offlinePhotos, value.name)
     override suspend fun setOfflineWifiOnly(value: Boolean) = set(offlineWifiOnly, value)
+    override suspend fun setPrintPhoto(value: Boolean) = set(printPhoto, value)
 
     private suspend fun <T> set(key: Preferences.Key<T>, value: T) {
         store.edit { it[key] = value }

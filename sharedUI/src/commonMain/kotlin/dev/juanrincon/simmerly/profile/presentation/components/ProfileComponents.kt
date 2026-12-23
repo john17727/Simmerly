@@ -297,7 +297,7 @@ fun LinkRow(
 
 @Composable
 fun SwitchRow(
-    icon: ImageVector,
+    icon: ImageVector?,
     title: String,
     subtitle: String?,
     checked: Boolean,
@@ -324,7 +324,7 @@ fun SwitchRow(
             .defaultMinSize(minHeight = 64.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (icon != null) Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Column(modifier = Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (!subtitle.isNullOrBlank()) {

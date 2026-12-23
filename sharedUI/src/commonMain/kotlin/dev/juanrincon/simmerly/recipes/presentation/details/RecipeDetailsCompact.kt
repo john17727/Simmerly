@@ -137,6 +137,7 @@ internal fun recipeActions(
     commentsOpen: Boolean = false,
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     onShare: () -> Unit = {},
+    onPrint: () -> Unit = {},
     onOpenTimeline: (recipeId: String) -> Unit = {},
     onEdit: (recipeId: String) -> Unit = {},
 ): AppBarRowScope.() -> Unit = {
@@ -217,10 +218,10 @@ internal fun recipeActions(
         enabled = !state.loading,
     )
     actionItem(
-        onClick = {},
+        onClick = onPrint,
         icon = Icons.Outlined.Print,
         label = "Print",
-        enabled = false,
+        enabled = !state.loading,
     )
     actionItem(
         onClick = { onEvent(RecipeDetailsIntent.RequestDelete) },
@@ -344,6 +345,7 @@ internal fun CompactRecipeDetails(
     onEdit: (recipeId: String) -> Unit = {},
     onAddToMealPlan: (recipeId: String) -> Unit = {},
     onShare: () -> Unit = {},
+    onPrint: () -> Unit = {},
     /** A side panel (comments or settings) shares the window: use the phone's sections on a wide window. */
     narrow: Boolean = false,
     /** The comments extra pane is open beside the recipe: highlights the Comments action. */
@@ -363,7 +365,7 @@ internal fun CompactRecipeDetails(
     val uriHandler = LocalUriHandler.current
     val recipeActions = recipeActions(
         state, onEvent, onToggleComments, uriHandler::openUri, commentsOpen,
-        onAddToMealPlan = onAddToMealPlan, onShare = onShare, onOpenTimeline = onOpenTimeline, onEdit = onEdit,
+        onAddToMealPlan = onAddToMealPlan, onShare = onShare, onPrint = onPrint, onOpenTimeline = onOpenTimeline, onEdit = onEdit,
     )
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

@@ -115,6 +115,8 @@ data class DeviceSettings(
     val amountFormat: AmountFormat = AmountFormat(),
     val reminders: ReminderSettings = ReminderSettings(),
     val offline: OfflineSettings = OfflineSettings(),
+    /** Whether a printed recipe has its photo: the last choice made when printing. */
+    val printPhoto: Boolean = false,
     /** The server version whose "update available" prompt was dismissed, so it stays dismissed. */
     val dismissedUpdateVersion: String? = null,
 )

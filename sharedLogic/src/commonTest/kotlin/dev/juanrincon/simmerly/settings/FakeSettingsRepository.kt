@@ -56,4 +56,5 @@ class FakeSettingsRepository(initial: DeviceSettings = DeviceSettings()) : Setti
         current.update { it.copy(offline = it.offline.copy(photos = value)) }
     override suspend fun setOfflineWifiOnly(value: Boolean) =
         current.update { it.copy(offline = it.offline.copy(wifiOnly = value)) }
+    override suspend fun setPrintPhoto(value: Boolean) = current.update { it.copy(printPhoto = value) }
 }
