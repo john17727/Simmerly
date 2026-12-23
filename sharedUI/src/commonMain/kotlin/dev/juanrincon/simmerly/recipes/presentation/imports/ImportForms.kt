@@ -172,7 +172,7 @@ internal fun LinkForm(
 }
 
 @Composable
-private fun DuplicateCard(recipe: ExistingRecipe, onOpen: () -> Unit) {
+internal fun DuplicateCard(recipe: ExistingRecipe, onOpen: () -> Unit) {
     val [container, content] = amber()
     Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.medium) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

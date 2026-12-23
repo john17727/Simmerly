@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -147,7 +148,8 @@ private fun ImportWays(
             if (nothingCopied) SmallText("There’s no link in what you copied last.")
         }
         ImportWayRows(ai, onPick)
-        if (ai.needsSetUp) SetUpAiBanner(ai, onSetUpAi, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp))
+        val bannerPadding = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+        if (ai.needsSetUp) SetUpAiBanner(ai, onSetUpAi, bannerPadding) else ShareTip(bannerPadding)
     }
 }
 
@@ -169,6 +171,17 @@ internal fun ImportWayRows(ai: ImportAi, onPick: (ImportWay) -> Unit) {
         WayRow(Icons.Outlined.FolderZip, "From a Mealie export", "A .zip saved from another Mealie") { onPick(ImportWay.File) }
     }
     WayRow(Icons.AutoMirrored.Outlined.PlaylistAdd, "Several links", "Bring over a whole list at once") { onPick(ImportWay.Several) }
+}
+
+/** Points out the quickest way in on Android, which starts outside the app. */
+@Composable
+internal fun ShareTip(modifier: Modifier = Modifier) {
+    ImportBanner(
+        icon = Icons.Outlined.Share,
+        text = "Reading a recipe in your browser? Share the page and pick Simmerly.",
+        iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
 }
 
 @Composable

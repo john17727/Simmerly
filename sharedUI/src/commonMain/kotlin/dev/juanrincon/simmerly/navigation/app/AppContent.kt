@@ -173,7 +173,7 @@ private fun AppShell(
                             currentDestination = request.destination()
                         },
                         onEditingChanged = { isEditingRecipe = it },
-                        request = pendingRequest?.takeIf { it is AppNavRequest.OpenRecipe || it is AppNavRequest.StartImport },
+                        request = pendingRequest?.takeIf { it.destination() == AppDestinations.RECIPES },
                         onRequestHandled = { pendingRequest = null },
                         modifier = Modifier.fillMaxSize()
                     )
@@ -225,7 +225,7 @@ private fun StartDestination.tab(): AppDestinations = when (this) {
 
 private fun AppNavRequest.destination(): AppDestinations = when (this) {
     is AppNavRequest.OpenShoppingList -> AppDestinations.SHOPPING_LIST
-    is AppNavRequest.OpenRecipe, is AppNavRequest.StartImport -> AppDestinations.RECIPES
+    is AppNavRequest.OpenRecipe, is AppNavRequest.StartImport, is AppNavRequest.OpenImport -> AppDestinations.RECIPES
     is AppNavRequest.OpenMealPlan -> AppDestinations.MEAL_PLAN
     AppNavRequest.OpenGroupSettings -> AppDestinations.PROFILE
 }

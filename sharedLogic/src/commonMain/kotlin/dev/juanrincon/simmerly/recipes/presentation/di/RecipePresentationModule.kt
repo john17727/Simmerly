@@ -5,6 +5,7 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.RecipeEditViewModel
 import dev.juanrincon.simmerly.recipes.imports.presentation.ImportHubViewModel
 import dev.juanrincon.simmerly.recipes.imports.presentation.ImportReportViewModel
 import dev.juanrincon.simmerly.recipes.imports.presentation.RecipeImportViewModel
+import dev.juanrincon.simmerly.recipes.imports.presentation.ShareImportViewModel
 import dev.juanrincon.simmerly.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookModeViewModel
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.CookTimerAlerts
@@ -29,6 +30,12 @@ val recipePresentationModule = module {
         RecipeImportViewModel(
             params.get(), get(), get(), get(), get(), get(),
             // Android and desktop hand one in; SwiftUI has none.
+            saved = params.getOrNull<SavedStateHandle>() ?: SavedStateHandle(),
+        )
+    }
+    viewModel { params ->
+        ShareImportViewModel(
+            params.get(), get(), get(), get(), get(),
             saved = params.getOrNull<SavedStateHandle>() ?: SavedStateHandle(),
         )
     }

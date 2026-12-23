@@ -2,6 +2,13 @@
 <resources>
     <style name="Theme.Simmerly" parent="@android:style/Theme.Material.Light.NoActionBar" />
 
+    <!-- Only the sheet is drawn; what it was shared from stays visible behind. -->
+    <style name="Theme.Simmerly.Share" parent="Theme.Simmerly">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="Theme.Simmerly.Splash" parent="Theme.SplashScreen">
         <!-- Neutral0, matches MaterialTheme light surface -->
         <item name="windowSplashScreenBackground">#FFFFFF</item>

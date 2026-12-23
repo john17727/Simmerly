@@ -39,6 +39,24 @@
             </intent-filter>
         </activity>
 
+        <!-- A page shared from a browser. Every share gets a sheet of its own, never an earlier one
+             that was left open, and the empty affinity keeps them apart from Simmerly's own task. -->
+        <activity
+            android:name=".ShareImportActivity"
+            android:documentLaunchMode="always"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Simmerly.Share">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- Reminder alarms, and setting them again after a reboot, update or clock change. -->
         <receiver
             android:name=".reminders.ReminderReceiver"
