@@ -83,6 +83,22 @@ Multiplatform plugin, and Xcode 26 on a Mac for iOS.
 ./gradlew :sharedLogic:jvmTest
 ```
 
+Each desktop installer has to be built on its own operating system. The `.dmg` isn't signed by
+default, so macOS blocks it on other people's Macs. To sign and notarize it you need an
+[Apple Developer Program](https://developer.apple.com/programs/) membership and a "Developer ID
+Application" certificate in your keychain. Add these to `~/.gradle/gradle.properties`, never to the
+repository:
+
+```properties
+compose.desktop.mac.sign=true
+compose.desktop.mac.signing.identity=Your Name
+compose.desktop.mac.notarization.appleID=you@example.com
+compose.desktop.mac.notarization.password=an-app-specific-password
+compose.desktop.mac.notarization.teamID=YOURTEAMID
+```
+
+Then run `./gradlew :desktopApp:packageDmg :desktopApp:notarizeDmg`.
+
 For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the
 `Shared` Swift module from the Kotlin code for you.
 

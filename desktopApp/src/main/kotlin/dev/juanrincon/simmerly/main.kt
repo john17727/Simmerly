@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly
 
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toPainter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -21,6 +22,7 @@ import io.github.sudarshanmhasrup.splashify.SplashifyApp
 import io.github.sudarshanmhasrup.splashify.ui.config.SplashScreenSize
 import io.github.sudarshanmhasrup.splashify.ui.splashscreen.SimpleSplashScreen
 import java.util.prefs.Preferences
+import javax.imageio.ImageIO
 
 fun main() {
     initKoin()
@@ -53,6 +55,10 @@ fun main() {
                 prefs.put("placement", windowState.placement.name)
             }
         }
+        // The taskbar and title bar icon on Windows and Linux. macOS uses the app bundle's.
+        val appIcon = remember {
+            ImageIO.read(Thread.currentThread().contextClassLoader.getResource("simmerly_icon.png")).toPainter()
+        }
         SplashifyApp(
             splashScreen = {
                 SimpleSplashScreen(
@@ -68,6 +74,7 @@ fun main() {
                 onCloseRequest = ::exitApplication,
                 state = windowState,
                 title = "Simmerly",
+                icon = appIcon,
             ) {
                 App()
             }

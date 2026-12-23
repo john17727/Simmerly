@@ -20,8 +20,39 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "dev.juanrincon.simmerly"
+            packageName = "Simmerly"
             packageVersion = "1.0.0"
+            description = "A client for Mealie recipe servers"
+            vendor = "Juan Rincon"
+
+            // The bundled Java runtime only has the modules listed here, on top of Compose's own.
+            // `run` uses the full JDK, so a missing one only shows in a packaged app.
+            modules(
+                "java.net.http", // Ktor's Java engine
+                "jdk.unsupported", // DataStore (sun.misc.Unsafe)
+                "jdk.security.auth", // FileKit's file dialogs on Linux (D-Bus)
+                "jdk.net", // Same, for the D-Bus connection
+            )
+
+            macOS {
+                bundleID = "dev.juanrincon.simmerly"
+                appCategory = "public.app-category.food-and-drink"
+                iconFile = file("icons/simmerly.icns")
+            }
+            windows {
+                iconFile = file("icons/simmerly.ico")
+                menu = true
+                shortcut = true
+                perUserInstall = true
+                // Lets a new version replace the installed one. Never change it.
+                upgradeUuid = "8c556c91-97c5-40b5-a615-31698cebff6a"
+            }
+            linux {
+                packageName = "simmerly"
+                iconFile = file("src/main/resources/simmerly_icon.png")
+                shortcut = true
+                menuGroup = "Utility"
+            }
         }
     }
 }
