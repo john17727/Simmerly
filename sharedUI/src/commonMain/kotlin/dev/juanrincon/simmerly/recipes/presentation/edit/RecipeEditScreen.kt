@@ -33,6 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,15 +43,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -57,17 +58,19 @@ import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import dev.juanrincon.simmerly.recipes.edit.domain.RecipeEditError
 import dev.juanrincon.simmerly.recipes.edit.presentation.RecipeEditViewModel
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.EditMessage
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditSideEffect
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 /** The editor's four parts, as tabs on a phone. */
 internal enum class EditTab(val label: String) { Details("Details"), Ingredients("Ingredients"), Steps("Steps"), More("More") }
@@ -102,12 +105,13 @@ fun RecipeEditScreen(
             RecipeEditSideEffect.Close -> onClose()
         }
     }
+    val wide = rememberEditLayout().wide
     var matchPending by rememberSaveable { mutableStateOf(startMatching) }
     val ready = !state.isLoading && state.loadError == null
     LaunchedEffect(ready) {
         if (ready && matchPending) {
             matchPending = false
-            if (state.draft.plainTextCount > 0) viewModel.onEvent(RecipeEditIntent.MatchPlainText)
+            if (state.draft.plainTextCount > 0) viewModel.onEvent(matchIntent(wide))
         }
     }
     RecipeEditContent(state, viewModel::onEvent, onClose, snackbarHostState, modifier, startOnIngredients = startMatching)
@@ -128,14 +132,17 @@ internal fun RecipeEditContent(
     var selectedStep by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<EditSheet?>(null) }
+    // Kept while the pasted lines are checked, so Back returns to them.
+    var pasteText by rememberSaveable { mutableStateOf("") }
+    val editing = sheet == null && state.check == null
 
     // A clean close still clears any stored copy, so the next edit starts from the server.
     val requestClose = {
         if (state.isDirty) confirmDiscard = true else onEvent(RecipeEditIntent.Discard)
     }
-    BackHandler(enabled = sheet == null, onBack = requestClose)
+    BackHandler(enabled = editing, onBack = requestClose)
     // On the wide layouts back first closes an open step, then the editor.
-    BackHandler(enabled = sheet == null && layout.wide && selectedStep != null) { selectedStep = null }
+    BackHandler(enabled = editing && layout.wide && selectedStep != null) { selectedStep = null }
 
     if (confirmDiscard) DiscardDialog(
         onKeepEditing = { confirmDiscard = false },
@@ -161,18 +168,31 @@ internal fun RecipeEditContent(
     }
 
     CompositionLocalProvider(LocalEditLayout provides layout) {
-        if (layout.wide) {
-            WideEditScaffold(
-                state, onEvent, requestClose, snackbarHostState, layout,
-                tab = wideTab, onTab = { wideTab = it },
-                selectedStep = selectedStep, onSelectStep = { selectedStep = it },
-                onOpenSheet = { sheet = it },
-                modifier = modifier,
+        Box(Modifier.fillMaxSize()) {
+            // Checking covers the editor, so a screen reader shouldn't find it underneath.
+            Box(if (state.check != null) Modifier.clearAndSetSemantics {} else Modifier) {
+                if (layout.wide) {
+                    WideEditScaffold(
+                        state, onEvent, requestClose, snackbarHostState, layout,
+                        tab = wideTab, onTab = { wideTab = it },
+                        selectedStep = selectedStep, onSelectStep = { selectedStep = it },
+                        onOpenSheet = { sheet = it },
+                        modifier = modifier,
+                    )
+                } else {
+                    PhoneEditScaffold(state, onEvent, requestClose, onClose, snackbarHostState, tab, { tab = it }, { sheet = it }, modifier)
+                }
+            }
+            CheckIngredients(
+                state, onEvent, snackbarHostState,
+                onClose = { mode ->
+                    onEvent(CheckIntent.Close)
+                    if (mode == ParseMode.Paste) sheet = EditSheet.Paste
+                },
+                onDone = { pasteText = "" },
             )
-        } else {
-            PhoneEditScaffold(state, onEvent, requestClose, onClose, snackbarHostState, tab, { tab = it }, { sheet = it }, modifier)
         }
-        EditSheets(state, onEvent, sheet, onSheetChange = { sheet = it })
+        EditSheets(state, onEvent, sheet, onSheetChange = { sheet = it }, pasteText, onPasteTextChange = { pasteText = it })
     }
 }
 

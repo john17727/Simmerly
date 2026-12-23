@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -74,6 +75,7 @@ internal fun EditIngredientsTab(
         }
     }
     val plain = state.draft.plainTextCount
+    val wide = LocalEditLayout.current.wide
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(start = 8.dp, end = 16.dp, top = 16.dp, bottom = 40.dp),
@@ -90,7 +92,7 @@ internal fun EditIngredientsTab(
                 count = plain,
                 matching = state.isParsing,
                 enabled = !state.isOffline && !state.isParsing,
-                onMatch = { onEvent(RecipeEditIntent.MatchPlainText) },
+                onMatch = { onEvent(matchIntent(wide)) },
                 modifier = Modifier.padding(start = 8.dp, bottom = 12.dp),
             )
         }
@@ -214,6 +216,7 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
                 if ((item.food != null || item.linkedRecipe != null) && item.note.isNotBlank()) {
                     Text(item.note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 }
+                item.substitutionText?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
                 if (item.isPlainText) {
                     Surface(color = scheme.tertiaryContainer, shape = RoundedCornerShape(4.dp)) {
                         Text(
@@ -229,3 +232,6 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
         }
     }
 }
+
+/** The phone goes through ingredients one by one; the wide layouts still use the older review. */
+internal fun matchIntent(wide: Boolean): RecipeEditIntent = if (wide) RecipeEditIntent.MatchPlainText else CheckIntent.ReadPlainText()

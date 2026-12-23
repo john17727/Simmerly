@@ -1,0 +1,78 @@
+package dev.juanrincon.simmerly.recipes.presentation.edit
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
+
+/**
+ * What an ingredient may be replaced with, each a food, a note or both. Used while checking and
+ * in the ingredient editor, which open their own food picker for [onPickFood].
+ */
+@Composable
+internal fun SubstitutionsBlock(
+    substitutions: List<EditSubstitution>,
+    onAdd: () -> Unit,
+    onPickFood: (index: Int) -> Unit,
+    onNoteChange: (index: Int, note: String) -> Unit,
+    onRemove: (index: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(Icons.Outlined.SwapHoriz, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Text("Substitutions", style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = "Add a substitution" }) {
+                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text("Add", Modifier.padding(start = 6.dp))
+            }
+        }
+        substitutions.forEachIndexed { index, substitution ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                VerticalDivider(Modifier.fillMaxHeight(), thickness = 2.dp, color = scheme.outlineVariant)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PickerField("Food (optional)", substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        OutlinedTextField(
+                            value = substitution.note,
+                            onValueChange = { onNoteChange(index, it) },
+                            label = { Text("Note") },
+                            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                            singleLine = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = { onRemove(index) }, modifier = Modifier.padding(top = 8.dp)) {
+                            Icon(Icons.Outlined.Delete, contentDescription = "Remove substitution ${index + 1}", tint = scheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -49,6 +50,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +66,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,6 +79,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
+import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
@@ -79,11 +88,15 @@ import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
 import dev.juanrincon.simmerly.recipes.edit.domain.displayText
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
+import dev.juanrincon.simmerly.recipes.edit.domain.sameAs
+import dev.juanrincon.simmerly.recipes.edit.domain.takenFoods
+import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.IngredientEditor
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseReview
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import dev.juanrincon.simmerly.theme.amber
 import dev.juanrincon.simmerly.timeline.presentation.rememberCameraCapture
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -111,13 +124,15 @@ internal fun EditSheets(
     onEvent: (RecipeEditIntent) -> Unit,
     sheet: EditSheet?,
     onSheetChange: (EditSheet?) -> Unit,
+    pasteText: String,
+    onPasteTextChange: (String) -> Unit,
 ) {
     val close = { onSheetChange(null) }
     when (sheet) {
         EditSheet.Photo -> PhotoSheet(state, onEvent, close)
         EditSheet.PhotoWeb -> PhotoSheet(state, onEvent, close, webOnly = true)
         is EditSheet.Organizer -> OrganizerSheet(state, sheet.kind, onEvent, close)
-        EditSheet.Paste -> PasteSheet(state, onEvent, close)
+        EditSheet.Paste -> PasteSheet(state, pasteText, onPasteTextChange, onEvent, close)
         is EditSheet.StepOptions -> StepOptionsSheet(state, sheet.stepKey, onEvent, close, onLinks = { onSheetChange(EditSheet.StepLinks(sheet.stepKey)) })
         is EditSheet.StepLinks -> StepLinksSheet(state, sheet.stepKey, onEvent, close)
         null -> Unit
@@ -129,7 +144,7 @@ internal fun EditSheets(
 /** A bottom sheet on a phone; on the foldable and desktop, a centered dialog with the same content. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EditBottomSheet(onDismiss: () -> Unit, width: Dp = 480.dp, content: @Composable ColumnScope.() -> Unit) {
+internal fun EditBottomSheet(onDismiss: () -> Unit, width: Dp = 480.dp, content: @Composable ColumnScope.() -> Unit) {
     if (LocalEditLayout.current.wide) {
         Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(
@@ -154,7 +169,7 @@ private fun EditBottomSheet(onDismiss: () -> Unit, width: Dp = 480.dp, content: 
 }
 
 @Composable
-private fun SheetTitle(title: String, subtitle: String? = null) {
+internal fun SheetTitle(title: String, subtitle: String? = null) {
     Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         subtitle?.let { Hint(it) }
@@ -304,14 +319,19 @@ private fun EditOrganizer.matches(other: EditOrganizer) =
 
 // Ingredient
 
-private enum class PickMode { Form, Unit, Food }
+private sealed interface PickMode {
+    data object Form : PickMode
+    data object Unit : PickMode
+    data object Food : PickMode
+    data class Substitute(val index: Int) : PickMode
+}
 
 @Composable
 private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, onEvent: (RecipeEditIntent) -> Unit) {
-    var mode by remember { mutableStateOf(PickMode.Form) }
+    var mode by remember { mutableStateOf<PickMode>(PickMode.Form) }
     val item = editor.item
     EditBottomSheet(onDismiss = { onEvent(RecipeEditIntent.CloseIngredient) }) {
-        when (mode) {
+        when (val picking = mode) {
             PickMode.Form -> {
                 SheetTitle(
                     if (editor.index == null) "Add ingredient" else "Edit ingredient",
@@ -319,7 +339,8 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                 )
                 Column(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                    // The fields give way, so the buttons stay in reach however many substitutions there are.
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
@@ -348,12 +369,21 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text("Shows as", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(item.displayText().ifBlank { "–" }, style = MaterialTheme.typography.bodyLarge)
-                        }
+                    // Unknown ones can't be edited, and plain text or a linked recipe doesn't show any.
+                    val substitutions = item.substitutions
+                    if (substitutions != null && item.linkedRecipe == null && (item.food != null || item.raw.isBlank())) {
+                        SubstitutionsBlock(
+                            substitutions = substitutions,
+                            onAdd = { onEvent(RecipeEditIntent.EditingSubstitutionAdded) },
+                            onPickFood = { index ->
+                                onEvent(RecipeEditIntent.FoodQueryChanged(substitutions[index].food?.name.orEmpty()))
+                                mode = PickMode.Substitute(index)
+                            },
+                            onNoteChange = { index, text -> onEvent(RecipeEditIntent.EditingSubstitutionNoteChanged(index, text)) },
+                            onRemove = { onEvent(RecipeEditIntent.EditingSubstitutionRemoved(it)) },
+                        )
                     }
+                    ShowsAs(item)
                 }
                 SheetActions {
                     if (editor.index != null) {
@@ -372,37 +402,62 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
             }
             PickMode.Unit -> UnitPicker(state, item, onEvent, onBack = { mode = PickMode.Form })
             PickMode.Food -> FoodPicker(state, item, onEvent, onBack = { mode = PickMode.Form })
+            is PickMode.Substitute -> SubstitutePicker(state, item, picking.index, onEvent, onBack = { mode = PickMode.Form })
+        }
+    }
+}
+
+/** The line as the recipe will show it. */
+@Composable
+internal fun ShowsAs(item: EditIngredient.Item) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("Shows as", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SimmerlyMarkdown(item.displayText().ifBlank { "–" })
         }
     }
 }
 
 @Composable
-private fun PickerField(label: String, value: String, modifier: Modifier, onClick: () -> Unit) {
+internal fun PickerField(label: String, value: String, modifier: Modifier, attention: Boolean = false, onClick: () -> Unit) {
+    val [amberContainer, amberContent] = amber()
     Box(modifier) {
         OutlinedTextField(
             value = value,
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
+            leadingIcon = if (attention) {
+                { Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = amberContent, modifier = Modifier.size(20.dp)) }
+            } else null,
             trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+            colors = if (attention) OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = amberContainer.copy(alpha = 0.5f),
+                unfocusedBorderColor = amberContent.copy(alpha = 0.5f),
+            ) else OutlinedTextFieldDefaults.colors(),
+            // The cover below speaks for both; otherwise it would be a button without a name.
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
         )
         // The read-only field can't take clicks itself; this covers it.
-        Box(Modifier.matchParentSize().padding(top = 8.dp).clickable(onClick = onClick))
+        Box(
+            Modifier.matchParentSize().padding(top = 8.dp).clickable(role = Role.DropdownList, onClick = onClick)
+                .semantics { contentDescription = if (value.isEmpty()) label else "$label: $value" }
+        )
     }
 }
 
 @Composable
-private fun PickerHeader(title: String, onBack: () -> Unit) {
+internal fun PickerHeader(title: String, onBack: () -> Unit, backLabel: String = "Back to ingredient", trailing: @Composable () -> Unit = {}) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, end = 24.dp, bottom = 8.dp)) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel) }
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        trailing()
     }
 }
 
 @Composable
-private fun PickRow(label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+internal fun PickRow(label: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
         supportingContent = sub?.let { { Text(it) } },
@@ -415,7 +470,7 @@ private fun PickRow(label: String, sub: String?, selected: Boolean, onClick: () 
 }
 
 @Composable
-private fun CreateRow(name: String, note: String, onClick: () -> Unit) {
+internal fun CreateRow(name: String, note: String, onClick: () -> Unit) {
     ListItem(
         onClick = onClick,
         supportingContent = { Text(note) },
@@ -475,8 +530,34 @@ private fun FoodPicker(state: RecipeEditState, item: EditIngredient.Item, onEven
     }
 }
 
+/** Foods for a substitution. Mealie doesn't create one here; a food it doesn't have goes in the note. */
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, loading: Boolean = false) {
+private fun SubstitutePicker(
+    state: RecipeEditState,
+    item: EditIngredient.Item,
+    index: Int,
+    onEvent: (RecipeEditIntent) -> Unit,
+    onBack: () -> Unit,
+) {
+    val substitutions = item.substitutions.orEmpty()
+    val picked = substitutions.getOrNull(index)?.food
+    val taken = substitutions.takenFoods(item.food, index)
+    val pick: (EditFood?) -> Unit = {
+        onEvent(RecipeEditIntent.EditingSubstitutionFoodPicked(index, it))
+        onBack()
+    }
+    PickerHeader("Substitute food", onBack)
+    SearchField(state.foodQuery, { onEvent(RecipeEditIntent.FoodQueryChanged(it)) }, "Search foods", loading = state.isSearchingFoods)
+    Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+        PickRow("No food, just the note", null, picked == null) { pick(null) }
+        state.foodResults.filter { food -> taken.none { it.sameAs(food) } }.forEach { food ->
+            PickRow(food.name, null, picked?.sameAs(food) == true) { pick(food) }
+        }
+    }
+}
+
+@Composable
+internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, loading: Boolean = false) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
@@ -493,8 +574,18 @@ private fun SearchField(value: String, onChange: (String) -> Unit, placeholder: 
 // Paste and review
 
 @Composable
-private fun PasteSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit, onClose: () -> Unit) {
-    var text by remember { mutableStateOf("") }
+private fun PasteSheet(
+    state: RecipeEditState,
+    text: String,
+    onTextChange: (String) -> Unit,
+    onEvent: (RecipeEditIntent) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val wide = LocalEditLayout.current.wide
+    val onClose = {
+        onTextChange("")
+        onDismiss()
+    }
     val lines = text.lines().count { it.isNotBlank() }
     // The review takes over once the server has split the lines.
     LaunchedEffect(state.parseReview) { if (state.parseReview != null) onClose() }
@@ -505,14 +596,24 @@ private fun PasteSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
         )
         OutlinedTextField(
             value = text,
-            onValueChange = { text = it },
+            onValueChange = onTextChange,
             minLines = 6,
             maxLines = 12,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
         )
         SheetActions {
             TextButton(onClick = onClose) { Text("Cancel") }
-            Button(onClick = { onEvent(RecipeEditIntent.ReadPaste(text)) }, enabled = lines > 0 && !state.isParsing && !state.isOffline) {
+            Button(
+                onClick = {
+                    if (wide) onEvent(RecipeEditIntent.ReadPaste(text))
+                    else {
+                        onEvent(CheckIntent.ReadPasted(text))
+                        // The text stays, for coming back from checking.
+                        onDismiss()
+                    }
+                },
+                enabled = lines > 0 && !state.isParsing && !state.isOffline,
+            ) {
                 if (state.isParsing) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 else Text("Read $lines ${if (lines == 1) "line" else "lines"}")
             }
