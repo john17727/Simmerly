@@ -12,6 +12,7 @@ import dev.juanrincon.simmerly.auth.data.DefaultAuthRepository
 import dev.juanrincon.simmerly.auth.data.codeChallenge
 import dev.juanrincon.simmerly.auth.data.network.AuthNetworkClient
 import dev.juanrincon.simmerly.auth.domain.LoginError
+import dev.juanrincon.simmerly.auth.domain.LoginMethod
 import dev.juanrincon.simmerly.auth.domain.SsoError
 import dev.juanrincon.simmerly.core.FakeLocalDataCleaner
 import io.ktor.client.HttpClient
@@ -49,12 +50,15 @@ class SsoSignInTest {
         aboutStatus: HttpStatusCode = HttpStatusCode.OK,
         configStatus: HttpStatusCode = HttpStatusCode.OK,
         tokenStatus: HttpStatusCode = HttpStatusCode.OK,
+        selfStatus: HttpStatusCode = HttpStatusCode.OK,
+        switch: ServerSwitch = ServerSwitch(),
     ): DefaultAuthRepository {
         val engine = MockEngine { request ->
             requests += request
             val [body, status] = when (request.url.encodedPath) {
                 "/api/app/about" -> about to aboutStatus
                 "/api/auth/oauth/native/config" -> CONFIG to configStatus
+                "/api/users/self" -> "{}" to selfStatus
                 else -> TOKEN to tokenStatus
             }
             respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
@@ -62,7 +66,7 @@ class SsoSignInTest {
         val client = HttpClient(engine) {
             install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
         }
-        return DefaultAuthRepository(session, AuthNetworkClient(client), cleaner, pending, ServerSwitch())
+        return DefaultAuthRepository(session, AuthNetworkClient(client), cleaner, pending, switch)
     }
 
     private suspend fun DefaultAuthRepository.begin(): Url =
@@ -162,7 +166,10 @@ class SsoSignInTest {
         assertThat(session.refreshAt).isNotNull()
         assertThat(cleaner.clearCount).isEqualTo(1)
         assertThat(pending.pending).isNull()
-        val sent = (requests.last().body as TextContent).text
+        val [exchange, check] = requests.takeLast(2)
+        assertThat(check.url.encodedPath).isEqualTo("/api/users/self")
+        assertThat(check.headers[HttpHeaders.Authorization]).isEqualTo("Bearer sso-token")
+        val sent = (exchange.body as TextContent).text
         assertThat(sent).contains("\"code_verifier\":\"$verifier\"")
     }
 
@@ -199,5 +206,21 @@ class SsoSignInTest {
         assertThat(result).isEqualTo(SsoError.Failed.left())
         assertThat(session.token).isNull()
         assertThat(cleaner.clearCount).isEqualTo(0)
+    }
+
+    @Test
+    fun aTokenTheServerThenRefusesKeepsTheSessionItWouldReplace() = runTest {
+        session.startSession("https://old.example.com", "old-token", refreshAt = null, method = LoginMethod.Password)
+        val switch = ServerSwitch().apply { begin(aServerInfo(ADDRESS)) }
+        val repo = repository(selfStatus = HttpStatusCode.Unauthorized, switch = switch)
+        val state = repo.begin().parameters["state"]
+
+        val result = repo.completeSso("$REDIRECT?code=the-code&state=$state")
+
+        assertThat(result).isEqualTo(SsoError.Failed.left())
+        assertThat(session.token).isEqualTo("old-token")
+        assertThat(requests.none { it.url.encodedPath == "/api/auth/logout" }).isTrue()
+        assertThat(cleaner.clearCount).isEqualTo(0)
+        assertThat(switch.pending.value).isNotNull()
     }
 }

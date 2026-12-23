@@ -141,6 +141,8 @@ internal class DefaultAuthRepository(
                 nonce = pending.nonce,
             ),
         ).mapLeft { SsoError.Failed }.bind()
+        // Tried before it replaces anything, as for a password.
+        networkClient.checkToken(pending.server.address, response.token).mapLeft { SsoError.Failed }.bind()
         startSession(
             serverAddress = pending.server.address,
             token = response.token,
