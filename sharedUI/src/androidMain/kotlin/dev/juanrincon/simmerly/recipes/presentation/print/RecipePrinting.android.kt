@@ -78,7 +78,7 @@ private class RecipePrintAdapter(private val printout: RecipePrintout) : PrintDo
         }
         layout = pages
         paper = newPaper
-        val info = PrintDocumentInfo.Builder("${printout.document.title.toFileName()}.pdf")
+        val info = PrintDocumentInfo.Builder("${printout.document.title.toFileName(ifEmpty = printout.labels.untitled)}.pdf")
             .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
             .setPageCount(pages.pageCount)
             .build()
@@ -121,7 +121,7 @@ private class RecipePrintAdapter(private val printout: RecipePrintout) : PrintDo
     /** Thousandths of an inch. */
     private fun Int.toUnits(perInch: Float): Float = this * perInch / 1000f
 
-    private fun String.toFileName(): String = map { if (it in "/\\:*?\"<>|") ' ' else it }.joinToString("").trim().ifEmpty { "Recipe" }
+    private fun String.toFileName(ifEmpty: String): String = map { if (it in "/\\:*?\"<>|") ' ' else it }.joinToString("").trim().ifEmpty { ifEmpty }
 
     private companion object {
         const val POINTS_PER_INCH = 72f

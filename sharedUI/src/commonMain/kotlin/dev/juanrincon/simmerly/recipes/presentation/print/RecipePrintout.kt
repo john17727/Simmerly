@@ -46,6 +46,18 @@ import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.print_ingredients
+import simmerly.shared.generated.resources.print_ingredients_continued
+import simmerly.shared.generated.resources.print_ingredients_notes_continued
+import simmerly.shared.generated.resources.print_ingredients_steps_continued
+import simmerly.shared.generated.resources.print_notes
+import simmerly.shared.generated.resources.print_notes_continued
+import simmerly.shared.generated.resources.print_page_number
+import simmerly.shared.generated.resources.print_steps
+import simmerly.shared.generated.resources.print_steps_continued
+import simmerly.shared.generated.resources.print_untitled
 
 /** Units per inch of everything measured here. */
 internal const val PRINT_UNITS_PER_INCH = 96f
@@ -57,6 +69,7 @@ internal const val PRINT_UNITS_PER_INCH = 96f
 class RecipePrintout internal constructor(
     val document: PrintDocument,
     private val photo: ImageBitmap?,
+    internal val labels: PrintLabels,
     private val bodyFont: FontFamily,
     private val titleFont: FontFamily,
     private val fontResolver: FontFamily.Resolver,
@@ -66,7 +79,7 @@ class RecipePrintout internal constructor(
         // Small paper, like A5, gets the same page made smaller instead of very narrow columns.
         val shrink = (width / MIN_WIDTH).coerceAtMost(1f)
         fun layout(size: BodySize) = PrintLayout(
-            document, photo, width / shrink, height / shrink, size, bodyFont, titleFont,
+            document, photo, labels, width / shrink, height / shrink, size, bodyFont, titleFont,
             // Not shared: a measurer keeps its own cache, which isn't meant for several threads.
             TextMeasurer(fontResolver, Density(1f), LayoutDirection.Ltr, cacheSize = 0),
         )
@@ -86,8 +99,45 @@ internal fun rememberPrintout(document: PrintDocument, photo: ImageBitmap?): Rec
     val body = dmSansVariableFontFamily()
     val title = dmSerifDisplayFontFamily()
     val resolver = LocalFontFamilyResolver.current
-    return remember(document, photo, body, title, resolver) { RecipePrintout(document, photo, body, title, resolver) }
+    val labels = printLabels()
+    return remember(document, photo, labels, body, title, resolver) {
+        RecipePrintout(document, photo, labels, body, title, resolver)
+    }
 }
+
+/** The words on the page, read ahead because pages are laid out outside the composition. */
+internal data class PrintLabels(
+    val ingredients: String,
+    val steps: String,
+    val notes: String,
+    val ingredientsContinued: String,
+    val stepsContinued: String,
+    val notesContinued: String,
+    val ingredientsAndStepsContinued: String,
+    val ingredientsAndNotesContinued: String,
+    /** Still with its placeholders: the page count is only known once the paper is. */
+    private val pageNumber: String,
+    /** The file name of a recipe without a usable title. */
+    val untitled: String,
+) {
+    fun pageNumber(page: Int, count: Int): String = pageNumber.replace("%1\$d", "$page").replace("%2\$d", "$count")
+}
+
+@Composable
+private fun printLabels() = PrintLabels(
+    ingredients = stringResource(Res.string.print_ingredients),
+    steps = stringResource(Res.string.print_steps),
+    notes = stringResource(Res.string.print_notes),
+    ingredientsContinued = stringResource(Res.string.print_ingredients_continued),
+    stepsContinued = stringResource(Res.string.print_steps_continued),
+    notesContinued = stringResource(Res.string.print_notes_continued),
+    ingredientsAndStepsContinued = stringResource(Res.string.print_ingredients_steps_continued),
+    ingredientsAndNotesContinued = stringResource(Res.string.print_ingredients_notes_continued),
+    pageNumber = stringResource(Res.string.print_page_number),
+    untitled = stringResource(Res.string.print_untitled),
+)
+
+private enum class PrintPart { Ingredients, Steps, Notes }
 
 /** Steps and notes: about 11 or 10.5 points. */
 internal enum class BodySize(val font: Int, val line: Int, val gap: Float) {
@@ -98,6 +148,7 @@ internal enum class BodySize(val font: Int, val line: Int, val gap: Float) {
 internal class PrintLayout(
     private val document: PrintDocument,
     private val photo: ImageBitmap?,
+    private val labels: PrintLabels,
     private val width: Float,
     private val height: Float,
     size: BodySize,
@@ -216,10 +267,18 @@ internal class PrintLayout(
     private fun PrintPage.contents(): String {
         val main = main.firstOrNull()?.let { mainWide[it.block].part }
         val starts = main != null && mainWide[this.main.first().block] is Heading
-        return when {
-            ingredients.isEmpty() -> if (starts) main.orEmpty() else "$main, continued"
-            main == null -> "Ingredients, continued"
-            else -> "Ingredients and ${main.lowercase()}, continued"
+        return when (main) {
+            null, PrintPart.Ingredients -> labels.ingredientsContinued
+            PrintPart.Steps -> when {
+                ingredients.isNotEmpty() -> labels.ingredientsAndStepsContinued
+                starts -> labels.steps
+                else -> labels.stepsContinued
+            }
+            PrintPart.Notes -> when {
+                ingredients.isNotEmpty() -> labels.ingredientsAndNotesContinued
+                starts -> labels.notes
+                else -> labels.notesContinued
+            }
         }
     }
 
@@ -229,7 +288,7 @@ internal class PrintLayout(
         val style = style(12, 16).copy(color = DARK_GRAY)
         var room = contentWidth
         if (pages.size > 1) {
-            val number = measure(AnnotatedString("Page ${index + 1} of ${pages.size}"), style, contentWidth)
+            val number = measure(AnnotatedString(labels.pageNumber(index + 1, pages.size)), style, contentWidth)
             drawText(number, topLeft = Offset(width - SIDE - number.lineRight(), bottom - 16f))
             room -= number.lineRight() + 24f
         }
@@ -244,9 +303,9 @@ internal class PrintLayout(
 
     private fun ingredientItems(): List<Item> = buildList {
         if (document.ingredients.all { it.items.isEmpty() }) return@buildList
-        add(Heading("Ingredients", "Ingredients", INGREDIENTS_WIDTH, before = 0f))
+        add(Heading(labels.ingredients, PrintPart.Ingredients, INGREDIENTS_WIDTH, before = 0f))
         document.ingredients.forEachIndexed { index, section ->
-            section.title?.let { add(Section(it, "Ingredients", INGREDIENTS_WIDTH, before = if (index == 0) 2f else 14f, ruled = false)) }
+            section.title?.let { add(Section(it, PrintPart.Ingredients, INGREDIENTS_WIDTH, before = if (index == 0) 2f else 14f, ruled = false)) }
             section.items.forEach { item ->
                 val text = buildAnnotatedString {
                     item.amount?.let { amount ->
@@ -261,9 +320,9 @@ internal class PrintLayout(
     }
 
     private fun mainItems(width: Float, size: BodySize): List<Item> = buildList {
-        if (document.steps.isNotEmpty()) add(Heading("Steps", "Steps", width, before = 0f))
+        if (document.steps.isNotEmpty()) add(Heading(labels.steps, PrintPart.Steps, width, before = 0f))
         document.steps.forEach { step ->
-            step.section?.let { add(Section(it, "Steps", width, before = if (last() is Heading) 0f else size.gap + 4f, ruled = true)) }
+            step.section?.let { add(Section(it, PrintPart.Steps, width, before = if (last() is Heading) 0f else size.gap + 4f, ruled = true)) }
             val text = buildAnnotatedString {
                 step.summary?.let {
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(it) }
@@ -279,7 +338,7 @@ internal class PrintLayout(
             val number = measure(AnnotatedString("${step.number}"), body.copy(fontWeight = FontWeight.Bold), width)
             add(Step(number, measure(text, body, width - STEP_INDENT), before))
         }
-        if (document.notes.isNotEmpty()) add(Heading("Notes", "Notes", width, before = 26f))
+        if (document.notes.isNotEmpty()) add(Heading(labels.notes, PrintPart.Notes, width, before = 26f))
         document.notes.forEach { note ->
             val text = buildAnnotatedString {
                 note.title?.let {
@@ -295,7 +354,7 @@ internal class PrintLayout(
     /** Something in a column. [part] is what it belongs to, for the header of a later page. */
     private abstract inner class Item(
         val text: TextLayoutResult,
-        val part: String,
+        val part: PrintPart,
         before: Float,
         after: Float = 0f,
         heading: Boolean = false,
@@ -317,13 +376,13 @@ internal class PrintLayout(
         }
     }
 
-    private inner class Heading(text: String, part: String, width: Float, before: Float) : Item(
+    private inner class Heading(text: String, part: PrintPart, width: Float, before: Float) : Item(
         measure(AnnotatedString(text), style(22, 28, titleFont, FontWeight.Normal), width), part, before, after = 8f, heading = true,
     ) {
         override fun DrawScope.draw(x: Float, top: Float, slice: PrintSlice) = drawLines(x, top + slice.y, slice)
     }
 
-    private inner class Section(title: String, part: String, private val width: Float, before: Float, private val ruled: Boolean) : Item(
+    private inner class Section(title: String, part: PrintPart, private val width: Float, before: Float, private val ruled: Boolean) : Item(
         measure(AnnotatedString(title), small.copy(fontWeight = FontWeight.Bold), width), part, before,
         after = if (ruled) 3f else 0f, heading = true,
     ) {
@@ -333,7 +392,7 @@ internal class PrintLayout(
         }
     }
 
-    private inner class Ingredient(text: TextLayoutResult, before: Float) : Item(text, "Ingredients", before) {
+    private inner class Ingredient(text: TextLayoutResult, before: Float) : Item(text, PrintPart.Ingredients, before) {
         override fun DrawScope.draw(x: Float, top: Float, slice: PrintSlice) {
             val y = top + slice.y
             if (slice.fromLine == 0) {
@@ -343,7 +402,7 @@ internal class PrintLayout(
         }
     }
 
-    private inner class Step(private val number: TextLayoutResult, text: TextLayoutResult, before: Float) : Item(text, "Steps", before) {
+    private inner class Step(private val number: TextLayoutResult, text: TextLayoutResult, before: Float) : Item(text, PrintPart.Steps, before) {
         override fun DrawScope.draw(x: Float, top: Float, slice: PrintSlice) {
             val y = top + slice.y
             if (slice.fromLine == 0) drawText(number, topLeft = Offset(x + 20f - number.lineRight(), y))
@@ -351,7 +410,7 @@ internal class PrintLayout(
         }
     }
 
-    private inner class Note(text: TextLayoutResult, before: Float) : Item(text, "Notes", before) {
+    private inner class Note(text: TextLayoutResult, before: Float) : Item(text, PrintPart.Notes, before) {
         override fun DrawScope.draw(x: Float, top: Float, slice: PrintSlice) = drawLines(x, top + slice.y, slice)
     }
 

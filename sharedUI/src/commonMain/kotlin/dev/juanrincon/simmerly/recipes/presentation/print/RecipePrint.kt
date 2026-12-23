@@ -84,6 +84,24 @@ import dev.juanrincon.simmerly.theme.LocalAmountFormat
 import dev.juanrincon.simmerly.theme.dmSerifDisplayFontFamily
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.print_cancel
+import simmerly.shared.generated.resources.print_close
+import simmerly.shared.generated.resources.print_confirm
+import simmerly.shared.generated.resources.print_failed
+import simmerly.shared.generated.resources.print_next
+import simmerly.shared.generated.resources.print_next_desktop
+import simmerly.shared.generated.resources.print_page_count
+import simmerly.shared.generated.resources.print_photo
+import simmerly.shared.generated.resources.print_photo_help
+import simmerly.shared.generated.resources.print_photo_missing
+import simmerly.shared.generated.resources.print_preview_one
+import simmerly.shared.generated.resources.print_preview_two
+import simmerly.shared.generated.resources.print_title
+import simmerly.shared.generated.resources.recipe_amounts_note
 
 /** The photo to print, which has to be loaded first. */
 internal sealed interface PrintPhoto {
@@ -108,7 +126,7 @@ internal fun RecipePrint(recipe: RecipeDetailUi, open: Boolean, onClose: () -> U
     fun start(printout: RecipePrintout) {
         onClose()
         scope.launch {
-            if (!print(printout)) onMessage("Couldn’t print the recipe")
+            if (!print(printout)) onMessage(getString(Res.string.print_failed))
         }
     }
     if (!recipe.hasPhoto) {
@@ -178,7 +196,7 @@ internal fun PrintSheetContent(state: PrintSheetState, onDismiss: () -> Unit, mo
         ) {
             Preview(state.printout, Modifier.fillMaxWidth(), pagesHeight = Modifier.height(212.dp))
             PhotoSwitch(state, Icons.Outlined.Image)
-            MainButton("Print", Icons.Rounded.Print, Modifier.fillMaxWidth().heightIn(min = 48.dp), state.canPrint, state.onPrint)
+            MainButton(stringResource(Res.string.print_confirm), Icons.Rounded.Print, Modifier.fillMaxWidth().heightIn(min = 48.dp), state.canPrint, state.onPrint)
         }
     }
 }
@@ -227,19 +245,18 @@ internal fun PrintDialogContent(state: PrintSheetState, onDismiss: () -> Unit) {
             ) {
                 PhotoSwitch(state, icon = null)
                 if (state.recipe.servings > 0.0 && state.recipe.ingredients.isNotEmpty()) {
-                    Hint(Icons.Rounded.Restaurant, "Amounts are for ${state.recipe.formattedServings}, as set on the recipe page.")
+                    Hint(Icons.Rounded.Restaurant, stringResource(Res.string.recipe_amounts_note, state.recipe.formattedServings))
                 }
                 Hint(
                     Icons.Rounded.Print,
-                    if (isDesktop) "Printer, paper size, copies and saving as a PDF come next, in your computer’s print window."
-                    else "Paper size, copies and saving as a PDF come next, in your device’s print screen.",
+                    stringResource(if (isDesktop) Res.string.print_next_desktop else Res.string.print_next),
                 )
             }
         }
         val buttonHeight = Modifier.heightIn(min = if (isDesktop) 40.dp else 48.dp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-            TextButton(onDismiss, buttonHeight) { Text("Cancel") }
-            MainButton("Print", Icons.Rounded.Print, buttonHeight, state.canPrint, state.onPrint)
+            TextButton(onDismiss, buttonHeight) { Text(stringResource(Res.string.print_cancel)) }
+            MainButton(stringResource(Res.string.print_confirm), Icons.Rounded.Print, buttonHeight, state.canPrint, state.onPrint)
         }
     }
 }
@@ -249,7 +266,7 @@ private fun PrintHeader(state: PrintSheetState, onDismiss: () -> Unit, wide: Boo
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
-                "Print recipe",
+                stringResource(Res.string.print_title),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontFamily = dmSerifDisplayFontFamily(),
                     fontSize = if (wide) 28.sp else 24.sp,
@@ -265,7 +282,7 @@ private fun PrintHeader(state: PrintSheetState, onDismiss: () -> Unit, wide: Boo
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+        IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.print_close)) }
     }
 }
 
@@ -274,9 +291,11 @@ private fun PhotoSwitch(state: PrintSheetState, icon: ImageVector?) {
     OutlinedSurface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
         SwitchRow(
             icon = icon,
-            title = "Print the photo",
-            subtitle = if (state.withPhoto && state.photo == PrintPhoto.Missing) "Couldn’t load the photo, so it’s left out"
-            else "Takes more ink and space",
+            title = stringResource(Res.string.print_photo),
+            subtitle = stringResource(
+                if (state.withPhoto && state.photo == PrintPhoto.Missing) Res.string.print_photo_missing
+                else Res.string.print_photo_help
+            ),
             checked = state.withPhoto,
             onCheckedChange = state.onPhotoChange,
         )
@@ -298,6 +317,7 @@ private fun Preview(printout: RecipePrintout, modifier: Modifier, pagesHeight: M
     val [paperWidth, paperHeight] = remember { usualPaper(Locale.current.region) }
     val layout = remember(printout) { printout.layout(paperWidth, paperHeight) }
     val shown = layout.pageCount.coerceAtMost(2)
+    val description = stringResource(if (shown == 1) Res.string.print_preview_one else Res.string.print_preview_two)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -312,7 +332,7 @@ private fun Preview(printout: RecipePrintout, modifier: Modifier, pagesHeight: M
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 modifier = Modifier.semantics {
                     role = Role.Image
-                    contentDescription = if (shown == 1) "Preview of the printed page" else "Preview of the first two printed pages"
+                    contentDescription = description
                 },
             ) {
                 repeat(shown) { index ->
@@ -323,7 +343,7 @@ private fun Preview(printout: RecipePrintout, modifier: Modifier, pagesHeight: M
             }
         }
         Text(
-            if (layout.pageCount == 1) "1 page" else "${layout.pageCount} pages",
+            pluralStringResource(Res.plurals.print_page_count, layout.pageCount, layout.pageCount),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
