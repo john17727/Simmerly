@@ -376,9 +376,12 @@ struct NutritionSection: View {
     /// Headline-fact tiles per row: 2 on a phone, 4 on wider layouts.
     var tileColumns = 2
 
-    /// Headline facts shown as tiles: full label to the short form shown.
+    /// Headline facts shown as tiles: the label sharedLogic gives an entry, to the short form shown.
     private static let tileLabels = [
-        ("Calories", "Cal"), ("Protein", "Protein"), ("Carbohydrates", "Carbs"), ("Fat", "Fat"),
+        ("Calories", String(localized: "Cal")),
+        ("Protein", String(localized: "Protein")),
+        ("Carbohydrates", String(localized: "Carbs")),
+        ("Fat", String(localized: "Fat")),
     ]
 
     var body: some View {

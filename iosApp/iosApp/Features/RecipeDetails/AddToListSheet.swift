@@ -108,7 +108,7 @@ struct AddToListSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(list.name)
                     .foregroundStyle(SimmerlyColor.onSurface)
-                Text(list.alreadyHasRecipe ? "Already has this recipe" : itemCountText(list.itemCount))
+                Text(list.alreadyHasRecipe ? String(localized: "Already has this recipe") : itemCountText(list.itemCount))
                     .font(SimmerlyFont.bodySmall)
                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
             }
@@ -120,7 +120,7 @@ struct AddToListSheet: View {
     }
 
     private func itemCountText(_ count: Int32) -> String {
-        count == 1 ? "1 item" : "\(count) items"
+        count == 1 ? String(localized: "1 item") : String(localized: "\(Int(count)) items")
     }
 
     // MARK: New list
@@ -264,7 +264,7 @@ struct AddToListSheet: View {
 
     private var servingsText: String {
         let count = sheet.servings.formatted(.number.precision(.fractionLength(0...1)))
-        return sheet.servings == 1 ? "\(count) serving" : "\(count) servings"
+        return sheet.servings == 1 ? String(localized: "\(count) serving") : String(localized: "\(count) servings")
     }
 
     private func ingredientText(_ ingredient: IngredientUi) -> String {

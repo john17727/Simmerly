@@ -64,10 +64,28 @@ import dev.juanrincon.simmerly.timeline.presentation.models.TimelineEventUi
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineIntent
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineSideEffect
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.timeline_back_to_recipe
+import simmerly.shared.generated.resources.timeline_couldnt_load_the_timeline_check_your
+import simmerly.shared.generated.resources.timeline_delete_this_entry
+import simmerly.shared.generated.resources.timeline_event_options
+import simmerly.shared.generated.resources.timeline_events
+import simmerly.shared.generated.resources.timeline_it_will_be_removed_from_the
+import simmerly.shared.generated.resources.timeline_last_made
+import simmerly.shared.generated.resources.timeline_newest_first
+import simmerly.shared.generated.resources.timeline_no_events_match_these_filters_turn
+import simmerly.shared.generated.resources.timeline_nothing_on_the_timeline_yet
+import simmerly.shared.generated.resources.timeline_oldest_first
+import simmerly.shared.generated.resources.timeline_timeline
 
 /** The recipe's timeline: last made, type filters, sort, and the entries on a rail. */
 @Composable
@@ -112,10 +130,10 @@ internal fun TimelineContent(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 16.dp)
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to recipe")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.timeline_back_to_recipe))
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Timeline", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(Res.string.timeline_timeline), style = MaterialTheme.typography.titleLarge)
                     if (state.recipeName.isNotBlank()) {
                         Text(
                             state.recipeName,
@@ -135,7 +153,7 @@ internal fun TimelineContent(
                 }
 
                 state.hasError -> ErrorMessage(
-                    message = "Couldn't load the timeline. Check your connection and try again.",
+                    message = stringResource(Res.string.timeline_couldnt_load_the_timeline_check_your),
                     onAction = { onEvent(TimelineIntent.Refresh) },
                 )
 
@@ -155,16 +173,16 @@ internal fun TimelineContent(
     state.pendingDeleteId?.let {
         AlertDialog(
             onDismissRequest = { onEvent(TimelineIntent.DeleteDismissed) },
-            title = { Text("Delete this entry?") },
-            text = { Text("It will be removed from the recipe's timeline for everyone. This can't be undone.") },
+            title = { Text(stringResource(Res.string.timeline_delete_this_entry)) },
+            text = { Text(stringResource(Res.string.timeline_it_will_be_removed_from_the)) },
             confirmButton = {
                 TextButton(
                     onClick = { onEvent(TimelineIntent.DeleteConfirmed) },
                     enabled = !state.isDeleting,
-                ) { Text("Delete", color = scheme.error) }
+                ) { Text(stringResource(Res.string.common_delete), color = scheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(TimelineIntent.DeleteDismissed) }) { Text("Cancel") }
+                TextButton(onClick = { onEvent(TimelineIntent.DeleteDismissed) }) { Text(stringResource(Res.string.common_cancel)) }
             },
         )
     }
@@ -195,7 +213,7 @@ private fun TimelineList(
                             .background(scheme.surfaceContainerLow, RoundedCornerShape(12.dp))
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Text("Last made", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.timeline_last_made), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                         Text(lastMade, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -211,8 +229,8 @@ private fun TimelineList(
             if (events.isEmpty()) {
                 item {
                     EmptyMessage(
-                        if (state.events.isEmpty()) "Nothing on the timeline yet."
-                        else "No events match these filters. Turn a type back on to see more."
+                        if (state.events.isEmpty()) stringResource(Res.string.timeline_nothing_on_the_timeline_yet)
+                        else stringResource(Res.string.timeline_no_events_match_these_filters_turn)
                     )
                 }
             }
@@ -295,16 +313,16 @@ internal fun EntryMenu(onEdit: () -> Unit, onDelete: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = "Event options")
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.timeline_event_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text("Edit") },
+                text = { Text(stringResource(Res.string.common_edit)) },
                 leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 onClick = { expanded = false; onEdit() },
             )
             DropdownMenuItem(
-                text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                text = { Text(stringResource(Res.string.common_delete), color = MaterialTheme.colorScheme.error) },
                 leadingIcon = {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 },
@@ -340,7 +358,7 @@ internal fun CountAndSort(
 ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
         Text(
-            if (count == 1) "1 event" else "$count events",
+            pluralStringResource(Res.plurals.timeline_events, count, count),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -351,7 +369,7 @@ internal fun CountAndSort(
                 contentDescription = null,
                 modifier = Modifier.width(20.dp),
             )
-            Text(if (newestFirst) "Newest first" else "Oldest first", modifier = Modifier.padding(start = 6.dp))
+            Text(if (newestFirst) stringResource(Res.string.timeline_newest_first) else stringResource(Res.string.timeline_oldest_first), modifier = Modifier.padding(start = 6.dp))
         }
     }
 }

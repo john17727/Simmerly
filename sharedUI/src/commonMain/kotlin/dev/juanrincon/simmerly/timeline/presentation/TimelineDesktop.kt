@@ -41,6 +41,12 @@ import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
 import dev.juanrincon.simmerly.timeline.presentation.models.TimelineEventUi
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineIntent
 import dev.juanrincon.simmerly.timeline.presentation.orbit.TimelineState
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.timeline_last_made
+import simmerly.shared.generated.resources.timeline_no_events_match_these_filters_turn
+import simmerly.shared.generated.resources.timeline_nothing_on_the_timeline_yet
+import simmerly.shared.generated.resources.timeline_show
 
 /**
  * Desktop layout from the design: a 300dp summary column (recipe, last made, filters, sort) beside
@@ -70,8 +76,8 @@ internal fun TimelineDesktopBody(
             if (events.isEmpty()) {
                 item {
                     EmptyMessage(
-                        if (state.events.isEmpty()) "Nothing on the timeline yet."
-                        else "No events match these filters. Turn a type back on to see more."
+                        if (state.events.isEmpty()) stringResource(Res.string.timeline_nothing_on_the_timeline_yet)
+                        else stringResource(Res.string.timeline_no_events_match_these_filters_turn)
                     )
                 }
             }
@@ -126,13 +132,13 @@ private fun SummaryColumn(
             state.lastMade?.let {
                 HorizontalDivider(color = scheme.outlineVariant)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Last made", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                    Text(stringResource(Res.string.timeline_last_made), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                     Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Show", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            Text(stringResource(Res.string.timeline_show), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { TypeFilters(state, onEvent) }
         }
         HorizontalDivider(color = scheme.outlineVariant)

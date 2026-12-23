@@ -59,10 +59,40 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanCartState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListTarget
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_items
+import simmerly.shared.generated.resources.common_select_all
+import simmerly.shared.generated.resources.meal_plan_add_meal_plan_to_shopping_list
+import simmerly.shared.generated.resources.meal_plan_adding
+import simmerly.shared.generated.resources.meal_plan_adds_up_amounts_shared_by_more
+import simmerly.shared.generated.resources.meal_plan_already_has_a_recipe_from_this
+import simmerly.shared.generated.resources.meal_plan_any_day_not_scheduled_yet
+import simmerly.shared.generated.resources.meal_plan_combine_matching_ingredients
+import simmerly.shared.generated.resources.meal_plan_deselect_all
+import simmerly.shared.generated.resources.meal_plan_empty
+import simmerly.shared.generated.resources.meal_plan_household
+import simmerly.shared.generated.resources.meal_plan_ingredients
+import simmerly.shared.generated.resources.meal_plan_list_name
+import simmerly.shared.generated.resources.meal_plan_mine
+import simmerly.shared.generated.resources.meal_plan_new_list
+import simmerly.shared.generated.resources.meal_plan_no_recipes_planned_here_yet
+import simmerly.shared.generated.resources.meal_plan_note_nothing_to_buy
+import simmerly.shared.generated.resources.meal_plan_of_included
+import simmerly.shared.generated.resources.meal_plan_of_selected
+import simmerly.shared.generated.resources.meal_plan_pick_at_least_one_recipe_to
+import simmerly.shared.generated.resources.meal_plan_recipes
+import simmerly.shared.generated.resources.meal_plan_shopping_list
+import simmerly.shared.generated.resources.meal_plan_this_day
+import simmerly.shared.generated.resources.meal_plan_this_week
+import simmerly.shared.generated.resources.recipe_add_items
+import simmerly.shared.generated.resources.recipe_select_ingredients_to_add
 
 /**
  * "Add meal plan to shopping list": pick recipes, a list and ingredients, then add. The content of
@@ -115,7 +145,7 @@ internal fun MealPlanCartContent(
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().then(if (tall) Modifier.fillMaxHeight(0.94f) else Modifier)) {
         Text(
-            "Add meal plan to shopping list",
+            stringResource(Res.string.meal_plan_add_meal_plan_to_shopping_list),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = if (tall) 0.dp else 24.dp),
         )
@@ -137,7 +167,7 @@ internal fun MealPlanCartContent(
                             modifier = Modifier.weight(1f),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("This day")
+                                Text(stringResource(Res.string.meal_plan_this_day))
                                 Text(state.date.shortDayLabel(), style = MaterialTheme.typography.labelSmall)
                             }
                         }
@@ -151,7 +181,7 @@ internal fun MealPlanCartContent(
                             modifier = Modifier.weight(1f),
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("This week")
+                                Text(stringResource(Res.string.meal_plan_this_week))
                                 Text(weekRangeLabel(state.weekStart, state.weekEnd), style = MaterialTheme.typography.labelSmall)
                             }
                         }
@@ -162,8 +192,8 @@ internal fun MealPlanCartContent(
             // Recipes
             item(key = "recipesHeader") {
                 SectionHeader(
-                    "Recipes",
-                    "${state.includedEntries.size} of ${state.candidates.size} included",
+                    stringResource(Res.string.meal_plan_recipes),
+                    stringResource(Res.string.meal_plan_of_included, state.includedEntries.size, state.candidates.size),
                 )
             }
             if (state.isLoading) {
@@ -172,7 +202,7 @@ internal fun MealPlanCartContent(
             if (!state.isLoading && state.candidates.isEmpty()) {
                 item(key = "noRecipes") {
                     Text(
-                        "No recipes planned here yet.",
+                        stringResource(Res.string.meal_plan_no_recipes_planned_here_yet),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -189,20 +219,20 @@ internal fun MealPlanCartContent(
                     Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                     Column {
                         Text(note.title, style = MaterialTheme.typography.bodyMedium)
-                        Text("Note, nothing to buy", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.meal_plan_note_nothing_to_buy), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     }
                 }
             }
 
             // Shopping list
-            item(key = "listHeader") { SectionHeader("Shopping list", null) }
+            item(key = "listHeader") { SectionHeader(stringResource(Res.string.meal_plan_shopping_list), null) }
             item(key = "filter") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ListFilter.entries.forEach { filter ->
                         PlanFilterChip(
                             selected = state.filter == filter,
                             onClick = { onEvent(MealPlanCartIntent.SetFilter(filter)) },
-                            label = { Text(if (filter == ListFilter.Mine) "Mine" else "Household") },
+                            label = { Text(if (filter == ListFilter.Mine) stringResource(Res.string.meal_plan_mine) else stringResource(Res.string.meal_plan_household)) },
                             leadingIcon = if (state.filter == filter) {
                                 { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp)) }
                             } else null,
@@ -213,7 +243,7 @@ internal fun MealPlanCartContent(
             item(key = "newList") {
                 ListOption(
                     icon = Icons.Rounded.Add,
-                    title = "New list",
+                    title = stringResource(Res.string.meal_plan_new_list),
                     subtitle = null,
                     selected = state.creatingNew,
                     onClick = { onEvent(MealPlanCartIntent.SelectNewList) },
@@ -224,7 +254,7 @@ internal fun MealPlanCartContent(
                     OutlinedTextField(
                         value = state.newListName,
                         onValueChange = { onEvent(MealPlanCartIntent.SetNewListName(it)) },
-                        label = { Text("List name") },
+                        label = { Text(stringResource(Res.string.meal_plan_list_name)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -238,7 +268,7 @@ internal fun MealPlanCartContent(
                     ListOption(
                         icon = Icons.Rounded.ShoppingCart,
                         title = row.name,
-                        subtitle = if (row.alreadyHasRecipe) "Already has a recipe from this plan" else if (row.itemCount == 0) "Empty" else "${row.itemCount} items",
+                        subtitle = if (row.alreadyHasRecipe) stringResource(Res.string.meal_plan_already_has_a_recipe_from_this) else if (row.itemCount == 0) stringResource(Res.string.meal_plan_empty) else pluralStringResource(Res.plurals.common_items, row.itemCount, row.itemCount),
                         selected = (state.target as? AddToListTarget.Existing)?.id == row.id,
                         onClick = { onEvent(MealPlanCartIntent.SelectList(row.id)) },
                     )
@@ -249,24 +279,24 @@ internal fun MealPlanCartContent(
             item(key = "ingredientsHeader") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Ingredients", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(Res.string.meal_plan_ingredients), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Text(
-                            "${state.selectedCount} of ${state.rows.size} selected",
+                            stringResource(Res.string.meal_plan_of_selected, state.selectedCount, state.rows.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
                     }
                     TextButton(onClick = { onEvent(MealPlanCartIntent.ToggleAll) }, enabled = state.rows.isNotEmpty()) {
-                        Text(if (state.allSelected) "Deselect all" else "Select all")
+                        Text(if (state.allSelected) stringResource(Res.string.meal_plan_deselect_all) else stringResource(Res.string.common_select_all))
                     }
                 }
             }
             item(key = "combine") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("Combine matching ingredients", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                        Text(stringResource(Res.string.meal_plan_combine_matching_ingredients), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                         Text(
-                            "Adds up amounts shared by more than one recipe",
+                            stringResource(Res.string.meal_plan_adds_up_amounts_shared_by_more),
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -286,7 +316,7 @@ internal fun MealPlanCartContent(
             if (state.rows.isEmpty()) {
                 item(key = "noIngredients") {
                     Text(
-                        "Pick at least one recipe to see its ingredients.",
+                        stringResource(Res.string.meal_plan_pick_at_least_one_recipe_to),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.padding(vertical = 8.dp),
@@ -316,16 +346,15 @@ internal fun MealPlanCartContent(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
         ) {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
             Button(onClick = { onEvent(MealPlanCartIntent.Confirm) }, enabled = state.canAdd) {
                 Icon(Icons.Rounded.AddShoppingCart, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(
                     when {
-                        state.isSubmitting -> "Adding…"
-                        state.selectedCount == 0 -> "Select ingredients to add"
-                        state.selectedCount == 1 -> "Add 1 item"
-                        else -> "Add ${state.selectedCount} items"
+                        state.isSubmitting -> stringResource(Res.string.meal_plan_adding)
+                        state.selectedCount == 0 -> stringResource(Res.string.recipe_select_ingredients_to_add)
+                        else -> pluralStringResource(Res.plurals.recipe_add_items, state.selectedCount, state.selectedCount)
                     }
                 )
             }
@@ -373,7 +402,7 @@ private fun EntryRow(c: CartEntry, onToggle: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val whenText = if (c.unscheduled) "any day, not scheduled yet" else c.entry.date.shortDayLabel()
+            val whenText = if (c.unscheduled) stringResource(Res.string.meal_plan_any_day_not_scheduled_yet) else c.entry.date.shortDayLabel()
             Text(
                 "${c.entry.type.label()} · $whenText · ${servingsLabel(c.entry.servings ?: 1.0)}",
                 style = MaterialTheme.typography.bodySmall,

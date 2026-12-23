@@ -30,6 +30,13 @@ import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportArgs
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_import
+import simmerly.shared.generated.resources.import_paste_copied_link
+import simmerly.shared.generated.resources.import_theres_no_link_in_what_you
+import simmerly.shared.generated.resources.import_uses_the_link_you_copied_last
+import simmerly.shared.generated.resources.import_you_can_also_drop_a_link
 
 /** The first link in what was copied last, or null. */
 internal suspend fun Clipboard.copiedLink(): String? = getClipEntry()?.plainText()?.let(ImportLinks::first)
@@ -48,7 +55,7 @@ internal fun ImportMenuButton(imports: RecipeImports, modifier: Modifier = Modif
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         ) {
             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
-            Text("Import")
+            Text(stringResource(Res.string.import_import))
         }
         DropdownMenu(
             expanded = open,
@@ -75,7 +82,7 @@ internal fun ImportMenuButton(imports: RecipeImports, modifier: Modifier = Modif
                 )
                 DESKTOP_IMPORT -> ImportBanner(
                     icon = Icons.Outlined.Download,
-                    text = "You can also drop a link, photos or a file anywhere on this window.",
+                    text = stringResource(Res.string.import_you_can_also_drop_a_link),
                     iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = bannerPadding,
                 )
@@ -98,11 +105,11 @@ private fun PasteRow(onLink: (String) -> Unit) {
     }
     WayRow(
         icon = Icons.Outlined.ContentPaste,
-        title = "Paste copied link",
+        title = stringResource(Res.string.import_paste_copied_link),
         sub = when {
             copied != null -> copied?.let(ImportLinks::display).orEmpty()
-            looked -> "There’s no link in what you copied last"
-            else -> "Uses the link you copied last"
+            looked -> stringResource(Res.string.import_theres_no_link_in_what_you)
+            else -> stringResource(Res.string.import_uses_the_link_you_copied_last)
         },
         trailing = if (DESKTOP_IMPORT) {
             {

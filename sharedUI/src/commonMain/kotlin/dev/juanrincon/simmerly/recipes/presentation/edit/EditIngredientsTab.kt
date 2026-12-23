@@ -51,9 +51,25 @@ import dev.juanrincon.simmerly.recipes.edit.domain.amountText
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.edit_drag_the_handle_to_move
+import simmerly.shared.generated.resources.edit_ingredient
+import simmerly.shared.generated.resources.edit_match_to_foods
+import simmerly.shared.generated.resources.edit_move_ingredient
+import simmerly.shared.generated.resources.edit_move_section
+import simmerly.shared.generated.resources.edit_paste_a_list
+import simmerly.shared.generated.resources.edit_plain_text
+import simmerly.shared.generated.resources.edit_plain_text_ingredients
+import simmerly.shared.generated.resources.edit_remove_section
+import simmerly.shared.generated.resources.edit_section
+import simmerly.shared.generated.resources.edit_section_name
+import simmerly.shared.generated.resources.edit_tab_ingredients
+import simmerly.shared.generated.resources.edit_tap_an_ingredient_to_edit_it
 
 @Composable
 internal fun EditIngredientsTab(
@@ -83,8 +99,8 @@ internal fun EditIngredientsTab(
     ) {
         if (titled) item(key = "title") {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(start = 8.dp, bottom = 12.dp)) {
-                Text("Ingredients", style = MaterialTheme.typography.titleLarge)
-                Hint("Drag the handle to move")
+                Text(stringResource(Res.string.edit_tab_ingredients), style = MaterialTheme.typography.titleLarge)
+                Hint(stringResource(Res.string.edit_drag_the_handle_to_move))
             }
         }
         if (plain > 0) item(key = "plain-banner") {
@@ -96,7 +112,7 @@ internal fun EditIngredientsTab(
             )
         }
         if (!titled) item(key = "hint") {
-            Hint("Tap an ingredient to edit it. Drag the handle to move it.", Modifier.padding(start = 8.dp, bottom = 8.dp))
+            Hint(stringResource(Res.string.edit_tap_an_ingredient_to_edit_it), Modifier.padding(start = 8.dp, bottom = 8.dp))
         }
         items(rows, key = { it.key }) { row ->
             ReorderableItem(reorderState, key = row.key) { dragging ->
@@ -123,15 +139,15 @@ internal fun EditIngredientsTab(
             ) {
                 FilledTonalButton(onClick = { onEvent(RecipeEditIntent.OpenIngredient(null)) }) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text("Ingredient", Modifier.padding(start = 6.dp))
+                    Text(stringResource(Res.string.edit_ingredient), Modifier.padding(start = 6.dp))
                 }
                 OutlinedButton(onClick = { onEvent(RecipeEditIntent.AddSection) }) {
                     Icon(Icons.AutoMirrored.Outlined.Segment, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text("Section", Modifier.padding(start = 6.dp))
+                    Text(stringResource(Res.string.edit_section), Modifier.padding(start = 6.dp))
                 }
                 OutlinedButton(onClick = { onOpenSheet(EditSheet.Paste) }, enabled = !state.isOffline) {
                     Icon(Icons.Outlined.ContentPaste, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Text("Paste a list", Modifier.padding(start = 6.dp))
+                    Text(stringResource(Res.string.edit_paste_a_list), Modifier.padding(start = 6.dp))
                 }
             }
         }
@@ -145,13 +161,12 @@ private fun PlainTextBanner(count: Int, enabled: Boolean, onMatch: () -> Unit, m
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Icons.Outlined.TextFields, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    "$count ${if (count == 1) "ingredient is" else "ingredients are"} plain text, so " +
-                        "${if (count == 1) "it won’t" else "they won’t"} scale with servings or group on shopping lists.",
+                    pluralStringResource(Res.plurals.edit_plain_text_ingredients, count, count),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             TextButton(onClick = onMatch, enabled = enabled, modifier = Modifier.align(Alignment.End)) {
-                Text("Match $count to foods")
+                Text(stringResource(Res.string.edit_match_to_foods, count))
             }
         }
     }
@@ -172,11 +187,11 @@ private fun ReorderableCollectionItemScope.DragHandle(description: String) {
 @Composable
 private fun ReorderableCollectionItemScope.SectionRow(row: EditIngredient.Section, onEvent: (RecipeEditIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        DragHandle("Move section")
+        DragHandle(stringResource(Res.string.edit_move_section))
         TextField(
             value = row.title,
             onValueChange = { onEvent(RecipeEditIntent.SectionTitleChanged(row.key, it)) },
-            placeholder = { Text("Section name") },
+            placeholder = { Text(stringResource(Res.string.edit_section_name)) },
             textStyle = MaterialTheme.typography.titleMedium,
             singleLine = true,
             colors = TextFieldDefaults.colors(
@@ -186,7 +201,7 @@ private fun ReorderableCollectionItemScope.SectionRow(row: EditIngredient.Sectio
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = { onEvent(RecipeEditIntent.RemoveSection(row.key)) }) {
-            Icon(Icons.Default.Close, contentDescription = "Remove section")
+            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.edit_remove_section))
         }
     }
 }
@@ -195,7 +210,7 @@ private fun ReorderableCollectionItemScope.SectionRow(row: EditIngredient.Sectio
 private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.Item, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Row(verticalAlignment = Alignment.Top) {
-        DragHandle("Move ingredient")
+        DragHandle(stringResource(Res.string.edit_move_ingredient))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick)
@@ -219,7 +234,7 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
                 if (item.isPlainText) {
                     Surface(color = scheme.tertiaryContainer, shape = RoundedCornerShape(4.dp)) {
                         Text(
-                            "Plain text",
+                            stringResource(Res.string.edit_plain_text),
                             style = MaterialTheme.typography.labelSmall,
                             color = scheme.onTertiaryContainer,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

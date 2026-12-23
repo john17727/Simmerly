@@ -59,7 +59,7 @@ final class RecipeDetailsModel {
                     let listId = added.listId
                     snackbar = SnackbarMessage(
                         text: added.message.localized,
-                        actionLabel: "View list",
+                        actionLabel: String(localized: "View list"),
                         action: { [weak self] in self?.onNavigateToShoppingList(listId) }
                     )
                 }

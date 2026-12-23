@@ -45,6 +45,18 @@ import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeInten
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookPhase
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.cook_back_to_the_recipe
+import simmerly.shared.generated.resources.cook_done_summary
+import simmerly.shared.generated.resources.cook_leave_a_note_for_next_time
+import simmerly.shared.generated.resources.cook_minutes
+import simmerly.shared.generated.resources.cook_plated
+import simmerly.shared.generated.resources.cook_steps
+import simmerly.shared.generated.resources.recipe_rate_stars
 
 /**
  * The exit screen (design frame 07). Tapping Done fires [CookModeIntent.FinishCooking], which
@@ -77,7 +89,7 @@ internal fun CookDoneView(
                 onClick = onExit,
                 modifier = Modifier.statusBarsPadding().padding(4.dp)
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Close")
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
             }
         },
         bottomBar = {
@@ -94,10 +106,10 @@ internal fun CookDoneView(
                     shape = RoundedCornerShape(percent = 50),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
-                    Text("Done")
+                    Text(stringResource(Res.string.common_done))
                 }
                 TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
-                    Text("Back to the recipe")
+                    Text(stringResource(Res.string.cook_back_to_the_recipe))
                 }
             }
         }
@@ -117,11 +129,10 @@ internal fun CookDoneView(
             }
             item {
                 Column {
-                    Text("Plated.", style = MaterialTheme.typography.headlineLarge)
+                    Text(stringResource(Res.string.cook_plated), style = MaterialTheme.typography.headlineLarge)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "$stepCount ${if (stepCount == 1) "step" else "steps"}, $elapsedMinutes minutes. " +
-                            "Rate it while it is still in front of you.",
+                        stringResource(Res.string.cook_done_summary, pluralStringResource(Res.plurals.cook_steps, stepCount, stepCount), pluralStringResource(Res.plurals.cook_minutes, elapsedMinutes.toInt(), elapsedMinutes.toInt())),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -136,7 +147,7 @@ internal fun CookDoneView(
                         ) {
                             Icon(
                                 if (star <= state.rating) Icons.Default.Star else Icons.Default.StarBorder,
-                                contentDescription = "Rate $star stars",
+                                contentDescription = pluralStringResource(Res.plurals.recipe_rate_stars, star, star),
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(28.dp)
                             )
@@ -148,7 +159,7 @@ internal fun CookDoneView(
                 OutlinedTextField(
                     value = state.noteDraft,
                     onValueChange = { onEvent(CookModeIntent.UpdateNote(it)) },
-                    placeholder = { Text("Leave a note for next time") },
+                    placeholder = { Text(stringResource(Res.string.cook_leave_a_note_for_next_time)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),

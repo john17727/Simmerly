@@ -86,8 +86,37 @@ import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.common_open
+import simmerly.shared.generated.resources.cookbooks_30_min_or_less
+import simmerly.shared.generated.resources.cookbooks_change_filters
+import simmerly.shared.generated.resources.cookbooks_copied_to_your_cookbooks_your_copy
+import simmerly.shared.generated.resources.cookbooks_couldnt_copy_the_cookbook_check_your
+import simmerly.shared.generated.resources.cookbooks_couldnt_reach_your_server_try_again
+import simmerly.shared.generated.resources.cookbooks_couldnt_save_check_your_connection_and
+import simmerly.shared.generated.resources.cookbooks_count_of_recipes
+import simmerly.shared.generated.resources.cookbooks_counting
+import simmerly.shared.generated.resources.cookbooks_favorites
+import simmerly.shared.generated.resources.cookbooks_filters
+import simmerly.shared.generated.resources.cookbooks_filters_saved
+import simmerly.shared.generated.resources.cookbooks_filters_text
+import simmerly.shared.generated.resources.cookbooks_from
+import simmerly.shared.generated.resources.cookbooks_ingredient_filtering_needs_your_server_try
+import simmerly.shared.generated.resources.cookbooks_link_copied
+import simmerly.shared.generated.resources.cookbooks_more_for
+import simmerly.shared.generated.resources.cookbooks_no_recipes_match_this_cookbook_right
+import simmerly.shared.generated.resources.cookbooks_none_of_these_match
+import simmerly.shared.generated.resources.cookbooks_nothing_here_yet
+import simmerly.shared.generated.resources.cookbooks_saved
+import simmerly.shared.generated.resources.cookbooks_shuffled_pull_down_on_the_list
+import simmerly.shared.generated.resources.cookbooks_this_cookbook_has_but_none_fit
+import simmerly.shared.generated.resources.cookbooks_youre_offline_these_are_the_recipes
 import kotlin.time.Clock
 
 /** Which of the cookbook's own sheets is open (the sort and filter sheets have their own state). */
@@ -127,14 +156,14 @@ fun CookbookScreen(
     LaunchedEffect(listViewModel) {
         listViewModel.sideEffectFlow.collect { effect ->
             if (effect == RecipeListSideEffect.Shuffled) {
-                scope.launch { snackbar.showSnackbar("Shuffled. Pull down on the list to shuffle again.") }
+                scope.launch { snackbar.showSnackbar(getString(Res.string.cookbooks_shuffled_pull_down_on_the_list)) }
             }
         }
     }
 
     val ingredientsOffline: () -> Unit = {
         scope.launch {
-            snackbar.showSnackbar("Ingredient filtering needs your server. Try again when you’re back online.")
+            snackbar.showSnackbar(getString(Res.string.cookbooks_ingredient_filtering_needs_your_server_try))
         }
     }
     val cookbook = state.cookbook
@@ -146,13 +175,13 @@ fun CookbookScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.common_back))
                     }
                 },
                 actions = {
                     if (cookbook != null) {
                         IconButton(onClick = { sheet = CookbookSheet.Menu }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = "More for ${cookbook.name}")
+                            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.cookbooks_more_for, cookbook.name))
                         }
                     }
                 },
@@ -235,9 +264,9 @@ private fun CookbookContent(
                 CountLine(
                     text = when {
                         !narrowed -> recipeCount(base)
-                        listState.resultCount == null -> "Counting…"
+                        listState.resultCount == null -> stringResource(Res.string.cookbooks_counting)
                         base == null -> recipeCount(listState.resultCount)
-                        else -> "${listState.resultCount} of ${recipeCount(base)}"
+                        else -> stringResource(Res.string.cookbooks_count_of_recipes, listState.resultCount.toString(), recipeCount(base))
                     },
                     narrowed = narrowed,
                     onClear = { onListEvent(RecipeListIntent.OnClearFilters) },
@@ -297,33 +326,33 @@ internal fun CollectCookbookEffects(
         viewModel.sideEffectFlow.collect { effect ->
             effects.launch {
                 when (effect) {
-                    CookbookSideEffect.DetailsSaved -> snackbar.showSnackbar("Saved.")
+                    CookbookSideEffect.DetailsSaved -> snackbar.showSnackbar(getString(Res.string.cookbooks_saved))
                     CookbookSideEffect.FiltersSaved -> {
                         onFiltersSaved()
-                        snackbar.showSnackbar("Filters saved.")
+                        snackbar.showSnackbar(getString(Res.string.cookbooks_filters_saved))
                     }
                     CookbookSideEffect.SaveFailed ->
-                        snackbar.showSnackbar("Couldn’t save. Check your connection and try again.")
+                        snackbar.showSnackbar(getString(Res.string.cookbooks_couldnt_save_check_your_connection_and))
                     is CookbookSideEffect.Deleted -> onDeleted(DeletedCookbook(effect.id, effect.name))
                     is CookbookSideEffect.Copied -> {
                         val result = snackbar.showSnackbar(
-                            "“${effect.name}” copied to your cookbooks. Your copy is yours to change.",
-                            actionLabel = "Open",
+                            getString(Res.string.cookbooks_copied_to_your_cookbooks_your_copy, effect.name),
+                            actionLabel = getString(Res.string.common_open),
                         )
                         if (result == SnackbarResult.ActionPerformed) onOpenCookbook(effect.id)
                     }
                     CookbookSideEffect.CopyFailed ->
-                        snackbar.showSnackbar("Couldn’t copy the cookbook. Check your connection and try again.")
+                        snackbar.showSnackbar(getString(Res.string.cookbooks_couldnt_copy_the_cookbook_check_your))
                     // No browser to open it in is nothing to report, on any platform.
                     is CookbookSideEffect.OpenUrl -> {
                         val _ = runCatching { uriHandler.openUri(effect.url) }
                     }
                     is CookbookSideEffect.CopyLink -> {
                         clipboard.setClipEntry(plainTextClipEntry(effect.url))
-                        snackbar.showSnackbar("Link copied.")
+                        snackbar.showSnackbar(getString(Res.string.cookbooks_link_copied))
                     }
                     CookbookSideEffect.MealieUnreachable ->
-                        snackbar.showSnackbar("Couldn’t reach your server. Try again when you’re back online.")
+                        snackbar.showSnackbar(getString(Res.string.cookbooks_couldnt_reach_your_server_try_again))
                 }
             }
         }
@@ -351,7 +380,7 @@ private fun CookbookHeader(cookbook: Cookbook, listState: RecipeListState) {
             ) {
                 Icon(Icons.Rounded.Home, contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(16.dp))
                 Text(
-                    "From ${cookbook.householdName}",
+                    stringResource(Res.string.cookbooks_from, cookbook.householdName),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
@@ -404,13 +433,13 @@ private fun NarrowChips(
         )
         VerticalDivider(modifier = Modifier.height(24.dp))
         RailChip(
-            label = "Favorites",
+            label = stringResource(Res.string.cookbooks_favorites),
             selected = filters.favoritesOnly,
             leadingIcon = if (filters.favoritesOnly) Icons.Rounded.Check else Icons.Rounded.Favorite,
             onClick = { onEvent(RecipeListIntent.OnFiltersChanged(filters.copy(favoritesOnly = !filters.favoritesOnly))) },
         )
         RailChip(
-            label = "30 min or less",
+            label = stringResource(Res.string.cookbooks_30_min_or_less),
             selected = quick,
             leadingIcon = if (quick) Icons.Rounded.Check else Icons.Rounded.Timer,
             onClick = {
@@ -418,7 +447,7 @@ private fun NarrowChips(
             },
         )
         RailChip(
-            label = if (others > 0) "Filters · $others" else "Filters",
+            label = if (others > 0) stringResource(Res.string.cookbooks_filters, others) else stringResource(Res.string.cookbooks_filters_text),
             selected = others > 0,
             leadingIcon = Icons.Rounded.Tune,
             onClick = onOpenFilters,
@@ -439,7 +468,7 @@ private fun CountLine(text: String, narrowed: Boolean, onClear: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
-        if (narrowed) TextButton(onClick = onClear) { Text("Clear") }
+        if (narrowed) TextButton(onClick = onClear) { Text(stringResource(Res.string.common_clear)) }
     }
 }
 
@@ -456,7 +485,7 @@ internal fun OfflineNote() {
     ) {
         Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         Text(
-            "You’re offline. These are the recipes from the last time you opened this cookbook.",
+            stringResource(Res.string.cookbooks_youre_offline_these_are_the_recipes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -483,13 +512,13 @@ internal fun EmptyCookbook(
             Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
         }
         Text(
-            if (base > 0) "None of these match" else "Nothing here yet",
+            if (base > 0) stringResource(Res.string.cookbooks_none_of_these_match) else stringResource(Res.string.cookbooks_nothing_here_yet),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            if (base > 0) "This cookbook has ${recipeCount(base)}, but none fit the chips you picked."
-            else "No recipes match this cookbook right now. Ones that do will show up here on their own.",
+            if (base > 0) stringResource(Res.string.cookbooks_this_cookbook_has_but_none_fit, recipeCount(base))
+            else stringResource(Res.string.cookbooks_no_recipes_match_this_cookbook_right),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -498,9 +527,9 @@ internal fun EmptyCookbook(
             FilledTonalButton(onClick = onChangeFilters) {
                 Icon(Icons.Rounded.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
                 Box(Modifier.size(6.dp))
-                Text("Change filters")
+                Text(stringResource(Res.string.cookbooks_change_filters))
             }
         }
-        if (narrowed) FilledTonalButton(onClick = onClear) { Text("Clear") }
+        if (narrowed) FilledTonalButton(onClick = onClear) { Text(stringResource(Res.string.common_clear)) }
     }
 }

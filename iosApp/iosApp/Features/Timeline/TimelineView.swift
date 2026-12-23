@@ -172,9 +172,9 @@ struct TimelineView: View {
 extension TimelineEventType {
     var title: String {
         switch self {
-        case .Info: return "Info"
-        case .Comment: return "Comment"
-        case .System: return "System"
+        case .Info: return String(localized: "Info")
+        case .Comment: return String(localized: "Comment")
+        case .System: return String(localized: "System")
         }
     }
 

@@ -67,13 +67,69 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.common_undo
+import simmerly.shared.generated.resources.edit_a_minute_ago
+import simmerly.shared.generated.resources.edit_an_hour_ago
+import simmerly.shared.generated.resources.edit_conflict_body
+import simmerly.shared.generated.resources.edit_conflict_body_when
+import simmerly.shared.generated.resources.edit_couldnt_open_this_recipe_for_editing
+import simmerly.shared.generated.resources.edit_days_ago
+import simmerly.shared.generated.resources.edit_discard
+import simmerly.shared.generated.resources.edit_discard_mine_and_see_theirs
+import simmerly.shared.generated.resources.edit_discard_your_changes
+import simmerly.shared.generated.resources.edit_edit_recipe
+import simmerly.shared.generated.resources.edit_hours_ago
+import simmerly.shared.generated.resources.edit_just_now
+import simmerly.shared.generated.resources.edit_keep_editing
+import simmerly.shared.generated.resources.edit_message_forbidden
+import simmerly.shared.generated.resources.edit_message_ingredient_deleted
+import simmerly.shared.generated.resources.edit_message_ingredients_added
+import simmerly.shared.generated.resources.edit_message_ingredients_matched
+import simmerly.shared.generated.resources.edit_message_name_required
+import simmerly.shared.generated.resources.edit_message_needs_connection
+import simmerly.shared.generated.resources.edit_message_photo_ready
+import simmerly.shared.generated.resources.edit_message_photo_removed
+import simmerly.shared.generated.resources.edit_message_read_failed
+import simmerly.shared.generated.resources.edit_message_resumed
+import simmerly.shared.generated.resources.edit_message_save_failed
+import simmerly.shared.generated.resources.edit_message_save_offline
+import simmerly.shared.generated.resources.edit_message_saved
+import simmerly.shared.generated.resources.edit_message_saved_without_aliases
+import simmerly.shared.generated.resources.edit_message_step_deleted
+import simmerly.shared.generated.resources.edit_minutes_ago
+import simmerly.shared.generated.resources.edit_needs_attention
+import simmerly.shared.generated.resources.edit_offline_device
+import simmerly.shared.generated.resources.edit_offline_phone
+import simmerly.shared.generated.resources.edit_plain_text_count
+import simmerly.shared.generated.resources.edit_save_mine_anyway
+import simmerly.shared.generated.resources.edit_saving
+import simmerly.shared.generated.resources.edit_tab_details
+import simmerly.shared.generated.resources.edit_tab_ingredients
+import simmerly.shared.generated.resources.edit_tab_more
+import simmerly.shared.generated.resources.edit_tab_steps
+import simmerly.shared.generated.resources.edit_the_recipe_stays_as_it_was
+import simmerly.shared.generated.resources.edit_this_recipe_changed_while_you_were
+import simmerly.shared.generated.resources.edit_this_recipe_isnt_on_this_device
 
 /** The editor's four parts, as tabs on a phone. */
-internal enum class EditTab(val label: String) { Details("Details"), Ingredients("Ingredients"), Steps("Steps"), More("More") }
+internal enum class EditTab(val label: StringResource) {
+    Details(Res.string.edit_tab_details),
+    Ingredients(Res.string.edit_tab_ingredients),
+    Steps(Res.string.edit_tab_steps),
+    More(Res.string.edit_tab_more),
+}
 
 /**
  * The recipe editor. Nothing reaches the server until Save; the draft is kept on the device as
@@ -97,7 +153,7 @@ fun RecipeEditScreen(
                 snackbarHostState.currentSnackbarData?.dismiss()
                 val result = snackbarHostState.showSnackbar(
                     message = effect.message.text(),
-                    actionLabel = if (effect.message.undo) "Undo" else null,
+                    actionLabel = if (effect.message.undo) getString(Res.string.common_undo) else null,
                     duration = if (effect.message.undo) SnackbarDuration.Long else SnackbarDuration.Short,
                 )
                 if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(RecipeEditIntent.Undo)
@@ -212,9 +268,9 @@ private fun PhoneEditScaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text("Edit recipe") },
+                title = { Text(stringResource(Res.string.edit_edit_recipe)) },
                 navigationIcon = {
-                    IconButton(onClick = requestClose) { Icon(Icons.Default.Close, contentDescription = "Close") }
+                    IconButton(onClick = requestClose) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close)) }
                 },
                 actions = {
                     Button(
@@ -224,9 +280,9 @@ private fun PhoneEditScaffold(
                     ) {
                         if (state.isSaving) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                            Text("Saving", Modifier.padding(start = 8.dp))
+                            Text(stringResource(Res.string.edit_saving), Modifier.padding(start = 8.dp))
                         } else {
-                            Text("Save")
+                            Text(stringResource(Res.string.common_save))
                         }
                     }
                 },
@@ -241,11 +297,11 @@ private fun PhoneEditScaffold(
                 }
                 state.loadError != null -> ErrorMessage(
                     message = when (state.loadError) {
-                        RecipeEditError.Offline -> "This recipe isn't on this device yet. Connect to your server to edit it."
-                        else -> "Couldn't open this recipe for editing."
+                        RecipeEditError.Offline -> stringResource(Res.string.edit_this_recipe_isnt_on_this_device)
+                        else -> stringResource(Res.string.edit_couldnt_open_this_recipe_for_editing)
                     },
                     onAction = onClose,
-                    actionLabel = "Close",
+                    actionLabel = stringResource(Res.string.common_close),
                 )
                 else -> {
                     if (state.isOffline) OfflineBanner()
@@ -305,14 +361,14 @@ private fun WideEditScaffold(
                 }
                 state.loadError != null -> ErrorMessage(
                     message = when (state.loadError) {
-                        RecipeEditError.Offline -> "This recipe isn't on this device yet. Connect to your server to edit it."
-                        else -> "Couldn't open this recipe for editing."
+                        RecipeEditError.Offline -> stringResource(Res.string.edit_this_recipe_isnt_on_this_device)
+                        else -> stringResource(Res.string.edit_couldnt_open_this_recipe_for_editing)
                     },
                     onAction = requestClose,
-                    actionLabel = "Close",
+                    actionLabel = stringResource(Res.string.common_close),
                 )
                 else -> {
-                    if (state.isOffline) OfflineBanner(device = "device")
+                    if (state.isOffline) OfflineBanner(wide = true)
                     Box(Modifier.weight(1f)) {
                         if (layout == EditLayout.Desk) {
                             DeskEditBody(state, onEvent, onOpenSheet, tab, onTab, selectedStep, onSelectStep)
@@ -336,17 +392,17 @@ private fun EditTabs(selected: EditTab, state: RecipeEditState, onSelect: (EditT
                 else -> null
             }
             val badgeDescription = when (tab) {
-                EditTab.Details -> "Needs attention"
-                else -> "$badge plain text"
+                EditTab.Details -> stringResource(Res.string.edit_needs_attention)
+                else -> stringResource(Res.string.edit_plain_text_count, badge.orEmpty())
             }
             Tab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 text = {
-                    if (badge == null) Text(tab.label)
+                    if (badge == null) Text(stringResource(tab.label))
                     else BadgedBox(badge = {
                         Badge(Modifier.semantics { contentDescription = badgeDescription }) { Text(badge) }
-                    }) { Text(tab.label, Modifier.padding(end = 6.dp)) }
+                    }) { Text(stringResource(tab.label), Modifier.padding(end = 6.dp)) }
                 },
             )
         }
@@ -354,7 +410,7 @@ private fun EditTabs(selected: EditTab, state: RecipeEditState, onSelect: (EditT
 }
 
 @Composable
-private fun OfflineBanner(device: String = "phone") {
+private fun OfflineBanner(wide: Boolean = false) {
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -362,7 +418,8 @@ private fun OfflineBanner(device: String = "phone") {
         ) {
             Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             Text(
-                "You’re offline. Keep editing: your changes stay on this $device, and you can save when you’re back online.",
+                if (wide) stringResource(Res.string.edit_offline_device)
+                else stringResource(Res.string.edit_offline_phone),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
@@ -374,12 +431,12 @@ private fun OfflineBanner(device: String = "phone") {
 private fun DiscardDialog(onKeepEditing: () -> Unit, onDiscard: () -> Unit) {
     AlertDialog(
         onDismissRequest = onKeepEditing,
-        title = { Text("Discard your changes?") },
-        text = { Text("The recipe stays as it was before you started editing.") },
+        title = { Text(stringResource(Res.string.edit_discard_your_changes)) },
+        text = { Text(stringResource(Res.string.edit_the_recipe_stays_as_it_was)) },
         confirmButton = {
-            TextButton(onClick = onDiscard) { Text("Discard", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onDiscard) { Text(stringResource(Res.string.edit_discard), color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onClick = onKeepEditing) { Text("Keep editing") } },
+        dismissButton = { TextButton(onClick = onKeepEditing) { Text(stringResource(Res.string.edit_keep_editing)) } },
     )
 }
 
@@ -391,50 +448,54 @@ private fun ConflictDialog(
     onDiscardMine: () -> Unit,
     onKeepEditing: () -> Unit,
 ) {
-    val whenSaved = savedAt?.let { " ${it.agoText()}" }.orEmpty()
+    val whenSaved = savedAt?.agoText()
     AlertDialog(
         onDismissRequest = onKeepEditing,
         icon = { Icon(Icons.Outlined.SyncProblem, contentDescription = null) },
-        title = { Text("This recipe changed while you were editing") },
+        title = { Text(stringResource(Res.string.edit_this_recipe_changed_while_you_were)) },
         text = {
-            Text("Someone saved changes$whenSaved. Your server keeps one version, so saving yours replaces theirs.")
+            Text(
+                if (whenSaved == null) stringResource(Res.string.edit_conflict_body)
+                else stringResource(Res.string.edit_conflict_body_when, whenSaved)
+            )
         },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onSaveAnyway) { Text("Save mine anyway") }
-                TextButton(onClick = onDiscardMine) { Text("Discard mine and see theirs") }
-                TextButton(onClick = onKeepEditing) { Text("Keep editing") }
+                TextButton(onClick = onSaveAnyway) { Text(stringResource(Res.string.edit_save_mine_anyway)) }
+                TextButton(onClick = onDiscardMine) { Text(stringResource(Res.string.edit_discard_mine_and_see_theirs)) }
+                TextButton(onClick = onKeepEditing) { Text(stringResource(Res.string.edit_keep_editing)) }
             }
         },
     )
 }
 
+@Composable
 private fun Instant.agoText(now: Instant = Clock.System.now()): String {
     val minutes = (now - this).inWholeMinutes
     return when {
-        minutes < 1 -> "just now"
-        minutes == 1L -> "a minute ago"
-        minutes < 60 -> "$minutes minutes ago"
-        minutes < 120 -> "an hour ago"
-        minutes < 24 * 60 -> "${minutes / 60} hours ago"
-        else -> "${minutes / (24 * 60)} days ago"
+        minutes < 1 -> stringResource(Res.string.edit_just_now)
+        minutes == 1L -> stringResource(Res.string.edit_a_minute_ago)
+        minutes < 60 -> pluralStringResource(Res.plurals.edit_minutes_ago, minutes.toInt(), minutes.toInt())
+        minutes < 120 -> stringResource(Res.string.edit_an_hour_ago)
+        minutes < 24 * 60 -> pluralStringResource(Res.plurals.edit_hours_ago, (minutes / 60).toInt(), (minutes / 60).toInt())
+        else -> pluralStringResource(Res.plurals.edit_days_ago, (minutes / (24 * 60)).toInt(), (minutes / (24 * 60)).toInt())
     }
 }
 
-internal fun EditMessage.text(): String = when (this) {
-    EditMessage.NameRequired -> "Add a name to save."
-    EditMessage.Saved -> "Saved. Everyone in your household sees the changes."
-    EditMessage.SavedWithoutAliases -> "Saved, but your server didn’t keep the new names for foods."
-    EditMessage.Resumed -> "Picked up your unsaved changes."
-    EditMessage.IngredientDeleted -> "Ingredient deleted."
-    EditMessage.StepDeleted -> "Step deleted."
-    EditMessage.PhotoRemoved -> "Photo will be removed when you save."
-    EditMessage.PhotoReady -> "Photo ready. It uploads when you save."
-    is EditMessage.IngredientsAdded -> "Added $count ${if (count == 1) "ingredient" else "ingredients"}."
-    is EditMessage.IngredientsMatched -> "Matched $count ${if (count == 1) "ingredient" else "ingredients"} to foods."
-    EditMessage.SaveFailed -> "Couldn’t save. Your changes are still here, so try again."
-    EditMessage.SaveOffline -> "You’re offline. Your changes stay on this phone until you can save."
-    EditMessage.Forbidden -> "This recipe’s household only lets its own members edit it."
-    EditMessage.NeedsConnection -> "That needs your server. Try again when you’re back online."
-    EditMessage.ReadFailed -> "Couldn’t read that again. Nothing changed."
+internal suspend fun EditMessage.text(): String = when (this) {
+    EditMessage.NameRequired -> getString(Res.string.edit_message_name_required)
+    EditMessage.Saved -> getString(Res.string.edit_message_saved)
+    EditMessage.SavedWithoutAliases -> getString(Res.string.edit_message_saved_without_aliases)
+    EditMessage.Resumed -> getString(Res.string.edit_message_resumed)
+    EditMessage.IngredientDeleted -> getString(Res.string.edit_message_ingredient_deleted)
+    EditMessage.StepDeleted -> getString(Res.string.edit_message_step_deleted)
+    EditMessage.PhotoRemoved -> getString(Res.string.edit_message_photo_removed)
+    EditMessage.PhotoReady -> getString(Res.string.edit_message_photo_ready)
+    is EditMessage.IngredientsAdded -> getPluralString(Res.plurals.edit_message_ingredients_added, count, count)
+    is EditMessage.IngredientsMatched -> getPluralString(Res.plurals.edit_message_ingredients_matched, count, count)
+    EditMessage.SaveFailed -> getString(Res.string.edit_message_save_failed)
+    EditMessage.SaveOffline -> getString(Res.string.edit_message_save_offline)
+    EditMessage.Forbidden -> getString(Res.string.edit_message_forbidden)
+    EditMessage.NeedsConnection -> getString(Res.string.edit_message_needs_connection)
+    EditMessage.ReadFailed -> getString(Res.string.edit_message_read_failed)
 }

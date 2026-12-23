@@ -162,9 +162,9 @@ struct ShoppingListDetailView: View {
     private var progressSummary: String {
         let remaining = Int(state.remainingCount)
         let checked = Int(state.checkedCount)
-        if remaining == 0 && checked == 0 { return "No items yet" }
-        if remaining == 0 { return "All \(checked) checked" }
-        return "\(remaining) to get · \(checked) checked"
+        if remaining == 0 && checked == 0 { return String(localized: "No items yet") }
+        if remaining == 0 { return String(localized: "All \(checked) checked") }
+        return String(localized: "\(remaining) to get · \(checked) checked")
     }
 
     private var groupingPicker: some View {
@@ -260,13 +260,9 @@ private struct LinkedRecipesCard: View {
     }
 
     private func summary(_ recipe: LinkedRecipeUi) -> String {
-        var text = recipe.itemCount == 1 ? "1 item" : "\(recipe.itemCount) items"
-        if recipe.quantity == 2 {
-            text += " · doubled"
-        } else if recipe.quantity > 2 {
-            text += " · ×\(recipe.quantity)"
-        }
-        return text
+        let items = recipe.itemCount == 1 ? String(localized: "1 item") : String(localized: "\(Int(recipe.itemCount)) items")
+        if recipe.quantity == 2 { return String(localized: "\(items) · doubled") }
+        return recipe.quantity > 2 ? "\(items) · ×\(recipe.quantity)" : items
     }
 }
 
@@ -343,8 +339,8 @@ private struct SectionsControl: View {
 
     private var countLabel: String {
         switch grouping {
-        case .ByAisle: return sectionCount == 1 ? "1 aisle" : "\(sectionCount) aisles"
-        case .ByRecipe: return sectionCount == 1 ? "1 section" : "\(sectionCount) sections"
+        case .ByAisle: return sectionCount == 1 ? String(localized: "1 aisle") : String(localized: "\(sectionCount) aisles")
+        case .ByRecipe: return sectionCount == 1 ? String(localized: "1 section") : String(localized: "\(sectionCount) sections")
         }
     }
 }
@@ -411,8 +407,8 @@ private struct ItemSection: View {
     private var title: String {
         switch section.kind {
         case .Aisle, .Recipe: return section.title.localized
-        case .NoAisle: return "No aisle"
-        case .AddedByHand: return "Added by hand"
+        case .NoAisle: return String(localized: "No aisle")
+        case .AddedByHand: return String(localized: "Added by hand")
         }
     }
 }

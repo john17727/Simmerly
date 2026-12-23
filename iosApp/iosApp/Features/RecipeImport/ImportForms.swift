@@ -180,7 +180,7 @@ private struct PhotosForm: View {
                 note: state.aiNote,
                 label: state.photos.isEmpty
                     ? String(localized: "Add a photo first")
-                    : String(localized: "Read \(importCount(state.photos.count, "photo"))"),
+                    : String(localized: "Read \(photoCount(state.photos.count))"),
                 enabled: state.canImport && !isReading,
                 busy: state.isSending
             ) { onEvent(RecipeImportIntent.ImportClicked.shared) }
@@ -519,7 +519,7 @@ private struct SeveralForm: View {
             ImportFooter(
                 noteIcon: "checkmark.icloud",
                 note: String(localized: "Your server works through the list. You can close Simmerly."),
-                label: links == 0 ? String(localized: "Add a link first") : String(localized: "Import \(importCount(links, "link"))"),
+                label: links == 0 ? String(localized: "Add a link first") : String(localized: "Import \(linkCount(links))"),
                 enabled: state.canImport,
                 busy: state.isSending
             ) { onEvent(RecipeImportIntent.ImportClicked.shared) }

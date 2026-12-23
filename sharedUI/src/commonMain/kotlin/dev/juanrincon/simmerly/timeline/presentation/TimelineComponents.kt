@@ -33,6 +33,12 @@ import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
 import dev.juanrincon.simmerly.timeline.domain.TimelineEventType
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.timeline_comment
+import simmerly.shared.generated.resources.timeline_info
+import simmerly.shared.generated.resources.timeline_photo_of_the_dish_from
+import simmerly.shared.generated.resources.timeline_system
 
 /** Icon and colours for an event type's dot on the rail, as in the designs. */
 @Composable
@@ -45,10 +51,11 @@ internal fun TimelineEventType.dotStyle(): Triple<ImageVector, Color, Color> {
     }
 }
 
+@Composable
 internal fun TimelineEventType.label(): String = when (this) {
-    TimelineEventType.Comment -> "Comment"
-    TimelineEventType.Info -> "Info"
-    TimelineEventType.System -> "System"
+    TimelineEventType.Comment -> stringResource(Res.string.timeline_comment)
+    TimelineEventType.Info -> stringResource(Res.string.timeline_info)
+    TimelineEventType.System -> stringResource(Res.string.timeline_system)
 }
 
 @Composable
@@ -132,7 +139,7 @@ internal fun TimelineEntryCard(
         if (photo != null) {
             SubcomposeAsyncImage(
                 model = ImageRequest.Builder(LocalPlatformContext.current).data(photo).build(),
-                contentDescription = "Photo of the dish from $date",
+                contentDescription = stringResource(Res.string.timeline_photo_of_the_dish_from, date),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().height(imageHeight).clip(RoundedCornerShape(8.dp))
                     .background(scheme.surfaceContainerHigh)

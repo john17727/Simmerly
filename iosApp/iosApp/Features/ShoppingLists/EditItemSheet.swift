@@ -51,7 +51,7 @@ struct EditItemSheet: View {
                             HStack {
                                 Text(food.name.localized).foregroundStyle(SimmerlyColor.onSurface)
                                 Spacer()
-                                Text(food.aisle?.localized ?? "No aisle")
+                                Text(food.aisle?.localized ?? String(localized: "No aisle"))
                                     .font(SimmerlyFont.bodySmall)
                                     .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                             }

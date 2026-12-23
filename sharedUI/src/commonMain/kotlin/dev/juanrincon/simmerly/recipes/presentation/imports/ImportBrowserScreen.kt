@@ -43,6 +43,15 @@ import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportLinks
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_close_page
+import simmerly.shared.generated.resources.import_couldnt_read_this_page_reload_it
+import simmerly.shared.generated.resources.import_import_this_page
+import simmerly.shared.generated.resources.import_reload_page
+import simmerly.shared.generated.resources.import_secure_connection
+import simmerly.shared.generated.resources.import_sign_in_or_close_pop_ups_first
 
 /** The recipe's page, opened on this device. Importing sends the server what is on screen. */
 @Composable
@@ -66,10 +75,10 @@ internal fun ImportBrowserScreen(
         browser.onCapture { html ->
             capturing = false
             if (html != null) onImport(html, browser.url)
-            else scope.launch { snackbar.showSnackbar("Couldn’t read this page. Reload it and try again.") }
+            else scope.launch { snackbar.showSnackbar(getString(Res.string.import_couldnt_read_this_page_reload_it)) }
         }
     }
-    val hint = "Sign in or close pop-ups first if the site asks. Import when you can see the recipe."
+    val hint = stringResource(Res.string.import_sign_in_or_close_pop_ups_first)
     BackHandler { if (browser.canGoBack) browser.onGoBack() else onClose() }
     Scaffold(
         modifier = modifier,
@@ -79,7 +88,7 @@ internal fun ImportBrowserScreen(
                 title = {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (browser.url.startsWith("https://", ignoreCase = true)) {
-                            Icon(Icons.Outlined.Lock, contentDescription = "Secure connection", modifier = Modifier.size(16.dp))
+                            Icon(Icons.Outlined.Lock, contentDescription = stringResource(Res.string.import_secure_connection), modifier = Modifier.size(16.dp))
                         }
                         Text(
                             ImportLinks.display(browser.url).substringBefore('/').substringBefore('?'),
@@ -89,9 +98,9 @@ internal fun ImportBrowserScreen(
                         )
                     }
                 },
-                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Close page") } },
+                navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.import_close_page)) } },
                 actions = {
-                    IconButton(onClick = { browser.onReload() }) { Icon(Icons.Default.Refresh, contentDescription = "Reload page") }
+                    IconButton(onClick = { browser.onReload() }) { Icon(Icons.Default.Refresh, contentDescription = stringResource(Res.string.import_reload_page)) }
                     // Up here on wide windows, near the thumb that holds them.
                     if (wide) Button(
                         onClick = importPage,
@@ -100,7 +109,7 @@ internal fun ImportBrowserScreen(
                         modifier = Modifier.padding(start = 4.dp, end = 12.dp),
                     ) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
-                        Text("Import this page")
+                        Text(stringResource(Res.string.import_import_this_page))
                     }
                 },
             )
@@ -108,7 +117,7 @@ internal fun ImportBrowserScreen(
         bottomBar = {
             if (!wide) ImportFooter {
                 FooterNote(null, hint)
-                PrimaryAction("Import this page", importPage, icon = Icons.Outlined.Download, enabled = canImport && !capturing)
+                PrimaryAction(stringResource(Res.string.import_import_this_page), importPage, icon = Icons.Outlined.Download, enabled = canImport && !capturing)
             }
         },
     ) { padding ->

@@ -51,7 +51,20 @@ import dev.juanrincon.simmerly.recipes.presentation.edit.EditLayout
 import dev.juanrincon.simmerly.recipes.presentation.edit.rememberEditLayout
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import dev.juanrincon.simmerly.theme.amber
+import org.jetbrains.compose.resources.stringResource
 import org.orbitmvi.orbit.compose.collectAsState
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_try_again
+import simmerly.shared.generated.resources.import_back_to_recipes
+import simmerly.shared.generated.resources.import_close_results
+import simmerly.shared.generated.resources.import_didnt_work
+import simmerly.shared.generated.resources.import_get_it_from_my_browser
+import simmerly.shared.generated.resources.import_import_results
+import simmerly.shared.generated.resources.import_imported
+import simmerly.shared.generated.resources.import_of_imported
+import simmerly.shared.generated.resources.import_open_the_page_here
+import simmerly.shared.generated.resources.import_results_failed
+import simmerly.shared.generated.resources.import_trying_again
 import kotlin.time.Clock
 
 /** How a list of links went. */
@@ -82,7 +95,7 @@ internal fun ImportReportContent(
         WideReport(state, onEvent, onNavigateBack, onOpenRecipe, onOpenPage, layout, modifier)
         return
     }
-    ImportScaffold(title = "Import results", onBack = onNavigateBack, modifier = modifier) {
+    ImportScaffold(title = stringResource(Res.string.import_import_results), onBack = onNavigateBack, modifier = modifier) {
         if (report == null) {
             NoReport(state, onEvent, Modifier.align(Alignment.CenterHorizontally))
             return@ImportScaffold
@@ -117,11 +130,11 @@ private fun WideReport(
                 modifier = Modifier.heightIn(min = 80.dp).padding(vertical = 8.dp),
             ) {
                 IconButton(onClick = onNavigateBack) {
-                    if (layout == EditLayout.Desk) Icon(Icons.Default.Close, contentDescription = "Close results")
-                    else Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to recipes")
+                    if (layout == EditLayout.Desk) Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.import_close_results))
+                    else Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.import_back_to_recipes))
                 }
                 if (report != null) ReportSummary(report)
-                else Text("Import results", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+                else Text(stringResource(Res.string.import_import_results), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -150,7 +163,7 @@ private fun WideReport(
 private fun ReportSummary(report: ImportReport) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            "${report.imported.size} of ${report.results.size} imported",
+            stringResource(Res.string.import_of_imported, report.imported.size, report.results.size),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
@@ -173,8 +186,8 @@ private fun NoReport(state: ImportReportState, onEvent: (ImportReportIntent) -> 
     }
     ImportBanner(
         icon = Icons.Outlined.ErrorOutline,
-        text = "Couldn’t get the results. ${state.error?.text(ImportWay.Several).orEmpty()}",
-        action = { TextButton(onClick = { onEvent(ImportReportIntent.Reload) }) { Text("Try again") } },
+        text = stringResource(Res.string.import_results_failed, state.error?.text(ImportWay.Several).orEmpty()),
+        action = { TextButton(onClick = { onEvent(ImportReportIntent.Reload) }) { Text(stringResource(Res.string.common_try_again)) } },
     )
 }
 
@@ -192,7 +205,7 @@ private fun FailedLinks(
 private fun ImportedRecipes(report: ImportReport, onOpenRecipe: (recipeId: String) -> Unit) {
     if (report.imported.isEmpty()) return
     Column {
-        SectionHeading("Imported", Modifier.padding(bottom = 4.dp))
+        SectionHeading(stringResource(Res.string.import_imported), Modifier.padding(bottom = 4.dp))
         report.imported.forEach { ImportedRow(it, onOpenRecipe) }
     }
 }
@@ -211,7 +224,7 @@ private fun FailedLink(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = if (url == null) 12.dp else 4.dp),
         ) {
-            Text("Didn’t work", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.import_didnt_work), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             Text(url?.let(ImportLinks::display) ?: result.message, style = MaterialTheme.typography.bodyMedium)
             if (url != null) Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -222,14 +235,14 @@ private fun FailedLink(
                     onClick = { onEvent(ImportReportIntent.TryAgain(url)) },
                     enabled = !retried,
                     colors = ButtonDefaults.textButtonColors(contentColor = content, disabledContentColor = content.copy(alpha = 0.6f)),
-                ) { Text(if (retried) "Trying again" else "Try again") }
+                ) { Text(if (retried) stringResource(Res.string.import_trying_again) else stringResource(Res.string.common_try_again)) }
                 FilledTonalButton(
                     onClick = { onOpenPage(url) },
                     colors = ButtonDefaults.filledTonalButtonColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     ),
-                ) { Text(if (PAGE_BROWSER_SUPPORTED) "Open the page here" else "Get it from my browser") }
+                ) { Text(if (PAGE_BROWSER_SUPPORTED) stringResource(Res.string.import_open_the_page_here) else stringResource(Res.string.import_get_it_from_my_browser)) }
             }
         }
     }

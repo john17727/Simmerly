@@ -69,6 +69,27 @@ import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_add
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.filters_a_new_order_every_time_you
+import simmerly.shared.generated.resources.filters_add
+import simmerly.shared.generated.resources.filters_added_by
+import simmerly.shared.generated.resources.filters_filters
+import simmerly.shared.generated.resources.filters_has_all_of_these
+import simmerly.shared.generated.resources.filters_has_any_of_these
+import simmerly.shared.generated.resources.filters_last_made
+import simmerly.shared.generated.resources.filters_needs_your_server_reconnect_to_filter
+import simmerly.shared.generated.resources.filters_none_yet
+import simmerly.shared.generated.resources.filters_only_my_favorites
+import simmerly.shared.generated.resources.filters_rating
+import simmerly.shared.generated.resources.filters_ready_in
+import simmerly.shared.generated.resources.filters_remove
+import simmerly.shared.generated.resources.filters_shortcuts
+import simmerly.shared.generated.resources.filters_shuffle
+import simmerly.shared.generated.resources.filters_sort_by
 
 /** A sheet that opens fully, with a body that scrolls above a footer that stays put. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,9 +140,9 @@ internal fun SheetTitle(text: String, modifier: Modifier = Modifier, trailing: (
 internal fun SortSheet(state: RecipeListState, onEvent: (RecipeListIntent) -> Unit, onDismiss: () -> Unit) {
     FilterSheet(
         onDismiss = onDismiss,
-        footer = { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") } },
+        footer = { Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.common_done)) } },
     ) {
-        SheetTitle("Sort by")
+        SheetTitle(stringResource(Res.string.filters_sort_by))
         SortOptions(state, onEvent, onShuffle = {
             onEvent(RecipeListIntent.OnShuffle)
             onDismiss()
@@ -185,7 +206,7 @@ internal fun SortOptions(
                             modifier = Modifier.fillMaxWidth().padding(start = 52.dp, end = 12.dp, bottom = 8.dp),
                         ) {
                             Text(
-                                "A new order every time you pull to refresh.",
+                                stringResource(Res.string.filters_a_new_order_every_time_you),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
@@ -193,7 +214,7 @@ internal fun SortOptions(
                             TextButton(onClick = onShuffle) {
                                 Icon(Icons.Rounded.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text("Shuffle")
+                                Text(stringResource(Res.string.filters_shuffle))
                             }
                         }
                     }
@@ -221,9 +242,9 @@ internal fun FiltersSheet(
         onDismiss = onDismiss,
         footer = { ShowRecipesButton(state.resultCount.takeIf { !state.filters.isEmpty } ?: state.libraryCount, onDismiss) },
     ) {
-        SheetTitle("Filters") {
+        SheetTitle(stringResource(Res.string.filters_filters)) {
             if (!state.filters.isEmpty) {
-                TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text("Clear all") }
+                TextButton(onClick = { onEvent(RecipeListIntent.OnClearFilters) }) { Text(stringResource(Res.string.common_clear_all)) }
             }
         }
         FiltersBody(state, onEvent, onOpenPicker, onOpenShortcuts, onIngredientsOffline, recordUse = recordUse)
@@ -274,13 +295,13 @@ internal fun FiltersBody(
                 .padding(horizontal = 24.dp, vertical = 12.dp),
         ) {
             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-            Text("Only my favorites", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.filters_only_my_favorites), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Switch(checked = filters.favoritesOnly, onCheckedChange = null)
         }
 
-        ChoiceSection("Ready in", ReadyIn.entries, filters.readyIn, FilterText::readyIn) { v -> set { it.copy(readyIn = v) } }
-        ChoiceSection("Rating", MinRating.entries, filters.minRating, FilterText::rating) { v -> set { it.copy(minRating = v) } }
-        ChoiceSection("Last made", LastMadeFilter.entries, filters.lastMade, FilterText::lastMade) { v -> set { it.copy(lastMade = v) } }
+        ChoiceSection(stringResource(Res.string.filters_ready_in), ReadyIn.entries, filters.readyIn, FilterText::readyIn) { v -> set { it.copy(readyIn = v) } }
+        ChoiceSection(stringResource(Res.string.filters_rating), MinRating.entries, filters.minRating, FilterText::rating) { v -> set { it.copy(minRating = v) } }
+        ChoiceSection(stringResource(Res.string.filters_last_made), LastMadeFilter.entries, filters.lastMade, FilterText::lastMade) { v -> set { it.copy(lastMade = v) } }
 
         OrganizerGroup.entries.forEach { group ->
             val disabled = group == OrganizerGroup.Foods && state.offline
@@ -294,7 +315,7 @@ internal fun FiltersBody(
         }
 
         if (state.members.size > 1) {
-            SectionTitle("Added by")
+            SectionTitle(stringResource(Res.string.filters_added_by))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -322,9 +343,9 @@ internal fun FiltersBody(
         ) {
             Icon(Icons.Rounded.Bolt, contentDescription = null)
             Column(Modifier.weight(1f)) {
-                Text("Shortcuts", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(Res.string.filters_shortcuts), style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    state.shortcuts.shortcuts.joinToString { FilterText.shortcut(it) }.ifEmpty { "None yet" },
+                    state.shortcuts.shortcuts.joinToString { FilterText.shortcut(it) }.ifEmpty { stringResource(Res.string.filters_none_yet) },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -384,7 +405,7 @@ private fun OrganizerSection(
         SectionTitle(FilterText.groupTitle(group), Modifier.weight(1f))
         if (filter.ids.size > 1) {
             TextButton(onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, !filter.matchAll)) }) {
-                Text(if (filter.matchAll) "Has all of these" else "Has any of these")
+                Text(if (filter.matchAll) stringResource(Res.string.filters_has_all_of_these) else stringResource(Res.string.filters_has_any_of_these))
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(18.dp))
             }
@@ -392,7 +413,7 @@ private fun OrganizerSection(
     }
     if (disabled) {
         Text(
-            "Needs your server. Reconnect to filter by ingredient.",
+            stringResource(Res.string.filters_needs_your_server_reconnect_to_filter),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
@@ -407,13 +428,13 @@ private fun OrganizerSection(
                 selected = true,
                 onClick = { onEvent(RecipeListIntent.OnOrganizerToggled(group, Organizer(id, name))) },
                 label = { Text(name) },
-                trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = "Remove $name", modifier = Modifier.size(18.dp)) },
+                trailingIcon = { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.filters_remove, name), modifier = Modifier.size(18.dp)) },
             )
         }
         AssistChip(
             onClick = onAdd,
             enabled = !disabled,
-            label = { Text(if (filter.isActive) "Add" else "Add ${FilterText.groupOne(group)}") },
+            label = { Text(if (filter.isActive) stringResource(Res.string.common_add) else stringResource(Res.string.filters_add, FilterText.groupOne(group))) },
             leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
         )
     }

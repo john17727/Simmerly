@@ -43,6 +43,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
 
 /**
  * An import step: a title, a scrolling form, and the button that sends it. It fills the screen on a
@@ -54,11 +58,11 @@ internal fun ImportScaffold(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     backIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
-    backLabel: String = "Back",
+    backLabel: String = stringResource(Res.string.common_back),
     /** Dialog only: its corner button, or null for none. */
     onClose: (() -> Unit)? = onBack,
     /** Dialog only: the button beside [action] that does the same as going back, or null for none. */
-    dismissLabel: String? = "Cancel",
+    dismissLabel: String? = stringResource(Res.string.common_cancel),
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     /** The small print that goes with [action]. */
     note: (@Composable () -> Unit)? = null,

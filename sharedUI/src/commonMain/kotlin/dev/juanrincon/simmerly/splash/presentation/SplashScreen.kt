@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_simmerly_logo
 import simmerly.shared.generated.resources.simmerly_logo
 
 @Composable
@@ -25,7 +27,7 @@ fun SplashScreen() {
     ) {
         Image(
             painter = painterResource(Res.drawable.simmerly_logo),
-            contentDescription = "Simmerly Logo",
+            contentDescription = stringResource(Res.string.common_simmerly_logo),
             modifier = Modifier.sizeIn(100.dp, 100.dp, 150.dp, 150.dp),
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
         )

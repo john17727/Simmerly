@@ -57,10 +57,21 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddState
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_add
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.meal_plan_add_to_meal_plan
+import simmerly.shared.generated.resources.meal_plan_meal
+import simmerly.shared.generated.resources.meal_plan_plan_for_the_whole_week
+import simmerly.shared.generated.resources.meal_plan_when_any_day
+import simmerly.shared.generated.resources.meal_plan_when_day
+import simmerly.shared.generated.resources.meal_plan_when_today
 import kotlin.time.Clock
 
 /**
@@ -86,7 +97,7 @@ fun RecipeMealPlanSheet(
             is MealPlanAddSideEffect.Saved -> onAdded(effect.entry)
         }
     }
-    val title = "Add to meal plan"
+    val title = stringResource(Res.string.meal_plan_add_to_meal_plan)
     when {
         isTwoPaneWidth() -> Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             Surface(
@@ -146,12 +157,12 @@ private fun RecipeMealPlanPhone(
     Column(Modifier.fillMaxWidth().imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 24.dp, end = 8.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Add to meal plan", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(Res.string.meal_plan_add_to_meal_plan), style = MaterialTheme.typography.headlineSmall)
                 if (recipe != null) {
                     Text(recipe.name, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1)
                 }
             }
-            IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+            IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_close)) }
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -169,7 +180,7 @@ private fun RecipeMealPlanPhone(
             val days = state.date.weekDays(state.firstDay)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Plan for the whole week", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(stringResource(Res.string.meal_plan_plan_for_the_whole_week), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     Text(weekRangeLabel(days.first(), days.last()), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 }
                 Switch(
@@ -184,7 +195,7 @@ private fun RecipeMealPlanPhone(
                 )
             }
             HorizontalDivider(color = scheme.outlineVariant)
-            Text("Meal", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.meal_plan_meal), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MealType.entries.forEach { type ->
                     PlanFilterChip(
@@ -201,15 +212,18 @@ private fun RecipeMealPlanPhone(
         HorizontalDivider(color = scheme.outlineVariant)
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding()) {
             Text(
-                "${state.type.label()}, ${if (state.wholeWeek) "any day this week" else state.date.shortDayLabel()}" +
-                    (if (state.date == state.today && !state.wholeWeek) " (today)" else ""),
+                when {
+                    state.wholeWeek -> stringResource(Res.string.meal_plan_when_any_day, state.type.label())
+                    state.date == state.today -> stringResource(Res.string.meal_plan_when_today, state.type.label(), state.date.shortDayLabel())
+                    else -> stringResource(Res.string.meal_plan_when_day, state.type.label(), state.date.shortDayLabel())
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
-                Button(onClick = { onEvent(MealPlanAddIntent.Save) }, enabled = state.canSave) { Text("Add") }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
+                Button(onClick = { onEvent(MealPlanAddIntent.Save) }, enabled = state.canSave) { Text(stringResource(Res.string.common_add)) }
             }
         }
     }

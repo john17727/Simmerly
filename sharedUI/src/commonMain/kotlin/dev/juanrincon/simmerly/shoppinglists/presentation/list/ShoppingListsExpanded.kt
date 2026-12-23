@@ -58,6 +58,19 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ShoppingLis
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ShoppingListsState
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.ListProgressBar
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_recipes
+import simmerly.shared.generated.resources.shopping_added_by_hand
+import simmerly.shared.generated.resources.shopping_close_search
+import simmerly.shared.generated.resources.shopping_extras
+import simmerly.shared.generated.resources.shopping_new_list
+import simmerly.shared.generated.resources.shopping_no_items_yet
+import simmerly.shared.generated.resources.shopping_of
+import simmerly.shared.generated.resources.shopping_recipes_and_extras
+import simmerly.shared.generated.resources.shopping_search_lists
+import simmerly.shared.generated.resources.shopping_shopping_lists
 
 /**
  * The lists pane on wide windows, from the "Shopping lists, desktop" artboard: a static title
@@ -89,7 +102,7 @@ internal fun ShoppingListsExpanded(
                     contentPadding = PaddingValues(start = 12.dp, end = 16.dp),
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("New list", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(Res.string.shopping_new_list), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
                 }
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -143,7 +156,7 @@ private fun PaneHeader(
             TextField(
                 value = query,
                 onValueChange = { onEvent(ShoppingListsIntent.OnQueryChanged(it)) },
-                placeholder = { Text("Search lists") },
+                placeholder = { Text(stringResource(Res.string.shopping_search_lists)) },
                 singleLine = true,
                 shape = CircleShape,
                 colors = TextFieldDefaults.colors(
@@ -155,18 +168,18 @@ private fun PaneHeader(
                 modifier = Modifier.weight(1f).focusRequester(focusRequester),
             )
             IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                Icon(Icons.Rounded.Close, contentDescription = "Close search")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.shopping_close_search))
             }
         } else {
             Text(
-                text = "Shopping lists",
+                text = stringResource(Res.string.shopping_shopping_lists),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
                 Icon(
                     Icons.Rounded.Search,
-                    contentDescription = "Search lists",
+                    contentDescription = stringResource(Res.string.shopping_search_lists),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -214,7 +227,7 @@ private fun CompactListCard(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    text = "${list.checkedCount} of ${list.itemCount}",
+                    text = stringResource(Res.string.shopping_of, list.checkedCount, list.itemCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -229,24 +242,21 @@ private fun CompactListCard(
 @Composable
 private fun CompactFooter(footer: ListCardFooterUi) {
     val (icon, text) = when (footer) {
-        ListCardFooterUi.Empty -> Icons.Rounded.EditNote to "No items yet"
+        ListCardFooterUi.Empty -> Icons.Rounded.EditNote to stringResource(Res.string.shopping_no_items_yet)
         is ListCardFooterUi.OneRecipe -> Icons.Rounded.Restaurant to footer.recipe.name.asString()
         is ListCardFooterUi.SeveralRecipes -> {
             val names = footer.recipeNames.map { it.asString() }
             val shown = names.take(2).joinToString()
             val more = names.size - 2
             Icons.Rounded.Restaurant to buildString {
-                append("${footer.recipeCount} recipes · $shown")
+                append(pluralStringResource(Res.plurals.common_recipes, footer.recipeCount, footer.recipeCount))
+                append(" · $shown")
                 if (more > 0) append(", +$more")
             }
         }
 
-        is ListCardFooterUi.AddedByHand -> Icons.Rounded.EditNote to "Added by hand"
-        is ListCardFooterUi.RecipesAndExtras -> Icons.Rounded.Restaurant to buildString {
-            append(if (footer.recipeCount == 1) "1 recipe" else "${footer.recipeCount} recipes")
-            append(" and ")
-            append(if (footer.byHandCount == 1) "1 extra" else "${footer.byHandCount} extras")
-        }
+        is ListCardFooterUi.AddedByHand -> Icons.Rounded.EditNote to stringResource(Res.string.shopping_added_by_hand)
+        is ListCardFooterUi.RecipesAndExtras -> Icons.Rounded.Restaurant to stringResource(Res.string.shopping_recipes_and_extras, pluralStringResource(Res.plurals.common_recipes, footer.recipeCount, footer.recipeCount), pluralStringResource(Res.plurals.shopping_extras, footer.byHandCount, footer.byHandCount))
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))

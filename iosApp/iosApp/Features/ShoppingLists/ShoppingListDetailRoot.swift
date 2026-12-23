@@ -36,8 +36,8 @@ final class ShoppingListDetailModel {
                 case .showCheckedAll(let checkedAllBox):
                     let checkedAll = checkedAllBox.value
                     snackbar = SnackbarMessage(
-                        text: checkedAll.count == 1 ? "1 item checked" : "\(checkedAll.count) items checked",
-                        actionLabel: "Undo",
+                        text: checkedAll.count == 1 ? String(localized: "1 item checked") : String(localized: "\(Int(checkedAll.count)) items checked"),
+                        actionLabel: String(localized: "Undo"),
                         action: { [weak self] in self?.send(ShoppingListDetailIntent.OnUndoCheckAllClicked.shared) }
                     )
                 }

@@ -38,7 +38,27 @@ import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksSideEffect
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksState
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_undo
+import simmerly.shared.generated.resources.cookbooks_back_to_recipes
+import simmerly.shared.generated.resources.cookbooks_cookbooks
+import simmerly.shared.generated.resources.cookbooks_couldnt_delete_the_cookbook_its_back
+import simmerly.shared.generated.resources.cookbooks_couldnt_save_the_order_check_your
+import simmerly.shared.generated.resources.cookbooks_deleted
+import simmerly.shared.generated.resources.cookbooks_move_down
+import simmerly.shared.generated.resources.cookbooks_move_up
+import simmerly.shared.generated.resources.cookbooks_new_cookbook
+import simmerly.shared.generated.resources.cookbooks_none_yet_pick_filters_on_recipes
+import simmerly.shared.generated.resources.cookbooks_order_saved
+import simmerly.shared.generated.resources.cookbooks_other_households
+import simmerly.shared.generated.resources.cookbooks_reorder
+import simmerly.shared.generated.resources.cookbooks_saved_filters_that_fill_themselves_new
+import simmerly.shared.generated.resources.cookbooks_use_the_arrows_to_move_them
+import simmerly.shared.generated.resources.cookbooks_your_household
 
 @Composable
 fun AllCookbooksScreen(
@@ -67,19 +87,19 @@ fun AllCookbooksScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to recipes")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.cookbooks_back_to_recipes))
                     }
                 },
                 actions = {
                     if (state.isReordering) {
                         Button(onClick = { viewModel.onEvent(CookbooksIntent.OnDoneReorder) }, modifier = Modifier.padding(end = 8.dp)) {
-                            Text("Done")
+                            Text(stringResource(Res.string.common_done))
                         }
                     } else if (state.mine.size > 1) {
                         TextButton(onClick = { viewModel.onEvent(CookbooksIntent.OnStartReorder) }) {
                             Icon(Icons.Rounded.SwapVert, contentDescription = null, modifier = Modifier.size(18.dp))
                             Box(Modifier.width(6.dp))
-                            Text("Reorder")
+                            Text(stringResource(Res.string.cookbooks_reorder))
                         }
                     }
                 },
@@ -108,26 +128,26 @@ private fun AllCookbooksList(
     LazyColumn(contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         item(key = "title") {
             Text(
-                "Cookbooks",
+                stringResource(Res.string.cookbooks_cookbooks),
                 style = MaterialTheme.typography.displayMedium,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp).semantics { heading() },
             )
             Text(
                 if (state.isReordering) {
-                    "Use the arrows to move them. The shelf on Recipes follows this order for everyone in your household."
+                    stringResource(Res.string.cookbooks_use_the_arrows_to_move_them)
                 } else {
-                    "Saved filters that fill themselves. New recipes that match show up on their own."
+                    stringResource(Res.string.cookbooks_saved_filters_that_fill_themselves_new)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
             )
         }
-        item(key = "mine-title") { SectionLabel("Your household") }
+        item(key = "mine-title") { SectionLabel(stringResource(Res.string.cookbooks_your_household)) }
         if (state.mine.isEmpty() && state.loaded) {
             item(key = "mine-empty") {
                 Text(
-                    "None yet. Pick filters on Recipes, then tap Save to make one.",
+                    stringResource(Res.string.cookbooks_none_yet_pick_filters_on_recipes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -147,11 +167,11 @@ private fun AllCookbooksList(
                 TextButton(onClick = onNewCookbook, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Box(Modifier.width(6.dp))
-                    Text("New cookbook")
+                    Text(stringResource(Res.string.cookbooks_new_cookbook))
                 }
             }
             if (state.others.isNotEmpty()) {
-                item(key = "others-title") { SectionLabel("Other households", Modifier.padding(top = 12.dp)) }
+                item(key = "others-title") { SectionLabel(stringResource(Res.string.cookbooks_other_households), Modifier.padding(top = 12.dp)) }
                 items(state.others, key = { it.id }) { cookbook ->
                     CookbookRow(cookbook, onClick = { onOpenCookbook(cookbook.id) })
                 }
@@ -177,10 +197,10 @@ private fun ReorderRow(cookbook: Cookbook, index: Int, count: Int, onEvent: (Coo
         },
         trailing = {
             IconButton(onClick = { onEvent(CookbooksIntent.OnMove(cookbook.id, -1)) }, enabled = index > 0) {
-                Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move ${cookbook.name} up")
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(Res.string.cookbooks_move_up, cookbook.name))
             }
             IconButton(onClick = { onEvent(CookbooksIntent.OnMove(cookbook.id, 1)) }, enabled = index < count - 1) {
-                Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move ${cookbook.name} down")
+                Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(Res.string.cookbooks_move_down, cookbook.name))
             }
         },
     )
@@ -203,9 +223,9 @@ internal fun CollectCookbooksEffects(viewModel: CookbooksViewModel, snackbar: Sn
         viewModel.sideEffectFlow.collect { effect ->
             snackbar.showSnackbar(
                 when (effect) {
-                    CookbooksSideEffect.OrderSaved -> "Order saved."
-                    CookbooksSideEffect.OrderSaveFailed -> "Couldn’t save the order. Check your connection and try again."
-                    CookbooksSideEffect.DeleteFailed -> "Couldn’t delete the cookbook. It’s back in your list."
+                    CookbooksSideEffect.OrderSaved -> getString(Res.string.cookbooks_order_saved)
+                    CookbooksSideEffect.OrderSaveFailed -> getString(Res.string.cookbooks_couldnt_save_the_order_check_your)
+                    CookbooksSideEffect.DeleteFailed -> getString(Res.string.cookbooks_couldnt_delete_the_cookbook_its_back)
                 }
             )
         }
@@ -230,7 +250,7 @@ internal fun DeletedCookbookSnackbar(
         if (deleted == null) return@LaunchedEffect
         var undone = false
         try {
-            val result = snackbar.showSnackbar("Deleted “${deleted.name}”.", actionLabel = "Undo")
+            val result = snackbar.showSnackbar(getString(Res.string.cookbooks_deleted, deleted.name), actionLabel = getString(Res.string.common_undo))
             if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
                 undone = true
                 onEvent(CookbooksIntent.OnUndoDelete(deleted.id))

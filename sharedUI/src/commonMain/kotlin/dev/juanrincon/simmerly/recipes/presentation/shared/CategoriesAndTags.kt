@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_more_chips
 
 /** Rows a chip group shows before collapsing the rest behind "+N more". */
 private const val COLLAPSED_MAX_ROWS = 2
@@ -110,7 +113,7 @@ private fun ChipGroup(
             minRowsToShowCollapse = COLLAPSED_MAX_ROWS + 1,
             expandIndicator = {
                 MoreChip(
-                    label = "+${totalItemCount - shownItemCount} more",
+                    label = stringResource(Res.string.recipe_more_chips, totalItemCount - shownItemCount),
                     onClick = { expanded = true },
                 )
             },

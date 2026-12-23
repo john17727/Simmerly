@@ -103,10 +103,36 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.shared.ListProgressBar
 import dev.juanrincon.simmerly.shoppinglists.presentation.shared.RecipeThumb
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_rename
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.common_undo
+import simmerly.shared.generated.resources.shopping_added_by_hand
+import simmerly.shared.generated.resources.shopping_back_to_shopping_lists
+import simmerly.shared.generated.resources.shopping_collapsed
+import simmerly.shared.generated.resources.shopping_delete_checked_items
+import simmerly.shared.generated.resources.shopping_delete_list
+import simmerly.shared.generated.resources.shopping_edit
+import simmerly.shared.generated.resources.shopping_expanded
+import simmerly.shared.generated.resources.shopping_fewer_servings_of
+import simmerly.shared.generated.resources.shopping_items_checked
+import simmerly.shared.generated.resources.shopping_linked_recipes
+import simmerly.shared.generated.resources.shopping_list_options
+import simmerly.shared.generated.resources.shopping_more_servings_of
+import simmerly.shared.generated.resources.shopping_no_aisle
+import simmerly.shared.generated.resources.shopping_nothing_on_this_list_yet_add_your
+import simmerly.shared.generated.resources.shopping_quantity
+import simmerly.shared.generated.resources.shopping_recipe_photo
+import simmerly.shared.generated.resources.shopping_remove_from_this_list
+import simmerly.shared.generated.resources.shopping_rename_list
+import simmerly.shared.generated.resources.shopping_scroll_to_top
 
 @Composable
 fun ShoppingListDetailScreen(
@@ -126,8 +152,8 @@ fun ShoppingListDetailScreen(
 
             is ShoppingListDetailSideEffect.ShowCheckedAll -> {
                 val result = snackbarHostState.showSnackbar(
-                    message = if (sideEffect.count == 1) "1 item checked" else "${sideEffect.count} items checked",
-                    actionLabel = "Undo",
+                    message = getPluralString(Res.plurals.shopping_items_checked, sideEffect.count, sideEffect.count),
+                    actionLabel = getString(Res.string.common_undo),
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) {
@@ -280,8 +306,8 @@ private fun ListDetailDialogs(state: ShoppingListDetailState, onEvent: (Shopping
     when (val dialog = state.dialog) {
         DetailDialog.None -> Unit
         is DetailDialog.Rename -> ListNameDialog(
-            title = "Rename list",
-            confirmLabel = "Save",
+            title = stringResource(Res.string.shopping_rename_list),
+            confirmLabel = stringResource(Res.string.common_save),
             initialName = dialog.currentName,
             onConfirm = { onEvent(ShoppingListDetailIntent.OnRenameConfirmed(it)) },
             onDismiss = { onEvent(ShoppingListDetailIntent.OnDialogDismissed) },
@@ -310,7 +336,7 @@ private fun TopBar(
         title = { Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
             IconButton(onClick = onNavigateBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back to shopping lists")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.shopping_back_to_shopping_lists))
             }
         },
         actions = {
@@ -318,13 +344,13 @@ private fun TopBar(
                 IconButton(onClick = { menuExpanded = true }) {
                     Icon(
                         Icons.Rounded.MoreVert,
-                        contentDescription = "List options",
+                        contentDescription = stringResource(Res.string.shopping_list_options),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text(stringResource(Res.string.common_rename)) },
                         onClick = {
                             menuExpanded = false
                             onEvent(ShoppingListDetailIntent.OnRenameClicked)
@@ -332,7 +358,7 @@ private fun TopBar(
                     )
                     if (showDeleteChecked) {
                         DropdownMenuItem(
-                            text = { Text("Delete checked items") },
+                            text = { Text(stringResource(Res.string.shopping_delete_checked_items)) },
                             onClick = {
                                 menuExpanded = false
                                 onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked)
@@ -340,7 +366,7 @@ private fun TopBar(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Delete list", color = MaterialTheme.colorScheme.error) },
+                        text = { Text(stringResource(Res.string.shopping_delete_list), color = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menuExpanded = false
                             onEvent(ShoppingListDetailIntent.OnDeleteListClicked)
@@ -411,7 +437,7 @@ private fun ListBody(
 
             if (state.sections.isEmpty() && state.checkedItems.isEmpty()) {
                 item(key = "empty", span = FullSpan) {
-                    EmptyMessage(text = "Nothing on this list yet. Add your first item below.")
+                    EmptyMessage(text = stringResource(Res.string.shopping_nothing_on_this_list_yet_add_your))
                 }
                 return@LazyVerticalStaggeredGrid
             }
@@ -467,10 +493,11 @@ private fun LazyStaggeredGridScope.section(
     onEvent: (ShoppingListDetailIntent) -> Unit,
 ) {
     item(key = "section-${section.key}") {
+        val expandedState = if (collapsed) stringResource(Res.string.shopping_collapsed) else stringResource(Res.string.shopping_expanded)
         val title = when (section.kind) {
             SectionKind.Aisle, SectionKind.Recipe -> section.title.asString()
-            SectionKind.NoAisle -> "No aisle"
-            SectionKind.AddedByHand -> "Added by hand"
+            SectionKind.NoAisle -> stringResource(Res.string.shopping_no_aisle)
+            SectionKind.AddedByHand -> stringResource(Res.string.shopping_added_by_hand)
         }
         OutlinedSurface(
             modifier = Modifier.fillMaxWidth().animateItem(),
@@ -488,7 +515,7 @@ private fun LazyStaggeredGridScope.section(
                             onEvent(ShoppingListDetailIntent.OnSectionToggled(section.key))
                         }
                         .semantics {
-                            stateDescription = if (collapsed) "Collapsed" else "Expanded"
+                            stateDescription = expandedState
                         }
                         .padding(start = 16.dp, end = 12.dp),
                 ) {
@@ -577,7 +604,7 @@ private fun ItemRow(
         IconButton(onClick = onEdit) {
             Icon(
                 Icons.Rounded.Edit,
-                contentDescription = "Edit ${item.name.asString()}",
+                contentDescription = stringResource(Res.string.shopping_edit, item.name.asString()),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),
             )
@@ -597,7 +624,7 @@ private fun LinkedRecipesCard(
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
             Text(
-                text = "Linked recipes",
+                text = stringResource(Res.string.shopping_linked_recipes),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -612,7 +639,7 @@ private fun LinkedRecipesCard(
                 ) {
                     RecipeThumb(
                         imageUrl = recipe.imageUrl,
-                        contentDescription = "Recipe photo, ${recipe.name.asString()}",
+                        contentDescription = stringResource(Res.string.shopping_recipe_photo, recipe.name.asString()),
                         size = 40.dp,
                     )
                     Column(modifier = Modifier.weight(1f)) {
@@ -633,11 +660,11 @@ private fun LinkedRecipesCard(
                         label = recipe.quantity.toString(),
                         onDecrease = { onQuantityChanged(recipe.recipeId, -1) },
                         onIncrease = { onQuantityChanged(recipe.recipeId, 1) },
-                        decreaseDescription = if (recipe.quantity <= 1) "Remove ${recipe.name.asString()} from this list"
-                        else "Fewer servings of ${recipe.name.asString()}",
-                        increaseDescription = "More servings of ${recipe.name.asString()}",
+                        decreaseDescription = if (recipe.quantity <= 1) stringResource(Res.string.shopping_remove_from_this_list, recipe.name.asString())
+                        else stringResource(Res.string.shopping_fewer_servings_of, recipe.name.asString()),
+                        increaseDescription = stringResource(Res.string.shopping_more_servings_of, recipe.name.asString()),
                         labelMinWidth = 24.dp,
-                        labelDescription = "Quantity ${recipe.quantity}",
+                        labelDescription = stringResource(Res.string.shopping_quantity, recipe.quantity),
                     )
                 }
             }
@@ -671,7 +698,7 @@ private fun ScrollToTopButton(
             modifier = Modifier.size(48.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.ArrowUpward, contentDescription = "Scroll to top")
+                Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(Res.string.shopping_scroll_to_top))
             }
         }
     }

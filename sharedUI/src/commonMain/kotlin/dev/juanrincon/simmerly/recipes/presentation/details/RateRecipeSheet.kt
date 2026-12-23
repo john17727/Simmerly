@@ -42,18 +42,33 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.recipe_clear_rating
+import simmerly.shared.generated.resources.recipe_rate_this_recipe
+import simmerly.shared.generated.resources.recipe_rating_fine
+import simmerly.shared.generated.resources.recipe_rating_good
+import simmerly.shared.generated.resources.recipe_rating_keeper
+import simmerly.shared.generated.resources.recipe_rating_not_for_us
+import simmerly.shared.generated.resources.recipe_rating_really_good
+import simmerly.shared.generated.resources.recipe_stars
+import simmerly.shared.generated.resources.recipe_tap_to_rate
+import simmerly.shared.generated.resources.recipe_this_is_your_own_rating_the
 import kotlin.math.roundToInt
 
 private const val MAX_STARS = 5
 
 /** Index = star count; 0 is the unrated prompt. */
 private val RATING_WORDS = listOf(
-    "Tap a star to rate",
-    "Not for us",
-    "It was fine",
-    "Good",
-    "Really good",
-    "A keeper",
+    Res.string.recipe_tap_to_rate,
+    Res.string.recipe_rating_not_for_us,
+    Res.string.recipe_rating_fine,
+    Res.string.recipe_rating_good,
+    Res.string.recipe_rating_really_good,
+    Res.string.recipe_rating_keeper,
 )
 
 /**
@@ -114,7 +129,7 @@ private fun RateRecipeContent(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)
         ) {
             Text(
-                "Rate this recipe",
+                stringResource(Res.string.recipe_rate_this_recipe),
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center
             )
@@ -139,7 +154,7 @@ private fun RateRecipeContent(
                 ) {
                     Icon(
                         if (on) Icons.Rounded.Star else Icons.Outlined.StarBorder,
-                        contentDescription = if (star == 1) "1 star" else "$star stars",
+                        contentDescription = pluralStringResource(Res.plurals.recipe_stars, star, star),
                         tint = if (on) MaterialTheme.colorScheme.secondary
                         else MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(44.dp)
@@ -148,7 +163,7 @@ private fun RateRecipeContent(
             }
         }
         Text(
-            RATING_WORDS[draft],
+            stringResource(RATING_WORDS[draft]),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = if (draft > 0) MaterialTheme.colorScheme.onSurface
@@ -165,7 +180,7 @@ private fun RateRecipeContent(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 16.dp, end = 24.dp)
         ) {
             Text(
-                "This is your own rating. The stars on the recipe show the average of everyone’s ratings.",
+                stringResource(Res.string.recipe_this_is_your_own_rating_the),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -179,11 +194,11 @@ private fun RateRecipeContent(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 16.dp)
         ) {
             if (draft > 0) {
-                TextButton(onClick = { onDraftChange(0) }) { Text("Clear rating") }
+                TextButton(onClick = { onDraftChange(0) }) { Text(stringResource(Res.string.recipe_clear_rating)) }
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text("Cancel") }
-            Button(onClick = onSave) { Text("Save") }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.common_cancel)) }
+            Button(onClick = onSave) { Text(stringResource(Res.string.common_save)) }
         }
     }
 }

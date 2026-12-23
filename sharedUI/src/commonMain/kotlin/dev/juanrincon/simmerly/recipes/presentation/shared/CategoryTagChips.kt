@@ -23,6 +23,10 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_categories_and_tags_list
+import simmerly.shared.generated.resources.recipe_categories_and_tags_more
 
 internal enum class CategoryTagChipKind { Category, Tag, More }
 
@@ -101,15 +105,16 @@ internal fun HeroCategoryTagChips(
     val shownTags = tags.take(if (shownCategories.isEmpty()) 2 else 1)
     val hidden = categories.size + tags.size - shownCategories.size - shownTags.size
     if (shownCategories.isEmpty() && shownTags.isEmpty()) return
+    val names = (shownCategories.map { it.name } + shownTags.map { it.name }).joinToString()
+    val description = if (hidden > 0) stringResource(Res.string.recipe_categories_and_tags_more, names, hidden)
+    else stringResource(Res.string.recipe_categories_and_tags_list, names)
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
             .clickable(onClickLabel = "Show all categories and tags", role = Role.Button, onClick = onClick)
             // Read as one button instead of three unrelated labels.
             .clearAndSetSemantics {
-                contentDescription = "Categories and tags: " +
-                        (shownCategories.map { it.name } + shownTags.map { it.name }).joinToString() +
-                        if (hidden > 0) ", and $hidden more" else ""
+                contentDescription = description
             }
     ) {
         shownCategories.forEach { CategoryTagChip(it.name, CategoryTagChipKind.Category, 28.dp) }

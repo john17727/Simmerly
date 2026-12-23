@@ -23,7 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
 import dev.juanrincon.simmerly.mealplan.presentation.RecipeMealPlanSheet
-import dev.juanrincon.simmerly.mealplan.presentation.label
+import dev.juanrincon.simmerly.mealplan.presentation.labelRes
 import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -42,15 +42,25 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsS
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeMode
 import dev.juanrincon.simmerly.recipes.presentation.imports.DeleteImportDialog
 import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 import org.jetbrains.compose.resources.getString
 import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_delete
+import simmerly.shared.generated.resources.common_view_list
+import simmerly.shared.generated.resources.recipe_added_to_meal_any_day
+import simmerly.shared.generated.resources.recipe_added_to_meal_on_day
+import simmerly.shared.generated.resources.recipe_delete
 import simmerly.shared.generated.resources.recipe_made_undo
 import simmerly.shared.generated.resources.recipe_copy_made
 import simmerly.shared.generated.resources.recipe_copy_edit
+import simmerly.shared.generated.resources.recipe_the_recipe_will_be_removed_for
+import simmerly.shared.generated.resources.recipe_this_recipe_is_locked_only_the
+import simmerly.shared.generated.resources.recipe_view_plan
 
 @Composable
 fun RecipeDetailsScreen(
@@ -102,7 +112,7 @@ fun RecipeDetailsScreen(
             is RecipeDetailsSideEffect.ItemsAdded -> scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = effect.message.asStringSuspend(),
-                    actionLabel = "View list",
+                    actionLabel = getString(Res.string.common_view_list),
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) onNavigateToShoppingList(effect.listId)
@@ -153,8 +163,11 @@ fun RecipeDetailsScreen(
                 mealPlanSheetOpen = false
                 scope.launch {
                     val result = snackbarHostState.showSnackbar(
-                        message = "Added to ${entry.type.label().lowercase()}, ${if (entry.isWholeWeek) "any day this week" else entry.date.shortDayLabel()}",
-                        actionLabel = "View plan",
+                        message = getString(entry.type.labelRes).lowercase().let { meal ->
+                            if (entry.isWholeWeek) getString(Res.string.recipe_added_to_meal_any_day, meal)
+                            else getString(Res.string.recipe_added_to_meal_on_day, meal, entry.date.shortDayLabel())
+                        },
+                        actionLabel = getString(Res.string.recipe_view_plan),
                         duration = SnackbarDuration.Long,
                     )
                     if (result == SnackbarResult.ActionPerformed) onOpenMealPlan(entry.date)
@@ -185,7 +198,7 @@ fun RecipeDetailsScreen(
         onEdit = { id ->
             if (state.editLocked) {
                 scope.launch {
-                    snackbarHostState.showSnackbar("This recipe is locked. Only the person who added it can edit it.")
+                    snackbarHostState.showSnackbar(getString(Res.string.recipe_this_recipe_is_locked_only_the))
                 }
             } else {
                 onEditRecipe(id)
@@ -334,13 +347,13 @@ private fun ConfirmDeleteRecipeDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete “$title”?") },
-        text = { Text("The recipe will be removed for everyone in your household. This can't be undone.") },
+        title = { Text(stringResource(Res.string.recipe_delete, title)) },
+        text = { Text(stringResource(Res.string.recipe_the_recipe_will_be_removed_for)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("Delete", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.common_delete), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     )
 }

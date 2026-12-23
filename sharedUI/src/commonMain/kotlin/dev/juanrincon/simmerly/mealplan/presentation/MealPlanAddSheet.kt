@@ -82,10 +82,54 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanAddState
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_fewer_servings
+import simmerly.shared.generated.resources.common_more_servings
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.common_servings_text
+import simmerly.shared.generated.resources.meal_plan_add_a_title
+import simmerly.shared.generated.resources.meal_plan_add_it_as_a_note_instead
+import simmerly.shared.generated.resources.meal_plan_add_to
+import simmerly.shared.generated.resources.meal_plan_add_to_7_days
+import simmerly.shared.generated.resources.meal_plan_already_planned_day
+import simmerly.shared.generated.resources.meal_plan_already_planned_week
+import simmerly.shared.generated.resources.meal_plan_any_day_this_week
+import simmerly.shared.generated.resources.meal_plan_anything_to_remember
+import simmerly.shared.generated.resources.meal_plan_categories
+import simmerly.shared.generated.resources.meal_plan_choose_a_date
+import simmerly.shared.generated.resources.meal_plan_choose_a_meal
+import simmerly.shared.generated.resources.meal_plan_choose_a_recipe
+import simmerly.shared.generated.resources.meal_plan_date
+import simmerly.shared.generated.resources.meal_plan_edit_meal
+import simmerly.shared.generated.resources.meal_plan_every_day_whole_week
+import simmerly.shared.generated.resources.meal_plan_leftovers_eating_out
+import simmerly.shared.generated.resources.meal_plan_meal
+import simmerly.shared.generated.resources.meal_plan_no_recipes_match
+import simmerly.shared.generated.resources.meal_plan_no_recipes_match_these_filters
+import simmerly.shared.generated.resources.meal_plan_not_planned_yet
+import simmerly.shared.generated.resources.meal_plan_note
+import simmerly.shared.generated.resources.meal_plan_note_optional
+import simmerly.shared.generated.resources.meal_plan_notes_show_up_in_the_plan
+import simmerly.shared.generated.resources.meal_plan_nothing_planned
+import simmerly.shared.generated.resources.meal_plan_plan_a_meal
+import simmerly.shared.generated.resources.meal_plan_plan_for_the_whole_week
+import simmerly.shared.generated.resources.meal_plan_planned
+import simmerly.shared.generated.resources.meal_plan_planned_text
+import simmerly.shared.generated.resources.meal_plan_planner_rules
+import simmerly.shared.generated.resources.meal_plan_recipe
+import simmerly.shared.generated.resources.meal_plan_search_recipes
+import simmerly.shared.generated.resources.meal_plan_tags
+import simmerly.shared.generated.resources.meal_plan_title
+import simmerly.shared.generated.resources.meal_plan_today_date
 
 private enum class AddView { Form, Date, Type }
 
@@ -188,11 +232,11 @@ private fun AddForm(
     Column(Modifier.fillMaxWidth().imePadding()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 24.dp, end = 8.dp)) {
             Text(
-                if (state.isEdit) "Edit meal" else "Plan a meal",
+                if (state.isEdit) stringResource(Res.string.meal_plan_edit_meal) else stringResource(Res.string.meal_plan_plan_a_meal),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+            IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_close)) }
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -205,15 +249,15 @@ private fun AddForm(
             ) {
                 PickerRow(
                     icon = Icons.Rounded.CalendarToday,
-                    label = if (state.wholeWeek) "Every day, whole week" else "Date",
+                    label = if (state.wholeWeek) stringResource(Res.string.meal_plan_every_day_whole_week) else stringResource(Res.string.meal_plan_date),
                     value = if (state.wholeWeek) {
                         val days = state.date.weekDays(state.firstDay)
                         weekRangeLabel(days.first(), days.last())
-                    } else (if (state.date == state.today) "Today, " else "") + state.date.shortDayLabel(),
+                    } else if (state.date == state.today) stringResource(Res.string.meal_plan_today_date, state.date.shortDayLabel()) else state.date.shortDayLabel(),
                     onClick = onPickDate,
                 )
                 HorizontalDivider(color = scheme.outlineVariant, modifier = Modifier.padding(start = 54.dp))
-                PickerRow(icon = state.type.icon(), label = "Meal", value = state.type.label(), onClick = onPickType)
+                PickerRow(icon = state.type.icon(), label = stringResource(Res.string.meal_plan_meal), value = state.type.label(), onClick = onPickType)
             }
 
             if (!state.recipeLocked) {
@@ -229,7 +273,7 @@ private fun AddForm(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.MenuBook, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Recipe")
+                        Text(stringResource(Res.string.meal_plan_recipe))
                     }
                     ToggleButton(
                         checked = state.tab == AddTab.Note,
@@ -242,7 +286,7 @@ private fun AddForm(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.StickyNote2, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.size(8.dp))
-                        Text("Note")
+                        Text(stringResource(Res.string.meal_plan_note))
                     }
                 }
             }
@@ -260,15 +304,15 @@ private fun AddForm(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
         ) {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) }
             Button(onClick = { onEvent(MealPlanAddIntent.Save) }, enabled = state.canSave) {
                 Text(
                     when {
                         !state.canSave && !state.isSaving ->
-                            if (state.tab == AddTab.Recipe) "Choose a recipe" else "Add a title"
-                        state.isEdit -> "Save"
-                        state.wholeWeek -> "Add to ${state.type.label().lowercase()}, 7 days"
-                        else -> "Add to ${state.type.label().lowercase()}"
+                            if (state.tab == AddTab.Recipe) stringResource(Res.string.meal_plan_choose_a_recipe) else stringResource(Res.string.meal_plan_add_a_title)
+                        state.isEdit -> stringResource(Res.string.common_save)
+                        state.wholeWeek -> stringResource(Res.string.meal_plan_add_to_7_days, state.type.label().lowercase())
+                        else -> stringResource(Res.string.meal_plan_add_to, state.type.label().lowercase())
                     }
                 )
             }
@@ -306,7 +350,7 @@ internal fun RecipePicker(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
         OutlinedTextField(
             value = state.query,
             onValueChange = { onEvent(MealPlanAddIntent.SetQuery(it)) },
-            placeholder = { Text("Search recipes") },
+            placeholder = { Text(stringResource(Res.string.meal_plan_search_recipes)) },
             leadingIcon = { Icon(Icons.Rounded.Search, null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -315,13 +359,13 @@ internal fun RecipePicker(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         ) {
-            FilterDropdownChip("Categories", state, isTag = false, onEvent)
-            FilterDropdownChip("Tags", state, isTag = true, onEvent)
+            FilterDropdownChip(stringResource(Res.string.meal_plan_categories), state, isTag = false, onEvent)
+            FilterDropdownChip(stringResource(Res.string.meal_plan_tags), state, isTag = true, onEvent)
             PlanFilterChip(
                 selected = state.rulesEnabled,
                 enabled = state.rulesAvailable,
                 onClick = { onEvent(MealPlanAddIntent.SetRulesEnabled(!state.rulesEnabled)) },
-                label = { Text("Planner rules") },
+                label = { Text(stringResource(Res.string.meal_plan_planner_rules)) },
                 leadingIcon = if (state.rulesEnabled) {
                     { Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp)) }
                 } else null,
@@ -378,12 +422,12 @@ internal fun RecipePicker(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
                 ) {
                     Icon(Icons.Rounded.SearchOff, null, tint = scheme.outline, modifier = Modifier.size(32.dp))
                     Text(
-                        if (state.query.isBlank()) "No recipes match these filters." else "No recipes match “${state.query}”.",
+                        if (state.query.isBlank()) stringResource(Res.string.meal_plan_no_recipes_match_these_filters) else stringResource(Res.string.meal_plan_no_recipes_match, state.query),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                     TextButton(onClick = { onEvent(MealPlanAddIntent.SetTab(AddTab.Note)) }) {
-                        Text("Add it as a note instead")
+                        Text(stringResource(Res.string.meal_plan_add_it_as_a_note_instead))
                     }
                 }
             }
@@ -442,7 +486,7 @@ internal fun LockedRecipe(state: MealPlanAddState) {
             val dates = state.plannedDates[recipe.id].orEmpty()
             val next = dates.firstOrNull { it >= state.today } ?: dates.lastOrNull()
             Text(
-                if (next == null) "Not planned yet" else "Planned ${next.monthDayLabel()}",
+                if (next == null) stringResource(Res.string.meal_plan_not_planned_yet) else stringResource(Res.string.meal_plan_planned, next.monthDayLabel()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -456,13 +500,13 @@ internal fun RecipeExtras(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
     val servings = state.servings
     if (state.selectedRecipeId != null && servings != null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Servings", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.common_servings_text), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             StepperPill(
                 label = servingsLabel(servings),
                 onDecrease = { onEvent(MealPlanAddIntent.ChangeServings(-1)) },
                 onIncrease = { onEvent(MealPlanAddIntent.ChangeServings(1)) },
-                decreaseDescription = "Fewer servings",
-                increaseDescription = "More servings",
+                decreaseDescription = stringResource(Res.string.common_fewer_servings),
+                increaseDescription = stringResource(Res.string.common_more_servings),
                 canDecrease = servings > 1.0,
             )
         }
@@ -476,8 +520,8 @@ internal fun RecipeExtras(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
         ) {
             Icon(Icons.Rounded.Warning, null, tint = scheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
             Text(
-                "Already planned for ${state.type.label().lowercase()}" +
-                    if (state.wholeWeek) " this week." else " on this day.",
+                if (state.wholeWeek) stringResource(Res.string.meal_plan_already_planned_week, state.type.label().lowercase())
+                else stringResource(Res.string.meal_plan_already_planned_day, state.type.label().lowercase()),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onTertiaryContainer,
             )
@@ -491,23 +535,23 @@ internal fun NoteFields(state: MealPlanAddState, onEvent: (MealPlanAddIntent) ->
         OutlinedTextField(
             value = state.noteTitle,
             onValueChange = { onEvent(MealPlanAddIntent.SetNoteTitle(it)) },
-            label = { Text("Title") },
-            placeholder = { Text("Leftovers, eating out…") },
+            label = { Text(stringResource(Res.string.meal_plan_title)) },
+            placeholder = { Text(stringResource(Res.string.meal_plan_leftovers_eating_out)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         OutlinedTextField(
             value = state.noteText,
             onValueChange = { onEvent(MealPlanAddIntent.SetNoteText(it)) },
-            label = { Text("Note (optional)") },
-            placeholder = { Text("Anything to remember") },
+            label = { Text(stringResource(Res.string.meal_plan_note_optional)) },
+            placeholder = { Text(stringResource(Res.string.meal_plan_anything_to_remember)) },
             minLines = 4,
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Rounded.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
             Text(
-                "Notes show up in the plan like a recipe, without ingredients.",
+                stringResource(Res.string.meal_plan_notes_show_up_in_the_plan),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -526,7 +570,7 @@ private fun AddDateView(
     var month by remember { mutableStateOf(state.date) }
     val days = state.date.weekDays(state.firstDay)
     Column(Modifier.fillMaxWidth()) {
-        SubHeader("Choose a date", onBack)
+        SubHeader(stringResource(Res.string.meal_plan_choose_a_date), onBack)
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -543,7 +587,7 @@ private fun AddDateView(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Text("Plan for the whole week", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                    Text(stringResource(Res.string.meal_plan_plan_for_the_whole_week), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                     Text(
                         weekRangeLabel(days.first(), days.last()),
                         style = MaterialTheme.typography.bodySmall,
@@ -574,10 +618,10 @@ private fun AddTypeView(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth()) {
-        SubHeader("Choose a meal", onBack)
+        SubHeader(stringResource(Res.string.meal_plan_choose_a_meal), onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             Text(
-                if (state.wholeWeek) "Any day this week" else state.date.dayTitle(),
+                if (state.wholeWeek) stringResource(Res.string.meal_plan_any_day_this_week) else state.date.dayTitle(),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -600,7 +644,7 @@ private fun AddTypeView(
                     Column(Modifier.weight(1f)) {
                         Text(type.label(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(
-                            if (count == 0) "Nothing planned" else "$count planned",
+                            if (count == 0) stringResource(Res.string.meal_plan_nothing_planned) else stringResource(Res.string.meal_plan_planned_text, count),
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -619,7 +663,7 @@ private fun AddTypeView(
 @Composable
 private fun SubHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp, end = 16.dp, bottom = 8.dp)) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.common_back)) }
         Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
     }
 }
@@ -632,7 +676,7 @@ private fun DoneBar(onDone: () -> Unit) {
             horizontalArrangement = Arrangement.End,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding(),
         ) {
-            Button(onClick = onDone) { Text("Done") }
+            Button(onClick = onDone) { Text(stringResource(Res.string.common_done)) }
         }
     }
 }

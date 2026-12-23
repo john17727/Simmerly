@@ -85,6 +85,20 @@ import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.ParseMode
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
 import dev.juanrincon.simmerly.theme.amber
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.check_add_as_plain_text
+import simmerly.shared.generated.resources.check_check
+import simmerly.shared.generated.resources.check_ctrl_enter_or_enter_on_a
+import simmerly.shared.generated.resources.check_everythings_checked
+import simmerly.shared.generated.resources.check_ingredients_title
+import simmerly.shared.generated.resources.check_pick_any_ingredient_to_change_it
+import simmerly.shared.generated.resources.check_read_all_again
+import simmerly.shared.generated.resources.check_skip_the_rest
+import simmerly.shared.generated.resources.check_still_need_choice
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_next
 
 /** Below this the title and buttons step aside, for the keyboard on a phone held sideways. */
 private val TIGHT_HEIGHT = 320.dp
@@ -105,6 +119,7 @@ internal fun CheckDialog(
 ) {
     val desk = LocalEditLayout.current == EditLayout.Desk
     val line = check.current
+    val pane = stringResource(Res.string.check_ingredients_title)
     val canGoNext = check.phase == CheckPhase.Ready && line != null && check.leftToCheck > 0
     Dialog(
         onDismissRequest = onBack,
@@ -127,7 +142,7 @@ internal fun CheckDialog(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 modifier = Modifier.padding(16.dp).widthIn(max = if (desk) 1120.dp else 960.dp).heightIn(max = if (desk) 800.dp else 872.dp)
-                    .fillMaxSize().semantics { paneTitle = "Check ingredients" },
+                    .fillMaxSize().semantics { paneTitle = pane },
             ) {
                 BoxWithConstraints {
                     val tight = maxHeight < TIGHT_HEIGHT
@@ -159,10 +174,10 @@ private fun DialogHeader(state: RecipeEditState, check: CheckState, onEvent: (Re
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.heightIn(min = 72.dp).padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
     ) {
-        Text("Check ingredients", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
+        Text(stringResource(Res.string.check_ingredients_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
         if (check.phase == CheckPhase.Ready) {
             CheckCounts(check)
-            ReadAgain(all = true, check, state.checkSetup, onEvent) { open -> ReadAgainButton("Read all again", open) }
+            ReadAgain(all = true, check, state.checkSetup, onEvent) { open -> ReadAgainButton(stringResource(Res.string.check_read_all_again), open) }
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -197,13 +212,13 @@ private fun DialogFooter(
                         onEvent(CheckIntent.AddAsText)
                         onDone()
                     },
-                ) { Text("Add as plain text") }
+                ) { Text(stringResource(Res.string.check_add_as_plain_text)) }
             }
             CheckPhase.Ready -> {
-                if (left > 0) TextButton(onClick = apply) { Text("Skip the rest") }
+                if (left > 0) TextButton(onClick = apply) { Text(stringResource(Res.string.check_skip_the_rest)) }
                 when {
-                    canGoNext -> NextButton(if (check.hasNext) "Next" else "Done") { onEvent(CheckIntent.Next) }
-                    left > 0 -> Button(onClick = { onEvent(CheckIntent.Start) }) { Text("Check $left") }
+                    canGoNext -> NextButton(if (check.hasNext) stringResource(Res.string.common_next) else stringResource(Res.string.common_done)) { onEvent(CheckIntent.Next) }
+                    left > 0 -> Button(onClick = { onEvent(CheckIntent.Start) }) { Text(stringResource(Res.string.check_check, left)) }
                     else -> Button(onClick = apply) { Text(check.applyLabel) }
                 }
             }
@@ -220,7 +235,7 @@ private fun RowScope.NextButton(label: String, onClick: () -> Unit) {
     }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text("$label (Ctrl+Enter, or ⌘Enter on a Mac)") } },
+        tooltip = { PlainTooltip { Text(stringResource(Res.string.check_ctrl_enter_or_enter_on_a, label)) } },
         state = rememberTooltipState(),
     ) { Button(onClick = onClick) { Text(label) } }
 }
@@ -279,12 +294,12 @@ private fun NothingOpen(check: CheckState, modifier: Modifier) {
     val left = check.leftToCheck
     Column(modifier.fillMaxHeight()) {
         if (left == 0) Message(
-            title = "Everything’s checked",
-            text = "Pick any ingredient to change it, or use them as they are.",
+            title = stringResource(Res.string.check_everythings_checked),
+            text = stringResource(Res.string.check_pick_any_ingredient_to_change_it),
             icon = { Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(40.dp)) },
         ) else Message(
             title = null,
-            text = "${if (left == 1) "1 ingredient still needs" else "$left ingredients still need"} a choice. Skip and they stay as plain text.",
+            text = pluralStringResource(Res.plurals.check_still_need_choice, left, left),
             icon = { Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = amber().second, modifier = Modifier.size(40.dp)) },
         )
     }
@@ -312,6 +327,7 @@ internal fun PickerAnchor(
         Box(modifier) { field() }
         return
     }
+    val pickerPane = picker.title
     BoxWithConstraints(modifier) {
         field()
         if (check.picker == picker) {
@@ -321,7 +337,7 @@ internal fun PickerAnchor(
                 if (layout == EditLayout.Desk) LaunchedEffect(Unit) { focus.requestFocus() }
                 Column(
                     Modifier.width(width ?: maxWidth.coerceAtLeast(280.dp)).heightIn(max = 320.dp).padding(top = 8.dp)
-                        .semantics { paneTitle = picker.title },
+                        .semantics { paneTitle = pickerPane },
                 ) {
                     PickerContent(state, check, picker, onEvent, searchModifier = Modifier.padding(horizontal = 12.dp).focusRequester(focus))
                 }

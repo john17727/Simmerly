@@ -48,6 +48,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_close
 
 /** Whether the import screens are drawn inside [ImportDialog] rather than filling the window. */
 internal val LocalInImportDialog = staticCompositionLocalOf { false }
@@ -118,7 +121,7 @@ internal fun ImportDialogScaffold(
                 modifier = Modifier.heightIn(min = 72.dp).padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).semantics { heading() })
-                if (onClose != null) IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Close") }
+                if (onClose != null) IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close)) }
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(20.dp),

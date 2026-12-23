@@ -35,6 +35,14 @@ import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.extension
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.import_a_link_photos_of_one_recipe
+import simmerly.shared.generated.resources.import_drop_to_import
+import simmerly.shared.generated.resources.import_no_link_dropped
+import simmerly.shared.generated.resources.import_unsupported_file
+import simmerly.shared.generated.resources.import_you_can_check_it_before_anything
 
 /** Desktop: things are dragged and pasted in from other windows, and there's always a keyboard. */
 internal expect val DESKTOP_IMPORT: Boolean
@@ -77,7 +85,10 @@ private suspend fun readDrop(files: List<PlatformFile>, text: String?, onProblem
     if (document != null) return document.toImportFile(onProblem)?.let(ImportDrop::Document)
     val link = text?.let(ImportLinks::first)
     if (link == null) {
-        onProblem(if (files.isEmpty()) "There’s no link in what you dropped." else "Simmerly can’t import this kind of file.")
+        onProblem(
+            if (files.isEmpty()) getString(Res.string.import_no_link_dropped)
+            else getString(Res.string.import_unsupported_file)
+        )
     }
     return link?.let(ImportDrop::Link)
 }
@@ -130,14 +141,14 @@ internal fun DropOverlay(modifier: Modifier = Modifier) {
                 ) {
                     Icon(Icons.Outlined.Download, contentDescription = null, tint = scheme.onPrimaryContainer, modifier = Modifier.size(44.dp))
                 }
-                Text("Drop to import", style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
+                Text(stringResource(Res.string.import_drop_to_import), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center)
                 Text(
-                    "A link, photos of one recipe, or a PDF, Word, web page or Mealie .zip file",
+                    stringResource(Res.string.import_a_link_photos_of_one_recipe),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    "You can check it before anything is sent.",
+                    stringResource(Res.string.import_you_can_check_it_before_anything),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

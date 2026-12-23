@@ -42,6 +42,31 @@ import dev.juanrincon.simmerly.cookbooks.presentation.CookbookCover
 import dev.juanrincon.simmerly.cookbooks.presentation.otherHouseholdNote
 import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
 import dev.juanrincon.simmerly.recipes.presentation.imports.DESKTOP_IMPORT
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.library_after_saving
+import simmerly.shared.generated.resources.library_built_in_mealie_with_an_or
+import simmerly.shared.generated.resources.library_change_filters
+import simmerly.shared.generated.resources.library_cookbook
+import simmerly.shared.generated.resources.library_copy_public_link
+import simmerly.shared.generated.resources.library_counting
+import simmerly.shared.generated.resources.library_edit_details
+import simmerly.shared.generated.resources.library_edit_filters_in_mealie
+import simmerly.shared.generated.resources.library_fewer_recipes_than_now
+import simmerly.shared.generated.resources.library_make_a_copy
+import simmerly.shared.generated.resources.library_more_recipes_than_now
+import simmerly.shared.generated.resources.library_now
+import simmerly.shared.generated.resources.library_open_a_recipe_on_the_left
+import simmerly.shared.generated.resources.library_open_one_from_the_list_to
+import simmerly.shared.generated.resources.library_or_drop_a_link_photos_or
+import simmerly.shared.generated.resources.library_pick_a_recipe_from_your_shelf
+import simmerly.shared.generated.resources.library_preview
+import simmerly.shared.generated.resources.library_public
+import simmerly.shared.generated.resources.library_the_list_beside_this_shows_the
+import simmerly.shared.generated.resources.library_the_same_number_of_recipes_as
+import simmerly.shared.generated.resources.library_what_changes_in
+import simmerly.shared.generated.resources.library_youre_offline_changing_a_cookbook_needs
 
 /**
  * The desktop detail pane while no recipe is open: the open cookbook's cover with its main actions,
@@ -72,10 +97,10 @@ private fun PickRecipe(modifier: Modifier) {
                 tint = MaterialTheme.colorScheme.outlineVariant,
                 modifier = Modifier.size(96.dp),
             )
-            Text("Pick a recipe from your shelf", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Text(stringResource(Res.string.library_pick_a_recipe_from_your_shelf), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Text(
-                if (DESKTOP_IMPORT) "Or drop a link, photos or a file here to import a new one."
-                else "Open one from the list to see it here.",
+                if (DESKTOP_IMPORT) stringResource(Res.string.library_or_drop_a_link_photos_or)
+                else stringResource(Res.string.library_open_one_from_the_list_to),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -95,10 +120,10 @@ private fun CoverPane(cover: LibraryCover, onAction: (CoverAction) -> Unit, modi
         CookbookCover(cookbook, modifier = Modifier.size(200.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.widthIn(max = 520.dp)) {
             val meta = listOf(
-                "Cookbook",
+                stringResource(Res.string.library_cookbook),
                 recipeCount(cover.count),
                 if (cookbook.isMine) "" else cookbook.householdName,
-                if (cookbook.public) "Public" else "",
+                if (cookbook.public) stringResource(Res.string.library_public) else "",
             ).filter { it.isNotEmpty() }.joinToString(" · ")
             Text(meta.uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             Text(cookbook.name, style = MaterialTheme.typography.displaySmall, modifier = Modifier.semantics { heading() })
@@ -112,8 +137,8 @@ private fun CoverPane(cover: LibraryCover, onAction: (CoverAction) -> Unit, modi
         }
         val note = when {
             !cookbook.isMine -> otherHouseholdNote(cookbook)
-            cover.offline -> "You’re offline. Changing a cookbook needs your server."
-            cookbook.isAdvanced -> "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet."
+            cover.offline -> stringResource(Res.string.library_youre_offline_changing_a_cookbook_needs)
+            cookbook.isAdvanced -> stringResource(Res.string.library_built_in_mealie_with_an_or)
             else -> null
         }
         note?.let {
@@ -132,18 +157,18 @@ private fun CoverPane(cover: LibraryCover, onAction: (CoverAction) -> Unit, modi
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.widthIn(max = 560.dp)) {
             if (cookbook.isMine) {
                 if (cookbook.isAdvanced) {
-                    CoverButton("Edit filters in Mealie", Icons.AutoMirrored.Rounded.OpenInNew, online, primary = true) { onAction(CoverAction.EditInMealie) }
+                    CoverButton(stringResource(Res.string.library_edit_filters_in_mealie), Icons.AutoMirrored.Rounded.OpenInNew, online, primary = true) { onAction(CoverAction.EditInMealie) }
                 } else {
-                    CoverButton("Change filters", Icons.Rounded.Tune, online, primary = true) { onAction(CoverAction.ChangeFilters) }
+                    CoverButton(stringResource(Res.string.library_change_filters), Icons.Rounded.Tune, online, primary = true) { onAction(CoverAction.ChangeFilters) }
                 }
-                CoverButton("Edit details", Icons.Rounded.Edit, online) { onAction(CoverAction.EditDetails) }
+                CoverButton(stringResource(Res.string.library_edit_details), Icons.Rounded.Edit, online) { onAction(CoverAction.EditDetails) }
             } else {
-                CoverButton("Make a copy", Icons.Rounded.ContentCopy, online, primary = true) { onAction(CoverAction.Copy) }
+                CoverButton(stringResource(Res.string.library_make_a_copy), Icons.Rounded.ContentCopy, online, primary = true) { onAction(CoverAction.Copy) }
             }
             // The link is the server's address plus the cookbook's, so it stays on offline.
-            if (cookbook.public) CoverButton("Copy public link", Icons.Rounded.Link, enabled = true) { onAction(CoverAction.CopyLink) }
+            if (cookbook.public) CoverButton(stringResource(Res.string.library_copy_public_link), Icons.Rounded.Link, enabled = true) { onAction(CoverAction.CopyLink) }
         }
-        Text("Open a recipe on the left to see it here.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        Text(stringResource(Res.string.library_open_a_recipe_on_the_left), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
     }
 }
 
@@ -166,17 +191,17 @@ private fun PreviewPane(preview: LibraryPreview, modifier: Modifier) {
         modifier = modifier.verticalScroll(rememberScrollState()).padding(start = 56.dp, end = 56.dp, top = 72.dp, bottom = 40.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.widthIn(max = 520.dp)) {
-            Text("PREVIEW", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Text("What changes in ${preview.name}", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+            Text(stringResource(Res.string.library_preview), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            Text(stringResource(Res.string.library_what_changes_in, preview.name), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Text(
-                "The list beside this shows the recipes it would hold. Nothing changes for your household until you save.",
+                stringResource(Res.string.library_the_list_beside_this_shows_the),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.widthIn(max = 600.dp).fillMaxWidth()) {
-            CompareCard("NOW", preview.before, preview.beforeCount, colors.surfaceContainerLow, colors.onSurfaceVariant, Modifier.weight(1f))
-            CompareCard("AFTER SAVING", preview.after, preview.afterCount, colors.primaryContainer.copy(alpha = 0.45f), colors.onPrimaryContainer, Modifier.weight(1f))
+            CompareCard(stringResource(Res.string.library_now), preview.before, preview.beforeCount, colors.surfaceContainerLow, colors.onSurfaceVariant, Modifier.weight(1f))
+            CompareCard(stringResource(Res.string.library_after_saving), preview.after, preview.afterCount, colors.primaryContainer.copy(alpha = 0.45f), colors.onPrimaryContainer, Modifier.weight(1f))
         }
         Text(
             delta(preview.beforeCount, preview.afterCount),
@@ -202,7 +227,7 @@ private fun CompareCard(
         Text(label, style = MaterialTheme.typography.labelMedium, color = labelColor)
         Text(summary, style = MaterialTheme.typography.bodyMedium)
         Text(
-            if (count == null) "Counting…" else recipeCount(count),
+            if (count == null) stringResource(Res.string.library_counting) else recipeCount(count),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -210,12 +235,13 @@ private fun CompareCard(
 }
 
 /** "3 more recipes than now", "2 fewer…", or "The same number of recipes as now." */
+@Composable
 private fun delta(before: Int?, after: Int?): String {
     if (before == null || after == null) return ""
     val diff = after - before
     return when {
-        diff > 0 -> "${if (diff == 1) "1 more recipe" else "$diff more recipes"} than now."
-        diff < 0 -> "${if (diff == -1) "1 fewer recipe" else "${-diff} fewer recipes"} than now."
-        else -> "The same number of recipes as now."
+        diff > 0 -> pluralStringResource(Res.plurals.library_more_recipes_than_now, diff, diff)
+        diff < 0 -> pluralStringResource(Res.plurals.library_fewer_recipes_than_now, -diff, -diff)
+        else -> stringResource(Res.string.library_the_same_number_of_recipes_as)
     }
 }

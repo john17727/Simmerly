@@ -45,6 +45,9 @@ import dev.juanrincon.simmerly.core.presentation.SimmerlyChip
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
+import org.jetbrains.compose.resources.pluralStringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_rate_stars
 import kotlin.math.roundToInt
 
 
@@ -225,7 +228,7 @@ fun RatingInput(
                 ) {
                     Icon(
                         if (on) Icons.Rounded.Star else Icons.Outlined.StarBorder,
-                        contentDescription = if (star == 1) "Rate 1 star" else "Rate $star stars",
+                        contentDescription = pluralStringResource(Res.plurals.recipe_rate_stars, star, star),
                         tint = if (on) MaterialTheme.colorScheme.secondary
                         else MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(26.dp)

@@ -30,6 +30,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_add
+import simmerly.shared.generated.resources.edit_add_a_substitution
+import simmerly.shared.generated.resources.edit_food_optional
+import simmerly.shared.generated.resources.edit_note
+import simmerly.shared.generated.resources.edit_remove_substitution
+import simmerly.shared.generated.resources.edit_substitutions
 
 /**
  * What an ingredient may be replaced with, each a food, a note or both. Used while checking and
@@ -48,24 +56,25 @@ internal fun SubstitutionsBlock(
         { _, fieldModifier, field -> Box(fieldModifier) { field() } },
 ) {
     val scheme = MaterialTheme.colorScheme
+    val addDescription = stringResource(Res.string.edit_add_a_substitution)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(Icons.Outlined.SwapHoriz, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-            Text("Substitutions", style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = "Add a substitution" }) {
+            Text(stringResource(Res.string.edit_substitutions), style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = addDescription }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Add", Modifier.padding(start = 6.dp))
+                Text(stringResource(Res.string.common_add), Modifier.padding(start = 6.dp))
             }
         }
         substitutions.forEachIndexed { index, substitution ->
             val food = @Composable {
-                PickerField("Food (optional)", substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
+                PickerField(stringResource(Res.string.edit_food_optional), substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
             }
             val note = @Composable { fieldModifier: Modifier ->
                 OutlinedTextField(
                     value = substitution.note,
                     onValueChange = { onNoteChange(index, it) },
-                    label = { Text("Note") },
+                    label = { Text(stringResource(Res.string.edit_note)) },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
                     singleLine = true,
                     modifier = fieldModifier,
@@ -73,7 +82,7 @@ internal fun SubstitutionsBlock(
             }
             val delete = @Composable {
                 IconButton(onClick = { onRemove(index) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Remove substitution ${index + 1}", tint = scheme.onSurfaceVariant)
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.edit_remove_substitution, index + 1), tint = scheme.onSurfaceVariant)
                 }
             }
             if (LocalEditLayout.current.wide) {

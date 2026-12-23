@@ -67,12 +67,48 @@ import dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
 import dev.juanrincon.simmerly.recipes.domain.query.get
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.common_save
+import simmerly.shared.generated.resources.filters_add
+import simmerly.shared.generated.resources.filters_add_a_shortcut
+import simmerly.shared.generated.resources.filters_adds_a_filter_after_you_pick
+import simmerly.shared.generated.resources.filters_all_of_these
+import simmerly.shared.generated.resources.filters_any_of_these
+import simmerly.shared.generated.resources.filters_back_to_filters
+import simmerly.shared.generated.resources.filters_cookbook_preview
+import simmerly.shared.generated.resources.filters_couldnt_reach_your_server_try_again
+import simmerly.shared.generated.resources.filters_edit_all_shortcuts
+import simmerly.shared.generated.resources.filters_in_your_row_of
+import simmerly.shared.generated.resources.filters_it_fills_itself_new_recipes_that
+import simmerly.shared.generated.resources.filters_name
+import simmerly.shared.generated.resources.filters_no_match
+import simmerly.shared.generated.resources.filters_no_yet
+import simmerly.shared.generated.resources.filters_off_your_row_only_changes_when
+import simmerly.shared.generated.resources.filters_pin
+import simmerly.shared.generated.resources.filters_pin_so_it_always_stays
+import simmerly.shared.generated.resources.filters_remove
+import simmerly.shared.generated.resources.filters_remove_from_shortcuts
+import simmerly.shared.generated.resources.filters_reset_to_defaults
+import simmerly.shared.generated.resources.filters_save_as_a_cookbook
+import simmerly.shared.generated.resources.filters_search
+import simmerly.shared.generated.resources.filters_shortcuts
+import simmerly.shared.generated.resources.filters_shows
+import simmerly.shared.generated.resources.filters_the_chips_next_to_sort_simmerly
+import simmerly.shared.generated.resources.filters_unpin
+import simmerly.shared.generated.resources.filters_update_shortcuts_on_their_own
+import simmerly.shared.generated.resources.filters_your_row_is_full_remove_one
 
 @Composable
 private fun BackOrClose(back: Boolean, onClick: () -> Unit, backLabel: String) {
     IconButton(onClick = onClick) {
         if (back) Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = backLabel)
-        else Icon(Icons.Rounded.Close, contentDescription = "Close")
+        else Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_close))
     }
 }
 
@@ -153,14 +189,14 @@ internal fun OrganizerPickerBody(
 
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-            BackOrClose(back = back, onClick = onBack, backLabel = "Back to filters")
+            BackOrClose(back = back, onClick = onBack, backLabel = stringResource(Res.string.filters_back_to_filters))
             Text(FilterText.groupTitle(group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text("Clear") }
+            if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text(stringResource(Res.string.common_clear)) }
         }
         OutlinedTextField(
             value = query,
             onValueChange = { if (isFoods) onEvent(RecipeListIntent.OnFoodSearchChanged(it)) else localQuery = it },
-            placeholder = { Text("Search ${FilterText.groupTitle(group).lowercase()}") },
+            placeholder = { Text(stringResource(Res.string.filters_search, FilterText.groupTitle(group).lowercase())) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -180,7 +216,7 @@ internal fun OrganizerPickerBody(
                     selected = filter.matchAll == all,
                     onClick = { onEvent(RecipeListIntent.OnMatchAllChanged(group, all)) },
                     shape = SegmentedButtonDefaults.itemShape(index, 2),
-                ) { Text(if (all) "All of these" else "Any of these") }
+                ) { Text(if (all) stringResource(Res.string.filters_all_of_these) else stringResource(Res.string.filters_any_of_these)) }
             }
         }
         LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(vertical = 4.dp)) {
@@ -201,9 +237,9 @@ internal fun OrganizerPickerBody(
             if (rows.isEmpty() && !(isFoods && state.foodSearch.isLoading)) {
                 item {
                     val text = when {
-                        isFoods && state.foodSearch.failed -> "Couldn’t reach your server. Try again when you’re back online."
-                        query.isNotBlank() -> "No ${FilterText.groupTitle(group).lowercase()} match “${query.trim()}”."
-                        else -> "No ${FilterText.groupTitle(group).lowercase()} yet."
+                        isFoods && state.foodSearch.failed -> stringResource(Res.string.filters_couldnt_reach_your_server_try_again)
+                        query.isNotBlank() -> stringResource(Res.string.filters_no_match, FilterText.groupTitle(group).lowercase(), query.trim())
+                        else -> stringResource(Res.string.filters_no_yet, FilterText.groupTitle(group).lowercase())
                     }
                     Text(
                         text,
@@ -228,16 +264,16 @@ internal fun SaveCookbookSheet(state: RecipeListState, onSave: (String) -> Unit,
         onDismiss = onDismiss,
         footer = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                SecondaryAction("Cancel", onDismiss, Modifier.weight(1f))
+                SecondaryAction(stringResource(Res.string.common_cancel), onDismiss, Modifier.weight(1f))
                 Button(
                     onClick = { onSave(name) },
                     enabled = name.isNotBlank() && !state.isSavingCookbook,
                     modifier = Modifier.weight(1f),
-                ) { Text("Save") }
+                ) { Text(stringResource(Res.string.common_save)) }
             }
         },
     ) {
-        SheetTitle("Save as a cookbook")
+        SheetTitle(stringResource(Res.string.filters_save_as_a_cookbook))
         SaveCookbookFields(state, name, onNameChange = { name = it }, modifier = Modifier.padding(horizontal = 24.dp))
     }
 }
@@ -252,23 +288,23 @@ internal fun SaveCookbookFields(
 ) {
     Column(modifier = modifier) {
         Text(
-            "It fills itself: new recipes that match show up on their own.",
+            stringResource(Res.string.filters_it_fills_itself_new_recipes_that),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
-            label = { Text("Name") },
+            label = { Text(stringResource(Res.string.filters_name)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Shows", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.filters_shows), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(FilterText.summary(state.filters, state), style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${state.resultCount ?: "…"} recipes today. Everyone in your household sees it under Cookbooks. Sort order isn’t saved.",
+                pluralStringResource(Res.plurals.filters_cookbook_preview, state.resultCount ?: 0, state.resultCount?.toString() ?: "…"),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -297,15 +333,15 @@ internal fun ShortcutMenuSheet(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         )
-        MenuRow(if (shortcut.pinned) "Unpin" else "Pin so it always stays", if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin) {
+        MenuRow(if (shortcut.pinned) stringResource(Res.string.filters_unpin) else stringResource(Res.string.filters_pin_so_it_always_stays), if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin) {
             onEvent(RecipeListIntent.OnShortcutPinToggled(shortcut.key, fromMenu = true))
             onDismiss()
         }
-        MenuRow("Remove from shortcuts", Icons.Rounded.RemoveCircleOutline) {
+        MenuRow(stringResource(Res.string.filters_remove_from_shortcuts), Icons.Rounded.RemoveCircleOutline) {
             onEvent(RecipeListIntent.OnShortcutRemoved(shortcut.key, fromMenu = true))
             onDismiss()
         }
-        MenuRow("Edit all shortcuts", Icons.Rounded.Tune, onEditAll)
+        MenuRow(stringResource(Res.string.filters_edit_all_shortcuts), Icons.Rounded.Tune, onEditAll)
         Spacer(Modifier.size(8.dp))
     }
 }
@@ -335,8 +371,8 @@ internal fun ShortcutsSheet(
         footer = { ShortcutsFooter(onEvent, onDone = onDismiss) },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-            BackOrClose(back = fromFilters, onClick = onBack, backLabel = "Back to filters")
-            Text("Shortcuts", style = MaterialTheme.typography.titleLarge)
+            BackOrClose(back = fromFilters, onClick = onBack, backLabel = stringResource(Res.string.filters_back_to_filters))
+            Text(stringResource(Res.string.filters_shortcuts), style = MaterialTheme.typography.titleLarge)
         }
         ShortcutsList(state, onEvent)
     }
@@ -354,8 +390,8 @@ internal fun ShortcutsPane(
 ) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 8.dp)) {
-            BackOrClose(back = back, onClick = onBack, backLabel = "Back to filters")
-            Text("Shortcuts", style = MaterialTheme.typography.titleLarge)
+            BackOrClose(back = back, onClick = onBack, backLabel = stringResource(Res.string.filters_back_to_filters))
+            Text(stringResource(Res.string.filters_shortcuts), style = MaterialTheme.typography.titleLarge)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             ShortcutsList(state, onEvent, containerColor)
@@ -369,9 +405,9 @@ internal fun ShortcutsPane(
 @Composable
 private fun ShortcutsFooter(onEvent: (RecipeListIntent) -> Unit, onDone: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = { onEvent(RecipeListIntent.OnShortcutsReset) }) { Text("Reset to defaults") }
+        TextButton(onClick = { onEvent(RecipeListIntent.OnShortcutsReset) }) { Text(stringResource(Res.string.filters_reset_to_defaults)) }
         Spacer(Modifier.weight(1f))
-        Button(onClick = onDone) { Text("Done") }
+        Button(onClick = onDone) { Text(stringResource(Res.string.common_done)) }
     }
 }
 
@@ -383,13 +419,13 @@ private fun ShortcutsList(
 ) {
     val settings = state.shortcuts
     Text(
-        "The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.",
+        stringResource(Res.string.filters_the_chips_next_to_sort_simmerly),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
     )
     Text(
-        "In your row · ${settings.shortcuts.size} of ${ShortcutKeys.MAX}",
+        stringResource(Res.string.filters_in_your_row_of, settings.shortcuts.size, ShortcutKeys.MAX),
         style = MaterialTheme.typography.titleSmall,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
     )
@@ -411,11 +447,11 @@ private fun ShortcutsList(
                     ) {
                         Icon(
                             if (shortcut.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
-                            contentDescription = "Pin $label",
+                            contentDescription = stringResource(Res.string.filters_pin, label),
                         )
                     }
                     IconButton(onClick = { onEvent(RecipeListIntent.OnShortcutRemoved(shortcut.key, fromMenu = false)) }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Remove $label")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.filters_remove, label))
                     }
                 }
             },
@@ -428,7 +464,7 @@ private fun ShortcutsList(
     val missing = BUILT_IN.filter { key -> settings.shortcuts.none { it.key == key } }
     if (missing.isNotEmpty()) {
         Text(
-            "Add a shortcut",
+            stringResource(Res.string.filters_add_a_shortcut),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
         )
@@ -441,7 +477,7 @@ private fun ShortcutsList(
                     IconButton(
                         onClick = { onEvent(RecipeListIntent.OnShortcutRestored(settings.shortcuts.size, shortcut)) },
                         enabled = !settings.isFull,
-                    ) { Icon(Icons.Rounded.AddCircle, contentDescription = "Add $label") }
+                    ) { Icon(Icons.Rounded.AddCircle, contentDescription = stringResource(Res.string.filters_add, label)) }
                 },
                 colors = ListItemDefaults.colors(containerColor = containerColor),
             ) {
@@ -450,7 +486,7 @@ private fun ShortcutsList(
         }
         if (settings.isFull) {
             Text(
-                "Your row is full. Remove one to add another.",
+                stringResource(Res.string.filters_your_row_is_full_remove_one),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp),
@@ -467,10 +503,10 @@ private fun ShortcutsList(
             .padding(horizontal = 24.dp, vertical = 12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Update shortcuts on their own", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(Res.string.filters_update_shortcuts_on_their_own), style = MaterialTheme.typography.bodyLarge)
             Text(
-                if (settings.autoUpdate) "Adds a filter after you pick it on 3 different days. Drops unpinned ones after a month unused."
-                else "Off. Your row only changes when you change it.",
+                if (settings.autoUpdate) stringResource(Res.string.filters_adds_a_filter_after_you_pick)
+                else stringResource(Res.string.filters_off_your_row_only_changes_when),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

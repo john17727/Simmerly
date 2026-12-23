@@ -56,6 +56,16 @@ import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.FoodOptionUi
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.shopping_add_an_item
+import simmerly.shared.generated.resources.shopping_add_an_item_like_2_lb
+import simmerly.shared.generated.resources.shopping_add_item
+import simmerly.shared.generated.resources.shopping_matching_ingredients
+import simmerly.shared.generated.resources.shopping_matching_ingredients_count
+import simmerly.shared.generated.resources.shopping_no_aisle
 
 /** Six rows show at once; any more scroll inside the card. */
 private val SUGGESTION_ROW_HEIGHT = 48.dp
@@ -72,6 +82,7 @@ fun AddItemBar(
     onFocusChanged: (Boolean) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val fieldDescription = stringResource(Res.string.shopping_add_an_item)
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.navigationBarsPadding().imePadding()) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -83,7 +94,7 @@ fun AddItemBar(
                 TextField(
                     value = text,
                     onValueChange = onTextChanged,
-                    placeholder = { Text("Add an item, like 2 lb chicken thighs") },
+                    placeholder = { Text(stringResource(Res.string.shopping_add_an_item_like_2_lb)) },
                     singleLine = true,
                     shape = CircleShape,
                     trailingIcon = if (text.isNotEmpty()) {
@@ -91,7 +102,7 @@ fun AddItemBar(
                             IconButton(onClick = { onTextChanged("") }) {
                                 Icon(
                                     Icons.Rounded.Close,
-                                    contentDescription = "Clear",
+                                    contentDescription = stringResource(Res.string.common_clear),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -120,7 +131,7 @@ fun AddItemBar(
                             focused = it.isFocused
                             onFocusChanged(it.isFocused)
                         }
-                        .semantics { contentDescription = "Add an item" },
+                        .semantics { contentDescription = fieldDescription },
                 )
                 IconButton(
                     onClick = onSubmit,
@@ -138,7 +149,7 @@ fun AddItemBar(
                             modifier = Modifier.size(20.dp),
                         )
                     } else {
-                        Icon(Icons.Rounded.Add, contentDescription = "Add item")
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.shopping_add_item))
                     }
                 }
             }
@@ -154,15 +165,15 @@ fun AddItemSuggestions(
     highlightedId: String?,
     onPicked: (FoodOptionUi) -> Unit,
     modifier: Modifier = Modifier,
-) {
-    OutlinedSurface(
-        shadowElevation = 6.dp,
-        modifier = modifier.fillMaxWidth(),
+    ) {
+        val listDescription = stringResource(Res.string.shopping_matching_ingredients)
+        OutlinedSurface(
+            shadowElevation = 6.dp,
+            modifier = modifier.fillMaxWidth(),
     ) {
         Column {
             Text(
-                text = if (suggestions.size == 1) "1 matching ingredient"
-                else "${suggestions.size} matching ingredients",
+                text = pluralStringResource(Res.plurals.shopping_matching_ingredients_count, suggestions.size, suggestions.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
@@ -171,7 +182,7 @@ fun AddItemSuggestions(
                 modifier = Modifier
                     .heightIn(max = SUGGESTION_ROW_HEIGHT * VISIBLE_SUGGESTIONS)
                     .padding(bottom = 4.dp)
-                    .semantics { contentDescription = "Matching ingredients" },
+                    .semantics { contentDescription = listDescription },
             ) {
                 items(suggestions, key = { it.id }) { food ->
                     Row(
@@ -193,7 +204,7 @@ fun AddItemSuggestions(
                             modifier = Modifier.weight(1f),
                         )
                         Text(
-                            text = food.aisle?.asString() ?: "No aisle",
+                            text = food.aisle?.asString() ?: stringResource(Res.string.shopping_no_aisle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

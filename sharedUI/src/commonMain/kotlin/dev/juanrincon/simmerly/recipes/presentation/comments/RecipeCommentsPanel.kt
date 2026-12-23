@@ -50,9 +50,16 @@ import dev.juanrincon.simmerly.recipes.presentation.comments.models.CommentUi
 import dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsIntent
 import dev.juanrincon.simmerly.recipes.presentation.comments.orbit.RecipeCommentsState
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
+import org.jetbrains.compose.resources.stringResource
 import org.orbitmvi.orbit.compose.collectAsState
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.comments_close_comments
+import simmerly.shared.generated.resources.comments_comments
+import simmerly.shared.generated.resources.comments_join_the_conversation
+import simmerly.shared.generated.resources.comments_no_comments_yet_start_the_conversation
+import simmerly.shared.generated.resources.comments_post_comment
 
 /**
  * Comments sheet from the "Recipe detail, comments open" design: a tinted side sheet with
@@ -109,12 +116,12 @@ private fun PanelBody(
                 .padding(start = 24.dp, end = 8.dp)
         ) {
             Text(
-                "Comments",
+                stringResource(Res.string.comments_comments),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "Close comments")
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.comments_close_comments))
             }
         }
         HorizontalDivider(color = scheme.outlineVariant)
@@ -136,7 +143,7 @@ private fun PanelBody(
             }
             if (state.comments.isEmpty()) {
                 Text(
-                    "No comments yet. Start the conversation.",
+                    stringResource(Res.string.comments_no_comments_yet_start_the_conversation),
                     style = MaterialTheme.typography.bodyLarge,
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -157,7 +164,7 @@ private fun PanelBody(
             OutlinedTextField(
                 value = state.commentText,
                 onValueChange = { onEvent(RecipeCommentsIntent.OnCommentTextChanged(it)) },
-                placeholder = { Text("Join the conversation") },
+                placeholder = { Text(stringResource(Res.string.comments_join_the_conversation)) },
                 minLines = 3,
                 maxLines = 6,
                 shape = RoundedCornerShape(12.dp),
@@ -172,7 +179,7 @@ private fun PanelBody(
                 ),
                 modifier = Modifier.size(48.dp)
             ) {
-                Icon(Icons.AutoMirrored.Default.Send, contentDescription = "Post comment")
+                Icon(Icons.AutoMirrored.Default.Send, contentDescription = stringResource(Res.string.comments_post_comment))
             }
         }
     }

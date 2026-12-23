@@ -51,8 +51,35 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportSta
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ShareImportStep
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_cancel
+import simmerly.shared.generated.resources.common_close
+import simmerly.shared.generated.resources.import_bring_the_sites_tags_and_categories
+import simmerly.shared.generated.resources.import_import
+import simmerly.shared.generated.resources.import_import_again
+import simmerly.shared.generated.resources.import_import_to_simmerly
+import simmerly.shared.generated.resources.import_importing_your_recipe
+import simmerly.shared.generated.resources.import_its_in_your_recipes
+import simmerly.shared.generated.resources.import_keep_browsing
+import simmerly.shared.generated.resources.import_no_link_to_import
+import simmerly.shared.generated.resources.import_no_need_to_wait_your_server
+import simmerly.shared.generated.resources.import_no_recipe_came_back
+import simmerly.shared.generated.resources.import_open_recipe
+import simmerly.shared.generated.resources.import_open_simmerly
+import simmerly.shared.generated.resources.import_saved_for_later
+import simmerly.shared.generated.resources.import_saves_to_owner
+import simmerly.shared.generated.resources.import_saves_to_owner_on
+import simmerly.shared.generated.resources.import_saves_to_yours
+import simmerly.shared.generated.resources.import_saves_to_yours_on
+import simmerly.shared.generated.resources.import_see_other_ways
+import simmerly.shared.generated.resources.import_sign_in_to_simmerly_first
+import simmerly.shared.generated.resources.import_simmerly_cant_reach_your_server_right_now_it
+import simmerly.shared.generated.resources.import_simmerly_couldnt_find_a_link_in
+import simmerly.shared.generated.resources.import_simmerly_has_other_ways_to_get
+import simmerly.shared.generated.resources.import_then_this_link_is_ready_to
 
 /**
  * Imports a page shared from another app, over that app. [onOpenApp] leaves it for Simmerly itself,
@@ -102,34 +129,34 @@ internal fun ShareImportContent(
     ) {
         val url = state.url
         if (url == null) {
-            Step("No link to import", "Simmerly couldn’t find a link in what you shared.") {
-                SheetButtons { Quiet("Close", onClose) }
+            Step(stringResource(Res.string.import_no_link_to_import), stringResource(Res.string.import_simmerly_couldnt_find_a_link_in)) {
+                SheetButtons { Quiet(stringResource(Res.string.common_close), onClose) }
             }
             return@Column
         }
         when (val step = state.step) {
             ShareImportStep.Confirm if state.signedIn != true ->
-                Step("Sign in to Simmerly first", "Then this link is ready to import.") {
+                Step(stringResource(Res.string.import_sign_in_to_simmerly_first), stringResource(Res.string.import_then_this_link_is_ready_to)) {
                     PageCard(state, url)
                     SheetButtons {
                         Cancel(onClose)
-                        Main("Open Simmerly") { onOpenApp(AppNavRequest.StartImport(ImportDrop.Link(url))) }
+                        Main(stringResource(Res.string.import_open_simmerly)) { onOpenApp(AppNavRequest.StartImport(ImportDrop.Link(url))) }
                     }
                 }
-            ShareImportStep.Confirm -> Step("Import to Simmerly", state.destination()) {
+            ShareImportStep.Confirm -> Step(stringResource(Res.string.import_import_to_simmerly), state.destination()) {
                 PageCard(state, url)
                 state.existing?.let { recipe -> DuplicateCard(recipe, onOpen = { onOpenApp(AppNavRequest.OpenRecipe(recipe.id)) }) }
                 SwitchRow(
-                    "Bring the site’s tags and categories",
+                    stringResource(Res.string.import_bring_the_sites_tags_and_categories),
                     state.bringsOrganizers,
                     onToggle = { onEvent(ShareImportIntent.OrganizersToggled) },
                 )
                 SheetButtons {
                     Cancel(onClose)
-                    Main(if (state.existing != null) "Import again" else "Import") { onEvent(ShareImportIntent.ImportClicked) }
+                    Main(if (state.existing != null) stringResource(Res.string.import_import_again) else stringResource(Res.string.import_import)) { onEvent(ShareImportIntent.ImportClicked) }
                 }
             }
-            is ShareImportStep.Importing -> Step("Importing your recipe") {
+            is ShareImportStep.Importing -> Step(stringResource(Res.string.import_importing_your_recipe)) {
                 PageCard(state, url)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -139,10 +166,10 @@ internal fun ShareImportContent(
                     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                     Text(step.phase.progressText(), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 }
-                Note("No need to wait. Your server finishes it either way.")
-                SheetButtons { Quiet("Keep browsing", onClose) }
+                Note(stringResource(Res.string.import_no_need_to_wait_your_server))
+                SheetButtons { Quiet(stringResource(Res.string.import_keep_browsing), onClose) }
             }
-            is ShareImportStep.Done -> Step("It’s in your recipes") {
+            is ShareImportStep.Done -> Step(stringResource(Res.string.import_its_in_your_recipes)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     AsyncImage(
                         model = step.recipe.image,
@@ -156,32 +183,39 @@ internal fun ShareImportContent(
                     }
                 }
                 SheetButtons {
-                    Quiet("Keep browsing", onClose)
-                    Main("Open recipe") { onOpenApp(AppNavRequest.OpenRecipe(step.recipe.id, justImported = true)) }
+                    Quiet(stringResource(Res.string.import_keep_browsing), onClose)
+                    Main(stringResource(Res.string.import_open_recipe)) { onOpenApp(AppNavRequest.OpenRecipe(step.recipe.id, justImported = true)) }
                 }
             }
             ShareImportStep.SavedForLater -> Step(
-                "Saved for later",
-                "Simmerly can’t reach your server right now. It imports this link the next time you open the app and you’re connected.",
+                stringResource(Res.string.import_saved_for_later),
+                stringResource(Res.string.import_simmerly_cant_reach_your_server_right_now_it),
             ) {
                 PageCard(state, url)
-                SheetButtons { Quiet("Keep browsing", onClose) }
+                SheetButtons { Quiet(stringResource(Res.string.import_keep_browsing), onClose) }
             }
-            is ShareImportStep.Failed -> Step("No recipe came back", step.error.text(ImportWay.Link)) {
+            is ShareImportStep.Failed -> Step(stringResource(Res.string.import_no_recipe_came_back), step.error.text(ImportWay.Link)) {
                 PageCard(state, url)
-                Note("Simmerly has other ways to get it, like opening the page itself.")
+                Note(stringResource(Res.string.import_simmerly_has_other_ways_to_get))
                 SheetButtons {
-                    Quiet("Keep browsing", onClose)
-                    Main("See other ways") { onOpenApp(AppNavRequest.OpenImport(step.jobId)) }
+                    Quiet(stringResource(Res.string.import_keep_browsing), onClose)
+                    Main(stringResource(Res.string.import_see_other_ways)) { onOpenApp(AppNavRequest.OpenImport(step.jobId)) }
                 }
             }
         }
     }
 }
 
+@Composable
 private fun ShareImportState.destination(): String {
-    val recipes = owner?.let { "$it’s recipes" } ?: "your recipes"
-    return if (server == null) "Saves to $recipes" else "Saves to $recipes on $server"
+    val owner = owner
+    val server = server
+    return when {
+        owner == null && server == null -> stringResource(Res.string.import_saves_to_yours)
+        owner == null -> stringResource(Res.string.import_saves_to_yours_on, server.orEmpty())
+        server == null -> stringResource(Res.string.import_saves_to_owner, owner)
+        else -> stringResource(Res.string.import_saves_to_owner_on, owner, server)
+    }
 }
 
 @Composable
@@ -227,7 +261,7 @@ private fun RowScope.Quiet(text: String, onClick: () -> Unit) {
 
 @Composable
 private fun RowScope.Cancel(onClick: () -> Unit) {
-    if (isMediumWidthOrWider()) TextButton(onClick) { Text("Cancel") } else Quiet("Cancel", onClick)
+    if (isMediumWidthOrWider()) TextButton(onClick) { Text(stringResource(Res.string.common_cancel)) } else Quiet(stringResource(Res.string.common_cancel), onClick)
 }
 
 @Composable

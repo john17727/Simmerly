@@ -45,6 +45,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.cookbooks_cookbooks
+import simmerly.shared.generated.resources.cookbooks_from_household_inline
+import simmerly.shared.generated.resources.cookbooks_public
+import simmerly.shared.generated.resources.cookbooks_see_all
 
 /** "1 recipe", "12 recipes", or nothing while the count hasn't loaded. */
 internal fun recipeCount(count: Int?): String = CookbookText.recipeCount(count)
@@ -125,13 +131,13 @@ internal fun CookbookShelf(
             modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 16.dp, end = 4.dp, bottom = 4.dp),
         ) {
             Text(
-                "Cookbooks",
+                stringResource(Res.string.cookbooks_cookbooks),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             TextButton(onClick = onSeeAll) {
-                Text("See all")
+                Text(stringResource(Res.string.cookbooks_see_all))
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
@@ -146,7 +152,7 @@ internal fun CookbookShelf(
 
 @Composable
 private fun ShelfCard(cookbook: Cookbook, onClick: () -> Unit) {
-    val label = listOf(cookbook.name, recipeCount(cookbook.total), if (cookbook.isMine) "" else "from ${cookbook.householdName}")
+    val label = listOf(cookbook.name, recipeCount(cookbook.total), if (cookbook.isMine) "" else stringResource(Res.string.cookbooks_from_household_inline, cookbook.householdName))
         .filter { it.isNotEmpty() }
         .joinToString(", ")
     Column(
@@ -206,7 +212,7 @@ internal fun CookbookRow(
                 if (cookbook.public) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Icon(Icons.Rounded.Public, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(14.dp))
-                        Text("Public", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+                        Text(stringResource(Res.string.cookbooks_public), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
                     }
                 }
             }

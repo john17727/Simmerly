@@ -39,8 +39,15 @@ import dev.juanrincon.simmerly.recipes.presentation.list.RecipeCard
 import dev.juanrincon.simmerly.recipes.presentation.list.RecipeCardSkeleton
 import dev.juanrincon.simmerly.recipes.presentation.search.orbit.RecipeSearchIntent
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.orbitmvi.orbit.compose.collectAsState
 import org.koin.compose.viewmodel.koinViewModel
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_back
+import simmerly.shared.generated.resources.common_clear
+import simmerly.shared.generated.resources.search_dismiss_search
+import simmerly.shared.generated.resources.search_recently_viewed
+import simmerly.shared.generated.resources.search_search_recipes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,13 +77,13 @@ fun RecipeSearchScreen(
                 )
                 scope.launch { searchBarState.animateToCollapsed() }
             },
-            placeholder = { Text("Search recipes…") },
+            placeholder = { Text(stringResource(Res.string.search_search_recipes)) },
             leadingIcon = {
                 if (searchBarState.currentValue == SearchBarValue.Expanded) {
                     IconButton(onClick = { scope.launch { searchBarState.animateToCollapsed() } }) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBackIos,
-                            contentDescription = "Dismiss search"
+                            contentDescription = stringResource(Res.string.search_dismiss_search)
                         )
                     }
                 } else {
@@ -89,7 +96,7 @@ fun RecipeSearchScreen(
                         textFieldState.edit { replace(0, length, "") }
                         viewModel.onEvent(RecipeSearchIntent.OnQuerySubmitted(""))
                     }) {
-                        Icon(Icons.Rounded.Close, contentDescription = "Clear")
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear))
                     }
                 }
             } else null
@@ -119,7 +126,7 @@ fun RecipeSearchScreen(
                 colors = appBarWithSearchColors,
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(Res.string.common_back))
                     }
                 }
             )
@@ -165,7 +172,7 @@ fun RecipeSearchScreen(
                 if (state.recentRecipes.isNotEmpty()) {
                     item {
                         Text(
-                            text = "Recently Viewed",
+                            text = stringResource(Res.string.search_recently_viewed),
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )

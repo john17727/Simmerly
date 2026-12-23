@@ -43,6 +43,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_today
+import simmerly.shared.generated.resources.meal_plan_add_week_to_list
+import simmerly.shared.generated.resources.meal_plan_has_meals
+import simmerly.shared.generated.resources.meal_plan_meal_plan
+import simmerly.shared.generated.resources.meal_plan_plan_a_meal
+import simmerly.shared.generated.resources.meal_plan_recipes_planned
+import simmerly.shared.generated.resources.meal_plan_this_week_any_day
+import simmerly.shared.generated.resources.meal_plan_week_of
+import simmerly.shared.generated.resources.meal_plan_week_youre_viewing
 
 /**
  * Unfolded foldable: a calendar and the week's any-day entries on the left, the selected day on the
@@ -74,9 +86,9 @@ internal fun MealPlanFoldable(
             ) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Meal plan", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+                        Text(stringResource(Res.string.meal_plan_meal_plan), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
                         TextButton(onClick = { actions.onEvent(dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent.GoToToday) }) {
-                            Text("Today")
+                            Text(stringResource(Res.string.common_today))
                         }
                     }
                 }
@@ -96,10 +108,10 @@ internal fun MealPlanFoldable(
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        LegendDot(scheme.primary, "Has meals")
+                        LegendDot(scheme.primary, stringResource(Res.string.meal_plan_has_meals))
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Box(Modifier.size(width = 16.dp, height = 8.dp).clip(CircleShape).background(scheme.primaryContainer))
-                            Text("Week you're viewing", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                            Text(stringResource(Res.string.meal_plan_week_youre_viewing), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -115,13 +127,13 @@ internal fun MealPlanFoldable(
                             Icon(Icons.Rounded.ShoppingBasket, null, tint = scheme.onSurfaceVariant)
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    "Week of ${weekRangeLabel(state.weekDays.first(), state.weekDays.last())}",
+                                    stringResource(Res.string.meal_plan_week_of, weekRangeLabel(state.weekDays.first(), state.weekDays.last())),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 val n = state.weekRecipeEntries.size
                                 Text(
-                                    "$n ${if (n == 1) "recipe" else "recipes"} planned",
+                                    pluralStringResource(Res.plurals.meal_plan_recipes_planned, n, n),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = scheme.onSurfaceVariant,
                                 )
@@ -129,12 +141,12 @@ internal fun MealPlanFoldable(
                             FilledTonalButton(onClick = { actions.onAddToList(CartRequestScope.Week, null) }) {
                                 Icon(Icons.Rounded.AddShoppingCart, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.size(8.dp))
-                                Text("Add week to list")
+                                Text(stringResource(Res.string.meal_plan_add_week_to_list))
                             }
                         }
                     }
                 }
-                anyDayItems(state, actions, title = "This week, any day", showCart = false)
+                anyDayItems(state, actions, title = Res.string.meal_plan_this_week_any_day, showCart = false)
             }
             Spacer(Modifier.width(gap))
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -197,7 +209,7 @@ private fun DayHeader(state: MealPlanState, actions: PlanActions, stacked: Boole
             Button(onClick = { actions.onPlan(dev.juanrincon.simmerly.mealplan.domain.MealType.Dinner, state.selectedDate) }) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Plan a meal")
+                Text(stringResource(Res.string.meal_plan_plan_a_meal))
             }
         }
     }

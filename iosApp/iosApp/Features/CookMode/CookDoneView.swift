@@ -18,6 +18,14 @@ struct CookDoneView: View {
         return max((finished - started) / 60_000, 1)
     }
 
+    private var stepsText: String {
+        stepCount == 1 ? String(localized: "1 step") : String(localized: "\(stepCount) steps")
+    }
+
+    private var minutesText: String {
+        elapsedMinutes == 1 ? String(localized: "1 minute") : String(localized: "\(elapsedMinutes) minutes")
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -41,10 +49,7 @@ struct CookDoneView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Plated.")
                             .font(SimmerlyFont.headlineLarge)
-                        Text(
-                            "\(stepCount) \(stepCount == 1 ? "step" : "steps"), \(elapsedMinutes) minutes. "
-                                + "Rate it while it is still in front of you."
-                        )
+                        Text("\(stepsText), \(minutesText). Rate it while it is still in front of you.")
                         .font(SimmerlyFont.bodyLarge)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }

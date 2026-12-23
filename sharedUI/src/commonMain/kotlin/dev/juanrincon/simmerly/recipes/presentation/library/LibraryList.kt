@@ -46,6 +46,21 @@ import dev.juanrincon.simmerly.cookbooks.presentation.meta
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksState
 import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_done
+import simmerly.shared.generated.resources.library_all_recipes
+import simmerly.shared.generated.resources.library_cookbooks
+import simmerly.shared.generated.resources.library_move_down
+import simmerly.shared.generated.resources.library_move_up
+import simmerly.shared.generated.resources.library_new
+import simmerly.shared.generated.resources.library_new_cookbook
+import simmerly.shared.generated.resources.library_none_yet_pick_filters_then_save
+import simmerly.shared.generated.resources.library_other_households
+import simmerly.shared.generated.resources.library_public
+import simmerly.shared.generated.resources.library_reorder_cookbooks
+import simmerly.shared.generated.resources.library_use_the_arrows_everyone_in_your
+import simmerly.shared.generated.resources.library_your_household
 
 /**
  * The library list: All recipes, then the household's cookbooks and other households'. It takes
@@ -88,7 +103,7 @@ internal fun LibraryList(
                         )
                     }
                 },
-                title = "All recipes",
+                title = stringResource(Res.string.library_all_recipes),
                 meta = recipeCount(libraryCount),
             )
         }
@@ -98,33 +113,33 @@ internal fun LibraryList(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 12.dp, top = 12.dp),
             ) {
                 Text(
-                    "Cookbooks",
+                    stringResource(Res.string.library_cookbooks),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (reordering) {
-                    Button(onClick = { onEvent(CookbooksIntent.OnDoneReorder) }) { Text("Done") }
+                    Button(onClick = { onEvent(CookbooksIntent.OnDoneReorder) }) { Text(stringResource(Res.string.common_done)) }
                 } else {
                     if (cookbooks.mine.size > 1) {
                         IconButton(onClick = { onEvent(CookbooksIntent.OnStartReorder) }) {
-                            Icon(Icons.Rounded.SwapVert, contentDescription = "Reorder cookbooks")
+                            Icon(Icons.Rounded.SwapVert, contentDescription = stringResource(Res.string.library_reorder_cookbooks))
                         }
                     }
                     IconButton(onClick = onNewCookbook) {
-                        Icon(Icons.Rounded.Add, contentDescription = "New cookbook", tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.library_new_cookbook), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
         }
         if (reordering) {
             item(key = "reorder-hint") {
-                Hint("Use the arrows. Everyone in your household sees this order.")
+                Hint(stringResource(Res.string.library_use_the_arrows_everyone_in_your))
             }
         }
-        item(key = "mine-title") { SectionLabel("Your household") }
+        item(key = "mine-title") { SectionLabel(stringResource(Res.string.library_your_household)) }
         if (cookbooks.loaded && cookbooks.mine.isEmpty()) {
-            item(key = "mine-empty") { Hint("None yet. Pick filters, then Save as cookbook to make one.") }
+            item(key = "mine-empty") { Hint(stringResource(Res.string.library_none_yet_pick_filters_then_save)) }
         }
         items(cookbooks.mine, key = { it.id }) { cookbook ->
             val index = cookbooks.mine.indexOf(cookbook)
@@ -137,17 +152,17 @@ internal fun LibraryList(
                 trailing = if (reordering) {
                     {
                         IconButton(onClick = { onEvent(CookbooksIntent.OnMove(cookbook.id, -1)) }, enabled = index > 0) {
-                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "Move ${cookbook.name} up")
+                            Icon(Icons.Rounded.ArrowUpward, contentDescription = stringResource(Res.string.library_move_up, cookbook.name))
                         }
                         IconButton(onClick = { onEvent(CookbooksIntent.OnMove(cookbook.id, 1)) }, enabled = index < cookbooks.mine.size - 1) {
-                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "Move ${cookbook.name} down")
+                            Icon(Icons.Rounded.ArrowDownward, contentDescription = stringResource(Res.string.library_move_down, cookbook.name))
                         }
                     }
                 } else null,
             )
         }
         if (!reordering && cookbooks.others.isNotEmpty()) {
-            item(key = "others-title") { SectionLabel("Other households", Modifier.padding(top = 12.dp)) }
+            item(key = "others-title") { SectionLabel(stringResource(Res.string.library_other_households), Modifier.padding(top = 12.dp)) }
             items(cookbooks.others, key = { it.id }) { cookbook ->
                 CookbookLibraryRow(
                     cookbook = cookbook,
@@ -222,7 +237,7 @@ private fun LibraryRow(
                 )
                 if (isNew) {
                     Text(
-                        "New",
+                        stringResource(Res.string.library_new),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onPrimary,
                         modifier = Modifier
@@ -239,7 +254,7 @@ private fun LibraryRow(
                 if (public) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         Icon(Icons.Rounded.Public, contentDescription = null, tint = colors.tertiary, modifier = Modifier.size(14.dp))
-                        Text("Public", style = MaterialTheme.typography.bodySmall, color = colors.tertiary)
+                        Text(stringResource(Res.string.library_public), style = MaterialTheme.typography.bodySmall, color = colors.tertiary)
                     }
                 }
             }

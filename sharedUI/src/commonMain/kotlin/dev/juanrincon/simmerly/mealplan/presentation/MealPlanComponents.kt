@@ -58,6 +58,19 @@ import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_edit
+import simmerly.shared.generated.resources.common_retry
+import simmerly.shared.generated.resources.common_today
+import simmerly.shared.generated.resources.meal_plan_add_to_shopping_list
+import simmerly.shared.generated.resources.meal_plan_any_day
+import simmerly.shared.generated.resources.meal_plan_fewer_servings_of
+import simmerly.shared.generated.resources.meal_plan_more_servings_of
+import simmerly.shared.generated.resources.meal_plan_options_for
+import simmerly.shared.generated.resources.meal_plan_remove_from_meal_plan
+import simmerly.shared.generated.resources.meal_plan_showing_the_plan_saved_on_this
+import simmerly.shared.generated.resources.meal_plan_youre_offline
 
 /**
  * A filter chip whose label and icon darken on hover along with its background, so the text doesn't
@@ -191,14 +204,14 @@ fun OfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
             tint = scheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp).size(20.dp),
         )
         Column(Modifier.weight(1f)) {
-            Text("You're offline", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.meal_plan_youre_offline), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             Text(
-                "Showing the plan saved on this device. Changes are paused until you reconnect.",
+                stringResource(Res.string.meal_plan_showing_the_plan_saved_on_this),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onRetry) { Text("Retry") }
+        TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
     }
 }
 
@@ -206,7 +219,7 @@ fun OfflineBanner(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 fun TodayBadge(modifier: Modifier = Modifier) {
     val tertiary = MaterialTheme.colorScheme.tertiary
     Text(
-        "Today",
+        stringResource(Res.string.common_today),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Medium,
         color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -300,7 +313,7 @@ fun PlanEntryCard(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(entry.type.icon(), null, tint = scheme.primary, modifier = Modifier.size(16.dp))
                         Text(
-                            "${entry.type.label()} · any day",
+                            stringResource(Res.string.meal_plan_any_day, entry.type.label()),
                             style = MaterialTheme.typography.labelMedium,
                             color = scheme.onSurfaceVariant,
                         )
@@ -334,24 +347,24 @@ fun PlanEntryCard(
             if (canEdit) {
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "Options for $title")
+                        Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.meal_plan_options_for, title))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Edit") },
+                            text = { Text(stringResource(Res.string.common_edit)) },
                             leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                             onClick = { menuOpen = false; onEdit() },
                         )
                         if (recipe != null) {
                             DropdownMenuItem(
-                                text = { Text("Add to shopping list") },
+                                text = { Text(stringResource(Res.string.meal_plan_add_to_shopping_list)) },
                                 leadingIcon = { Icon(Icons.Rounded.AddShoppingCart, null) },
                                 onClick = { menuOpen = false; onAddToList() },
                             )
                         }
                         HorizontalDividerInMenu()
                         DropdownMenuItem(
-                            text = { Text("Remove from meal plan") },
+                            text = { Text(stringResource(Res.string.meal_plan_remove_from_meal_plan)) },
                             leadingIcon = { Icon(Icons.Outlined.EventBusy, null) },
                             onClick = { menuOpen = false; onRemove() },
                         )
@@ -414,8 +427,8 @@ private fun ServingsStepper(
             label = servingsLabel(servings),
             onDecrease = { onServings(-1) },
             onIncrease = { onServings(1) },
-            decreaseDescription = "Fewer servings of $title",
-            increaseDescription = "More servings of $title",
+            decreaseDescription = stringResource(Res.string.meal_plan_fewer_servings_of, title),
+            increaseDescription = stringResource(Res.string.meal_plan_more_servings_of, title),
             canDecrease = servings > 1.0,
             size = StepperPillSize.Compact,
             labelMinWidth = 76.dp,

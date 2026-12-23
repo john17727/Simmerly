@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.meal_plan_next_month
+import simmerly.shared.generated.resources.meal_plan_previous_month
 
 /**
  * A month grid with a dot under days that have something planned, the week of [selected] drawn as
@@ -58,10 +62,10 @@ fun MonthCalendar(
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
             IconButton(onClick = { onMonthChange(first.shiftMonths(-1)) }) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month")
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.meal_plan_previous_month))
             }
             IconButton(onClick = { onMonthChange(first.shiftMonths(1)) }) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.meal_plan_next_month))
             }
         }
         Row(Modifier.fillMaxWidth()) {

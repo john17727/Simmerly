@@ -52,6 +52,8 @@ import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +61,15 @@ import androidx.navigation3.runtime.result.ResultEffect
 import dev.juanrincon.simmerly.mealplan.presentation.navigation.MealPlanDestinations
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_today
+import simmerly.shared.generated.resources.common_undo
+import simmerly.shared.generated.resources.common_view_list
+import simmerly.shared.generated.resources.meal_plan_jump_to_a_date
+import simmerly.shared.generated.resources.meal_plan_meal_plan
+import simmerly.shared.generated.resources.meal_plan_next_week
+import simmerly.shared.generated.resources.meal_plan_previous_week
+import simmerly.shared.generated.resources.meal_plan_this_week
 
 /** The Meal plan tab on a phone: week strip, any-day entries, and the selected day's meals. */
 @Composable
@@ -90,7 +101,7 @@ fun MealPlanScreen(
             is MealPlanCartResult.Added -> scope.launch {
                 val action = snackbarHostState.showSnackbar(
                     message = result.message.asStringSuspend(),
-                    actionLabel = "View list",
+                    actionLabel = getString(Res.string.common_view_list),
                     duration = SnackbarDuration.Long,
                 )
                 if (action == SnackbarResult.ActionPerformed) onOpenShoppingList(result.listId)
@@ -107,7 +118,7 @@ fun MealPlanScreen(
             is MealPlanSideEffect.ShowUndo -> {
                 val result = snackbarHostState.showSnackbar(
                     message = effect.message.asStringSuspend(),
-                    actionLabel = "Undo",
+                    actionLabel = getString(Res.string.common_undo),
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(effect.undo)
@@ -187,10 +198,10 @@ internal fun MealPlanPhone(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("Meal plan") },
+                title = { Text(stringResource(Res.string.meal_plan_meal_plan)) },
                 actions = {
                     IconButton(onClick = onOpenCalendar) {
-                        Icon(Icons.Rounded.CalendarMonth, contentDescription = "Jump to a date")
+                        Icon(Icons.Rounded.CalendarMonth, contentDescription = stringResource(Res.string.meal_plan_jump_to_a_date))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -211,12 +222,12 @@ internal fun MealPlanPhone(
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = { onEvent(MealPlanIntent.GoToToday) }) { Text("Today") }
+                TextButton(onClick = { onEvent(MealPlanIntent.GoToToday) }) { Text(stringResource(Res.string.common_today)) }
                 IconButton(onClick = { onEvent(MealPlanIntent.StepWeeks(-1)) }) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous week")
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.meal_plan_previous_week))
                 }
                 IconButton(onClick = { onEvent(MealPlanIntent.StepWeeks(1)) }) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Next week")
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.meal_plan_next_week))
                 }
             }
             SwipeableWeekStrip(state, onEvent)
@@ -254,7 +265,7 @@ private fun PlanList(state: MealPlanState, actions: PlanActions) {
             item(key = "empty") { EmptyWeek(state, actions) }
             return@LazyColumn
         }
-        anyDayItems(state, actions, title = "This week")
+        anyDayItems(state, actions, title = Res.string.meal_plan_this_week)
         item(key = "dayTitle") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(state.selectedDate.dayTitle(), style = MaterialTheme.typography.headlineSmall)

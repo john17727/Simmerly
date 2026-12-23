@@ -60,6 +60,13 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipes_import
+import simmerly.shared.generated.resources.recipes_ingredient_filtering_needs_your_server_try
+import simmerly.shared.generated.resources.recipes_recipes
+import simmerly.shared.generated.resources.recipes_search
 
 @Composable
 internal fun CompactRecipeList(
@@ -87,7 +94,7 @@ internal fun CompactRecipeList(
     val scope = rememberCoroutineScope()
     val ingredientsOffline: () -> Unit = {
         scope.launch {
-            snackbarHostState.showSnackbar("Ingredient filtering needs your server. Try again when you’re back online.")
+            snackbarHostState.showSnackbar(getString(Res.string.recipes_ingredient_filtering_needs_your_server_try))
         }
     }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
@@ -122,10 +129,10 @@ internal fun CompactRecipeList(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text("Recipes") },
+                title = { Text(stringResource(Res.string.recipes_recipes)) },
                 actions = {
                     IconButton(onClick = onSearchClicked) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Search")
+                        Icon(Icons.Rounded.Search, contentDescription = stringResource(Res.string.recipes_search))
                     }
                 },
                 scrollBehavior = scrollBehavior
@@ -134,9 +141,9 @@ internal fun CompactRecipeList(
         floatingActionButton = {
             if (imports != null) {
                 ExtendedFloatingActionButton(
-                    text = { Text("Import") },
+                    text = { Text(stringResource(Res.string.recipes_import)) },
                     // The button hides its text from screen readers, so the icon says it.
-                    icon = { Icon(Icons.Outlined.Download, contentDescription = "Import") },
+                    icon = { Icon(Icons.Outlined.Download, contentDescription = stringResource(Res.string.recipes_import)) },
                     onClick = { importSheetOpen = true },
                 )
             }

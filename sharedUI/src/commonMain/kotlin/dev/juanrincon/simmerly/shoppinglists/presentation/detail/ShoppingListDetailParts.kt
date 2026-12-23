@@ -45,6 +45,26 @@ import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ItemGrou
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.LinkedRecipeUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.ShoppingItemUi
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.orbit.ShoppingListDetailIntent
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_items
+import simmerly.shared.generated.resources.shopping_aisles
+import simmerly.shared.generated.resources.shopping_all_checked
+import simmerly.shared.generated.resources.shopping_by_aisle
+import simmerly.shared.generated.resources.shopping_by_recipe
+import simmerly.shared.generated.resources.shopping_check_all
+import simmerly.shared.generated.resources.shopping_checked
+import simmerly.shared.generated.resources.shopping_collapse_all
+import simmerly.shared.generated.resources.shopping_delete_checked_items
+import simmerly.shared.generated.resources.shopping_expand_all
+import simmerly.shared.generated.resources.shopping_hide_checked_items
+import simmerly.shared.generated.resources.shopping_items_doubled
+import simmerly.shared.generated.resources.shopping_no_items_yet
+import simmerly.shared.generated.resources.shopping_sections
+import simmerly.shared.generated.resources.shopping_show_checked_items
+import simmerly.shared.generated.resources.shopping_to_get_checked
+import simmerly.shared.generated.resources.shopping_uncheck_all
 
 // Pieces of the list detail screen shared by the phone and desktop layouts.
 
@@ -91,8 +111,8 @@ internal fun SectionsControl(
     ) {
         Text(
             text = when (grouping) {
-                ItemGrouping.ByAisle -> if (sectionCount == 1) "1 aisle" else "$sectionCount aisles"
-                ItemGrouping.ByRecipe -> if (sectionCount == 1) "1 section" else "$sectionCount sections"
+                ItemGrouping.ByAisle -> pluralStringResource(Res.plurals.shopping_aisles, sectionCount, sectionCount)
+                ItemGrouping.ByRecipe -> pluralStringResource(Res.plurals.shopping_sections, sectionCount, sectionCount)
             },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -109,7 +129,7 @@ internal fun SectionsControl(
         ) {
             Icon(Icons.Rounded.DoneAll, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
-                text = "Check all",
+                text = stringResource(Res.string.shopping_check_all),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 6.dp),
@@ -126,7 +146,7 @@ internal fun SectionsControl(
                 modifier = Modifier.size(20.dp),
             )
             Text(
-                text = if (anyExpanded) "Collapse all" else "Expand all",
+                text = if (anyExpanded) stringResource(Res.string.shopping_collapse_all) else stringResource(Res.string.shopping_expand_all),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(start = 6.dp),
@@ -163,8 +183,8 @@ internal fun GroupingToggle(
             ) {
                 Text(
                     when (grouping) {
-                        ItemGrouping.ByAisle -> "By aisle"
-                        ItemGrouping.ByRecipe -> "By recipe"
+                        ItemGrouping.ByAisle -> stringResource(Res.string.shopping_by_aisle)
+                        ItemGrouping.ByRecipe -> stringResource(Res.string.shopping_by_recipe)
                     }
                 )
             }
@@ -190,7 +210,7 @@ internal fun CheckedCard(
                 modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             ) {
                 Text(
-                    text = "${items.size} checked",
+                    text = stringResource(Res.string.shopping_checked, items.size),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -198,7 +218,7 @@ internal fun CheckedCard(
                 )
                 TextButton(onClick = { onEvent(ShoppingListDetailIntent.OnUncheckAllClicked) }) {
                     Text(
-                        "Uncheck all",
+                        stringResource(Res.string.shopping_uncheck_all),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
@@ -206,7 +226,7 @@ internal fun CheckedCard(
                 IconButton(onClick = { onEvent(ShoppingListDetailIntent.OnDeleteCheckedClicked) }) {
                     Icon(
                         Icons.Rounded.Delete,
-                        contentDescription = "Delete checked items",
+                        contentDescription = stringResource(Res.string.shopping_delete_checked_items),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -214,7 +234,7 @@ internal fun CheckedCard(
                 IconButton(onClick = { onEvent(ShoppingListDetailIntent.OnCheckedExpandedToggled) }) {
                     Icon(
                         if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                        contentDescription = if (expanded) "Hide checked items" else "Show checked items",
+                        contentDescription = if (expanded) stringResource(Res.string.shopping_hide_checked_items) else stringResource(Res.string.shopping_show_checked_items),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -268,16 +288,19 @@ internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit) {
     }
 }
 
+@Composable
 internal fun progressSummary(remaining: Int, checked: Int): String = when (remaining) {
-    0 if checked == 0 -> "No items yet"
-    0 -> "All $checked checked"
-    else -> "$remaining to get · $checked checked"
+    0 if checked == 0 -> stringResource(Res.string.shopping_no_items_yet)
+    0 -> stringResource(Res.string.shopping_all_checked, checked)
+    else -> stringResource(Res.string.shopping_to_get_checked, remaining, checked)
 }
 
-internal fun recipeSummary(recipe: LinkedRecipeUi): String = buildString {
-    append(if (recipe.itemCount == 1) "1 item" else "${recipe.itemCount} items")
-    when {
-        recipe.quantity == 2 -> append(" · doubled")
-        recipe.quantity > 2 -> append(" · ×${recipe.quantity}")
+@Composable
+internal fun recipeSummary(recipe: LinkedRecipeUi): String {
+    val items = pluralStringResource(Res.plurals.common_items, recipe.itemCount, recipe.itemCount)
+    return when {
+        recipe.quantity == 2 -> stringResource(Res.string.shopping_items_doubled, items)
+        recipe.quantity > 2 -> "$items · ×${recipe.quantity}"
+        else -> items
     }
 }

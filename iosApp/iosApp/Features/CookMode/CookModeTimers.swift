@@ -182,8 +182,8 @@ private struct TimerListEntry: View {
         finished ? SimmerlyColor.onPrimary.opacity(0.8) : SimmerlyColor.onSurfaceVariant
     }
     private var subtitle: String {
-        if finished { return "\(timer.label) · finished" }
-        if timer.isPaused { return "\(timer.label) · paused" }
+        if finished { return String(localized: "\(timer.label) · finished") }
+        if timer.isPaused { return String(localized: "\(timer.label) · paused") }
         return "\(timer.label) · \(formatPresetLength(millis: timer.totalMillis))"
     }
 
@@ -402,14 +402,14 @@ func formatTimer(millis: Int64) -> String {
 /// for the detected-duration card's headline in `CookStepView.swift`.
 func formatPresetLength(millis: Int64) -> String {
     let minutes = millis / 60_000
-    if minutes > 0 { return "\(minutes) min" }
-    return "\(millis / 1000) sec"
+    if minutes > 0 { return String(localized: "\(minutes) min") }
+    return String(localized: "\(millis / 1000) sec")
 }
 
 /// "15 minute" / "45 second" — the spelled-out form, for prose like "Start 15 minute timer" where
 /// the abbreviated `formatPresetLength` would read as clipped.
 func formatTimerLength(millis: Int64) -> String {
     let minutes = millis / 60_000
-    if minutes > 0 { return "\(minutes) minute" }
-    return "\(millis / 1000) second"
+    if minutes > 0 { return String(localized: "\(minutes) minute") }
+    return String(localized: "\(millis / 1000) second")
 }

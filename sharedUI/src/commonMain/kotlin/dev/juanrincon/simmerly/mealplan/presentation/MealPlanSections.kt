@@ -39,6 +39,25 @@ import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.common_try_again
+import simmerly.shared.generated.resources.meal_plan_add_this_days_recipes_to_a
+import simmerly.shared.generated.resources.meal_plan_add_this_weeks_recipes_to_a
+import simmerly.shared.generated.resources.meal_plan_add_to
+import simmerly.shared.generated.resources.meal_plan_back_to_this_week
+import simmerly.shared.generated.resources.meal_plan_cook
+import simmerly.shared.generated.resources.meal_plan_cook_today
+import simmerly.shared.generated.resources.meal_plan_couldnt_load_this_week
+import simmerly.shared.generated.resources.meal_plan_nothing_planned
+import simmerly.shared.generated.resources.meal_plan_nothing_planned_this_week
+import simmerly.shared.generated.resources.meal_plan_plan_a_meal
+import simmerly.shared.generated.resources.meal_plan_plan_a_recipe_or_a_note
+import simmerly.shared.generated.resources.meal_plan_plan_text
+import simmerly.shared.generated.resources.meal_plan_reconnect_to_plan_meals
+import simmerly.shared.generated.resources.meal_plan_side_snack_drink_or_dessert
+import simmerly.shared.generated.resources.meal_plan_your_mealie_server_didnt_respond_check
 
 /** Everything a plan layout can ask for; the screen turns these into intents, sheets and navigation. */
 internal class PlanActions(
@@ -49,20 +68,21 @@ internal class PlanActions(
     val onAddToList: (CartRequestScope, Int?) -> Unit,
 )
 
+@Composable
 internal fun cookLabelFor(state: MealPlanState): String =
-    if (state.selectedDate == state.today) "Cook today" else "Cook ${state.selectedDate.dayOfWeek.displayName()}"
+    if (state.selectedDate == state.today) stringResource(Res.string.meal_plan_cook_today) else stringResource(Res.string.meal_plan_cook, state.selectedDate.dayOfWeek.displayName())
 
 @Composable
 internal fun DayCartButton(state: MealPlanState, actions: PlanActions) {
     if (state.canEdit && state.dayRecipeEntries.isNotEmpty()) {
         IconButton(onClick = { actions.onAddToList(CartRequestScope.Day, null) }) {
-            Icon(Icons.Rounded.AddShoppingCart, contentDescription = "Add this day's recipes to a shopping list")
+            Icon(Icons.Rounded.AddShoppingCart, contentDescription = stringResource(Res.string.meal_plan_add_this_days_recipes_to_a))
         }
     }
 }
 
 /** The "This week, any day" entries with their Cook buttons. */
-internal fun LazyListScope.anyDayItems(state: MealPlanState, actions: PlanActions, title: String, showCart: Boolean = true) {
+internal fun LazyListScope.anyDayItems(state: MealPlanState, actions: PlanActions, title: StringResource, showCart: Boolean = true) {
     if (state.anyDayEntries.isEmpty()) return
     item(key = "week") {
         val scheme = MaterialTheme.colorScheme
@@ -70,7 +90,7 @@ internal fun LazyListScope.anyDayItems(state: MealPlanState, actions: PlanAction
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Rounded.DateRange, null, tint = scheme.primary, modifier = Modifier.size(18.dp))
                 Text(
-                    title,
+                    stringResource(title),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = scheme.onSurfaceVariant,
@@ -83,7 +103,7 @@ internal fun LazyListScope.anyDayItems(state: MealPlanState, actions: PlanAction
                 )
                 if (showCart && state.canEdit && state.weekRecipeEntries.isNotEmpty()) {
                     IconButton(onClick = { actions.onAddToList(CartRequestScope.Week, null) }) {
-                        Icon(Icons.Rounded.AddShoppingCart, contentDescription = "Add this week's recipes to a shopping list")
+                        Icon(Icons.Rounded.AddShoppingCart, contentDescription = stringResource(Res.string.meal_plan_add_this_weeks_recipes_to_a))
                     }
                 }
             }
@@ -123,7 +143,7 @@ internal fun LazyListScope.daySectionItems(state: MealPlanState, actions: PlanAc
                 )
                 if (state.canEdit && section.entries.isNotEmpty()) {
                     IconButton(onClick = { actions.onPlan(section.type, day) }) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Add to ${section.type.label()}")
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.meal_plan_add_to, section.type.label()))
                     }
                 }
             }
@@ -139,8 +159,8 @@ internal fun LazyListScope.daySectionItems(state: MealPlanState, actions: PlanAc
                 )
             }
             if (section.entries.isEmpty()) {
-                if (state.canEdit) PlanSlot("Plan ${section.type.label().lowercase()}", onClick = { actions.onPlan(section.type, day) })
-                else Text("Nothing planned", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                if (state.canEdit) PlanSlot(stringResource(Res.string.meal_plan_plan_text, section.type.label().lowercase()), onClick = { actions.onPlan(section.type, day) })
+                else Text(stringResource(Res.string.meal_plan_nothing_planned), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
             }
         }
     }
@@ -149,7 +169,7 @@ internal fun LazyListScope.daySectionItems(state: MealPlanState, actions: PlanAc
             OutlinedButton(onClick = { actions.onPlan(MealType.Side, day) }) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Side, snack, drink or dessert")
+                Text(stringResource(Res.string.meal_plan_side_snack_drink_or_dessert))
             }
         }
     }
@@ -169,9 +189,9 @@ internal fun EmptyWeek(state: MealPlanState, actions: PlanActions, modifier: Mod
         ) {
             Icon(Icons.Outlined.CalendarMonth, null, tint = scheme.primary, modifier = Modifier.size(44.dp))
         }
-        Text("Nothing planned this week", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.meal_plan_nothing_planned_this_week), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
-            if (state.canEdit) "Plan a recipe or a note and it will show up here." else "Reconnect to plan meals.",
+            if (state.canEdit) stringResource(Res.string.meal_plan_plan_a_recipe_or_a_note) else stringResource(Res.string.meal_plan_reconnect_to_plan_meals),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -180,11 +200,11 @@ internal fun EmptyWeek(state: MealPlanState, actions: PlanActions, modifier: Mod
             Button(onClick = { actions.onPlan(MealType.Dinner, state.selectedDate) }) {
                 Icon(Icons.Rounded.Add, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text("Plan a meal")
+                Text(stringResource(Res.string.meal_plan_plan_a_meal))
             }
         }
         if (state.weekDays.none { it == state.today }) {
-            TextButton(onClick = { actions.onEvent(MealPlanIntent.GoToToday) }) { Text("Back to this week") }
+            TextButton(onClick = { actions.onEvent(MealPlanIntent.GoToToday) }) { Text(stringResource(Res.string.meal_plan_back_to_this_week)) }
         }
     }
 }
@@ -203,9 +223,9 @@ internal fun ErrorState(onRetry: () -> Unit) {
         ) {
             Icon(Icons.Rounded.Error, null, tint = scheme.onErrorContainer, modifier = Modifier.size(36.dp))
         }
-        Text("Couldn't load this week", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        Text(stringResource(Res.string.meal_plan_couldnt_load_this_week), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(
-            "Your Mealie server didn't respond. Check that it's running and reachable, then try again.",
+            stringResource(Res.string.meal_plan_your_mealie_server_didnt_respond_check),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -213,7 +233,7 @@ internal fun ErrorState(onRetry: () -> Unit) {
         Button(onClick = onRetry) {
             Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(8.dp))
-            Text("Try again")
+            Text(stringResource(Res.string.common_try_again))
         }
     }
 }
