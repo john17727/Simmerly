@@ -3,6 +3,9 @@ package dev.juanrincon.simmerly.recipes.presentation.details
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CardColors
@@ -10,10 +13,13 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
@@ -58,4 +64,20 @@ internal fun StartCookingFab(
             text = { Text("Start cooking") },
         )
     }
+}
+
+/**
+ * Messages on the foldable and desktop layouts: at the bottom left, clear of Start cooking. With a
+ * side panel open there's no room beside the button, so they go above it.
+ */
+@Composable
+internal fun WideSnackbarHost(hostState: SnackbarHostState, narrow: Boolean, modifier: Modifier = Modifier) {
+    SnackbarHost(
+        hostState = hostState,
+        // The snackbar has 12dp of its own around it, which makes it 344dp wide.
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(start = 4.dp, bottom = if (narrow) 84.dp else 12.dp)
+            .widthIn(max = 368.dp),
+    )
 }

@@ -48,6 +48,9 @@ internal interface RecipeDao {
     @Query("SELECT slug FROM recipes WHERE id = :id")
     suspend fun getSlug(id: String): String?
 
+    @Query("SELECT last_made FROM recipes WHERE id = :id")
+    suspend fun getLastMade(id: String): Instant?
+
     @Query("SELECT image FROM recipes WHERE id = :id")
     suspend fun getImageKey(id: String): String?
 

@@ -40,6 +40,7 @@ import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.recipes.imports.data.ImportedRecipeStore
@@ -214,6 +215,19 @@ internal class SimmerlyRecipeRepository(
 
     override suspend fun addBySlug(slug: String): Either<RecipesError, ImportedRecipe> = either {
         val dto = networkClient.getRecipe(slug).mapLeft { RecipesError.FetchError }.bind()
+        addNewRecipe(dto)
+        ImportedRecipe(dto.id, dto.name, recipeImageUrl(sessionDataStore.getServerAddress(), dto.id, dto.image))
+    }
+
+    override suspend fun duplicateRecipe(recipeId: String, name: String): Either<RecipesError, String> = either {
+        val slug = recipeDao.getSlug(recipeId) ?: raise(RecipesError.UpdateError)
+        val copy = networkClient.duplicateRecipe(slug, name).mapLeft { RecipesError.UpdateError }.bind()
+        addNewRecipe(copy)
+        copy.id
+    }
+
+    /** Saves a recipe the server just made, so both its page and the list have it right away. */
+    private suspend fun addNewRecipe(dto: RecipeDetailDto) {
         persistRecipeData(dto)
         // The list shows tags, which a details refresh leaves to the list's own sync.
         database.tagDao().upsertAll(dto.tags.map { it.toEntity() })
@@ -224,7 +238,6 @@ internal class SimmerlyRecipeRepository(
         )
         freshness.markSynced(CacheKeys.recipeDetail(dto.id))
         activePagingSource?.invalidate()
-        ImportedRecipe(dto.id, dto.name, recipeImageUrl(sessionDataStore.getServerAddress(), dto.id, dto.image))
     }
 
     override suspend fun addSummaries(recipes: List<RecipeSummaryDto>) {
@@ -390,8 +403,9 @@ internal class SimmerlyRecipeRepository(
         recipeId: String,
         timestamp: Instant,
         note: String?
-    ): Either<RecipesError, Unit> = either {
+    ): Either<RecipesError, RecipeMade> = either {
         val slug = recipeDao.getSlug(recipeId) ?: raise(RecipesError.UpdateError)
+        val previousLastMade = recipeDao.getLastMade(recipeId)
 
         val lastMadeResult = networkClient.updateLastMade(slug, timestamp)
             .onRight { recipeDao.upsert(it.toEntity()) }
@@ -415,7 +429,21 @@ internal class SimmerlyRecipeRepository(
         // Both writes are always attempted regardless of the other's outcome — only the combined
         // result is reported, since CookModeViewModel already treats "the recipe was made" as one
         // operation rather than two independent ones.
-        ensure(!(lastMadeResult.isLeft() || timelineResult.isLeft())) { RecipesError.UpdateError }
+        freshness.invalidate(CacheKeys.recipeTimeline(recipeId))
+        ensure(lastMadeResult.isRight()) { RecipesError.UpdateError }
+        val event = timelineResult.mapLeft { RecipesError.UpdateError }.bind()
+        RecipeMade(eventId = event.id, previousLastMade = previousLastMade)
+    }
+
+    override suspend fun undoRecipeMade(recipeId: String, made: RecipeMade): Either<RecipesError, Unit> = either {
+        val slug = recipeDao.getSlug(recipeId) ?: raise(RecipesError.UpdateError)
+        // As when recording: both are tried, and either failing is a failure.
+        val eventResult = networkClient.deleteTimelineEvent(made.eventId)
+            .onRight { database.timelineEventDao().deleteById(made.eventId) }
+        val lastMadeResult = networkClient.updateLastMade(slug, made.previousLastMade)
+            .onRight { recipeDao.upsert(it.toEntity()) }
+        freshness.invalidate(CacheKeys.recipeTimeline(recipeId))
+        ensure(eventResult.isRight() && lastMadeResult.isRight()) { RecipesError.UpdateError }
     }
 
     override fun observeRecentlyViewed(): Flow<List<RecipeSummary>> =

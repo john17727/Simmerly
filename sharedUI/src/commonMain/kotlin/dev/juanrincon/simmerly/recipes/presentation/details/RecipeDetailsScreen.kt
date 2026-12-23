@@ -14,6 +14,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import dev.juanrincon.simmerly.mealplan.presentation.RecipeMealPlanSheet
 import dev.juanrincon.simmerly.mealplan.presentation.label
 import dev.juanrincon.simmerly.mealplan.presentation.shortDayLabel
 import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.juanrincon.simmerly.core.presentation.asString
@@ -41,6 +43,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import org.jetbrains.compose.resources.getString
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_made_undo
+import simmerly.shared.generated.resources.recipe_copy_made
+import simmerly.shared.generated.resources.recipe_copy_edit
 
 @Composable
 fun RecipeDetailsScreen(
@@ -55,6 +62,9 @@ fun RecipeDetailsScreen(
     onEditRecipe: (recipeId: String) -> Unit = {},
     /** Shows the "Give it a quick look" card until it's dismissed. */
     justImported: Boolean = false,
+    /** A copy that was just made: says so, with a shortcut to edit it. */
+    justDuplicated: Boolean = false,
+    onOpenCopy: (recipeId: String) -> Unit = {},
     onMatchIngredients: (recipeId: String) -> Unit = {},
     onOpenMealPlan: (date: kotlinx.datetime.LocalDate) -> Unit = {},
     sharedTransitionScope: SharedTransitionScope? = null,
@@ -63,14 +73,30 @@ fun RecipeDetailsScreen(
     val state by viewModel.collectAsState()
     KeepScreenOnWhileCooking()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     viewModel.collectSideEffect { effect ->
         when (effect) {
-            is RecipeDetailsSideEffect.ShowMessage ->
+            // Snackbars run on their own: waiting for one here would hold up whatever comes next.
+            is RecipeDetailsSideEffect.ShowMessage -> scope.launch {
                 snackbarHostState.showSnackbar(effect.message.asStringSuspend())
+            }
 
             RecipeDetailsSideEffect.RecipeDeleted -> onNavigateBack()
 
-            is RecipeDetailsSideEffect.ItemsAdded -> {
+            is RecipeDetailsSideEffect.RecipeDuplicated -> onOpenCopy(effect.recipeId)
+
+            is RecipeDetailsSideEffect.MarkedMade -> scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = effect.message.asStringSuspend(),
+                    actionLabel = getString(Res.string.recipe_made_undo),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.onEvent(RecipeDetailsIntent.UndoMadeToday(effect.made))
+                }
+            }
+
+            is RecipeDetailsSideEffect.ItemsAdded -> scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = effect.message.asStringSuspend(),
                     actionLabel = "View list",
@@ -79,6 +105,17 @@ fun RecipeDetailsScreen(
                 if (result == SnackbarResult.ActionPerformed) onNavigateToShoppingList(effect.listId)
             }
         }
+    }
+    var copyMessageShown by rememberSaveable(recipeId) { mutableStateOf(!justDuplicated) }
+    LaunchedEffect(recipeId, state.loading) {
+        if (copyMessageShown || state.loading) return@LaunchedEffect
+        copyMessageShown = true
+        val result = snackbarHostState.showSnackbar(
+            message = getString(Res.string.recipe_copy_made),
+            actionLabel = getString(Res.string.recipe_copy_edit),
+            duration = SnackbarDuration.Long,
+        )
+        if (result == SnackbarResult.ActionPerformed) onEditRecipe(recipeId)
     }
     var quickLookOpen by rememberSaveable(recipeId) { mutableStateOf(justImported) }
     val uriHandler = LocalUriHandler.current
@@ -93,7 +130,6 @@ fun RecipeDetailsScreen(
         onDismiss = { quickLookOpen = false },
     ) else null
     var mealPlanSheetOpen by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
     if (mealPlanSheetOpen) {
         RecipeMealPlanSheet(
             recipeId = recipeId,
@@ -173,6 +209,8 @@ private fun Content(
         )
     }
 
+    state.duplicate?.let { DuplicateRecipeDialog(it, onEvent) }
+
     state.addToList?.let { sheet ->
         // Desktop gets the single-step dialog from the Simmerly Desktop design; narrower windows
         // keep the phone's three-step sheet.
@@ -227,7 +265,6 @@ private fun Content(
                                     onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
                                     modifier = modifier,
-                                    snackbarHostState = snackbarHostState,
                                 )
                             } else {
                                 CompactRecipeDetails(
@@ -252,6 +289,9 @@ private fun Content(
 
                     RecipeMode.EDIT -> TODO()
                 }
+            }
+            if (isMediumWidthOrWider()) {
+                WideSnackbarHost(snackbarHostState, narrow = narrow, modifier = Modifier.align(Alignment.BottomStart))
             }
         }
         StandardSettingsSideSheet(

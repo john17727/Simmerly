@@ -24,6 +24,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsI
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
+import dev.juanrincon.simmerly.recipes.imports.FakeRecipeImporter
 import dev.juanrincon.simmerly.shoppinglists.FakeShoppingListRepository
 import dev.juanrincon.simmerly.shoppinglists.aRecipe
 import dev.juanrincon.simmerly.shoppinglists.aShoppingList
@@ -68,6 +69,7 @@ class AddToListFlowTest {
             repository = recipeRepo,
             shoppingListRepository = shoppingRepo,
             userRepository = FakeUserRepository(),
+            importer = FakeRecipeImporter(),
         )
     }
 

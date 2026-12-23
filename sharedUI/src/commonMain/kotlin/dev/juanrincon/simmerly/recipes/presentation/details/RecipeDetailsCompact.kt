@@ -188,10 +188,10 @@ internal fun recipeActions(
         enabled = !state.loading,
     )
     actionItem(
-        onClick = {},
+        onClick = { onEvent(RecipeDetailsIntent.MarkMadeToday) },
         icon = Icons.Outlined.EventAvailable,
         label = "Mark as made today",
-        enabled = false,
+        enabled = !state.loading && !state.isMarkingMade,
     )
     if (link != null) {
         actionItem(
@@ -210,10 +210,10 @@ internal fun recipeActions(
         dividerBefore = link == null,
     )
     actionItem(
-        onClick = {},
+        onClick = { onEvent(RecipeDetailsIntent.RequestDuplicate) },
         icon = Icons.Outlined.ContentCopy,
         label = "Duplicate",
-        enabled = false,
+        enabled = !state.loading,
     )
     actionItem(
         onClick = {},
@@ -365,7 +365,8 @@ internal fun CompactRecipeDetails(
     )
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Wide windows show messages beside Start cooking instead; see WideSnackbarHost.
+        snackbarHost = { if (!wideWindow) SnackbarHost(snackbarHostState) },
         topBar = {
             Column {
                 MediumFlexibleTopAppBar(

@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.orbit
 
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import dev.juanrincon.simmerly.shoppinglists.presentation.list.orbit.ListFilter
 
@@ -18,6 +19,15 @@ sealed interface RecipeDetailsIntent {
     data object RequestDelete : RecipeDetailsIntent
     data object DismissDelete : RecipeDetailsIntent
     data object ConfirmDelete : RecipeDetailsIntent
+
+    data object MarkMadeToday : RecipeDetailsIntent
+    /** Undo on the "Marked as made today" message, with what that message was about. */
+    data class UndoMadeToday(val made: RecipeMade) : RecipeDetailsIntent
+
+    data object RequestDuplicate : RecipeDetailsIntent
+    data object DismissDuplicate : RecipeDetailsIntent
+    data class DuplicateNameChanged(val name: String) : RecipeDetailsIntent
+    data object ConfirmDuplicate : RecipeDetailsIntent
 
     data object OpenAddToList : RecipeDetailsIntent
     data object DismissAddToList : RecipeDetailsIntent

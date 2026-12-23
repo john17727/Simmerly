@@ -8,6 +8,7 @@ import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.model.Settings
 import kotlinx.coroutines.flow.Flow
@@ -128,16 +129,40 @@ class FakeRecipeRepository : RecipeRepository {
     }
 
     // --- recordRecipeMade ---
-    var recordRecipeMadeResult: Either<RecipesError, Unit> = Unit.right()
+    var recordRecipeMadeResult: Either<RecipesError, RecipeMade> = RecipeMade("event-1", null).right()
+
+    /** When set, [recordRecipeMade] waits for it, so a test can act while it runs. */
+    var recordRecipeMadeGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+    var recordRecipeMadeCallCount = 0
     var lastRecordRecipeMadeCall: Triple<String, Instant, String?>? = null
 
     override suspend fun recordRecipeMade(
         recipeId: String,
         timestamp: Instant,
         note: String?
-    ): Either<RecipesError, Unit> {
+    ): Either<RecipesError, RecipeMade> {
+        recordRecipeMadeCallCount++
         lastRecordRecipeMadeCall = Triple(recipeId, timestamp, note)
+        recordRecipeMadeGate?.await()
         return recordRecipeMadeResult
+    }
+
+    // --- undoRecipeMade ---
+    var undoRecipeMadeResult: Either<RecipesError, Unit> = Unit.right()
+    var lastUndoRecipeMadeCall: Pair<String, RecipeMade>? = null
+
+    override suspend fun undoRecipeMade(recipeId: String, made: RecipeMade): Either<RecipesError, Unit> {
+        lastUndoRecipeMadeCall = recipeId to made
+        return undoRecipeMadeResult
+    }
+
+    // --- duplicateRecipe ---
+    var duplicateRecipeResult: Either<RecipesError, String> = "copy-1".right()
+    val duplicateRecipeCalls = mutableListOf<Pair<String, String>>()
+
+    override suspend fun duplicateRecipe(recipeId: String, name: String): Either<RecipesError, String> {
+        duplicateRecipeCalls += recipeId to name
+        return duplicateRecipeResult
     }
 
     // --- observe flows ---

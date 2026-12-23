@@ -12,6 +12,7 @@ import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeSummaryDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.RecipeTimelineEventOutDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.UserRatingsDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.NewCommentDto
+import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipeDuplicateDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipeLastMadeDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipePatchDto
 import dev.juanrincon.simmerly.recipes.data.remote.dto.outgoing.RecipeTimelineEventInDto
@@ -127,15 +128,30 @@ internal class RecipeNetworkClient(private val client: HttpClient) {
     suspend fun deleteRecipe(slug: String): Either<DataError.NetworkError<Unit>, Unit> =
         arrowNetworkHandlerNoContent { client.delete("/api/recipes/$slug") }
 
+    /** `POST /api/recipes/{slug}/duplicate`. Returns the copy; Mealie numbers its name if it's taken. */
+    suspend fun duplicateRecipe(
+        slug: String,
+        name: String
+    ): Either<DataError.NetworkError<Unit>, RecipeDetailDto> = arrowNetworkHandler {
+        client.post("/api/recipes/$slug/duplicate") {
+            setBody(RecipeDuplicateDto(name))
+        }
+    }
+
+    /** `DELETE /api/recipes/timeline/events/{id}`. */
+    suspend fun deleteTimelineEvent(id: String): Either<DataError.NetworkError<Unit>, Unit> =
+        arrowNetworkHandlerNoContent { client.delete("/api/recipes/timeline/events/$id") }
+
     /** Despite the spec declaring an empty response, this endpoint actually returns the full
      * recipe object — confirmed against a live instance — so it's decoded exactly like
-     * [patchRecipe]/[getRecipe] rather than through the no-content path. */
+     * [patchRecipe]/[getRecipe] rather than through the no-content path. A null [timestamp] puts
+     * the recipe back to never made. */
     suspend fun updateLastMade(
         slug: String,
-        timestamp: Instant
+        timestamp: Instant?
     ): Either<DataError.NetworkError<Unit>, RecipeDetailDto> = arrowNetworkHandler {
         client.patch("/api/recipes/$slug/last-made") {
-            setBody(RecipeLastMadeDto(timestamp.toString()))
+            setBody(RecipeLastMadeDto(timestamp?.toString()))
         }
     }
 

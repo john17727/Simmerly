@@ -11,6 +11,7 @@ import dev.juanrincon.simmerly.initialload.FakeUserRepository
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
+import dev.juanrincon.simmerly.recipes.imports.FakeRecipeImporter
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.shoppinglists.awaitSideEffectSkippingStates
 import dev.juanrincon.simmerly.shoppinglists.awaitStateMatching
@@ -21,11 +22,14 @@ import dev.juanrincon.simmerly.recipes.anIngredientUi
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
 import dev.juanrincon.simmerly.recipes.domain.RecipesError
 import dev.juanrincon.simmerly.recipes.domain.model.Note
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeMade
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
+import dev.juanrincon.simmerly.recipes.presentation.details.orbit.DuplicateState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeTab
 import dev.juanrincon.simmerly.shoppinglists.FakeShoppingListRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,6 +46,7 @@ class RecipeDetailsViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private lateinit var repo: FakeRecipeRepository
+    private val importer = FakeRecipeImporter()
     private lateinit var viewModel: RecipeDetailsViewModel
 
     @BeforeTest
@@ -53,6 +58,7 @@ class RecipeDetailsViewModelTest {
             repository = repo,
             shoppingListRepository = FakeShoppingListRepository(),
             userRepository = FakeUserRepository(),
+            importer = importer,
         )
     }
 
@@ -60,6 +66,9 @@ class RecipeDetailsViewModelTest {
     fun tearDown() {
         Dispatchers.resetMain()
     }
+
+    private fun loadedState() =
+        RecipeDetailsState(loading = false, recipe = aRecipeDetailUi(id = "test-recipe"))
 
     // region Initial state
 
@@ -147,7 +156,7 @@ class RecipeDetailsViewModelTest {
     @Test
     fun pullToRefreshRefetchesTheRecipeAndShowsThePullIndicatorOnlyWhileItRuns() = runTest(testDispatcher) {
         viewModel.testWithInternalState(this) {
-            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
             repo.refreshRecipeGate = gate
             viewModel.onEvent(RecipeDetailsIntent.Refresh)
 
@@ -214,6 +223,110 @@ class RecipeDetailsViewModelTest {
                 RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeDeleteFailed))
             )
             assertThat(viewModel.container.stateFlow.value.isDeleting).isFalse()
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    // endregion
+
+    // region Made today
+
+    @Test
+    fun markingMadeOffersUndoWithWhatWasRecorded() = runTest(testDispatcher) {
+        val made = RecipeMade("event-9", previousLastMade = null)
+        repo.recordRecipeMadeResult = Either.Right(made)
+        viewModel.testWithInternalState(this, initialState = loadedState()) {
+            viewModel.onEvent(RecipeDetailsIntent.MarkMadeToday)
+
+            assertThat(awaitSideEffectSkippingStates()).isEqualTo(
+                RecipeDetailsSideEffect.MarkedMade(UiText.Resource(StringKey.RecipeMadeToday), made)
+            )
+            viewModel.onEvent(RecipeDetailsIntent.UndoMadeToday(made))
+            assertThat(repo.lastUndoRecipeMadeCall).isEqualTo("test-recipe" to made)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun aSecondTapWhileSavingIsIgnored() = runTest(testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        repo.recordRecipeMadeGate = gate
+        viewModel.testWithInternalState(this, initialState = loadedState()) {
+            viewModel.onEvent(RecipeDetailsIntent.MarkMadeToday)
+            viewModel.onEvent(RecipeDetailsIntent.MarkMadeToday)
+            gate.complete(Unit)
+
+            awaitSideEffectSkippingStates()
+            assertThat(repo.recordRecipeMadeCallCount).isEqualTo(1)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun failingToMarkOrUndoShowsAMessage() = runTest(testDispatcher) {
+        repo.recordRecipeMadeResult = Either.Left(RecipesError.UpdateError)
+        repo.undoRecipeMadeResult = Either.Left(RecipesError.UpdateError)
+        viewModel.testWithInternalState(this, initialState = loadedState()) {
+            viewModel.onEvent(RecipeDetailsIntent.MarkMadeToday)
+            assertThat(awaitSideEffectSkippingStates()).isEqualTo(
+                RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeMadeFailed))
+            )
+            viewModel.onEvent(RecipeDetailsIntent.UndoMadeToday(RecipeMade("event-1", null)))
+            assertThat(awaitSideEffectSkippingStates()).isEqualTo(
+                RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeMadeUndoFailed))
+            )
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    // endregion
+
+    // region Duplicate
+
+    @Test
+    fun duplicatingOpensTheCopyUnderItsTrimmedName() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this, initialState = loadedState()) {
+            viewModel.onEvent(RecipeDetailsIntent.RequestDuplicate)
+            awaitStateMatching { it.duplicate != null }
+            viewModel.onEvent(RecipeDetailsIntent.DuplicateNameChanged(" Weeknight\ntacos "))
+            viewModel.onEvent(RecipeDetailsIntent.ConfirmDuplicate)
+
+            assertThat(awaitSideEffectSkippingStates()).isEqualTo(RecipeDetailsSideEffect.RecipeDuplicated("copy-1"))
+            assertThat(repo.duplicateRecipeCalls).containsExactly("test-recipe" to "Weeknight tacos")
+            assertThat(viewModel.container.stateFlow.value.duplicate).isNull()
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun aBlankNameIsNotSent() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this, initialState = loadedState().copy(duplicate = DuplicateState("  "))) {
+            viewModel.onEvent(RecipeDetailsIntent.ConfirmDuplicate)
+            assertThat(repo.duplicateRecipeCalls.isEmpty()).isTrue()
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun aFailedDuplicateKeepsTheDialogAndItsName() = runTest(testDispatcher) {
+        repo.duplicateRecipeResult = Either.Left(RecipesError.UpdateError)
+        viewModel.testWithInternalState(this, initialState = loadedState().copy(duplicate = DuplicateState("Mine"))) {
+            viewModel.onEvent(RecipeDetailsIntent.ConfirmDuplicate)
+            val dialog = awaitStateMatching { it.duplicate?.failed == true }.duplicate
+            assertThat(dialog).isEqualTo(DuplicateState("Mine", isSubmitting = false, failed = true))
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun offlineDuplicateShowsAMessageInsteadOfTheDialog() = runTest(testDispatcher) {
+        importer.reachable = false
+        viewModel.testWithInternalState(this, initialState = loadedState()) {
+            viewModel.onEvent(RecipeDetailsIntent.RequestDuplicate)
+            assertThat(awaitSideEffectSkippingStates()).isEqualTo(
+                RecipeDetailsSideEffect.ShowMessage(UiText.Resource(StringKey.RecipeDuplicateOffline))
+            )
+            assertThat(viewModel.container.stateFlow.value.duplicate).isNull()
             cancelAndIgnoreRemainingItems()
         }
     }
