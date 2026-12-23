@@ -156,7 +156,7 @@ class RecipeDetailsViewModelTest {
     @Test
     fun pullToRefreshRefetchesTheRecipeAndShowsThePullIndicatorOnlyWhileItRuns() = runTest(testDispatcher) {
         viewModel.testWithInternalState(this) {
-            val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
             repo.refreshRecipeGate = gate
             viewModel.onEvent(RecipeDetailsIntent.Refresh)
 

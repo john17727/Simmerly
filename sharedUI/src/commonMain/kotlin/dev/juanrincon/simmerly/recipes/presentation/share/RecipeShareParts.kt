@@ -101,6 +101,56 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_amounts_note
+import simmerly.shared.generated.resources.share_all_links
+import simmerly.shared.generated.resources.share_as_text
+import simmerly.shared.generated.resources.share_as_text_instead
+import simmerly.shared.generated.resources.share_copied
+import simmerly.shared.generated.resources.share_copy
+import simmerly.shared.generated.resources.share_copy_link_until
+import simmerly.shared.generated.resources.share_create_failed
+import simmerly.shared.generated.resources.share_create_link
+import simmerly.shared.generated.resources.share_creating
+import simmerly.shared.generated.resources.share_email
+import simmerly.shared.generated.resources.share_home_network_body
+import simmerly.shared.generated.resources.share_home_network_title
+import simmerly.shared.generated.resources.share_include
+import simmerly.shared.generated.resources.share_include_description
+import simmerly.shared.generated.resources.share_link_copied
+import simmerly.shared.generated.resources.share_link_turned_off
+import simmerly.shared.generated.resources.share_link_until
+import simmerly.shared.generated.resources.share_link_works_for
+import simmerly.shared.generated.resources.share_links_hint_click
+import simmerly.shared.generated.resources.share_links_hint_tap
+import simmerly.shared.generated.resources.share_links_title
+import simmerly.shared.generated.resources.share_message_preview
+import simmerly.shared.generated.resources.share_new_link
+import simmerly.shared.generated.resources.share_offline_body
+import simmerly.shared.generated.resources.share_offline_body_wide
+import simmerly.shared.generated.resources.share_offline_title
+import simmerly.shared.generated.resources.share_open_in_browser
+import simmerly.shared.generated.resources.share_part_ingredients
+import simmerly.shared.generated.resources.share_part_original_link
+import simmerly.shared.generated.resources.share_part_steps
+import simmerly.shared.generated.resources.share_pick_date
+import simmerly.shared.generated.resources.share_qr_description
+import simmerly.shared.generated.resources.share_qr_hint
+import simmerly.shared.generated.resources.share_span_day
+import simmerly.shared.generated.resources.share_span_month
+import simmerly.shared.generated.resources.share_span_week
+import simmerly.shared.generated.resources.share_stops_working_after
+import simmerly.shared.generated.resources.share_tab_link
+import simmerly.shared.generated.resources.share_tab_text
+import simmerly.shared.generated.resources.share_text_hint
+import simmerly.shared.generated.resources.share_text_hint_desktop
+import simmerly.shared.generated.resources.share_try_again
+import simmerly.shared.generated.resources.share_turn_off_link
+import simmerly.shared.generated.resources.share_turn_off_link_until
+import simmerly.shared.generated.resources.share_who_can_open
+import simmerly.shared.generated.resources.share_works_until
 
 // region Copying
 
@@ -135,12 +185,13 @@ internal fun rememberCopier(): Copier {
 
 @Composable
 internal fun CopyMainButton(copied: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
-    MainButton(if (copied) "Copied" else label, copyIcon(copied), modifier, onClick = onClick)
+    MainButton(if (copied) stringResource(Res.string.share_copied) else label, copyIcon(copied), modifier, onClick = onClick)
 
 @Composable
 internal fun CopyOutlinedButton(text: String, modifier: Modifier = Modifier) {
     val copier = rememberCopier()
-    OutlinedIconButton(if (copier.copied) "Copied" else "Copy", copyIcon(copier.copied), modifier.heightIn(min = 48.dp)) {
+    val label = stringResource(if (copier.copied) Res.string.share_copied else Res.string.share_copy)
+    OutlinedIconButton(label, copyIcon(copier.copied), modifier.heightIn(min = 48.dp)) {
         copier.copy(text)
     }
 }
@@ -189,9 +240,9 @@ internal fun CreateButton(state: RecipeShareState, onEvent: (RecipeShareIntent) 
         if (state.isCreating) {
             CircularProgressIndicator(Modifier.size(18.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
             Spacer(Modifier.width(8.dp))
-            Text("Creating…")
+            Text(stringResource(Res.string.share_creating))
         } else {
-            ButtonLabel(if (state.createFailed) "Try again" else "Create link", Icons.Rounded.AddLink)
+            ButtonLabel(stringResource(if (state.createFailed) Res.string.share_try_again else Res.string.share_create_link), Icons.Rounded.AddLink)
         }
     }
 }
@@ -200,7 +251,10 @@ internal fun CreateButton(state: RecipeShareState, onEvent: (RecipeShareIntent) 
 internal fun MoreButton(state: RecipeShareState, onEvent: (RecipeShareIntent) -> Unit) {
     val many = state.links.size > 1
     TextButton(onClick = { onEvent(RecipeShareIntent.MoreClicked) }, modifier = Modifier.heightIn(min = 40.dp)) {
-        ButtonLabel(if (many) "All links" else "New link", if (many) Icons.AutoMirrored.Rounded.List else Icons.Rounded.AddLink)
+        ButtonLabel(
+            stringResource(if (many) Res.string.share_all_links else Res.string.share_new_link),
+            if (many) Icons.AutoMirrored.Rounded.List else Icons.Rounded.AddLink,
+        )
     }
 }
 
@@ -210,7 +264,7 @@ internal fun TurnOffButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
         modifier = Modifier.heightIn(min = 40.dp),
-    ) { ButtonLabel("Turn off link", Icons.Rounded.LinkOff) }
+    ) { ButtonLabel(stringResource(Res.string.share_turn_off_link), Icons.Rounded.LinkOff) }
 }
 
 @Composable
@@ -240,10 +294,12 @@ internal fun BannerLine(banner: ShareBanner?) {
     ) {
         Icon(Icons.Rounded.CheckCircle, null, Modifier.size(20.dp), tint = scheme.onTertiaryContainer)
         Text(
-            when (banner) {
-                ShareBanner.LinkTurnedOff -> "Link turned off"
-                ShareBanner.LinkCopied -> "Link copied"
-            },
+            stringResource(
+                when (banner) {
+                    ShareBanner.LinkTurnedOff -> Res.string.share_link_turned_off
+                    ShareBanner.LinkCopied -> Res.string.share_link_copied
+                }
+            ),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = scheme.onTertiaryContainer,
@@ -301,10 +357,12 @@ internal fun ShareTabs(selected: ShareTab, onSelect: (ShareTab) -> Unit, modifie
                         Modifier.size(20.dp),
                     )
                     Text(
-                        when (tab) {
-                            ShareTab.Link -> "Link"
-                            ShareTab.Text -> "Text"
-                        },
+                        stringResource(
+                            when (tab) {
+                                ShareTab.Link -> Res.string.share_tab_link
+                                ShareTab.Text -> Res.string.share_tab_text
+                            }
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                     )
                 }
@@ -328,24 +386,23 @@ internal fun NewLinkForm(
     if (state.isOffline) {
         ShareNotice(
             icon = Icons.Rounded.CloudOff,
-            title = "You’re offline",
-            body = if (wide) "Your server makes the links. Text works without it."
-            else "Links are made by your server. Sharing as text works without it.",
+            title = stringResource(Res.string.share_offline_title),
+            body = stringResource(if (wide) Res.string.share_offline_body_wide else Res.string.share_offline_body),
             wide = wide,
             onShareAsText = shareAsText,
         )
     } else if (state.onHomeNetwork) {
         ShareNotice(
             icon = Icons.Rounded.Home,
-            title = "Your server looks like it’s on your home network",
-            body = "${state.host} may only open on your Wi-Fi, so this link might not work for people elsewhere.",
+            title = stringResource(Res.string.share_home_network_title),
+            body = stringResource(Res.string.share_home_network_body, state.host.orEmpty()),
             wide = wide,
             onShareAsText = shareAsText,
         )
     }
-    InfoLine(Icons.Rounded.Public, WHO_CAN_OPEN)
+    InfoLine(Icons.Rounded.Public, stringResource(Res.string.share_who_can_open))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLabel("Link works for")
+        GroupLabel(stringResource(Res.string.share_link_works_for))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -356,10 +413,10 @@ internal fun NewLinkForm(
                 Box {
                     PillChip(
                         label = when (span) {
-                            ShareSpan.Day -> "1 day"
-                            ShareSpan.Week -> "1 week"
-                            ShareSpan.Month -> "30 days"
-                            ShareSpan.PickedDate -> state.pickedDateLabel ?: "Pick a date"
+                            ShareSpan.Day -> stringResource(Res.string.share_span_day)
+                            ShareSpan.Week -> stringResource(Res.string.share_span_week)
+                            ShareSpan.Month -> stringResource(Res.string.share_span_month)
+                            ShareSpan.PickedDate -> state.pickedDateLabel ?: stringResource(Res.string.share_pick_date)
                         },
                         selected = state.span == span,
                         height = if (isDesktop) 40.dp else 44.dp,
@@ -395,17 +452,14 @@ internal fun NewLinkForm(
             }
         }
         Text(
-            "Stops working after ${state.lastDayLabel}.",
+            stringResource(Res.string.share_stops_working_after, state.lastDayLabel),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-    if (state.createFailed) ErrorLine("Couldn’t create the link. Your server didn’t answer.")
+    if (state.createFailed) ErrorLine(stringResource(Res.string.share_create_failed))
 }
-
-private const val WHO_CAN_OPEN =
-    "Anyone with the link can see this recipe in a browser, without an account. If you edit the recipe, they see the new version."
 
 @Composable
 private fun PillChip(label: String, selected: Boolean, height: Dp, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
@@ -450,10 +504,10 @@ private fun ShareNotice(icon: ImageVector, title: String, body: String, wide: Bo
                 Text(title, style = MaterialTheme.typography.titleSmall)
                 Text(body, style = MaterialTheme.typography.bodyMedium)
                 if (!wide) {
-                    TextButton(onShareAsText, contentPadding = PaddingValues(0.dp)) { Text("Share as text instead") }
+                    TextButton(onShareAsText, contentPadding = PaddingValues(0.dp)) { Text(stringResource(Res.string.share_as_text_instead)) }
                 }
             }
-            if (wide) TextButton(onShareAsText) { Text("Share as text") }
+            if (wide) TextButton(onShareAsText) { Text(stringResource(Res.string.share_as_text)) }
         }
     }
 }
@@ -473,7 +527,7 @@ internal fun QrCard(url: String, codeSize: Dp, modifier: Modifier = Modifier) {
             // White behind the code in every theme: cameras need the contrast.
             QrCode(
                 text = url,
-                contentDescription = "QR code for the recipe link",
+                contentDescription = stringResource(Res.string.share_qr_description),
                 modifier = Modifier
                     .size(codeSize)
                     .clip(RoundedCornerShape(12.dp))
@@ -481,7 +535,7 @@ internal fun QrCard(url: String, codeSize: Dp, modifier: Modifier = Modifier) {
                     .padding(12.dp),
             )
             Text(
-                "Scan with a phone camera to open the recipe",
+                stringResource(Res.string.share_qr_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -500,7 +554,7 @@ internal fun LinkRow(link: ShareLinkUi, showCopy: Boolean) {
             modifier = Modifier.heightIn(min = 52.dp).padding(start = 16.dp, end = if (showCopy) 4.dp else 16.dp, top = 4.dp, bottom = 4.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Works until ${link.until}", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                Text(stringResource(Res.string.share_works_until, link.until), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 Text(
                     shortened(link.url),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
@@ -521,7 +575,7 @@ internal fun LinkRow(link: ShareLinkUi, showCopy: Boolean) {
                 ) {
                     Icon(copyIcon(copier.copied), null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(if (copier.copied) "Copied" else "Copy")
+                    Text(stringResource(if (copier.copied) Res.string.share_copied else Res.string.share_copy))
                 }
             }
         }
@@ -548,25 +602,25 @@ internal fun ReadyWide(link: ShareLinkUi, recipe: RecipeDetailUi, isDesktop: Boo
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    OutlinedIconButton("Email", Icons.Rounded.Mail) {
+                    OutlinedIconButton(stringResource(Res.string.share_email), Icons.Rounded.Mail) {
                         runCatching { uriHandler.openUri(emailUri(recipe.plainTitle, link.url)) }
                     }
-                    OutlinedIconButton("Open in browser", Icons.AutoMirrored.Rounded.OpenInNew) {
+                    OutlinedIconButton(stringResource(Res.string.share_open_in_browser), Icons.AutoMirrored.Rounded.OpenInNew) {
                         runCatching { uriHandler.openUri(link.url) }
                     }
                 }
             }
-            Text(WHO_CAN_OPEN, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.share_who_can_open), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> Unit, verb: String) {
+internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> Unit, isDesktop: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val copier = rememberCopier()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLabel("Links that work now")
+        GroupLabel(stringResource(Res.string.share_links_title))
         OutlinedSurface(color = scheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
             Column {
                 state.links.forEachIndexed { index, link ->
@@ -583,7 +637,7 @@ internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> U
                         ) {
                             Icon(Icons.Rounded.Link, null, tint = scheme.onSurfaceVariant)
                             Column {
-                                Text("Until ${link.until}", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(stringResource(Res.string.share_link_until, link.until), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 link.created?.let {
                                     Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                                 }
@@ -594,13 +648,13 @@ internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> U
                             onEvent(RecipeShareIntent.ListLinkCopied)
                         }) {
                             Icon(
-                                Icons.Rounded.ContentCopy, "Copy link that works until ${link.until}",
+                                Icons.Rounded.ContentCopy, stringResource(Res.string.share_copy_link_until, link.until),
                                 Modifier.size(22.dp), tint = scheme.onSurfaceVariant,
                             )
                         }
                         IconButton(onClick = { onEvent(RecipeShareIntent.TurnOffRequested(link.id)) }) {
                             Icon(
-                                Icons.Rounded.LinkOff, "Turn off link that works until ${link.until}",
+                                Icons.Rounded.LinkOff, stringResource(Res.string.share_turn_off_link_until, link.until),
                                 Modifier.size(22.dp), tint = scheme.error,
                             )
                         }
@@ -609,7 +663,7 @@ internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> U
             }
         }
         Text(
-            "$verb a link to share it or show its QR code. Links made in Mealie’s web app are here too.",
+            stringResource(if (isDesktop) Res.string.share_links_hint_click else Res.string.share_links_hint_tap),
             style = MaterialTheme.typography.bodySmall,
             color = scheme.onSurfaceVariant,
         )
@@ -624,38 +678,39 @@ internal fun LinkList(state: RecipeShareState, onEvent: (RecipeShareIntent) -> U
 internal fun SendsAsMessage(isDesktop: Boolean) = if (isDesktop) {
     InfoLine(
         Icons.Rounded.ContentPaste,
-        "Copies the recipe as plain text, ready to paste into a message or an email. Works for anyone, even if they can’t reach your server.",
+        stringResource(Res.string.share_text_hint_desktop),
     )
 } else {
-    InfoLine(Icons.Rounded.Sms, "Sends the recipe as a message. Works for anyone, even if they can’t reach your server.")
+    InfoLine(Icons.Rounded.Sms, stringResource(Res.string.share_text_hint))
 }
 
-private class Part(val label: String, val isOn: Boolean, val canToggle: Boolean, val intent: RecipeShareIntent)
+private class Part(val label: StringResource, val isOn: Boolean, val canToggle: Boolean, val intent: RecipeShareIntent)
 
 /** The parts this recipe has. The last of ingredients and steps can't be turned off. */
 private fun partsOf(parts: ShareParts, recipe: RecipeDetailUi): List<Part> {
     val hasIngredients = recipe.ingredients.isNotEmpty()
     val hasSteps = recipe.instructions.isNotEmpty()
     return listOfNotNull(
-        Part("Ingredients", parts.ingredients, !parts.ingredients || (hasSteps && parts.steps), RecipeShareIntent.ToggleIngredients)
+        Part(Res.string.share_part_ingredients, parts.ingredients, !parts.ingredients || (hasSteps && parts.steps), RecipeShareIntent.ToggleIngredients)
             .takeIf { hasIngredients },
-        Part("Steps", parts.steps, !parts.steps || (hasIngredients && parts.ingredients), RecipeShareIntent.ToggleSteps)
+        Part(Res.string.share_part_steps, parts.steps, !parts.steps || (hasIngredients && parts.ingredients), RecipeShareIntent.ToggleSteps)
             .takeIf { hasSteps },
-        Part("Original link", parts.originalLink, true, RecipeShareIntent.ToggleOriginalLink)
+        Part(Res.string.share_part_original_link, parts.originalLink, true, RecipeShareIntent.ToggleOriginalLink)
             .takeIf { !recipe.link.isNullOrBlank() },
     )
 }
 
 @Composable
 internal fun PartChips(parts: ShareParts, recipe: RecipeDetailUi, onEvent: (RecipeShareIntent) -> Unit) {
+    val description = stringResource(Res.string.share_include_description)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.semantics { contentDescription = "What to include" },
+        modifier = Modifier.semantics { contentDescription = description },
     ) {
         partsOf(parts, recipe).forEach { part ->
             PillChip(
-                part.label, part.isOn, height = 44.dp, enabled = part.canToggle,
+                stringResource(part.label), part.isOn, height = 44.dp, enabled = part.canToggle,
                 icon = if (part.isOn) Icons.Rounded.Check else null,
             ) { onEvent(part.intent) }
         }
@@ -665,7 +720,7 @@ internal fun PartChips(parts: ShareParts, recipe: RecipeDetailUi, onEvent: (Reci
 @Composable
 internal fun PartCheckboxes(parts: ShareParts, recipe: RecipeDetailUi, onEvent: (RecipeShareIntent) -> Unit, rowHeight: Dp) {
     Column {
-        GroupLabel("Include")
+        GroupLabel(stringResource(Res.string.share_include))
         partsOf(parts, recipe).forEach { part ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -676,7 +731,7 @@ internal fun PartCheckboxes(parts: ShareParts, recipe: RecipeDetailUi, onEvent: 
                     .toggleable(part.isOn, enabled = part.canToggle, role = Role.Checkbox) { onEvent(part.intent) },
             ) {
                 Checkbox(checked = part.isOn, onCheckedChange = null, enabled = part.canToggle)
-                Text(part.label, style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(part.label), style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -686,7 +741,7 @@ internal fun PartCheckboxes(parts: ShareParts, recipe: RecipeDetailUi, onEvent: 
 internal fun ServingsNote(recipe: RecipeDetailUi) {
     if (recipe.servings <= 0.0 || recipe.ingredients.isEmpty()) return
     Text(
-        "Amounts are for ${recipe.formattedServings}, as set on the recipe page.",
+        stringResource(Res.string.recipe_amounts_note, recipe.formattedServings),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -694,9 +749,10 @@ internal fun ServingsNote(recipe: RecipeDetailUi) {
 
 @Composable
 internal fun MessagePreview(message: String, modifier: Modifier = Modifier) {
+    val description = stringResource(Res.string.share_message_preview)
     OutlinedSurface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.semantics { contentDescription = "Message preview" },
+        modifier = modifier.semantics { contentDescription = description },
     ) {
         Text(
             message,

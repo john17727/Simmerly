@@ -46,6 +46,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
+import org.jetbrains.compose.resources.getString
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.recipe_made_undo
+import simmerly.shared.generated.resources.recipe_copy_made
+import simmerly.shared.generated.resources.recipe_copy_edit
 
 @Composable
 fun RecipeDetailsScreen(
@@ -86,7 +91,7 @@ fun RecipeDetailsScreen(
             is RecipeDetailsSideEffect.MarkedMade -> scope.launch {
                 val result = snackbarHostState.showSnackbar(
                     message = effect.message.asStringSuspend(),
-                    actionLabel = "Undo",
+                    actionLabel = getString(Res.string.recipe_made_undo),
                     duration = SnackbarDuration.Long,
                 )
                 if (result == SnackbarResult.ActionPerformed) {
@@ -109,8 +114,8 @@ fun RecipeDetailsScreen(
         if (copyMessageShown || state.loading) return@LaunchedEffect
         copyMessageShown = true
         val result = snackbarHostState.showSnackbar(
-            message = "This is your copy",
-            actionLabel = "Edit",
+            message = getString(Res.string.recipe_copy_made),
+            actionLabel = getString(Res.string.recipe_copy_edit),
             duration = SnackbarDuration.Long,
         )
         if (result == SnackbarResult.ActionPerformed) onEditRecipe(recipeId)

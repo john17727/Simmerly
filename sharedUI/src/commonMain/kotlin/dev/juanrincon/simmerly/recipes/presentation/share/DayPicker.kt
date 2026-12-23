@@ -40,6 +40,11 @@ import dev.juanrincon.simmerly.mealplan.presentation.plusDays
 import dev.juanrincon.simmerly.mealplan.presentation.shiftMonths
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.share_next_month
+import simmerly.shared.generated.resources.share_previous_month
+import simmerly.shared.generated.resources.share_weekday_letters
 
 /**
  * A small month for a dropdown under a button, where one click picks the day. Days before
@@ -68,13 +73,13 @@ internal fun DayPicker(
                 onClick = { month = month.shiftMonths(-1) },
                 enabled = month > earliest,
                 modifier = Modifier.size(daySize),
-            ) { Icon(Icons.Rounded.ChevronLeft, contentDescription = "Previous month") }
+            ) { Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.share_previous_month)) }
             IconButton(onClick = { month = month.shiftMonths(1) }, modifier = Modifier.size(daySize)) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Next month")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.share_next_month))
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).clearAndSetSemantics { }) {
-            "SMTWTFS".forEach {
+            stringResource(Res.string.share_weekday_letters).forEach {
                 Text(
                     it.toString(),
                     style = MaterialTheme.typography.bodySmall,

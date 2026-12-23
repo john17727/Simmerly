@@ -79,6 +79,24 @@ import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Instant
+import org.jetbrains.compose.resources.stringResource
+import simmerly.shared.generated.resources.Res
+import simmerly.shared.generated.resources.share_close
+import simmerly.shared.generated.resources.share_copy_link
+import simmerly.shared.generated.resources.share_copy_text
+import simmerly.shared.generated.resources.share_create_another
+import simmerly.shared.generated.resources.share_date_cancel
+import simmerly.shared.generated.resources.share_date_ok
+import simmerly.shared.generated.resources.share_date_title
+import simmerly.shared.generated.resources.share_keep_link
+import simmerly.shared.generated.resources.share_share_link
+import simmerly.shared.generated.resources.share_share_text
+import simmerly.shared.generated.resources.share_title
+import simmerly.shared.generated.resources.share_turn_off_body
+import simmerly.shared.generated.resources.share_turn_off_confirm
+import simmerly.shared.generated.resources.share_turn_off_failed
+import simmerly.shared.generated.resources.share_turn_off_title
+import simmerly.shared.generated.resources.share_turning_off
 
 /**
  * Share recipe, as a link or as text: a bottom sheet on phones and a dialog on wider windows.
@@ -140,7 +158,7 @@ internal fun ShareSheetContent(
     modifier: Modifier = Modifier,
 ) {
     var pickingDate by rememberSaveable { mutableStateOf(false) }
-    val share = rememberShareText("Share recipe")
+    val share = rememberShareText(stringResource(Res.string.share_title))
     Column(modifier) {
         ShareHeader(
             recipe.plainTitle, onDismiss, wide = false,
@@ -164,7 +182,7 @@ internal fun ShareSheetContent(
                     ServingsNote(recipe)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CopyOutlinedButton(message, Modifier.weight(2f))
-                        MainButton("Share text", Icons.Rounded.Share, Modifier.weight(3f).heightIn(min = 48.dp)) {
+                        MainButton(stringResource(Res.string.share_share_text), Icons.Rounded.Share, Modifier.weight(3f).heightIn(min = 48.dp)) {
                             share?.invoke(message)
                         }
                     }
@@ -175,7 +193,7 @@ internal fun ShareSheetContent(
                 state.step == ShareStep.Ready && current != null -> {
                     QrCard(current.url, codeSize = 168.dp, modifier = Modifier.fillMaxWidth())
                     LinkRow(current, showCopy = true)
-                    MainButton("Share link", Icons.Rounded.Share, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    MainButton(stringResource(Res.string.share_share_link), Icons.Rounded.Share, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         share?.invoke(current.url)
                     }
                     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -185,9 +203,9 @@ internal fun ShareSheetContent(
                 }
 
                 state.step == ShareStep.List -> {
-                    LinkList(state, onEvent, verb = "Tap")
+                    LinkList(state, onEvent, isDesktop = false)
                     OutlinedIconButton(
-                        "Create another link", Icons.Rounded.AddLink, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        stringResource(Res.string.share_create_another), Icons.Rounded.AddLink, Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     ) { onEvent(RecipeShareIntent.NewLinkClicked) }
                 }
 
@@ -240,7 +258,7 @@ internal fun ShareDialogContent(
     onDismiss: () -> Unit,
 ) {
     // Desktop can't open a share sheet, so its main button copies.
-    val share = rememberShareText("Share recipe")
+    val share = rememberShareText(stringResource(Res.string.share_title))
     val isDesktop = share == null
     val copyMain = rememberCopier()
     val current = state.current
@@ -299,7 +317,7 @@ internal fun ShareDialogContent(
                     BannerLine(state.banner)
                     when {
                         state.step == ShareStep.Ready && current != null -> ReadyWide(current, recipe, isDesktop)
-                        state.step == ShareStep.List -> LinkList(state, onEvent, verb = if (isDesktop) "Click" else "Tap")
+                        state.step == ShareStep.List -> LinkList(state, onEvent, isDesktop)
                         else -> NewLinkForm(state, onEvent, onPickDate = {}, wide = true, isDesktop = isDesktop)
                     }
                 }
@@ -316,12 +334,16 @@ internal fun ShareDialogContent(
             }
             when {
                 isText || state.step == ShareStep.Ready -> {
-                    val what = if (isText) "text" else "link"
-                    if (isDesktop) CopyMainButton(copyMain.copied, "Copy $what", buttonHeight) { main?.invoke() }
-                    else MainButton("Share $what", Icons.Rounded.Share, buttonHeight) { main?.invoke() }
+                    if (isDesktop) {
+                        val label = stringResource(if (isText) Res.string.share_copy_text else Res.string.share_copy_link)
+                        CopyMainButton(copyMain.copied, label, buttonHeight) { main?.invoke() }
+                    } else {
+                        val label = stringResource(if (isText) Res.string.share_share_text else Res.string.share_share_link)
+                        MainButton(label, Icons.Rounded.Share, buttonHeight) { main?.invoke() }
+                    }
                 }
                 state.step == ShareStep.List ->
-                    OutlinedIconButton("Create another link", Icons.Rounded.AddLink, buttonHeight) {
+                    OutlinedIconButton(stringResource(Res.string.share_create_another), Icons.Rounded.AddLink, buttonHeight) {
                         onEvent(RecipeShareIntent.NewLinkClicked)
                     }
                 else -> CreateButton(state, onEvent, buttonHeight)
@@ -335,7 +357,7 @@ private fun ShareHeader(title: String, onDismiss: () -> Unit, wide: Boolean, mod
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
             Text(
-                "Share recipe",
+                stringResource(Res.string.share_title),
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontFamily = dmSerifDisplayFontFamily(),
                     fontSize = if (wide) 28.sp else 24.sp,
@@ -351,7 +373,7 @@ private fun ShareHeader(title: String, onDismiss: () -> Unit, wide: Boolean, mod
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+        IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.share_close)) }
     }
 }
 
@@ -365,11 +387,11 @@ private fun TurnOffDialog(state: RecipeShareState, onEvent: (RecipeShareIntent) 
     val dismiss = { onEvent(RecipeShareIntent.TurnOffDismissed) }
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Turn off this link?") },
+        title = { Text(stringResource(Res.string.share_turn_off_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("It stops working right away for everyone who has it. You can’t turn it back on, but you can create a new one.")
-                if (state.turnOffFailed) ErrorLine("Couldn’t turn off the link. Your server didn’t answer.")
+                Text(stringResource(Res.string.share_turn_off_body))
+                if (state.turnOffFailed) ErrorLine(stringResource(Res.string.share_turn_off_failed))
             }
         },
         confirmButton = {
@@ -377,9 +399,9 @@ private fun TurnOffDialog(state: RecipeShareState, onEvent: (RecipeShareIntent) 
                 onClick = { onEvent(RecipeShareIntent.TurnOffConfirmed) },
                 enabled = !state.isTurningOff,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text(if (state.isTurningOff) "Turning off…" else "Turn off") }
+            ) { Text(stringResource(if (state.isTurningOff) Res.string.share_turning_off else Res.string.share_turn_off_confirm)) }
         },
-        dismissButton = { TextButton(onClick = dismiss, enabled = !state.isTurningOff) { Text("Keep link") } },
+        dismissButton = { TextButton(onClick = dismiss, enabled = !state.isTurningOff) { Text(stringResource(Res.string.share_keep_link)) } },
     )
 }
 
@@ -405,13 +427,13 @@ private fun LastDayDialog(selected: LocalDate, today: LocalDate, onPick: (LocalD
                         onPick(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date)
                     }
                 },
-            ) { Text("OK") }
+            ) { Text(stringResource(Res.string.share_date_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.share_date_cancel)) } },
     ) {
         DatePicker(
             state = picker,
-            title = { Text("Link works until", modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)) },
+            title = { Text(stringResource(Res.string.share_date_title), modifier = Modifier.padding(start = 24.dp, end = 12.dp, top = 16.dp)) },
             showModeToggle = false,
         )
     }
