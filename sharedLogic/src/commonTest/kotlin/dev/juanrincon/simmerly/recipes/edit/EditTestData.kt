@@ -22,7 +22,7 @@ internal val EDIT_SERVER_RECIPE = """
     {"quantity": 0.75, "unit": null,
      "food": {"id": "food-1", "name": "Black pepper", "pluralName": null, "description": "", "labelId": null, "label": null, "createdAt": "2026-01-01T00:00:00Z", "updatedAt": "2026-01-01T00:00:00Z", "extras": {"k": "v"}},
      "note": "freshly ground", "display": "¾ black pepper", "title": "Chicken", "originalText": null,
-     "referenceId": "ref-1", "substitutions": [{"food": "x"}], "referencedRecipe": null},
+     "referenceId": "ref-1", "substitutions": [{"substituteFoodId": "food-2", "note": "ground", "substituteFood": {"id": "food-2", "name": "White pepper", "pluralName": null}}], "referencedRecipe": null},
     {"quantity": 0.0, "unit": null, "food": null, "note": "3 cups cooked rice", "display": "3 cups cooked rice",
      "title": null, "originalText": "3 cups cooked rice", "referenceId": "ref-2", "substitutions": []}
   ],

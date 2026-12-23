@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.recipes.presentation.details.mappers
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
 import dev.juanrincon.simmerly.core.utils.nullIfEmpty
+import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.Food
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
@@ -10,6 +11,7 @@ import dev.juanrincon.simmerly.recipes.domain.model.Instruction
 import dev.juanrincon.simmerly.recipes.domain.model.Nutrition
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
 import dev.juanrincon.simmerly.recipes.domain.model.Unit
+import dev.juanrincon.simmerly.recipes.domain.model.toText
 import dev.juanrincon.simmerly.recipes.presentation.comments.models.CommentUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.FoodUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
@@ -52,6 +54,8 @@ fun Ingredient.toIngredientUi(): IngredientUi = IngredientUi(
     unit = unit?.toUnitUi(),
     note = if (display == note) null else note?.nullIfEmpty(),
     title = title?.nullIfEmpty(),
+    substitutionText = substitutions?.toText()?.markdownToPlainText(),
+    linkedRecipe = linkedRecipe,
 )
 
 fun Food.toFoodUi(): FoodUi = FoodUi(

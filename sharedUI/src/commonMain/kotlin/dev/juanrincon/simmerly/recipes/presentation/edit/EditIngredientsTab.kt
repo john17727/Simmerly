@@ -208,10 +208,10 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    if (item.isPlainText) item.raw else item.food?.name ?: item.note.ifBlank { item.raw },
+                    item.label,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                if (!item.isPlainText && item.food != null && item.note.isNotBlank()) {
+                if ((item.food != null || item.linkedRecipe != null) && item.note.isNotBlank()) {
                     Text(item.note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 }
                 if (item.isPlainText) {

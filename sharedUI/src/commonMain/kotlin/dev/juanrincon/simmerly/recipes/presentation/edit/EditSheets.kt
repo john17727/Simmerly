@@ -366,7 +366,7 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                     TextButton(onClick = { onEvent(RecipeEditIntent.CloseIngredient) }) { Text("Cancel") }
                     Button(
                         onClick = { onEvent(RecipeEditIntent.CommitIngredient) },
-                        enabled = item.food != null || item.raw.isNotBlank() || item.note.isNotBlank(),
+                        enabled = item.food != null || item.linkedRecipe != null || item.raw.isNotBlank() || item.note.isNotBlank(),
                     ) { Text("Done") }
                 }
             }

@@ -209,6 +209,19 @@ class SimmerlyDatabaseMigrationTest {
     }
 
     @Test
+    fun migrating23To24AddsSubstitutionsAndLinkedRecipes() = runTest {
+        val helper = helper()
+        helper.createDatabase(23).use { it.insertVersion5Data() }
+
+        val migrated = helper.runMigrationsAndValidate(24, emptyList())
+
+        migrated.use {
+            assertThat(it.columns("ingredients").containsAll(listOf("substitutions", "linked_recipe"))).isEqualTo(true)
+            assertThat(it.count("user_recipe_preferences")).isEqualTo(1L)
+        }
+    }
+
+    @Test
     fun aVersion5DatabaseOpensThroughTheRealBuilderWithoutLosingData() = runTest {
         helper().createDatabase(5).use { it.insertVersion5Data() }
 

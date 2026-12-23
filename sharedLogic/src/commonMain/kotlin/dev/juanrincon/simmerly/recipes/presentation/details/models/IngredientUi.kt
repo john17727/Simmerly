@@ -19,6 +19,10 @@ data class IngredientUi(
     val scaled: Boolean = false,
     /** The heading of the section this ingredient starts, as Mealie stores it on its first ingredient. */
     val title: String? = null,
+    /** "or parsley, or your favorite soft herb": what else would do. Shown apart from the amount. */
+    val substitutionText: String? = null,
+    /** The name of the recipe this line stands for, when it is one. */
+    val linkedRecipe: String? = null,
 ) {
     val formattedDisplay: String = if (food != null) {
         if ((quantity ?: 2.0) > 1.0) {
@@ -27,15 +31,19 @@ data class IngredientUi(
             (food.name).capitalizeWords()
         }
     } else {
-        display
+        // Mealie leaves a linked recipe's name out of the line it writes.
+        display.ifBlank { linkedRecipe.orEmpty() }
     }
 
-    /** A whole line as text, which the editor offers to match: a line with an amount but no food isn't one. */
+    /** A whole line as text, which the editor offers to match: a line with an amount but no food isn't one, nor is a linked recipe. */
     val isPlainText: Boolean
-        get() = food == null && unit == null && (baseQuantity ?: 0.0) == 0.0 && display.isNotBlank()
+        get() = food == null && linkedRecipe == null && unit == null && (baseQuantity ?: 0.0) == 0.0 && display.isNotBlank()
 
     /** [formattedDisplay] without the markdown an unparsed line may carry, for chips and checklists. */
     val plainDisplay: String get() = formattedDisplay.markdownToPlainText()
+
+    /** [plainDisplay] with its substitutions, for chips, which have no second line. */
+    val chipLabel: String get() = listOfNotNull(plainDisplay, substitutionText).joinToString(" ")
 
     /** [note] without its markdown, for the same places. */
     val plainNote: String? get() = note?.markdownToPlainText()

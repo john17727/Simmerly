@@ -202,7 +202,7 @@ private struct StepIngredientChip: View {
             if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                 Text(quantity).fontWeight(.bold)
             }
-            Text(ingredient.plainDisplay)
+            Text(ingredient.chipLabel)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)

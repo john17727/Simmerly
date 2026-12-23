@@ -102,6 +102,25 @@ class RecipeJsonMergeTest {
     }
 
     @Test
+    fun aLinkedRecipeIsNotPlainTextAndGoesBackAsItWas() {
+        val linked = json.parseToJsonElement(
+            """{"quantity": 0.0, "unit": null, "food": null, "note": "", "display": "", "title": null, "originalText": null,
+                "referenceId": "ref-3", "substitutions": [], "referencedRecipe": {"id": "recipe-2", "name": "Pizza Dough"}}"""
+        ).jsonObject
+        val withLink = JsonObject(server + ("recipeIngredient" to JsonArray(server["recipeIngredient"]!!.jsonArray + linked)))
+        val editable = json.decodeFromJsonElement(RecipeDetailDto.serializer(), withLink).toEditable()
+        val row = editable.items.last()
+
+        assertThat(row.isPlainText).isFalse()
+        assertThat(row.label).isEqualTo("Pizza Dough")
+        // Another ingredient changed, so the whole list is written again.
+        val edited = editable.copy(ingredients = editable.ingredients.map {
+            if (it is EditIngredient.Item && it.key == "ref-1") it.copy(quantity = "1") else it
+        })
+        assertThat(mergeRecipeJson(withLink, editable, edited).ingredient(2)).isEqualTo(JsonObject(linked - "display"))
+    }
+
+    @Test
     fun sectionsFoldBackOntoTheirFirstIngredient() {
         val body = merge {
             // Move the section below pepper, so it now heads the rice.

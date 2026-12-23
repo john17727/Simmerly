@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import dev.juanrincon.simmerly.auth.FakeSessionDataStore
 import dev.juanrincon.simmerly.core.buildTestDatabase
@@ -14,6 +15,8 @@ import dev.juanrincon.simmerly.initialload.FakeUserRepository
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClientTest
 import dev.juanrincon.simmerly.recipes.domain.LoadingResult
+import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
+import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -44,6 +47,7 @@ class SimmerlyRecipeRepositoryDetailsTest {
     private lateinit var clock: FakeClock
     private lateinit var repository: SimmerlyRecipeRepository
     private var detailRequests = 0
+    private var detailJson = RecipeNetworkClientTest.RECIPE_DETAIL_JSON
 
     @BeforeTest
     fun setUp() {
@@ -52,7 +56,7 @@ class SimmerlyRecipeRepositoryDetailsTest {
         val engine = MockEngine { request ->
             if (request.url.encodedPath.startsWith("/api/recipes/")) detailRequests++
             respond(
-                content = RecipeNetworkClientTest.RECIPE_DETAIL_JSON,
+                content = detailJson,
                 headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
             )
         }
@@ -129,6 +133,30 @@ class SimmerlyRecipeRepositoryDetailsTest {
         // Opening it right after the import shows the stored copy without asking again.
         assertThat(results().single()).isInstanceOf<LoadingResult.Loaded<*>>()
         assertThat(detailRequests).isEqualTo(1)
+    }
+
+    @Test
+    fun substitutionsAndLinkedRecipesAreKeptOnTheDevice() = runTest {
+        detailJson = detailJson.replace(
+            "\"recipeIngredient\": []",
+            """"recipeIngredient": [
+                {"quantity": 2.0, "unit": null, "food": null, "note": "cilantro", "display": "2 cilantro", "title": null,
+                 "originalText": null, "referenceId": "ref-1", "substitutions": [
+                    {"substituteFoodId": "food-2", "note": null, "substituteFood": {"id": "food-2", "name": "Parsley", "pluralName": null}},
+                    {"substituteFoodId": null, "note": "any soft herb", "substituteFood": null}]},
+                {"quantity": 0.0, "unit": null, "food": null, "note": "", "display": "", "title": null,
+                 "originalText": null, "referenceId": "ref-2", "referencedRecipe": {"id": "recipe-2", "name": "Pizza Dough"}}
+            ]""",
+        )
+
+        val ingredients = ((results().last() as LoadingResult.Loaded<*>).data as RecipeDetail).ingredients.associateBy { it.referenceId }
+
+        assertThat(ingredients["ref-1"]?.substitutions).isEqualTo(
+            listOf(IngredientSubstitution("food-2", "Parsley", ""), IngredientSubstitution(null, null, "any soft herb"))
+        )
+        // A server too old to send the field leaves it unknown rather than empty.
+        assertThat(ingredients["ref-2"]?.substitutions).isNull()
+        assertThat(ingredients["ref-2"]?.linkedRecipe).isEqualTo("Pizza Dough")
     }
 
     @Test

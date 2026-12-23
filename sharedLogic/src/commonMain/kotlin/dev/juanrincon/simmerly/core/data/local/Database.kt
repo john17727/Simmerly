@@ -124,7 +124,7 @@ import kotlinx.coroutines.IO
         RecipeDraftEntity::class,
         RecipeImportEntity::class,
     ],
-    version = 23,
+    version = 24,
     // Older versions still fall back to a destructive migration (see getRoomDatabase).
     autoMigrations = [
         AutoMigration(from = 5, to = 6),
@@ -145,6 +145,7 @@ import kotlinx.coroutines.IO
         AutoMigration(from = 20, to = 21),
         AutoMigration(from = 21, to = 22),
         AutoMigration(from = 22, to = 23),
+        AutoMigration(from = 23, to = 24),
     ],
 )
 @ColumnTypeConverters(Converters::class)

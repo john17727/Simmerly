@@ -466,7 +466,9 @@ private struct RecipeDetailsSkeleton: View {
             note: nil,
             baseQuantity: nil,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-2",
@@ -477,7 +479,9 @@ private struct RecipeDetailsSkeleton: View {
             note: nil,
             baseQuantity: nil,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-3",
@@ -488,7 +492,9 @@ private struct RecipeDetailsSkeleton: View {
             note: nil,
             baseQuantity: nil,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
         IngredientUi(
             referenceId: "ingredient-4",
@@ -499,7 +505,9 @@ private struct RecipeDetailsSkeleton: View {
             note: nil,
             baseQuantity: nil,
             scaled: false,
-            title: nil
+            title: nil,
+            substitutionText: nil,
+            linkedRecipe: nil
         ),
     ],
     instructions: [
