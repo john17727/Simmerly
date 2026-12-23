@@ -34,6 +34,7 @@ import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsIntent
+import dev.juanrincon.simmerly.recipes.presentation.share.RecipeShareModal
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsSideEffect
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeDetailsState
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.RecipeMode
@@ -124,6 +125,8 @@ fun RecipeDetailsScreen(
         onDelete = { viewModel.onEvent(RecipeDetailsIntent.RequestDelete) },
         onDismiss = { quickLookOpen = false },
     ) else null
+    var shareOpen by rememberSaveable { mutableStateOf(false) }
+    if (shareOpen) RecipeShareModal(state.recipe, onDismiss = { shareOpen = false })
     var mealPlanSheetOpen by remember { mutableStateOf(false) }
     if (mealPlanSheetOpen) {
         RecipeMealPlanSheet(
@@ -146,6 +149,7 @@ fun RecipeDetailsScreen(
         state = state,
         quickLook = quickLook,
         onAddToMealPlan = { mealPlanSheetOpen = true },
+        onShare = { shareOpen = true },
         // The comments pane and the settings sheet both take a share of the window, so opening one
         // closes the other.
         onEvent = { event ->
@@ -187,6 +191,7 @@ private fun Content(
     onOpenTimeline: (recipeId: String) -> Unit,
     onEdit: (recipeId: String) -> Unit,
     onAddToMealPlan: () -> Unit,
+    onShare: () -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null
@@ -259,6 +264,7 @@ private fun Content(
                                     onOpenTimeline = onOpenTimeline,
                                     onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
+                                    onShare = onShare,
                                     modifier = modifier,
                                 )
                             } else {
@@ -272,6 +278,7 @@ private fun Content(
                                     onOpenTimeline = onOpenTimeline,
                                     onEdit = onEdit,
                                     onAddToMealPlan = { onAddToMealPlan() },
+                                    onShare = onShare,
                                     commentsOpen = commentsOpen,
                                 narrow = narrow,
                                     sharedTransitionScope = sharedTransitionScope,

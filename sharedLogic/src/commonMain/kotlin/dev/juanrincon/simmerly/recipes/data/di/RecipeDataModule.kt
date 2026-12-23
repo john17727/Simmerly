@@ -11,6 +11,9 @@ import dev.juanrincon.simmerly.recipes.data.SimmerlyRecipeRepository
 import dev.juanrincon.simmerly.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.simmerly.recipes.domain.RecipeRepository
 import dev.juanrincon.simmerly.core.domain.ResettableCache
+import dev.juanrincon.simmerly.recipes.share.data.DefaultRecipeShareRepository
+import dev.juanrincon.simmerly.recipes.share.data.remote.RecipeShareNetworkClient
+import dev.juanrincon.simmerly.recipes.share.domain.RecipeShareRepository
 import org.koin.dsl.binds
 import org.koin.dsl.module
 
@@ -22,5 +25,8 @@ internal val recipeDataModule = module {
     )
     single<RecipeQueryRepository> { DefaultRecipeQueryRepository(get(), get(), get(), get(), get()) }
     single<RecipeShortcutsRepository> { DataStoreShortcutsRepository(get(), get()) }
+    single<RecipeShareRepository> {
+        DefaultRecipeShareRepository(RecipeShareNetworkClient(get(qualifier = AuthClient)), get())
+    }
     single<OrganizerRepository> { DefaultOrganizerRepository(get(), get(qualifier = AuthClient)) }
 }
