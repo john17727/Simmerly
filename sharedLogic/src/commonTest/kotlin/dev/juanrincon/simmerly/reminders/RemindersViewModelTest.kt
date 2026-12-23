@@ -6,6 +6,8 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.mealplan.FakeMealPlanRepository
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealType
@@ -123,7 +125,7 @@ class RemindersViewModelTest {
         val state = viewModel.state.value
         assertThat(state.cookTonight).isNotNull()
         assertThat(state.cookTonight!!.at).isEqualTo(LocalTime(17, 50))
-        assertThat(state.preview!!.title).isEqualTo("Tonight: Sheet Pan Chicken")
+        assertThat(state.preview!!.title).isEqualTo(uiText(StringKey.ReminderDinnerTitle, "Sheet Pan Chicken"))
     }
 
     @Test

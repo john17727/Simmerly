@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.recipes.share.presentation
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.InstructionUi
@@ -23,42 +27,48 @@ internal fun String.toMessageText(): String =
     replace(BULLET, "• ").markdownToPlainText().trim()
 
 /** The recipe as a message, with the servings it's scaled to. */
-fun RecipeDetailUi.shareText(parts: ShareParts, format: AmountFormat): String {
-    val lines = mutableListOf(plainTitle)
+fun RecipeDetailUi.shareText(parts: ShareParts, format: AmountFormat): UiText {
+    val lines = mutableListOf(plainTitle.asUiText())
     listOfNotNull(
         formattedServings.takeIf { servings > 0.0 },
-        totalTime?.takeIf { it.isNotBlank() },
-    ).takeIf { it.isNotEmpty() }?.let { lines += it.joinToString(" · ") }
+        totalTime?.takeIf { it.isNotBlank() }?.asUiText(),
+    ).takeIf { it.isNotEmpty() }?.let { lines += it.joined(" · ") }
 
     if (parts.ingredients && ingredients.isNotEmpty()) {
-        lines += listOf("", "INGREDIENTS")
+        lines += listOf(BLANK, uiText(StringKey.ShareTextIngredients))
         ingredientSections.forEachIndexed { index, section ->
             section.title?.let { title ->
-                if (index > 0) lines += ""
-                lines += title.toMessageText()
+                if (index > 0) lines += BLANK
+                lines += title.toMessageText().asUiText()
             }
-            section.ingredients.forEach { lines += "• ${it.plainLine(format)}" }
+            section.ingredients.forEach { lines += listOf("•".asUiText(), it.plainLine(format)).joined(" ") }
         }
     }
     if (parts.steps && instructions.isNotEmpty()) {
-        lines += listOf("", "STEPS")
+        lines += listOf(BLANK, uiText(StringKey.ShareTextSteps))
         instructions.forEachIndexed { index, step ->
             step.title?.takeIf { it.isNotBlank() }?.let { title ->
-                if (index > 0) lines += ""
-                lines += title.toMessageText()
+                if (index > 0) lines += BLANK
+                lines += title.toMessageText().asUiText()
             }
-            lines += "${index + 1}. ${step.plainLine()}"
+            lines += "${index + 1}. ${step.plainLine()}".asUiText()
         }
     }
-    if (parts.originalLink && !link.isNullOrBlank()) lines += listOf("", "Original recipe: $link")
-    return lines.joinToString("\n")
+    if (parts.originalLink && !link.isNullOrBlank()) lines += listOf(BLANK, uiText(StringKey.ShareTextOriginal, link))
+    return lines.joined("\n")
 }
+
+private val BLANK = UiText.Dynamic("")
 
 /** [RecipeDetailUi.title] as a plain string. A recipe's title is always its own text, never a resource. */
 val RecipeDetailUi.plainTitle: String get() = (title as? UiText.Dynamic)?.text.orEmpty()
 
 /** "1½ cups water, warm; or milk", all on one line. */
-internal fun IngredientUi.plainLine(format: AmountFormat): String {
+internal fun IngredientUi.plainLine(format: AmountFormat): UiText =
+    listOfNotNull(plainAmountAndName(format).asUiText(), substitutionText).joined("; ")
+
+/** [plainLine] without what may replace the ingredient. */
+internal fun IngredientUi.plainAmountAndName(format: AmountFormat): String {
     val name = when {
         food == null -> plainDisplay
         // As with the amounts, no amount reads as "some": plural.
@@ -68,15 +78,13 @@ internal fun IngredientUi.plainLine(format: AmountFormat): String {
     val main = listOfNotNull(formattedQuantity(format), name).filter { it.isNotBlank() }.joinToString(" ")
     // A line that was never matched to a food already carries its own note.
     val note = plainNote?.trim()?.takeIf { it.isNotEmpty() && it !in main }
-    val withNote = listOf(main, note.orEmpty()).filter { it.isNotBlank() }.joinToString(", ")
-    return listOfNotNull(withNote, substitutionText).joinToString("; ").replace('\n', ' ')
+    return listOf(main, note.orEmpty()).filter { it.isNotBlank() }.joinToString(", ").replace('\n', ' ')
 }
 
 /** "Make the sauce. Melt the butter…" */
 internal fun InstructionUi.plainLine(): String {
     val body = text.toMessageText()
-    if (!hasOwnSummary) return body
-    val heading = summary.toMessageText()
+    val heading = ownSummary?.toMessageText() ?: return body
     val end = if (heading.lastOrNull() in listOf('.', '!', '?', ':')) "" else "."
     return "$heading$end $body".trim()
 }

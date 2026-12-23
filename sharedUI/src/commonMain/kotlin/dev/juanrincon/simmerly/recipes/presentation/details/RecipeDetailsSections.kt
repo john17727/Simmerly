@@ -34,9 +34,11 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
 import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.ifTrue
 import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
+import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionFact
 import dev.juanrincon.simmerly.recipes.presentation.details.models.sections
 import dev.juanrincon.simmerly.recipes.presentation.details.models.InstructionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionUi
@@ -95,7 +97,7 @@ internal fun IngredientAndToolView(
         ) {
             Text(stringResource(Res.string.recipe_ingredients), style = MaterialTheme.typography.headlineSmall)
             StepperPill(
-                label = recipe.formattedServings,
+                label = recipe.formattedServings.asString(),
                 showButtons = recipe.isParsed,
                 canDecrease = recipe.servings > 1,
                 onDecrease = onRemoveServingButtonClick,
@@ -198,7 +200,7 @@ private fun IngredientEntry(
                     )
                 }
                 ingredient.substitutionText?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = Simmerly.Neutral500)
+                    Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = Simmerly.Neutral500)
                 }
             }
         }
@@ -283,9 +285,9 @@ private fun InstructionEntry(
                     modifier = Modifier.weight(1f)
                 ) {
                     // Skip the generated "Step N" heading — the badge to the left already says it.
-                    if (instruction.hasOwnSummary && instruction.summary.isNotBlank()) {
+                    instruction.ownSummary?.takeIf { it.isNotBlank() }?.let { summary ->
                         Text(
-                            instruction.summary,
+                            summary,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.secondary
                         )
@@ -386,8 +388,8 @@ internal fun NutritionView(
             modifier = Modifier.padding(bottom = 12.dp)
         )
         // Headline stats as tiles, the remainder as a two-column list.
-        val tiles = NUTRITION_TILE_LABELS.mapNotNull { [label, short] ->
-            entries.firstOrNull { it.label == label }?.let { short to it.value.abbreviateUnit() }
+        val tiles = NUTRITION_TILES.mapNotNull { [fact, short] ->
+            entries.firstOrNull { it.fact == fact }?.let { short to it.shortValue.asString() }
         }
         tiles.chunked(tileColumns).forEachIndexed { rowIndex, tileRow ->
             Row(
@@ -416,10 +418,10 @@ internal fun NutritionView(
             }
         }
         Spacer(Modifier.height(12.dp))
-        entries.filter { e -> NUTRITION_TILE_LABELS.none { it.first == e.label } }.chunked(2).forEach { row ->
+        entries.filter { e -> NUTRITION_TILES.none { it.first == e.fact } }.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(INGREDIENT_COLUMN_GAP)) {
                 row.forEach { entry ->
-                    NutritionEntry(entry.label, entry.value, modifier = Modifier.weight(1f))
+                    NutritionEntry(entry.label.asString(), entry.value.asString(), modifier = Modifier.weight(1f))
                 }
                 repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -427,18 +429,12 @@ internal fun NutritionView(
     }
 }
 
-/** "30 grams" -> "30g", "400 milligrams" -> "400mg", "620 kilocalories" -> "620 kcal". */
-private fun String.abbreviateUnit(): String = this
-    .replace(Regex("""\s*milligrams?\b""", RegexOption.IGNORE_CASE), "mg")
-    .replace(Regex("""\s*grams?\b""", RegexOption.IGNORE_CASE), "g")
-    .replace(Regex("""\s*(kilocalories|calories)\b""", RegexOption.IGNORE_CASE), " kcal")
-
-/** Headline nutrition facts shown as tiles on wider layouts: full label to the short form shown. */
-private val NUTRITION_TILE_LABELS = listOf(
-    "Calories" to Res.string.recipe_nutrition_tile_cal,
-    "Protein" to Res.string.recipe_nutrition_tile_protein,
-    "Carbohydrates" to Res.string.recipe_nutrition_tile_carbs,
-    "Fat" to Res.string.recipe_nutrition_tile_fat,
+/** Headline nutrition facts shown as tiles on wider layouts: each with its short label. */
+private val NUTRITION_TILES = listOf(
+    NutritionFact.Calories to Res.string.recipe_nutrition_tile_cal,
+    NutritionFact.Protein to Res.string.recipe_nutrition_tile_protein,
+    NutritionFact.Carbohydrates to Res.string.recipe_nutrition_tile_carbs,
+    NutritionFact.Fat to Res.string.recipe_nutrition_tile_fat,
 )
 
 @Composable

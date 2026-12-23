@@ -331,7 +331,7 @@ private struct ListStep: View {
                         Text("Until \(link.until)")
                             .font(SimmerlyFont.bodyLarge.weight(.medium))
                             .foregroundStyle(SimmerlyColor.onSurface)
-                        if let created = link.created {
+                        if let created = link.created?.localized {
                             Text(created).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
                         }
                     }
@@ -371,7 +371,7 @@ private struct TextTab: View {
     @State private var copied = false
 
     var body: some View {
-        let message = RecipeActionsIos.shared.text(recipe: recipe, parts: parts, format: AppSettings.shared.amountFormat)
+        let message = RecipeActionsIos.shared.text(recipe: recipe, parts: parts, format: AppSettings.shared.amountFormat).localized
         let hasIngredients = !recipe.ingredients.isEmpty
         let hasSteps = !recipe.instructions.isEmpty
         InfoLine(icon: "message", text: "Sends the recipe as a message. Works for anyone, even if they can't reach your server.")
@@ -398,7 +398,7 @@ private struct TextTab: View {
         .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
         if recipe.servings > 0, hasIngredients {
-            Text("Amounts are for \(recipe.formattedServings), as set on the recipe page.")
+            Text("Amounts are for \(recipe.formattedServings.localized), as set on the recipe page.")
                 .font(SimmerlyFont.bodySmall)
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
         }

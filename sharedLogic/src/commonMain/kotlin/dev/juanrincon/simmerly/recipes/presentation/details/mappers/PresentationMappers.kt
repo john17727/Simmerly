@@ -1,12 +1,17 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.mappers
 
+import dev.juanrincon.simmerly.core.presentation.PluralKey
+import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
 import dev.juanrincon.simmerly.core.utils.nullIfEmpty
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.domain.model.Comment
 import dev.juanrincon.simmerly.recipes.domain.model.Food
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
+import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
 import dev.juanrincon.simmerly.recipes.domain.model.Instruction
 import dev.juanrincon.simmerly.recipes.domain.model.Nutrition
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeDetail
@@ -54,7 +59,7 @@ fun Ingredient.toIngredientUi(): IngredientUi = IngredientUi(
     unit = unit?.toUnitUi(),
     note = if (display == note) null else note?.nullIfEmpty(),
     title = title?.nullIfEmpty(),
-    substitutionText = substitutions?.toText()?.markdownToPlainText(),
+    substitutionText = substitutions?.map { it.withoutMarkdown() }?.toText(),
     linkedRecipe = linkedRecipe,
 )
 
@@ -85,16 +90,16 @@ fun Instruction.toInstructionUi(step: Int): InstructionUi = InstructionUi(
 
 fun Nutrition.toNutritionUi(): NutritionUi = NutritionUi(
     calories = calories,
-    carbohydrateContent = formatToGrams(carbohydrateContent),
-    cholesterolContent = formatToMilligrams(cholesterolContent),
-    fatContent = formatToGrams(fatContent),
-    fiberContent = formatToGrams(fiberContent),
-    proteinContent = formatToGrams(proteinContent),
-    saturatedFatContent = formatToGrams(saturatedFatContent),
-    sodiumContent = formatToMilligrams(sodiumContent),
-    sugarContent = formatToGrams(sugarContent),
-    transFatContent = formatToGrams(transFatContent),
-    unsaturatedFatContent = formatToGrams(unsaturatedFatContent)
+    carbohydrateContent = carbohydrateContent,
+    cholesterolContent = cholesterolContent,
+    fatContent = fatContent,
+    fiberContent = fiberContent,
+    proteinContent = proteinContent,
+    saturatedFatContent = saturatedFatContent,
+    sodiumContent = sodiumContent,
+    sugarContent = sugarContent,
+    transFatContent = transFatContent,
+    unsaturatedFatContent = unsaturatedFatContent
 )
 
 fun Comment.toCommentUi(): CommentUi = CommentUi(
@@ -106,7 +111,7 @@ fun Comment.toCommentUi(): CommentUi = CommentUi(
     image = user.image
 )
 
-private fun formatCommentDate(date: Instant): String {
+private fun formatCommentDate(date: Instant): UiText {
     val now = Clock.System.now()
     val diffMillis = now.toEpochMilliseconds() - date.toEpochMilliseconds()
 
@@ -118,31 +123,23 @@ private fun formatCommentDate(date: Instant): String {
 
     return when {
         diffMillis < minuteMs -> {
-            "Just now"
+            uiText(StringKey.JustNow)
         }
 
         diffMillis < hourMs -> {
-            val minutes = diffMillis / minuteMs
-            val plural = if (minutes == 1L) "" else "s"
-            "$minutes minute$plural ago"
+            UiText.Plural(PluralKey.MinutesAgo, (diffMillis / minuteMs).toInt())
         }
 
         diffMillis < dayMs -> {
-            val hours = diffMillis / hourMs
-            val plural = if (hours == 1L) "" else "s"
-            "$hours hour$plural ago"
+            UiText.Plural(PluralKey.HoursAgo, (diffMillis / hourMs).toInt())
         }
 
         diffMillis < weekMs -> {
-            val days = diffMillis / dayMs
-            val plural = if (days == 1L) "" else "s"
-            "$days day$plural ago"
+            UiText.Plural(PluralKey.DaysAgo, (diffMillis / dayMs).toInt())
         }
 
         diffMillis < monthMs -> {
-            val weeks = diffMillis / weekMs
-            val plural = if (weeks == 1L) "" else "s"
-            "$weeks week$plural ago"
+            UiText.Plural(PluralKey.WeeksAgo, (diffMillis / weekMs).toInt())
         }
 
         else -> {
@@ -150,23 +147,13 @@ private fun formatCommentDate(date: Instant): String {
             val dayName =
                 localDateTime.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }
             val monthName = localDateTime.month.name.lowercase().replaceFirstChar { it.uppercase() }
-            "$dayName, $monthName ${localDateTime.day}, ${localDateTime.year}"
+            "$dayName, $monthName ${localDateTime.day}, ${localDateTime.year}".asUiText()
         }
     }
 }
 
+private fun formatInstructionStep(title: String, step: Int): UiText =
+    if (title.isBlank()) uiText(StringKey.RecipeStepNumber, step) else title.capitalizeWords().asUiText()
 
-private fun formatToGrams(nutrition: String?): String? = nutrition?.let {
-    "$it grams"
-}
-
-private fun formatToMilligrams(nutrition: String?): String? = nutrition?.let {
-    "$it milligrams"
-}
-
-private fun formatInstructionStep(title: String, step: Int): String =
-    if (title.isBlank()) {
-        "Step $step"
-    } else {
-        title.capitalizeWords()
-    }
+private fun IngredientSubstitution.withoutMarkdown() =
+    copy(foodName = foodName?.markdownToPlainText(), note = note.markdownToPlainText())

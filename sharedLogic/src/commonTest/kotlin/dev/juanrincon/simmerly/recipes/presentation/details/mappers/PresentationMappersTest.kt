@@ -4,6 +4,11 @@ import assertk.assertThat
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
+import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionFact
+import dev.juanrincon.simmerly.recipes.presentation.details.models.entries
 import dev.juanrincon.simmerly.recipes.aRecipeDetail
 import dev.juanrincon.simmerly.recipes.domain.model.Food
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
@@ -61,8 +66,8 @@ class PresentationMappersTest {
 
         val ui = detail.toRecipeDetailUi()
 
-        assertThat(ui.instructions[0].summary).isEqualTo("Step 1")
-        assertThat(ui.instructions[1].summary).isEqualTo("Step 2")
+        assertThat(ui.instructions[0].summary).isEqualTo(uiText(StringKey.RecipeStepNumber, 1))
+        assertThat(ui.instructions[1].summary).isEqualTo(uiText(StringKey.RecipeStepNumber, 2))
     }
 
     @Test
@@ -73,7 +78,7 @@ class PresentationMappersTest {
 
         val ui = detail.toRecipeDetailUi()
 
-        assertThat(ui.instructions[0].summary).isEqualTo("Mix The Flour")
+        assertThat(ui.instructions[0].summary).isEqualTo(UiText.Dynamic("Mix The Flour"))
     }
 
     // endregion
@@ -133,7 +138,7 @@ class PresentationMappersTest {
 
         val ui = instruction.toInstructionUi(step = 3)
 
-        assertThat(ui.summary).isEqualTo("Step 3")
+        assertThat(ui.summary).isEqualTo(uiText(StringKey.RecipeStepNumber, 3))
     }
 
     @Test
@@ -142,7 +147,7 @@ class PresentationMappersTest {
 
         val ui = instruction.toInstructionUi(step = 1)
 
-        assertThat(ui.summary).isEqualTo("Preheat The Oven")
+        assertThat(ui.summary).isEqualTo(UiText.Dynamic("Preheat The Oven"))
     }
 
     @Test
@@ -206,7 +211,9 @@ class PresentationMappersTest {
 
         val ui = nutrition.toNutritionUi()
 
-        assertThat(ui.carbohydrateContent).isEqualTo("30 grams")
+        val entry = ui.entries.single { it.fact == NutritionFact.Carbohydrates }
+        assertThat(entry.value).isEqualTo(uiText(StringKey.NutritionGrams, "30"))
+        assertThat(entry.shortValue).isEqualTo(uiText(StringKey.NutritionGramsShort, "30"))
     }
 
     @Test
@@ -215,7 +222,9 @@ class PresentationMappersTest {
 
         val ui = nutrition.toNutritionUi()
 
-        assertThat(ui.sodiumContent).isEqualTo("400 milligrams")
+        val entry = ui.entries.single { it.fact == NutritionFact.Sodium }
+        assertThat(entry.value).isEqualTo(uiText(StringKey.NutritionMilligrams, "400"))
+        assertThat(entry.shortValue).isEqualTo(uiText(StringKey.NutritionMilligramsShort, "400"))
     }
 
     @Test

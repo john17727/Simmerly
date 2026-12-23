@@ -1,5 +1,8 @@
 package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.localized
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -31,8 +34,8 @@ class IosCookTimerAlerts : CookTimerAlerts {
         if (remainingSeconds <= 0.0) return // already elapsed — the ticker's own side effect covers this
 
         val content = UNMutableNotificationContent().apply {
-            setTitle("Timer finished")
-            setBody(timer.label.ifBlank { "Timer" })
+            setTitle(uiText(StringKey.TimerFinishedTitle).localized())
+            setBody(timer.label.localized())
             setSound(UNNotificationSound.defaultSound)
         }
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(

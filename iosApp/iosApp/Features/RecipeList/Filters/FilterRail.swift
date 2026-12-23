@@ -40,7 +40,7 @@ struct FilterRail: View {
                 FiltersButton(count: Int(filters.activeCount)) { onOpenSheet(.filters) }
                 SortMenu(state: state, onEvent: onEvent) {
                     RailChip(
-                        label: FilterText.shared.sortChip(sort: state.query.sort),
+                        label: FilterText.shared.sortChip(sort: state.query.sort).localized,
                         systemImage: "arrow.up.arrow.down",
                         dropdown: true,
                         toggles: false
@@ -62,7 +62,7 @@ struct FilterRail: View {
                         if disabled { onIngredientsOffline() } else { onOpenSheet(.picker(group)) }
                     } label: {
                         RailChip(
-                            label: state.groupChip(group: group),
+                            label: state.groupChip(group: group).localized,
                             systemImage: disabled ? "icloud.slash" : group.systemImage,
                             selected: filters.filterFor(group: group).isActive,
                             dropdown: true,
@@ -94,7 +94,7 @@ private struct ShortcutChip: View {
             onEvent(RecipeListIntent.OnShortcutTapped(key: shortcut.key))
         } label: {
             RailChip(
-                label: FilterText.shared.shortcut(shortcut: shortcut),
+                label: FilterText.shared.shortcut(shortcut: shortcut).localized,
                 systemImage: on ? "checkmark" : shortcutSystemImage(shortcut.key),
                 selected: on,
                 highlighted: shortcut.isNew
@@ -102,7 +102,7 @@ private struct ShortcutChip: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Section(FilterText.shared.shortcutWhy(shortcut: shortcut, autoUpdate: autoUpdate)) {
+            Section(FilterText.shared.shortcutWhy(shortcut: shortcut, autoUpdate: autoUpdate).localized) {
                 Button(
                     shortcut.pinned ? "Unpin" : "Pin so it always stays",
                     systemImage: shortcut.pinned ? "pin.slash" : "pin"
@@ -133,10 +133,10 @@ struct SortMenu<Label: View>: View {
                 set: { onEvent(RecipeListIntent.OnSortPicked(key: $0)) }
             )) {
                 ForEach(RecipeSortKey.allCases, id: \.self) { key in
-                    SwiftUI.Label(FilterText.shared.sortLabel(key: key), systemImage: key.systemImage).tag(key)
+                    SwiftUI.Label(FilterText.shared.sortLabel(key: key).localized, systemImage: key.systemImage).tag(key)
                 }
             }
-            let directions = FilterText.shared.sortDirections(key: sort.key)
+            let directions = FilterText.shared.sortDirections(key: sort.key).map(\.localized)
             if directions.isEmpty {
                 Section("A new order every time you pull to refresh.") {
                     Button("Shuffle", systemImage: "shuffle") { onEvent(RecipeListIntent.OnShuffle.shared) }
@@ -156,7 +156,7 @@ struct SortMenu<Label: View>: View {
             label()
         }
         .menuActionDismissBehavior(.automatic)
-        .accessibilityLabel("Sort, \(FilterText.shared.sortChip(sort: sort))")
+        .accessibilityLabel("Sort, \(FilterText.shared.sortChip(sort: sort).localized)")
     }
 }
 

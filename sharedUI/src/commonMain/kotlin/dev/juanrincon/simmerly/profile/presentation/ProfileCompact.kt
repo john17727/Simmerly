@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.profile.presentation.components.CollapsedProfileBar
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileHero
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileAccount
@@ -191,7 +192,7 @@ internal fun ProfileSummary(
         when (state.status) {
             ProfileStatus.Loading -> if (state.account == null) ProfileHeaderSkeleton()
             ProfileStatus.Error -> ProfileErrorCard(
-                detail = listOfNotNull(state.errorDetail, state.server?.host).joinToString(" · "),
+                detail = listOfNotNull(state.errorDetail?.asString(), state.server?.host).joinToString(" · "),
                 onRetry = { onIntent(ProfileIntent.OnRefresh) },
             )
             else -> Unit

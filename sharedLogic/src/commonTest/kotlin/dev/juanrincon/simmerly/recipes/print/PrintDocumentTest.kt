@@ -1,6 +1,8 @@
 package dev.juanrincon.simmerly.recipes.print
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.model.Note
 import dev.juanrincon.simmerly.recipes.presentation.details.models.FoodUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
@@ -29,9 +31,9 @@ class PrintDocumentTest {
         assertEquals("Crust", sections.single().title)
         assertEquals(
             listOf(
-                PrintIngredient("2½", "flour"),
-                PrintIngredient(null, "salt, to taste"),
-                PrintIngredient(null, "1 cup of love"),
+                PrintIngredient("2½", UiText.Dynamic("flour")),
+                PrintIngredient(null, UiText.Dynamic("salt, to taste")),
+                PrintIngredient(null, UiText.Dynamic("1 cup of love")),
             ),
             sections.single().items,
         )
@@ -41,8 +43,8 @@ class PrintDocumentTest {
     fun `steps are numbered across sections and only show their own summary`() {
         val steps = recipe.copy(
             instructions = listOf(
-                InstructionUi("a", "Crust", "Mix", "Mix **well**.", hasOwnSummary = true),
-                InstructionUi("b", " ", "Step 2", "Rest:\n- covered"),
+                InstructionUi("a", "Crust", UiText.Dynamic("Mix"), "Mix **well**.", hasOwnSummary = true),
+                InstructionUi("b", " ", UiText.Dynamic("Step 2"), "Rest:\n- covered"),
             ),
         ).printDocument(AmountFormat()).steps
         assertEquals(PrintStep(1, "Crust", "Mix.", "Mix well."), steps[0])
@@ -55,7 +57,7 @@ class PrintDocumentTest {
             servings = 4.0, prepTime = "10 min", totalTime = " ",
             notes = listOf(Note(1, "Make ahead", "Keeps."), Note(2, "", "")),
         ).printDocument(AmountFormat())
-        assertEquals(listOf(PrintFact("Serves", "4"), PrintFact("Prep", "10 min")), document.facts)
+        assertEquals(listOf(PrintFact(uiText(StringKey.PrintServes), "4"), PrintFact(uiText(StringKey.PrintPrep), "10 min")), document.facts)
         assertEquals(listOf(PrintNote("Make ahead.", "Keeps.")), document.notes)
         assertNull(document.source)
     }

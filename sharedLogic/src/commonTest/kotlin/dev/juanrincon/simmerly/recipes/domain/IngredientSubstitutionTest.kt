@@ -3,6 +3,9 @@ package dev.juanrincon.simmerly.recipes.domain
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
 import dev.juanrincon.simmerly.recipes.domain.model.toText
 import kotlin.test.Test
@@ -16,7 +19,12 @@ class IngredientSubstitutionTest {
             IngredientSubstitution("food-2", "Basil", "torn"),
             IngredientSubstitution(null, null, " your favorite soft herb "),
         ).toText()
-        assertThat(text).isEqualTo("or parsley, or basil, torn, or your favorite soft herb")
+        assertThat(text).isEqualTo(
+            UiText.Joined(
+                listOf("parsley", "basil, torn", "your favorite soft herb").map { uiText(StringKey.SubstitutionOption, it) },
+                ", ",
+            )
+        )
     }
 
     @Test

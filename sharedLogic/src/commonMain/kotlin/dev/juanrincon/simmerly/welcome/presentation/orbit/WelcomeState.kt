@@ -1,6 +1,10 @@
 package dev.juanrincon.simmerly.welcome.presentation.orbit
 
 import dev.juanrincon.simmerly.auth.domain.ServerInfo
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
 
 /** Sign-in starts with the server's address; what follows depends on what the server answers. */
@@ -22,7 +26,11 @@ data class WelcomeState(
 ) {
     val serverInfo: ServerInfo? get() = (server as? ServerStatus.Found)?.info
 
-    val ssoProviderName: String? get() = serverInfo?.sso?.name
+    val ssoProviderName: UiText?
+        get() = serverInfo?.sso?.let { sso ->
+            // A server may leave its provider unnamed.
+            sso.name.takeIf { it.isNotBlank() }?.asUiText() ?: uiText(StringKey.SingleSignOn)
+        }
 
     val isSigningIn: Boolean get() = sso != SsoStatus.Idle
 

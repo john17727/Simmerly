@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportPhase
@@ -74,7 +75,8 @@ import simmerly.shared.generated.resources.import_you_can_leave_your_server_fini
 import simmerly.shared.generated.resources.import_your_server_said
 import kotlin.time.Clock
 
-internal fun ImportPhase.progressText(): String = ImportText.progress(this)
+@Composable
+internal fun ImportPhase.progressText(): String = ImportText.progress(this).asString()
 
 /** The import being watched, step by step in the server's own words. */
 @Composable

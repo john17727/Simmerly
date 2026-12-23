@@ -43,6 +43,7 @@ import dev.juanrincon.simmerly.core.presentation.Eyebrow
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
 import dev.juanrincon.simmerly.core.presentation.VerticalScrollbar
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookStepUi
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerOrigin
@@ -79,6 +80,7 @@ internal fun DesktopCookSidebar(
     modifier: Modifier = Modifier
 ) {
     val recipe = state.recipe
+    val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
     val stepIngredientIds = step.ingredients.mapTo(mutableSetOf()) { it.referenceId }
 
     Column(modifier = modifier) {
@@ -100,7 +102,7 @@ internal fun DesktopCookSidebar(
                     color = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
-                        .clickable { onEvent(CookModeIntent.ShowNewTimerSheet) }
+                        .clickable { onEvent(CookModeIntent.ShowNewTimerSheet(stepName)) }
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                 )
             }
@@ -155,7 +157,7 @@ internal fun DesktopCookSidebar(
             }
             if (recipe.isParsed) {
                 StepperPill(
-                    label = recipe.formattedServings,
+                    label = recipe.formattedServings.asString(),
                     canDecrease = recipe.servings > 1,
                     onDecrease = { onEvent(CookModeIntent.RemoveServing) },
                     onIncrease = { onEvent(CookModeIntent.AddServing) },
@@ -380,7 +382,7 @@ private fun SidebarIngredientRow(
                 )
             }
             ingredient.substitutionText?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = Simmerly.Neutral500)
+                Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = Simmerly.Neutral500)
             }
         }
         if (usedInThisStep) {

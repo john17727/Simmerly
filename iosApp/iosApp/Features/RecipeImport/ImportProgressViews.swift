@@ -19,7 +19,7 @@ struct ImportProgressView: View {
                 ImportSourceCard(source: ImportSourceText(source: job.source))
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(finished.enumerated()), id: \.offset) { _, step in row(step, done: true) }
-                    row(ImportText.shared.progress(phase: job.phase), done: false)
+                    row(ImportText.shared.progress(phase: job.phase).localized, done: false)
                 }
                 .padding(.horizontal, 4)
             }
@@ -143,7 +143,7 @@ struct LinkFailureView: View {
         if siteFailed {
             return String(localized: "Some sites block servers like yours but open fine on your own device. Open the page here and Simmerly sends your server what you see.")
         }
-        return state.error.map { ImportText.shared.error(error: $0, way: .Link) } ?? ""
+        return state.error.map { ImportText.shared.error(error: $0, way: .Link).localized } ?? ""
     }
 
     private func way(_ way: ImportWay, _ title: LocalizedStringKey, _ sub: LocalizedStringKey, icon: String) -> some View {

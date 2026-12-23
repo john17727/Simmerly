@@ -5,6 +5,7 @@ import assertk.assertions.contains
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.english
 import dev.juanrincon.simmerly.recipes.aRecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.FoodUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
@@ -27,11 +28,11 @@ class RecipeShareTextTest {
         substitution: String? = null,
     ) = IngredientUi(
         referenceId = name, quantity = quantity, display = name, food = FoodUi(name = name, pluralName = plural),
-        unit = null, note = note, title = title, substitutionText = substitution,
+        unit = null, note = note, title = title, substitutionText = substitution?.let { UiText.Dynamic(it) },
     )
 
     private fun step(text: String, summary: String? = null, title: String? = null) = InstructionUi(
-        id = text, title = title, summary = summary ?: "Step 1", text = text, hasOwnSummary = summary != null,
+        id = text, title = title, summary = UiText.Dynamic(summary ?: "Step 1"), text = text, hasOwnSummary = summary != null,
     )
 
     private val recipe = aRecipeDetailUi(
@@ -51,7 +52,7 @@ class RecipeShareTextTest {
 
     @Test
     fun writesTheWholeRecipeWithoutMarkdown() {
-        assertThat(recipe.shareText(ShareParts(), AmountFormat())).isEqualTo(
+        assertThat(recipe.shareText(ShareParts(), AmountFormat()).english()).isEqualTo(
             """
             Lemon chicken
             4 servings · 40 min
@@ -74,7 +75,7 @@ class RecipeShareTextTest {
 
     @Test
     fun leavesOutWhatIsTurnedOff() {
-        val text = recipe.shareText(ShareParts(ingredients = false, originalLink = false), AmountFormat())
+        val text = recipe.shareText(ShareParts(ingredients = false, originalLink = false), AmountFormat()).english()
         assertThat(text).doesNotContain("INGREDIENTS")
         assertThat(text).doesNotContain("example.com")
         assertThat(text).contains("STEPS")
@@ -82,7 +83,7 @@ class RecipeShareTextTest {
 
     @Test
     fun usesTheServingsSetOnTheRecipe() {
-        val text = recipe.withServings(8.0).shareText(ShareParts(), AmountFormat())
+        val text = recipe.withServings(8.0).shareText(ShareParts(), AmountFormat()).english()
         assertThat(text).contains("8 servings")
         assertThat(text).contains("• 2 lemons")
     }
@@ -92,7 +93,7 @@ class RecipeShareTextTest {
         val text = recipe.copy(
             ingredients = listOf(ingredient("rice"), ingredient("yogurt", title = "For the sauce")),
             instructions = listOf(step("Cook."), step("Stir.", title = "Sauce")),
-        ).shareText(ShareParts(), AmountFormat())
+        ).shareText(ShareParts(), AmountFormat()).english()
         assertThat(text).contains("• rice\n\nFor the sauce\n• yogurt")
         assertThat(text).contains("1. Cook.\n\nSauce\n2. Stir.")
     }

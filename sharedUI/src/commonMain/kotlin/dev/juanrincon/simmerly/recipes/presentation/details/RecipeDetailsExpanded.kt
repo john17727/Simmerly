@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLook
 import dev.juanrincon.simmerly.recipes.presentation.imports.QuickLookCard
 import kotlinx.coroutines.launch
@@ -295,7 +296,7 @@ private fun ExpandedHeader(
                         Tab(
                             selected = selectedTabIndex == index,
                             onClick = { onTabSelected(index) },
-                            text = { Text(title.label) }
+                            text = { Text(title.label.asString()) }
                         )
                     }
                 }

@@ -1,6 +1,8 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.core.utils.format
 import dev.juanrincon.simmerly.recipes.domain.model.Category
 import dev.juanrincon.simmerly.recipes.domain.model.Note
@@ -39,11 +41,8 @@ data class RecipeDetailUi(
 
     val isParsed = ingredients.any { it.food != null }
 
-    val formattedServings = if (servings > 1.0) {
-        "${servings.format(1)} servings"
-    } else {
-        "${servings.format(1)} serving"
-    }
+    val formattedServings: UiText =
+        uiText(if (servings > 1.0) StringKey.RecipeServings else StringKey.RecipeServing, servings.format(1))
 
     /** [ingredients] grouped under their headings. A member so Swift can reach it. */
     val ingredientSections: List<IngredientSection> get() = ingredients.sections()

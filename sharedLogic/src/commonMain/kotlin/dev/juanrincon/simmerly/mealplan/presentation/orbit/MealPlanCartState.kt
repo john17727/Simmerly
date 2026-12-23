@@ -1,5 +1,9 @@
 package dev.juanrincon.simmerly.mealplan.presentation.orbit
 
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.recipes.domain.model.Ingredient
@@ -35,7 +39,7 @@ data class CartRow(
     val unitPluralName: String?,
     val food: String,
     /** "For Pizza, Tacos" when combined from several recipes, else the ingredient note. */
-    val note: String,
+    val note: UiText?,
     val selected: Boolean,
     val sources: List<CartIngredient>,
     /** The unit as the Amounts setting needs it, to write it short or spelled out. */
@@ -99,7 +103,7 @@ data class MealPlanCartState(
                 unitName = ing.unit?.name,
                 unitPluralName = ing.unit?.pluralName,
                 food = ing.food?.name ?: ing.display,
-                note = ing.note.orEmpty(),
+                note = ing.note?.takeIf { it.isNotBlank() }?.asUiText(),
                 selected = isOn(key),
                 sources = listOf(CartIngredient(id, ing)),
                 unit = ing.unit?.toAmountUnit(),
@@ -133,7 +137,8 @@ data class MealPlanCartState(
                 unitName = a.first.unit?.name,
                 unitPluralName = a.first.unit?.pluralName,
                 food = a.first.food?.name ?: a.first.display,
-                note = if (a.from.size > 1) "For " + a.from.joinToString(", ") else a.notes.joinToString("; "),
+                note = if (a.from.size > 1) uiText(StringKey.CartItemFor, a.from.joinToString(", "))
+                else a.notes.takeIf { it.isNotEmpty() }?.joinToString("; ")?.asUiText(),
                 selected = isOn(key),
                 sources = a.sources,
                 unit = a.first.unit?.toAmountUnit(),

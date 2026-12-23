@@ -71,6 +71,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.LocalPlatformContext
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.rememberShareText
 import dev.juanrincon.simmerly.profile.presentation.components.SwitchRow
@@ -245,7 +246,7 @@ internal fun PrintDialogContent(state: PrintSheetState, onDismiss: () -> Unit) {
             ) {
                 PhotoSwitch(state, icon = null)
                 if (state.recipe.servings > 0.0 && state.recipe.ingredients.isNotEmpty()) {
-                    Hint(Icons.Rounded.Restaurant, stringResource(Res.string.recipe_amounts_note, state.recipe.formattedServings))
+                    Hint(Icons.Rounded.Restaurant, stringResource(Res.string.recipe_amounts_note, state.recipe.formattedServings.asString()))
                 }
                 Hint(
                     Icons.Rounded.Print,

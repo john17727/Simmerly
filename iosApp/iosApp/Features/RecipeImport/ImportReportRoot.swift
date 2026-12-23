@@ -59,7 +59,7 @@ struct ImportReportView: View {
                 } else if let error = state.error {
                     ImportBanner(
                         icon: "exclamationmark.circle",
-                        text: String(localized: "Couldn’t get the results. \(ImportText.shared.error(error: error, way: .Several))"),
+                        text: String(localized: "Couldn’t get the results. \(ImportText.shared.error(error: error, way: .Several).localized)"),
                         action: (String(localized: "Try again"), { onEvent(ImportReportIntent.Reload.shared) })
                     )
                 } else {

@@ -134,7 +134,7 @@ internal fun MiseEnPlaceView(
                     // recipe screen's identical stepper.
                     if (recipe.isParsed) {
                         StepperPill(
-                            label = recipe.formattedServings,
+                            label = recipe.formattedServings.asString(),
                             canDecrease = recipe.servings > 1,
                             onDecrease = { onEvent(CookModeIntent.RemoveServing) },
                             onIncrease = { onEvent(CookModeIntent.AddServing) },
@@ -145,7 +145,7 @@ internal fun MiseEnPlaceView(
                         )
                     } else {
                         Text(
-                            recipe.formattedServings,
+                            recipe.formattedServings.asString(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -305,7 +305,7 @@ private fun CheckableIngredientRow(
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             ingredient.substitutionText?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -372,7 +372,7 @@ internal val previewCookRecipe = RecipeDetailUi(
             food = null,
             unit = null,
             note = "cut into lardons",
-            substitutionText = "or pancetta, or any fatty bacon"
+            substitutionText = UiText.Dynamic("or pancetta, or any fatty bacon")
         ),
         IngredientUi(
             referenceId = "ingredient-3",
@@ -395,7 +395,7 @@ internal val previewCookRecipe = RecipeDetailUi(
         InstructionUi(
             id = "step-1",
             title = null,
-            summary = "Step 1",
+            summary = UiText.Dynamic("Step 1"),
             // A range rather than a single duration, so the detected-range card has a preview.
             text = "Bring a large pot of salted water to a boil. Cook the spaghetti for 15–17 minutes, until al dente.",
             ingredientIds = listOf("ingredient-1")
@@ -403,14 +403,14 @@ internal val previewCookRecipe = RecipeDetailUi(
         InstructionUi(
             id = "step-2",
             title = null,
-            summary = "Step 2",
+            summary = UiText.Dynamic("Step 2"),
             text = "Cut the guanciale into short batons. Cook for 8 minutes, until the fat has run clear and the edges are crisp.",
             ingredientIds = listOf("ingredient-2")
         ),
         InstructionUi(
             id = "step-3",
             title = null,
-            summary = "Step 3",
+            summary = UiText.Dynamic("Step 3"),
             text = "Whisk the eggs and grated pecorino into a thick paste. Grind in the pepper.",
             ingredientIds = listOf("ingredient-3", "ingredient-4")
         ),

@@ -6,6 +6,7 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toCookSteps
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toTimerPresets
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
@@ -18,7 +19,7 @@ class CookStepUiTest {
 
     private fun recipe(text: String, timerSeconds: Int?) = aRecipeDetailUi(id = "r").copy(
         instructions = listOf(
-            InstructionUi(id = "s", title = null, summary = "Step 1", text = text, timerSeconds = timerSeconds)
+            InstructionUi(id = "s", title = null, summary = UiText.Dynamic("Step 1"), text = text, timerSeconds = timerSeconds)
         )
     )
 

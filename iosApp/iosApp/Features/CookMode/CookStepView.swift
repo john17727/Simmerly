@@ -25,7 +25,7 @@ struct CookStepView: View {
     private func content(step: CookStepUi) -> some View {
         let isLastStep = Int(state.stepIndex) == steps.count - 1
         let nextStepName = steps.count > Int(state.stepIndex) + 1
-            ? steps[Int(state.stepIndex) + 1].instruction.summary
+            ? steps[Int(state.stepIndex) + 1].instruction.summary.localized
             : nil
 
         VStack(spacing: 0) {
@@ -80,7 +80,7 @@ struct CookStepView: View {
                 timers: state.timers,
                 nowMillis: nowMillis,
                 onTimerClick: { _ in onEvent(CookModeIntent.ShowTimerList.shared) },
-                onAddTimerClick: { onEvent(CookModeIntent.ShowNewTimerSheet.shared) }
+                onAddTimerClick: { onEvent(CookModeIntent.ShowNewTimerSheet(label: step.instruction.summary.localized)) }
             )
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -146,7 +146,7 @@ private struct StepBody: View {
 
     private var firstDetected: ParsedDuration? { step.detectedDurations.first }
     private var alreadyStarted: Bool {
-        timers.contains { $0.origin == .DETECTED && $0.label == step.instruction.summary }
+        timers.contains { $0.origin == .DETECTED && $0.label.localized == step.instruction.summary.localized }
     }
 
     var body: some View {
@@ -160,7 +160,7 @@ private struct StepBody: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
 
-            Text(step.instruction.summary)
+            Text(step.instruction.summary.localized)
                 .font(SimmerlyFont.headlineMedium)
                 .foregroundStyle(SimmerlyColor.onSurface)
 
@@ -202,7 +202,7 @@ private struct StepIngredientChip: View {
             if let quantity = ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) {
                 Text(quantity).fontWeight(.bold)
             }
-            Text(ingredient.chipLabel)
+            Text(ingredient.chipLabel.localized)
         }
         .font(SimmerlyFont.bodySmall)
         .foregroundStyle(SimmerlyColor.onTertiaryContainer)

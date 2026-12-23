@@ -208,7 +208,7 @@ struct CookbookView: View {
                     OfflineNote(text: "You’re offline. These are the recipes from the last time you opened this cookbook.")
                         .padding(.bottom, 12)
                 }
-                CookbookHeader(cookbook: cookbook, summary: listState.cookbookSummary(cookbook: cookbook))
+                CookbookHeader(cookbook: cookbook, summary: listState.cookbookSummary(cookbook: cookbook).localized)
                 NarrowChips(state: listState, onEvent: onListEvent, onOpenFilters: onOpenFilters)
                 HStack {
                     Text(cookbookCountText(cookbook: cookbook, state: listState))
@@ -241,7 +241,7 @@ struct CookbookView: View {
                     ForEach(Array(recipes.enumerated()), id: \.element.id) { index, recipe in
                         RecipeCard(
                             recipe: recipe,
-                            madeLabel: sortByMade ? recipe.madeLabel() : nil,
+                            madeLabel: sortByMade ? recipe.madeLabel().localized : nil,
                             onFavoriteToggled: { onListEvent(RecipeListIntent.OnFavoriteToggled(recipeId: recipe.id, favorite: $0)) },
                             onTap: { onRecipeTapped(recipe) }
                         )
@@ -271,13 +271,13 @@ func cookbookCountText(cookbook: Cookbook, state: RecipeListState, editing: Bool
             count: narrowed ? state.resultCount : state.libraryCount,
             name: cookbook.name,
             now: cookbook.total
-        )
+        ).localized
     }
     let base = state.libraryCount ?? cookbook.total
-    let all = CookbookText.shared.recipeCount(count: base)
+    let all = CookbookText.shared.recipeCount(count: base).localized
     if !narrowed { return all }
     guard let result = state.resultCount else { return String(localized: "Counting…") }
-    guard base != nil else { return CookbookText.shared.recipeCount(count: result) }
+    guard base != nil else { return CookbookText.shared.recipeCount(count: result).localized }
     return String(localized: "\(Int(result)) of \(all)")
 }
 
@@ -371,7 +371,7 @@ private struct NarrowChips: View {
             HStack(spacing: 8) {
                 SortMenu(state: state, onEvent: onEvent) {
                     RailChip(
-                        label: FilterText.shared.sortChip(sort: state.query.sort),
+                        label: FilterText.shared.sortChip(sort: state.query.sort).localized,
                         systemImage: "arrow.up.arrow.down",
                         dropdown: true,
                         toggles: false
@@ -438,7 +438,7 @@ struct EmptyCookbook: View {
                 .font(SimmerlyFont.headlineSmall)
                 .accessibilityAddTraits(.isHeader)
             Text(base > 0
-                ? "This cookbook has \(CookbookText.shared.recipeCount(count: Int32(base))), but none fit the chips you picked."
+                ? "This cookbook has \(CookbookText.shared.recipeCount(count: Int32(base)).localized), but none fit the chips you picked."
                 : "No recipes match this cookbook right now. Ones that do will show up here on their own.")
                 .font(SimmerlyFont.bodyMedium)
                 .foregroundStyle(SimmerlyColor.onSurfaceVariant)
@@ -473,10 +473,10 @@ struct CookbookMenu: View {
         Menu {
             Section {
                 if !cookbook.isMine {
-                    Text(CookbookText.shared.otherHouseholdNote(cookbook: cookbook))
+                    Text(CookbookText.shared.otherHouseholdNote(cookbook: cookbook).localized)
                 }
             } header: {
-                Text("\(cookbook.name) · \(CookbookText.shared.menuMeta(cookbook: cookbook))")
+                Text("\(cookbook.name) · \(CookbookText.shared.menuMeta(cookbook: cookbook).localized)")
             }
             if cookbook.isMine {
                 Section {
@@ -539,9 +539,9 @@ struct CookbookEditSheet: View {
                     TextField("Description (optional)", text: $description, prompt: Text("What’s in it, in a line"))
                 }
                 Section {
-                    Text(listState.cookbookSummary(cookbook: cookbook))
+                    Text(listState.cookbookSummary(cookbook: cookbook).localized)
                     if let count = listState.libraryCount ?? cookbook.total {
-                        Text("\(CookbookText.shared.recipeCount(count: count)) today. New ones that match join on their own.")
+                        Text("\(CookbookText.shared.recipeCount(count: count).localized) today. New ones that match join on their own.")
                             .font(SimmerlyFont.bodySmall)
                             .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     }
@@ -631,7 +631,7 @@ private struct CookbookFiltersSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Text(CookbookText.shared.filterComparison(count: list.state.resultCount, name: cookbook.name, now: cookbook.total))
+                    Text(CookbookText.shared.filterComparison(count: list.state.resultCount, name: cookbook.name, now: cookbook.total).localized)
                         .font(SimmerlyFont.bodyMedium)
                         .foregroundStyle(SimmerlyColor.onSurfaceVariant)
                     Button {

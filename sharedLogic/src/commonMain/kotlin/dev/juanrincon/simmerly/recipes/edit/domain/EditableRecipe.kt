@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.edit.domain
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.domain.model.IngredientSubstitution
 import dev.juanrincon.simmerly.recipes.domain.model.toText
 import kotlin.uuid.Uuid
@@ -78,7 +79,7 @@ data class EditFood(val id: String?, val name: String, val pluralName: String? =
 data class EditSubstitution(val food: EditFood? = null, val note: String = "")
 
 /** "or parsley, or your favorite soft herb", or null when there is nothing to show. */
-fun List<EditSubstitution>.toText(): String? =
+fun List<EditSubstitution>.toText(): UiText? =
     map { IngredientSubstitution(it.food?.id, it.food?.name, it.note) }.toText()
 
 /** [name] is another name for the food with [foodId], so the next line that uses it is matched. */
@@ -121,7 +122,7 @@ sealed interface EditIngredient {
     ) : EditIngredient {
         val isPlainText: Boolean get() = food == null && linkedRecipe == null && raw.isNotBlank()
 
-        val substitutionText: String? get() = if (isPlainText) null else substitutions?.toText()
+        val substitutionText: UiText? get() = if (isPlainText) null else substitutions?.toText()
 
         /** The row's main text. */
         val label: String

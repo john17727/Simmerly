@@ -93,6 +93,7 @@ import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.recipeCount
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportWay
@@ -260,7 +261,7 @@ fun RecipeLibrary(
             name = cookbook.name,
             before = cookbookSummary(cookbook, listState),
             beforeCount = cookbook.total,
-            after = FilterText.summary(listState.filters, listState),
+            after = FilterText.summary(listState.filters, listState).asString(),
             afterCount = if (narrowed) listState.resultCount else listState.libraryCount,
         )
     } else null
@@ -418,7 +419,7 @@ fun RecipeLibrary(
                     editing = editing != null,
                     summary = when {
                         cookbook == null -> null
-                        editing != null -> FilterText.summary(listState.filters, listState)
+                        editing != null -> FilterText.summary(listState.filters, listState).asString()
                         else -> cookbookSummary(cookbook, listState)
                     },
                     desktop = desktop,

@@ -3,9 +3,12 @@ package dev.juanrincon.simmerly.mealplan.presentation
 import androidx.lifecycle.ViewModel
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanDraft
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanRepository
+import dev.juanrincon.simmerly.mealplan.domain.MealType
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanSideEffect
 import dev.juanrincon.simmerly.mealplan.presentation.orbit.MealPlanState
@@ -157,10 +160,10 @@ class MealPlanViewModel(
                 postSideEffect(MealPlanSideEffect.ShowMessage(UiText.Resource(StringKey.MealPlanSaveFailed)))
             },
             ifRight = {
-                val dayLabel = if (day == state.today) "today" else day.dayOfWeek.displayName()
+                val dayLabel = if (day == state.today) uiText(StringKey.TodayInline) else day.dayOfWeek.displayName().asUiText()
                 postSideEffect(
                     MealPlanSideEffect.ShowUndo(
-                        UiText.Resource(StringKey.MealPlanMoved, listOf(entry.type.name.lowercase(), dayLabel)),
+                        uiText(StringKey.MealPlanMoved, uiText(entry.type.inlineName()), dayLabel),
                         MealPlanIntent.UndoMove(entry),
                     )
                 )
@@ -178,7 +181,7 @@ class MealPlanViewModel(
             ifRight = {
                 postSideEffect(
                     MealPlanSideEffect.ShowUndo(
-                        UiText.Resource(StringKey.MealPlanRemoved, listOf(entry.recipe?.name ?: entry.title)),
+                        uiText(StringKey.MealPlanRemoved, entry.recipe?.name ?: entry.title),
                         MealPlanIntent.UndoRemove(entry),
                     )
                 )
@@ -207,4 +210,15 @@ class MealPlanViewModel(
             postSideEffect(MealPlanSideEffect.ShowMessage(UiText.Resource(StringKey.MealPlanSaveFailed)))
         }
     }
+}
+
+/** The meal inside a sentence: "Moved to dinner today". */
+private fun MealType.inlineName(): StringKey = when (this) {
+    MealType.Breakfast -> StringKey.MealBreakfastInline
+    MealType.Lunch -> StringKey.MealLunchInline
+    MealType.Dinner -> StringKey.MealDinnerInline
+    MealType.Side -> StringKey.MealSideInline
+    MealType.Snack -> StringKey.MealSnackInline
+    MealType.Drink -> StringKey.MealDrinkInline
+    MealType.Dessert -> StringKey.MealDessertInline
 }

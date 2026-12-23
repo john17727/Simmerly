@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.english
 import dev.juanrincon.simmerly.recipes.domain.query.FilterAtom
 import dev.juanrincon.simmerly.recipes.domain.query.LastMadeFilter
 import dev.juanrincon.simmerly.recipes.domain.query.MinRating
@@ -68,7 +69,7 @@ class FilterLogicTest {
         val on = dinner.toggle(RecipeFilters(categories = OrganizerFilter(setOf("c2"))))
         assertThat(on.categories.ids).isEqualTo(setOf("c2", "c1"))
         assertThat(dinner.isOn(on)).isTrue()
-        assertThat(FilterText.shortcut(dinner)).isEqualTo("Dinner")
+        assertThat(FilterText.shortcut(dinner).english()).isEqualTo("Dinner")
     }
 
     @Test
@@ -77,14 +78,14 @@ class FilterLogicTest {
             categories = OrganizerFilter(setOf("c1")),
             readyIn = ReadyIn.Within30,
         )
-        assertThat(FilterText.summary(filters, names)).isEqualTo("Dinner recipes ready in 30 minutes or less.")
+        assertThat(FilterText.summary(filters, names).english()).isEqualTo("Dinner recipes ready in 30 minutes or less.")
         val more = RecipeFilters(
             favoritesOnly = true,
             foods = OrganizerFilter(setOf("f1", "f2"), matchAll = true),
             minRating = MinRating.Four,
             addedBy = setOf("u1", "u2"),
         )
-        assertThat(FilterText.summary(more, names))
+        assertThat(FilterText.summary(more, names).english())
             .isEqualTo("Favorite recipes with chicken and rice, rated 4 stars or more, added by Juan or Sam.")
     }
 
@@ -92,27 +93,27 @@ class FilterLogicTest {
     fun namesThisDeviceDoesntKnowAreCounted() {
         // A saved cookbook's ingredients: their names only come from picking them here.
         val filters = RecipeFilters(foods = OrganizerFilter(setOf("f1", "unknown")))
-        assertThat(FilterText.summary(filters, names)).isEqualTo("Recipes with 2 ingredients.")
+        assertThat(FilterText.summary(filters, names).english()).isEqualTo("Recipes with 2 ingredients.")
         val one = RecipeFilters(foods = OrganizerFilter(setOf("unknown")))
-        assertThat(FilterText.summary(one, names)).isEqualTo("Recipes with 1 ingredient.")
+        assertThat(FilterText.summary(one, names).english()).isEqualTo("Recipes with 1 ingredient.")
     }
 
     @Test
     fun railAndSortWording() {
-        assertThat(FilterText.sortChip(RecipeSort())).isEqualTo("Newest first")
-        assertThat(FilterText.sortChip(RecipeSort(RecipeSortKey.LastMade))).isEqualTo("Longest since made")
-        assertThat(FilterText.sortChip(RecipeSort(RecipeSortKey.Random))).isEqualTo("Shuffled")
-        assertThat(FilterText.groupChip(OrganizerGroup.Foods, OrganizerFilter(setOf("f2", "f1")), names))
+        assertThat(FilterText.sortChip(RecipeSort()).english()).isEqualTo("Newest first")
+        assertThat(FilterText.sortChip(RecipeSort(RecipeSortKey.LastMade)).english()).isEqualTo("Longest since made")
+        assertThat(FilterText.sortChip(RecipeSort(RecipeSortKey.Random)).english()).isEqualTo("Shuffled")
+        assertThat(FilterText.groupChip(OrganizerGroup.Foods, OrganizerFilter(setOf("f2", "f1")), names).english())
             .isEqualTo("Chicken +1")
-        assertThat(FilterText.loosen(FilterAtom.MatchAll(OrganizerGroup.Foods), names))
+        assertThat(FilterText.loosen(FilterAtom.MatchAll(OrganizerGroup.Foods), names).english())
             .isEqualTo("Match any ingredient, not all")
     }
 
     @Test
     fun madeAgoRoundsLikeTheBoard() {
         val now = kotlin.time.Instant.parse("2026-12-18T12:00:00Z")
-        fun ago(days: Int) = FilterText.madeAgo(now - kotlin.time.Duration.parse("${days}d"), now)
-        assertThat(FilterText.madeAgo(null, now)).isEqualTo("Never made")
+        fun ago(days: Int) = FilterText.madeAgo(now - kotlin.time.Duration.parse("${days}d"), now).english()
+        assertThat(FilterText.madeAgo(null, now).english()).isEqualTo("Never made")
         assertThat(ago(1)).isEqualTo("Made yesterday")
         assertThat(ago(12)).isEqualTo("Made 12 days ago")
         assertThat(ago(40)).isEqualTo("Made 6 weeks ago")

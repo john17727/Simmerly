@@ -69,6 +69,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookSideEffect
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.recipes.domain.model.RecipeSummary
 import dev.juanrincon.simmerly.recipes.domain.query.ReadyIn
@@ -298,7 +299,7 @@ private fun CookbookContent(
                         onClick = { onRecipeSelected(item.id) },
                         onFavoriteClick = { onListEvent(RecipeListIntent.OnFavoriteToggled(item.id, it)) },
                         sharedTransitionScope = sharedTransitionScope,
-                        madeLabel = if (sortByMade) FilterText.madeAgo(item.lastMade, now) else null,
+                        madeLabel = if (sortByMade) FilterText.madeAgo(item.lastMade, now).asString() else null,
                         modifier = Modifier.fillMaxWidth().animateItem(),
                     )
                 }
@@ -363,8 +364,9 @@ private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit
     item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 
 /** What the cookbook shows, in words; a cookbook built in Mealie says so instead. */
+@Composable
 internal fun cookbookSummary(cookbook: Cookbook, listState: RecipeListState): String =
-    CookbookText.summary(cookbook, listState)
+    CookbookText.summary(cookbook, listState).asString()
 
 @Composable
 private fun CookbookHeader(cookbook: Cookbook, listState: RecipeListState) {
@@ -424,7 +426,7 @@ private fun NarrowChips(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 4.dp),
     ) {
         RailChip(
-            label = FilterText.sortChip(state.query.sort),
+            label = FilterText.sortChip(state.query.sort).asString(),
             selected = false,
             onClick = onOpenSort,
             leadingIcon = Icons.Rounded.SwapVert,

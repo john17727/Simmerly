@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.reminders
 
+import dev.juanrincon.simmerly.core.presentation.localized
 import dev.juanrincon.simmerly.reminders.domain.REMINDER_HORIZON_DAYS
 import dev.juanrincon.simmerly.reminders.domain.ReminderAlarms
 import dev.juanrincon.simmerly.reminders.domain.ReminderContent
@@ -109,8 +110,8 @@ class IosReminderAlarms : ReminderAlarms {
 
     private fun content(reminder: ReminderContent, photo: UNNotificationAttachment?) = UNMutableNotificationContent().apply {
         photo?.let { setAttachments(listOf(it)) }
-        setTitle(reminder.title)
-        setBody(reminder.body)
+        setTitle(reminder.title.localized())
+        setBody(reminder.body.localized())
         setSound(UNNotificationSound.defaultSound)
         setThreadIdentifier(IosReminderNotifications.THREAD)
         setCategoryIdentifier(IosReminderNotifications.categoryFor(reminder))

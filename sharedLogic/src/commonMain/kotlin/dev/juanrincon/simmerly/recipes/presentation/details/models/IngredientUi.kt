@@ -1,5 +1,8 @@
 package dev.juanrincon.simmerly.recipes.presentation.details.models
 
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.asUiText
+import dev.juanrincon.simmerly.core.presentation.joined
 import dev.juanrincon.simmerly.core.utils.AmountUnit
 import dev.juanrincon.simmerly.core.utils.capitalizeWords
 import dev.juanrincon.simmerly.core.utils.formatAmount
@@ -20,7 +23,7 @@ data class IngredientUi(
     /** The heading of the section this ingredient starts, as Mealie stores it on its first ingredient. */
     val title: String? = null,
     /** "or parsley, or your favorite soft herb": what else would do. Shown apart from the amount. */
-    val substitutionText: String? = null,
+    val substitutionText: UiText? = null,
     /** The name of the recipe this line stands for, when it is one. */
     val linkedRecipe: String? = null,
 ) {
@@ -43,7 +46,7 @@ data class IngredientUi(
     val plainDisplay: String get() = formattedDisplay.markdownToPlainText()
 
     /** [plainDisplay] with its substitutions, for chips, which have no second line. */
-    val chipLabel: String get() = listOfNotNull(plainDisplay, substitutionText).joinToString(" ")
+    val chipLabel: UiText get() = listOfNotNull(plainDisplay.asUiText(), substitutionText).joined(" ")
 
     /** [note] without its markdown, for the same places. */
     val plainNote: String? get() = note?.markdownToPlainText()

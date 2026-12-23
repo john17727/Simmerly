@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Webhook
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileRow
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileSection
 import dev.juanrincon.simmerly.profile.presentation.orbit.ProfileState
@@ -206,7 +207,7 @@ fun serverStatusLine(state: ProfileState): String {
         )
         ProfileStatus.Error -> stringResource(
             Res.string.profile_server_not_responding,
-            state.errorDetail.orEmpty(),
+            state.errorDetail?.asString().orEmpty(),
         )
         ProfileStatus.Ready -> when {
             version.isEmpty() -> stringResource(Res.string.profile_server_unknown)

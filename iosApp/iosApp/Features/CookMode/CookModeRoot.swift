@@ -130,7 +130,7 @@ struct CookModeRoot: View {
                 timers: model.state.timers,
                 nowMillis: model.nowMillis,
                 onDismiss: { model.send(CookModeIntent.DismissTimerList.shared) },
-                onAddTimer: { model.send(CookModeIntent.ShowNewTimerSheet.shared) },
+                onAddTimer: { model.send(CookModeIntent.ShowNewTimerSheet(label: model.state.currentStep?.instruction.summary.localized ?? "")) },
                 onPauseTimer: { model.send(CookModeIntent.PauseTimer(id: $0)) },
                 onResumeTimer: { model.send(CookModeIntent.ResumeTimer(id: $0)) },
                 onCancelTimer: { model.send(CookModeIntent.CancelTimer(id: $0)) }

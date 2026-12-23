@@ -9,6 +9,8 @@ import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.initialload.FakeUserRepository
 import dev.juanrincon.simmerly.mealplan.FakeMealPlanRepository
 import dev.juanrincon.simmerly.mealplan.aPlanEntry
@@ -141,7 +143,7 @@ class MealPlanCartViewModelTest {
             val state = awaitStateMatching { it.rows.size == 3 }
             val flour = state.rows.first { it.food == "flour" }
             assertThat(flour.quantity).isEqualTo(5.0) // 2 x2 (pizza scale 2) + 1
-            assertThat(flour.note).isEqualTo("For Pizza, Chicken")
+            assertThat(flour.note).isEqualTo(uiText(StringKey.CartItemFor, "Pizza, Chicken"))
             assertThat(state.groups).hasSize(1)
             cancelAndIgnoreRemainingItems()
         }

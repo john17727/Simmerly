@@ -9,6 +9,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.recipes.FakeRecipeRepository
 import dev.juanrincon.simmerly.recipes.aRecipeDetail
 import dev.juanrincon.simmerly.recipes.aRecipeDetailUi
@@ -67,14 +68,14 @@ class CookModeViewModelTest {
 
     private val threeStepRecipe = aRecipeDetailUi(id = "test-recipe").copy(
         instructions = listOf(
-            InstructionUi(id = "step-1", title = null, summary = "Step 1", text = "Do the first thing."),
-            InstructionUi(id = "step-2", title = null, summary = "Step 2", text = "Do the second thing."),
-            InstructionUi(id = "step-3", title = null, summary = "Step 3", text = "Do the third thing.")
+            InstructionUi(id = "step-1", title = null, summary = UiText.Dynamic("Step 1"), text = "Do the first thing."),
+            InstructionUi(id = "step-2", title = null, summary = UiText.Dynamic("Step 2"), text = "Do the second thing."),
+            InstructionUi(id = "step-3", title = null, summary = UiText.Dynamic("Step 3"), text = "Do the third thing.")
         )
     )
 
     private val oneStepRecipe = aRecipeDetailUi(id = "test-recipe").copy(
-        instructions = listOf(InstructionUi(id = "step-1", title = null, summary = "Step 1", text = "Only step."))
+        instructions = listOf(InstructionUi(id = "step-1", title = null, summary = UiText.Dynamic("Step 1"), text = "Only step."))
     )
 
     @BeforeTest
@@ -340,7 +341,7 @@ class CookModeViewModelTest {
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(
-                CookModeIntent.StartDetectedTimer(ParsedDuration(8.minutes, "8 minutes"), "Step 1")
+                CookModeIntent.StartDetectedTimer(ParsedDuration(8.minutes, "8 minutes"), UiText.Dynamic("Step 1"))
             )
             val timer = awaitInternalState().timers.single()
             assertThat(timer.origin).isEqualTo(TimerOrigin.DETECTED)
@@ -355,7 +356,7 @@ class CookModeViewModelTest {
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS, stepIndex = 0)
         viewModel.testWithInternalState(this, initialState = loadedState) {
             viewModel.onEvent(
-                CookModeIntent.StartDetectedTimer(ParsedDuration(9.minutes, "9 minutes"), "Step 1")
+                CookModeIntent.StartDetectedTimer(ParsedDuration(9.minutes, "9 minutes"), UiText.Dynamic("Step 1"))
             )
             val afterStart = awaitInternalState()
             val timer = afterStart.timers.single()
@@ -375,7 +376,7 @@ class CookModeViewModelTest {
         fakeClock.nowMillis = 0L
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
         viewModel.testWithInternalState(this, initialState = loadedState) {
-            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), "Step 1"))
+            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), UiText.Dynamic("Step 1")))
             val timer = awaitInternalState().timers.single()
 
             fakeClock.nowMillis = 2.minutes.inWholeMilliseconds // 2 minutes elapse
@@ -403,7 +404,7 @@ class CookModeViewModelTest {
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
         viewModelWithAlerts.testWithInternalState(this, initialState = loadedState) {
             viewModelWithAlerts.onEvent(
-                CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), "Step 1")
+                CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), UiText.Dynamic("Step 1"))
             )
             val timer = awaitInternalState().timers.single()
             assertThat(alerts.scheduled.map { it.id }).contains(timer.id)
@@ -420,7 +421,7 @@ class CookModeViewModelTest {
         fakeClock.nowMillis = 0L
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
         viewModel.testWithInternalState(this, initialState = loadedState) {
-            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), "Step 1"))
+            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(10.minutes, "10 minutes"), UiText.Dynamic("Step 1")))
             val timer = awaitInternalState().timers.single()
 
             fakeClock.nowMillis = 2.minutes.inWholeMilliseconds
@@ -443,7 +444,7 @@ class CookModeViewModelTest {
     fun cancelTimerRemovesItFromState() = runTest(testDispatcher) {
         val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
         viewModel.testWithInternalState(this, initialState = loadedState) {
-            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(5.minutes, "5 minutes"), "Step 1"))
+            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(5.minutes, "5 minutes"), UiText.Dynamic("Step 1")))
             val timer = awaitInternalState().timers.single()
 
             viewModel.onEvent(CookModeIntent.CancelTimer(timer.id))
@@ -455,7 +456,7 @@ class CookModeViewModelTest {
     fun dismissFinishedTimerRemovesItFromState() = runTest(testDispatcher) {
         val existingTimer = CookTimerUi(
             id = "timer-1",
-            label = "Step 1",
+            label = UiText.Dynamic("Step 1"),
             total = 1.minutes,
             deadlineEpochMillis = 0L,
             origin = TimerOrigin.DETECTED
@@ -480,7 +481,7 @@ class CookModeViewModelTest {
         viewModel.testWithInternalState(this, initialState = loadedState) {
             runOnCreate() // starts the ticker
 
-            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(1.milliseconds, "1ms"), "Step 1"))
+            viewModel.onEvent(CookModeIntent.StartDetectedTimer(ParsedDuration(1.milliseconds, "1ms"), UiText.Dynamic("Step 1")))
             val timer = awaitInternalState().timers.single()
 
             // Push the clock well past the (1ms) deadline before the ticker's next tick observes it.

@@ -15,7 +15,7 @@ struct EditStepsList: View {
 
     var body: some View {
         let steps = state.draft.steps
-        let links = Dictionary(state.linkRows.map { ($0.key, $0.label) }, uniquingKeysWith: { first, _ in first })
+        let links = Dictionary(state.linkRows.map { ($0.key, $0.shownLabel) }, uniquingKeysWith: { first, _ in first })
         List {
             if let selection {
                 VStack(alignment: .leading, spacing: 2) {
@@ -393,10 +393,14 @@ private struct StepLinkChecklist: View {
                 AppHaptics.toggle(!on)
                 onEvent(RecipeEditIntent.StepLinkToggled(stepKey: step.key, ingredientKey: row.key))
             } label: {
-                CheckRow(label: row.label, detail: row.amount, checked: on)
+                CheckRow(label: row.shownLabel, detail: row.amount, checked: on)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(on ? .isSelected : [])
         }
     }
+}
+
+private extension EditLinkRow {
+    var shownLabel: String { label.isEmpty ? String(localized: "Ingredient") : label }
 }

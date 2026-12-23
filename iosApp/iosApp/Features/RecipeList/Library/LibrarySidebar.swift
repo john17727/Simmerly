@@ -119,7 +119,7 @@ private struct LibraryList: View {
                 )) {
                     LibraryRow(
                         title: String(localized: "All recipes"),
-                        meta: CookbookText.shared.recipeCount(count: libraryCount)
+                        meta: CookbookText.shared.recipeCount(count: libraryCount).localized
                     ) {
                         Image(systemName: "book")
                             .font(.system(size: 20))
@@ -196,7 +196,7 @@ private struct CookbookLibraryRow: View {
     var body: some View {
         LibraryRow(
             title: cookbook.name,
-            meta: CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine),
+            meta: CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine).localized,
             isNew: cookbook.isNew,
             isPublic: cookbook.public
         ) {

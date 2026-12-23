@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.recipes.presentation
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.di.simmerlyKoin
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.print.PrintBlock
@@ -15,7 +16,7 @@ import dev.juanrincon.simmerly.settings.domain.SettingsRepository
 
 /** Swift-side bridge for sharing and printing a recipe, whose Kotlin side is extension functions. */
 object RecipeActionsIos {
-    fun text(recipe: RecipeDetailUi, parts: ShareParts, format: AmountFormat): String = recipe.shareText(parts, format)
+    fun text(recipe: RecipeDetailUi, parts: ShareParts, format: AmountFormat): UiText = recipe.shareText(parts, format)
 
     fun document(recipe: RecipeDetailUi, format: AmountFormat): PrintDocument = recipe.printDocument(format)
 

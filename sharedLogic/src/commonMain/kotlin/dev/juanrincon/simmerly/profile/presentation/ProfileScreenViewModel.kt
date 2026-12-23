@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import app.tracktion.core.domain.util.DataError
 import dev.juanrincon.simmerly.auth.domain.AuthRepository
 import dev.juanrincon.simmerly.auth.domain.LoginMethod
+import dev.juanrincon.simmerly.core.presentation.StringKey
+import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.offline.domain.OfflineUsage
 import dev.juanrincon.simmerly.profile.domain.ProfileRepository
 import dev.juanrincon.simmerly.profile.domain.ProfileSnapshot
@@ -166,11 +169,11 @@ internal fun initialsOf(name: String): String =
     name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         .take(2).joinToString("") { it.first().uppercase() }
 
-private fun DataError.NetworkError<*>.describe(): String = when (this) {
-    DataError.NetworkError.ServerError -> "Error 5xx"
+private fun DataError.NetworkError<*>.describe(): UiText = when (this) {
+    DataError.NetworkError.ServerError -> uiText(StringKey.ProfileErrorServer)
     DataError.NetworkError.NoInternet,
-    DataError.NetworkError.UnresolvedAddress -> "No connection"
-    DataError.NetworkError.RequestTimeout -> "Timed out"
-    DataError.NetworkError.Unauthorized -> "Signed out"
-    else -> "Unexpected error"
+    DataError.NetworkError.UnresolvedAddress -> uiText(StringKey.ProfileErrorNoConnection)
+    DataError.NetworkError.RequestTimeout -> uiText(StringKey.ProfileErrorTimedOut)
+    DataError.NetworkError.Unauthorized -> uiText(StringKey.ProfileErrorSignedOut)
+    else -> uiText(StringKey.ProfileErrorUnexpected)
 }

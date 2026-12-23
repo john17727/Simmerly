@@ -52,7 +52,7 @@ struct RecipeListView: View {
                         RecipeCard(
                             recipe: recipe,
                             selected: recipe.id == selectedRecipeId,
-                            madeLabel: sortByMade ? recipe.madeLabel() : nil,
+                            madeLabel: sortByMade ? recipe.madeLabel().localized : nil,
                             onFavoriteToggled: { onEvent(RecipeListIntent.OnFavoriteToggled(recipeId: recipe.id, favorite: $0)) },
                             onTap: { onRecipeTapped(recipe) }
                         )

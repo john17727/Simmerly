@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.CookTimerUi
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.TimerPreset
@@ -206,7 +207,7 @@ private fun TimerChip(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                timer.label,
+                timer.label.asString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -490,7 +491,7 @@ private fun PresetChipRow(
     ) {
         presets.forEach { preset ->
             SelectableChip(
-                label = preset.label,
+                label = preset.label.asString(),
                 selected = false,
                 onClick = { onPresetSelected(preset) },
                 role = Role.Button,
@@ -676,9 +677,9 @@ internal fun formatPresetLength(duration: Duration): String {
 /** "Pasta · finished", "Pasta · paused" or "Pasta · 8 min". */
 @Composable
 internal fun timerSubtitle(timer: CookTimerUi, finished: Boolean): String = when {
-    finished -> stringResource(Res.string.cook_timer_finished, timer.label)
-    timer.isPaused -> stringResource(Res.string.cook_timer_paused, timer.label)
-    else -> "${timer.label} · ${formatPresetLength(timer.total)}"
+    finished -> stringResource(Res.string.cook_timer_finished, timer.label.asString())
+    timer.isPaused -> stringResource(Res.string.cook_timer_paused, timer.label.asString())
+    else -> "${timer.label.asString()} · ${formatPresetLength(timer.total)}"
 }
 
 /** "Start 15 minute timer" / "Start 45 second timer", spelled out where the abbreviated

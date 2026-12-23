@@ -10,6 +10,7 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import dev.juanrincon.simmerly.core.presentation.StringKey
 import dev.juanrincon.simmerly.core.presentation.UiText
+import dev.juanrincon.simmerly.core.presentation.uiText
 import dev.juanrincon.simmerly.initialload.FakeUserRepository
 import dev.juanrincon.simmerly.recipes.aRecipeDetail
 import dev.juanrincon.simmerly.recipes.aRecipeDetailUi
@@ -128,7 +129,7 @@ class AddToListFlowTest {
             effect as RecipeDetailsSideEffect.ItemsAdded
             assertThat(effect.listId).isEqualTo("list-1")
             assertThat(effect.message)
-                .isEqualTo(UiText.Resource(StringKey.ItemsAddedToList, listOf("2", "Sunday brunch")))
+                .isEqualTo(uiText(StringKey.ItemsAddedToList, "2", "Sunday brunch"))
             cancelAndIgnoreRemainingItems()
         }
         assertThat(shoppingRepo.addedRecipes)
@@ -142,7 +143,7 @@ class AddToListFlowTest {
             viewModel.onEvent(RecipeDetailsIntent.AddToListConfirm)
             val effect = awaitSideEffectSkippingStates()
             assertThat((effect as RecipeDetailsSideEffect.ItemsAdded).message)
-                .isEqualTo(UiText.Resource(StringKey.ItemAddedToList, listOf("Sunday brunch")))
+                .isEqualTo(uiText(StringKey.ItemAddedToList, "Sunday brunch"))
             cancelAndIgnoreRemainingItems()
         }
         assertThat(shoppingRepo.addedRecipes)
@@ -181,7 +182,7 @@ class AddToListFlowTest {
             val effect = awaitSideEffectSkippingStates() as RecipeDetailsSideEffect.ItemsAdded
             assertThat(effect.listId).isEqualTo("new-list")
             assertThat(effect.message)
-                .isEqualTo(UiText.Resource(StringKey.ListCreatedWithItems, listOf("Weeknight dinners", "2")))
+                .isEqualTo(uiText(StringKey.ListCreatedWithItems, "Weeknight dinners", "2"))
             cancelAndIgnoreRemainingItems()
         }
         assertThat(shoppingRepo.createdNames).containsExactly("Weeknight dinners")

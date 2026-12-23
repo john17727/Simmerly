@@ -102,6 +102,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
 import dev.juanrincon.simmerly.recipes.edit.domain.IngredientReader
@@ -560,7 +561,7 @@ private fun LineRow(line: CheckLine, selected: Boolean?, onClick: () -> Unit) {
                     color = if (line.removed) scheme.onSurfaceVariant else scheme.onSurface,
                     textDecoration = if (line.removed) TextDecoration.LineThrough else null,
                 )
-                item?.substitutionText?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
+                item?.substitutionText?.let { Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
                 Text(
                     line.status(),
                     style = MaterialTheme.typography.bodySmall,

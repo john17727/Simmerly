@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
@@ -221,7 +222,8 @@ private fun MenuSheet(
     }
 }
 
-internal fun otherHouseholdNote(cookbook: Cookbook) = CookbookText.otherHouseholdNote(cookbook)
+@Composable
+internal fun otherHouseholdNote(cookbook: Cookbook): String = CookbookText.otherHouseholdNote(cookbook).asString()
 
 /** One thing the cookbook menu can do. */
 internal data class CookbookAction(

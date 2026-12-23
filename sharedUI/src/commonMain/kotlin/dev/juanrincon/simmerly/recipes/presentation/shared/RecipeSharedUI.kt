@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.SimmerlyChip
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.model.Tag
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.theme.LocalAmountFormat
@@ -194,7 +195,7 @@ fun IngredientChipRow(ingredients: List<IngredientUi>, modifier: Modifier = Modi
 @Composable
 fun IngredientChip(ingredient: IngredientUi, modifier: Modifier = Modifier) {
     SimmerlyChip(
-        label = ingredient.chipLabel,
+        label = ingredient.chipLabel.asString(),
         emphasis = ingredient.formattedQuantity(LocalAmountFormat.current),
         bordered = false,
         modifier = modifier,

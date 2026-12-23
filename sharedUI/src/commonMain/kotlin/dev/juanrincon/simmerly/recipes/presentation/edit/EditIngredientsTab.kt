@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.CheckIntent
@@ -230,7 +231,7 @@ private fun ReorderableCollectionItemScope.IngredientRow(item: EditIngredient.It
                 if ((item.food != null || item.linkedRecipe != null) && item.note.isNotBlank()) {
                     Text(item.note, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 }
-                item.substitutionText?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
+                item.substitutionText?.let { Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant) }
                 if (item.isPlainText) {
                     Surface(color = scheme.tertiaryContainer, shape = RoundedCornerShape(4.dp)) {
                         Text(

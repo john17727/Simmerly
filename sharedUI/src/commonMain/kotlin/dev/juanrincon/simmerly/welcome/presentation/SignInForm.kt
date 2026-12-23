@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
 import dev.juanrincon.simmerly.welcome.presentation.orbit.ServerStatus
@@ -243,7 +244,7 @@ private fun ButtonLabel(text: String) {
 
 @Composable
 private fun SsoSection(state: WelcomeState, onEvent: (WelcomeIntent) -> Unit) {
-    val provider = state.ssoProviderName.orEmpty()
+    val provider = state.ssoProviderName?.asString().orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(
             // Stays live while the browser is out, so a lost tab can be opened again.

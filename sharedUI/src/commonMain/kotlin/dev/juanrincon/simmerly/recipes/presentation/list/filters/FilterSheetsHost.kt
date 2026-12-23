@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.LoosenSuggestion
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
@@ -161,7 +162,7 @@ private fun SuggestionRow(suggestion: LoosenSuggestion, state: RecipeListState, 
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Icon(atomIcon(suggestion.atom), contentDescription = null, modifier = Modifier.size(20.dp))
-        Text(FilterText.loosen(suggestion.atom, state), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(FilterText.loosen(suggestion.atom, state).asString(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(
             pluralStringResource(Res.plurals.common_recipes, suggestion.count, suggestion.count),
             style = MaterialTheme.typography.labelLarge,

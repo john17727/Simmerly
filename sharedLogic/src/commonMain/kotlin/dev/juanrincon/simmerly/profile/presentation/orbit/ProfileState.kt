@@ -1,5 +1,6 @@
 package dev.juanrincon.simmerly.profile.presentation.orbit
 
+import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.profile.domain.ProfileStats
 import dev.juanrincon.simmerly.recipes.domain.model.UserPermissions
 import dev.juanrincon.simmerly.settings.domain.DeviceSettings
@@ -48,7 +49,7 @@ data class ProfileState(
     val server: ServerInfo? = null,
     val settings: DeviceSettings = DeviceSettings(),
     /** Short description of why the profile could not load, e.g. "Error 503". */
-    val errorDetail: String? = null,
+    val errorDetail: UiText? = null,
     /** The Sign out dialog, while it is open. */
     val signOut: SignOutUi? = null,
 ) {

@@ -526,7 +526,7 @@ private struct RecipeDetailsSkeleton: View {
         InstructionUi(
             id: "1",
             title: "Cook the pasta",
-            summary: "Boil spaghetti in salted water until al dente.",
+            summary: UiText.Dynamic(text: "Boil spaghetti in salted water until al dente."),
             text:
                 "Bring a large pot of salted water to a boil. Cook spaghetti according to package "
                 + "instructions until al dente. Reserve 1 cup of pasta water before draining.",
@@ -538,7 +538,7 @@ private struct RecipeDetailsSkeleton: View {
         InstructionUi(
             id: "2",
             title: "Prepare the sauce",
-            summary: "Whisk eggs and cheese, then combine with pasta.",
+            summary: UiText.Dynamic(text: "Whisk eggs and cheese, then combine with pasta."),
             text:
                 "Whisk together eggs and Pecorino Romano in a bowl. Remove pasta from heat, add "
                 + "guanciale, then stir in egg mixture, adding pasta water gradually to achieve a "

@@ -89,6 +89,10 @@ kotlin {
             implementation(libs.orbit.compose)
         }
 
+        jvmTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+
         all {
             languageSettings.optIn("kotlin.time.ExperimentalTime")
         }

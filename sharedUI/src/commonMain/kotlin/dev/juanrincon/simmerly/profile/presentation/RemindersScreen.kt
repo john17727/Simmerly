@@ -64,6 +64,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
 import dev.juanrincon.simmerly.core.presentation.rememberNotificationPermissionRequest
@@ -216,7 +217,7 @@ internal fun RemindersBody(
             TimeRow(stringResource(Res.string.reminders_ready_by), r.cook.readyBy, is24, format, callbacks.onReadyBy)
             Caption(
                 state.cookTonight?.let {
-                    stringResource(Res.string.reminders_cook_tonight, format(it.at), it.recipeName, formatMinutes(it.minutes))
+                    stringResource(Res.string.reminders_cook_tonight, format(it.at), it.recipeName, formatMinutes(it.minutes).asString())
                 } ?: stringResource(Res.string.reminders_cook_none)
             )
         }
@@ -307,8 +308,8 @@ private fun NotificationPreview(
     val scheme = MaterialTheme.colorScheme
     val preview = state.preview
     val [sampleTitle, sampleBody] = reminders.meal.meal.sample()
-    val title = preview?.title ?: stringResource(sampleTitle)
-    val body = preview?.body ?: stringResource(sampleBody)
+    val title = preview?.title?.asString() ?: stringResource(sampleTitle)
+    val body = preview?.body?.asString() ?: stringResource(sampleBody)
     val previewLabel = stringResource(Res.string.reminders_preview_label)
     PreviewStage(
         caption = stringResource(Res.string.reminders_preview_caption),

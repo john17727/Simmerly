@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.KeepScreenOnWhileCooking
+import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toTimerPresets
@@ -137,11 +138,12 @@ private fun Content(
     }
 
     if (state.showTimerList) {
+        val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
         TimerListSheet(
             timers = state.timers,
             nowMillis = state.nowMillis,
             onDismiss = { onEvent(CookModeIntent.DismissTimerList) },
-            onAddTimer = { onEvent(CookModeIntent.ShowNewTimerSheet) },
+            onAddTimer = { onEvent(CookModeIntent.ShowNewTimerSheet(stepName)) },
             onPauseTimer = { onEvent(CookModeIntent.PauseTimer(it)) },
             onResumeTimer = { onEvent(CookModeIntent.ResumeTimer(it)) },
             onCancelTimer = { onEvent(CookModeIntent.CancelTimer(it)) }

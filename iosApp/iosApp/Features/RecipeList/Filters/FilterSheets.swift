@@ -124,7 +124,7 @@ struct ShowRecipesButton: View {
         let count = state.filters.isEmpty ? state.libraryCount : state.resultCount
         let none = count == 0
         Button(action: action) {
-            Text(FilterText.shared.showRecipes(count: count))
+            Text(FilterText.shared.showRecipes(count: count).localized)
                 .font(SimmerlyFont.labelLarge)
                 .frame(maxWidth: .infinity, minHeight: 36)
         }
@@ -168,13 +168,13 @@ struct FiltersBody: View {
                     Label("Only my favorites", systemImage: "heart.fill")
                 }
             }
-            choices("Ready in", ReadyIn.allCases, filters.readyIn, { FilterText.shared.readyIn(value: $0) }) {
+            choices("Ready in", ReadyIn.allCases, filters.readyIn, { FilterText.shared.readyIn(value: $0).localized }) {
                 set(filters.withReadyIn(value: $0))
             }
-            choices("Rating", MinRating.allCases, filters.minRating, { FilterText.shared.rating(value: $0) }) {
+            choices("Rating", MinRating.allCases, filters.minRating, { FilterText.shared.rating(value: $0).localized }) {
                 set(filters.withMinRating(value: $0))
             }
-            choices("Last made", LastMadeFilter.allCases, filters.lastMade, { FilterText.shared.lastMade(value: $0) }) {
+            choices("Last made", LastMadeFilter.allCases, filters.lastMade, { FilterText.shared.lastMade(value: $0).localized }) {
                 set(filters.withLastMade(value: $0))
             }
             ForEach(OrganizerGroup.allCases, id: \.self) { group in
@@ -222,7 +222,7 @@ struct FiltersBody: View {
     }
 
     private var shortcutsSummary: String {
-        let names = state.shortcuts.shortcuts.map { FilterText.shared.shortcut(shortcut: $0) }
+        let names = state.shortcuts.shortcuts.map { FilterText.shared.shortcut(shortcut: $0).localized }
         return names.isEmpty ? String(localized: "None yet") : names.joined(separator: ", ")
     }
 
@@ -279,7 +279,7 @@ struct FiltersBody: View {
                     RailChip(
                         label: filter.isActive
                             ? String(localized: "Add")
-                            : String(localized: "Add \(FilterText.shared.groupOne(group: group))"),
+                            : String(localized: "Add \(FilterText.shared.groupOne(group: group).localized)"),
                         systemImage: "plus",
                         enabled: !disabled,
                         toggles: false
@@ -290,7 +290,7 @@ struct FiltersBody: View {
             .padding(.vertical, 4)
         } header: {
             HStack {
-                Text(FilterText.shared.groupTitle(group: group))
+                Text(FilterText.shared.groupTitle(group: group).localized)
                 Spacer()
                 if filter.ids.count > 1 {
                     Button {
@@ -337,7 +337,7 @@ struct OrganizerPicker: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                if let hint = FilterText.shared.pickerHint(group: group) { Text(hint) }
+                if let hint = FilterText.shared.pickerHint(group: group)?.localized { Text(hint) }
             }
             Section {
                 if isFoods && state.foodSearch.isLoading && rows.isEmpty {
@@ -372,9 +372,9 @@ struct OrganizerPicker: View {
                 set: { if isFoods { onEvent(RecipeListIntent.OnFoodSearchChanged(query: $0)) } else { localQuery = $0 } }
             ),
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text("Search \(FilterText.shared.groupTitle(group: group).lowercased())")
+            prompt: Text("Search \(FilterText.shared.groupTitle(group: group).localized.lowercased())")
         )
-        .navigationTitle(FilterText.shared.groupTitle(group: group))
+        .navigationTitle(FilterText.shared.groupTitle(group: group).localized)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if filter.isActive {
@@ -387,7 +387,7 @@ struct OrganizerPicker: View {
     }
 
     private var emptyText: String {
-        let title = FilterText.shared.groupTitle(group: group).lowercased()
+        let title = FilterText.shared.groupTitle(group: group).localized.lowercased()
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         if isFoods && state.foodSearch.failed {
             return String(localized: "Couldn’t reach your server. Try again when you’re back online.")
@@ -419,7 +419,7 @@ struct SaveCookbookSheet: View {
                     Text("It fills itself: new recipes that match show up on their own.")
                 }
                 Section {
-                    Text(state.summary())
+                    Text(state.summary().localized)
                         .font(SimmerlyFont.bodyLarge)
                 } header: {
                     Text("Shows")
