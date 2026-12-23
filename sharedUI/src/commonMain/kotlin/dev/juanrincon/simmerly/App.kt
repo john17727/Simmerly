@@ -39,10 +39,15 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun App(
+fun App() = SimmerlyRoot { SimmerlyApp(modifier = Modifier.fillMaxSize()) }
+
+/** The person's theme and the app's image loader, which every window of the app needs. */
+@Composable
+fun SimmerlyRoot(
     settingsRepository: SettingsRepository = koinInject(),
     offlinePhotos: OfflinePhotoStore = koinInject(),
     imageCaches: ImageCaches = koinInject(),
+    content: @Composable () -> Unit,
 ) {
     // Recipe photos saved for offline use are served from disk; everything else as before.
     setSingletonImageLoaderFactory { context ->
@@ -72,9 +77,7 @@ fun App(
         amountFormat = settings.amountFormat,
         haptics = settings.haptics,
     ) {
-        CompositionLocalProvider(LocalKeepScreenOnEnabled provides settings.keepScreenOn) {
-            SimmerlyApp(modifier = Modifier.fillMaxSize())
-        }
+        CompositionLocalProvider(LocalKeepScreenOnEnabled provides settings.keepScreenOn, content = content)
     }
 }
 

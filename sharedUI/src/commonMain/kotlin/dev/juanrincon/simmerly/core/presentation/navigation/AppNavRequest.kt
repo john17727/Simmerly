@@ -12,7 +12,11 @@ sealed interface AppNavRequest {
     data class OpenShoppingList(val listId: String) : AppNavRequest
 
     /** Open a recipe's details in the Recipes tab, e.g. from a meal plan card. */
-    data class OpenRecipe(val recipeId: String) : AppNavRequest
+    data class OpenRecipe(
+        val recipeId: String,
+        /** Straight from an import, which asks for a quick look over it. */
+        val justImported: Boolean = false,
+    ) : AppNavRequest
 
     /**
      * Open the Meal plan tab on [date], e.g. from "View plan" after adding a recipe. [openCart]
@@ -20,8 +24,11 @@ sealed interface AppNavRequest {
      */
     data class OpenMealPlan(val date: kotlinx.datetime.LocalDate, val openCart: Boolean = false) : AppNavRequest
 
-    /** Fill in an import in the Recipes tab with something dropped on the window. */
+    /** Fill in an import in the Recipes tab with something dropped on the window or shared from another app. */
     data class StartImport(val drop: ImportDrop) : AppNavRequest
+
+    /** Open an import that failed in the share sheet, for its other ways in. */
+    data class OpenImport(val jobId: String) : AppNavRequest
 
     /** Open the group's settings in the Profile tab, to set up an AI provider. */
     data object OpenGroupSettings : AppNavRequest

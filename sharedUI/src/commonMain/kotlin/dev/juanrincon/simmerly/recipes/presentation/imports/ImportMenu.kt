@@ -63,22 +63,23 @@ internal fun ImportMenuButton(imports: RecipeImports, modifier: Modifier = Modif
             PasteRow(onLink = { pick(ImportWay.Link, it) })
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             ImportWayRows(imports.state.ai, onPick = { pick(it, null) })
-            if (imports.state.ai.needsSetUp) {
-                SetUpAiBanner(
+            val bannerPadding = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp)
+            when {
+                imports.state.ai.needsSetUp -> SetUpAiBanner(
                     imports.state.ai,
                     onSetUpAi = {
                         open = false
                         imports.onSetUpAi()
                     },
-                    Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+                    bannerPadding,
                 )
-            } else if (DESKTOP_IMPORT) {
-                ImportBanner(
+                DESKTOP_IMPORT -> ImportBanner(
                     icon = Icons.Outlined.Download,
                     text = "You can also drop a link, photos or a file anywhere on this window.",
                     iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+                    modifier = bannerPadding,
                 )
+                else -> ShareTip(bannerPadding)
             }
         }
     }

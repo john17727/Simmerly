@@ -48,6 +48,13 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.RecipeImportSt
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlin.time.Clock
 
+/** What is going on right now, in the server's own words when it has said something. */
+internal fun ImportPhase.progressText(): String = when (this) {
+    is ImportPhase.Running -> message ?: "Sending it to your server"
+    ImportPhase.Reconnecting -> "The connection dropped. Looking for the recipe on your server"
+    else -> "Finishing up"
+}
+
 /** The import being watched, step by step in the server's own words. */
 @Composable
 internal fun ImportProgress(job: ImportJob, onHide: () -> Unit, modifier: Modifier = Modifier) {
@@ -55,11 +62,8 @@ internal fun ImportProgress(job: ImportJob, onHide: () -> Unit, modifier: Modifi
     val leaving = @Composable {
         FooterNote(Icons.Outlined.CloudDone, "You can leave. Your server finishes the import even if you close Simmerly.")
     }
-    val [finished, current] = when (val phase = job.phase) {
-        is ImportPhase.Running -> phase.finished to (phase.message ?: "Sending it to your server")
-        ImportPhase.Reconnecting -> emptyList<String>() to "The connection dropped. Looking for the recipe on your server"
-        else -> emptyList<String>() to "Finishing up"
-    }
+    val finished = (job.phase as? ImportPhase.Running)?.finished.orEmpty()
+    val current = job.phase.progressText()
     ImportScaffold(
         title = if (dialog) "Importing your recipe" else "",
         onBack = onHide,

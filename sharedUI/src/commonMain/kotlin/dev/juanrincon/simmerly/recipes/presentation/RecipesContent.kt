@@ -177,12 +177,16 @@ fun RecipesContent(
         when (request) {
             is AppNavRequest.OpenRecipe -> {
                 backStack.removeAll { it !is RecipeDestinations.List }
-                backStack.add(RecipeDestinations.Detail(request.recipeId))
+                backStack.add(RecipeDestinations.Detail(request.recipeId, request.justImported))
             }
             is AppNavRequest.StartImport -> {
                 backStack.removeAll { it is RecipeDestinations.Import }
                 drop = request.drop
                 backStack.add(RecipeDestinations.Import(request.drop.way))
+            }
+            is AppNavRequest.OpenImport -> {
+                backStack.removeAll { it is RecipeDestinations.Import }
+                backStack.add(RecipeDestinations.Import(ImportWay.Link, jobId = request.jobId))
             }
             else -> return@LaunchedEffect
         }
