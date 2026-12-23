@@ -16,8 +16,10 @@ import dev.juanrincon.simmerly.settings.domain.ReminderSettings
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -69,19 +71,23 @@ const val REMINDER_HORIZON_DAYS = 8
  */
 object ReminderPlanner {
 
+    /** A time skipped by the clocks going forward lands after the gap; a repeated one is its first pass. */
+    private fun LocalDateTime.instantIn(zone: TimeZone): Instant =
+        toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
+
     /** The first [time] strictly after [now]: today's if it hasn't passed, else tomorrow's. */
     fun nextDaily(now: Instant, zone: TimeZone, time: LocalTime): Instant {
         val today = now.toLocalDateTime(zone).date
-        val todays = today.atTime(time).toInstant(zone)
-        return if (todays > now) todays else today.plus(1, DateTimeUnit.DAY).atTime(time).toInstant(zone)
+        val todays = today.atTime(time).instantIn(zone)
+        return if (todays > now) todays else today.plus(1, DateTimeUnit.DAY).atTime(time).instantIn(zone)
     }
 
     /** The first [day] at [time] strictly after [now]. */
     fun nextWeekly(now: Instant, zone: TimeZone, day: DayOfWeek, time: LocalTime): Instant {
         val today = now.toLocalDateTime(zone).date
         val ahead = (day.ordinal - today.dayOfWeek.ordinal + 7) % 7
-        val candidate = today.plus(ahead, DateTimeUnit.DAY).atTime(time).toInstant(zone)
-        return if (candidate > now) candidate else today.plus(ahead + 7, DateTimeUnit.DAY).atTime(time).toInstant(zone)
+        val candidate = today.plus(ahead, DateTimeUnit.DAY).atTime(time).instantIn(zone)
+        return if (candidate > now) candidate else today.plus(ahead + 7, DateTimeUnit.DAY).atTime(time).instantIn(zone)
     }
 
     /**
@@ -112,7 +118,7 @@ object ReminderPlanner {
         val [recipe, minutes] = longest
         return CookPlan(
             date = date,
-            fireAt = date.atTime(readyBy).toInstant(zone) - minutes.minutes,
+            fireAt = date.atTime(readyBy).instantIn(zone) - minutes.minutes,
             recipeId = recipe.id,
             recipeName = recipe.name,
             imageUrl = recipe.image,
@@ -152,7 +158,7 @@ object ReminderPlanner {
         val days = (0 until REMINDER_HORIZON_DAYS).map { today.plus(it, DateTimeUnit.DAY) }
         val meal = reminders.meal.takeIf { it.enabled }?.let { reminder ->
             days.mapNotNull { day ->
-                val at = day.atTime(reminder.time).toInstant(zone)
+                val at = day.atTime(reminder.time).instantIn(zone)
                 if (at <= now) return@mapNotNull null
                 mealContent(day, reminder, entries)?.let { WordedReminder(idFor(ReminderKind.Meal, day), at, it) }
             }

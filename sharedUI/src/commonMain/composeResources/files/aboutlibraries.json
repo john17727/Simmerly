@@ -2,10 +2,10 @@
     "libraries": [
         {
             "uniqueId": "androidx.activity:activity",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity",
             "description": "Provides the base Activity subclass and the relevant hooks to build a composable structure on top.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -24,10 +24,10 @@
         },
         {
             "uniqueId": "androidx.activity:activity-compose",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity Compose",
             "description": "Compose integration with Activity",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -46,10 +46,10 @@
         },
         {
             "uniqueId": "androidx.activity:activity-ktx",
-            "artifactVersion": "1.13.0",
+            "artifactVersion": "1.13.1",
             "name": "Activity Kotlin Extensions",
             "description": "Kotlin extensions for 'activity' artifact",
-            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/activity#1.13.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -4890,7 +4890,7 @@
         },
         {
             "uniqueId": "org.jetbrains.kotlinx:kotlinx-datetime",
-            "artifactVersion": "0.8.0",
+            "artifactVersion": "0.9.1",
             "name": "kotlinx-datetime",
             "description": "Kotlin Datetime Library",
             "website": "https://github.com/Kotlin/kotlinx-datetime",

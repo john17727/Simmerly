@@ -48,6 +48,7 @@ import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.syntax.Syntax
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.random.Random
 import kotlin.time.Clock
@@ -65,7 +66,7 @@ class RecipeListViewModel(
     private val cookbookId: String? = null,
     /** For counting days of shortcut use; replaced in tests. */
     private val clock: Clock = Clock.System,
-    private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    private val timeZone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ) : OrbitContainerHost<RecipeListState, RecipeListState, RecipeListSideEffect>, ViewModel() {
 
     override val container: OrbitContainer<RecipeListState, RecipeListState, RecipeListSideEffect> =

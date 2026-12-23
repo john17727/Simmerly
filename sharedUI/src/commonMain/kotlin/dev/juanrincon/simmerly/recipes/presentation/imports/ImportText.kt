@@ -24,6 +24,7 @@ import dev.juanrincon.simmerly.recipes.imports.presentation.ImportText
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.ImportFileKind
 import dev.juanrincon.simmerly.recipes.imports.presentation.orbit.kind
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +86,7 @@ internal fun ImportFile.text(): SourceText = when (kind) {
 internal fun ImportError.text(way: ImportWay): String = ImportText.error(this, way).asString()
 
 /** "Dec 16", with the year when it isn't this one. */
-internal fun Instant.shortDate(now: Instant = Clock.System.now(), zone: TimeZone = TimeZone.currentSystemDefault()): String {
+internal fun Instant.shortDate(now: Instant = Clock.System.now(), zone: TimeZone = TimeZoneContext.System.currentTimeZone()): String {
     val date = toLocalDateTime(zone).date
     return if (date.year == now.toLocalDateTime(zone).date.year) date.monthDayLabel() else date.monthDayYearLabel()
 }
@@ -95,7 +96,7 @@ internal fun Instant.shortDate(now: Instant = Clock.System.now(), zone: TimeZone
 internal fun Instant.dayAndTime(
     is24Hour: Boolean,
     now: Instant = Clock.System.now(),
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ): String {
     val at = toLocalDateTime(zone)
     val day = if (at.date == now.toLocalDateTime(zone).date) stringResource(Res.string.common_today) else shortDate(now, zone)

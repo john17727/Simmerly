@@ -25,7 +25,7 @@ import dev.juanrincon.simmerly.recipes.presentation.details.models.InstructionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.NutritionUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.simmerly.recipes.presentation.details.models.UnitUi
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -143,7 +143,7 @@ private fun formatCommentDate(date: Instant): UiText {
             UiText.Plural(PluralKey.WeeksAgo, (diffMillis / weekMs).toInt())
         }
 
-        else -> date.toLocalDateTime(TimeZone.currentSystemDefault()).date.longDayYearLabel().asUiText()
+        else -> date.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.longDayYearLabel().asUiText()
     }
 }
 

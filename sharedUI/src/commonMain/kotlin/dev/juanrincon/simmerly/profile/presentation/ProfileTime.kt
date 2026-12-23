@@ -5,7 +5,7 @@ import dev.juanrincon.simmerly.core.presentation.clockLabel
 import dev.juanrincon.simmerly.core.presentation.monthDayLabel
 import dev.juanrincon.simmerly.core.presentation.monthDayYearLabel
 import dev.juanrincon.simmerly.core.presentation.rememberIs24HourClock
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
@@ -17,12 +17,12 @@ import kotlin.time.Instant
 /** "9:41 AM" or "09:41". */
 @Composable
 fun formatSyncTime(instant: Instant): String =
-    instant.toLocalDateTime(TimeZone.currentSystemDefault()).time.clockLabel(rememberIs24HourClock())
+    instant.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).time.clockLabel(rememberIs24HourClock())
 
 /** "today at 9:41 AM", or "Nov 28 at 9:41 AM" for an older sync. */
 @Composable
 fun formatSyncMoment(instant: Instant): String {
-    val zone = TimeZone.currentSystemDefault()
+    val zone = TimeZoneContext.System.currentTimeZone()
     val date = instant.toLocalDateTime(zone).date
     val clock = formatSyncTime(instant)
     return if (date == Clock.System.now().toLocalDateTime(zone).date) {
@@ -34,4 +34,4 @@ fun formatSyncMoment(instant: Instant): String {
 
 /** "Oct 3, 2026". */
 fun formatShortDate(instant: Instant): String =
-    instant.toLocalDateTime(TimeZone.currentSystemDefault()).date.monthDayYearLabel()
+    instant.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.monthDayYearLabel()

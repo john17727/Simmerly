@@ -25,7 +25,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -57,7 +57,7 @@ internal class DefaultOfflineSource(
         networkClient.getRecipes(next = null).map { it.total }.mapLeft { }
 
     override suspend fun plannedAndFavorites(refresh: Boolean): Set<String> {
-        val today = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = clock.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
         if (refresh) mealPlan.refreshFirstDayOfWeek()
         val window = OfflineTargets.planWindow(today, mealPlan.observeFirstDayOfWeek().first())
         if (refresh) mealPlan.refresh(window.start, window.endInclusive)

@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import dev.juanrincon.simmerly.timeline.aTimelineEvent
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.test.Test
 import kotlin.time.Instant
 
@@ -25,7 +26,7 @@ class TimelineDateFormatTest {
     fun theLocalDayFollowsTheTimeZone() {
         val lateUtc = Instant.parse("2026-11-22T23:30:00Z")
 
-        assertThat(formatMonthDay(lateUtc, TimeZone.of("Asia/Tokyo"))).isEqualTo("Nov 23")
+        assertThat(formatMonthDay(lateUtc, TimeZoneContext.System.get("Asia/Tokyo"))).isEqualTo("Nov 23")
     }
 
     @Test

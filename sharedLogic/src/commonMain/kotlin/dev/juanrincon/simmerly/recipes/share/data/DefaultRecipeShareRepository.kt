@@ -14,6 +14,7 @@ import io.ktor.http.Url
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlin.time.Clock
@@ -24,7 +25,7 @@ internal class DefaultRecipeShareRepository(
     private val networkClient: RecipeShareNetworkClient,
     private val sessionDataStore: SessionDataStore,
     private val clock: Clock = Clock.System,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val zone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() },
 ) : RecipeShareRepository {
 
     override suspend fun links(recipeId: String): Either<RecipesError, List<ShareLink>> = either {

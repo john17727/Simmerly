@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
@@ -25,7 +26,7 @@ class RecipeShareViewModel(
     private val repository: RecipeShareRepository,
     private val importer: RecipeImporter,
     private val clock: Clock = Clock.System,
-    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+    private val zone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() },
     private val onlineCheckMillis: Long = 3_000,
 ) : OrbitContainerHost<RecipeShareState, RecipeShareState, Nothing>, ViewModel() {
 
