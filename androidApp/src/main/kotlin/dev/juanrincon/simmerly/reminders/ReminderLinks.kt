@@ -17,7 +17,7 @@ object ReminderLinks {
     /** Null when [uri] isn't a reminder link. */
     fun parse(uri: Uri): Pair<AppNavRequest, Int?>? {
         if (uri.scheme != SCHEME || uri.host != HOST) return null
-        val (kind, value) = uri.pathSegments.takeIf { it.size == 2 } ?: return null
+        val [kind, value] = uri.pathSegments.takeIf { it.size == 2 } ?: return null
         val request = when (kind) {
             "plan" -> value.toDate()?.let { AppNavRequest.OpenMealPlan(it) }
             "cart" -> value.toDate()?.let { AppNavRequest.OpenMealPlan(it, openCart = true) }

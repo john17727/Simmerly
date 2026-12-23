@@ -6,8 +6,8 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val timelinePresentationModule = module {
-    viewModel { (recipeId: String) -> TimelineViewModel(recipeId, get(), get()) }
-    viewModel { (recipeId: String, eventId: String) ->
+    viewModel { [recipeId: String] -> TimelineViewModel(recipeId, get(), get()) }
+    viewModel { [recipeId: String, eventId: String] ->
         TimelineEditViewModel(recipeId, eventId, get(), get())
     }
 }
