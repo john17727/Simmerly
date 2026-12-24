@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.swiftexport.ExperimentalSwiftExportDsl
 import org.jetbrains.kotlin.gradle.plugin.mpp.export.SwiftExportVisibility
@@ -198,4 +199,6 @@ tasks.matching { it.name == "embedSwiftExportForXcode" }.configureEach {
 tasks.withType<Test>().configureEach {
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
+    // Say which check failed in the build output, not only in the HTML report.
+    testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
