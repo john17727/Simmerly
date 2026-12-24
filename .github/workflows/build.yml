@@ -1,0 +1,125 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its older run. Runs on main always finish.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Use only GitHub's standard runners (no "-large" or "-xlarge" labels): they are free for public
+# repositories, and larger ones are always billed.
+jobs:
+  changes:
+    name: Find changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check whether the iOS app is affected
+        id: diff
+        env:
+          # A pull request is checked out as a merge commit, whose first parent is the base branch.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          ios=true
+          if files=$(git diff --name-only "$BASE" HEAD); then
+            echo "$files"
+            if ! grep -qE '^(iosApp/|sharedLogic/|gradle/|gradlew$|gradle\.properties$|[^/]+\.gradle\.kts$|\.github/workflows/build\.yml$)' <<< "$files"; then
+              ios=false
+            fi
+          fi
+          echo "ios=$ios" | tee -a "$GITHUB_OUTPUT"
+
+  android-desktop:
+    name: Android, desktop and shared code
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Matches toolchainVersion in gradle/gradle-daemon-jvm.properties.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Run unit tests
+        run: ./gradlew :sharedLogic:jvmTest :sharedLogic:testAndroidHostTest :sharedUI:jvmTest --continue
+
+      # Still runs after a test failure, so one run reports both.
+      - name: Build the Android and desktop apps
+        if: ${{ !cancelled() }}
+        run: ./gradlew :androidApp:assembleDebug :desktopApp:assemble --continue
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: '*/build/reports/tests/'
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Skipped by condition rather than by a path filter on the workflow: a skipped job counts as
+  # passed if this check is ever made required, while a filtered workflow would block the merge.
+  # Runs if the changes job fails, so a problem there can't hide a broken iOS build.
+  ios:
+    name: iOS
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ios != 'false' }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Cache the Kotlin/Native compiler
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      # Xcode's "Compile Kotlin Framework" phase builds sharedLogic. Only arm64, because sharedLogic
+      # has no Intel simulator target.
+      - name: Build the app for the simulator
+        run: |
+          xcodebuild build \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO

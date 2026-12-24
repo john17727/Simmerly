@@ -162,6 +162,10 @@ class DefaultRecipeImporterTest {
     private suspend fun DefaultRecipeImporter.awaitEnd(id: String) =
         await(id) { it is ImportPhase.Done || it is ImportPhase.Failed || it is ImportPhase.Finished }
 
+    /** A job shows its new phase just before the device's copy is updated, so the copy may be a moment behind. */
+    private suspend fun awaitNothingStored() =
+        withTimeout(5.seconds) { while (db.recipeImportDao().getAll().isNotEmpty()) kotlinx.coroutines.delay(10.milliseconds) }
+
     private suspend fun awaitJob(importer: DefaultRecipeImporter, match: (ImportJob) -> Boolean): ImportJob =
         withTimeout(5.seconds) { importer.jobs.first { it.any(match) } }.first(match)
 
@@ -179,7 +183,7 @@ class DefaultRecipeImporterTest {
         assertThat(calls).containsExactly("/api/recipes/create/url/stream")
         assertThat(bodies.single())
             .isEqualTo("""{"url":"https://example.com/soup","includeTags":true,"includeCategories":false}""")
-        assertThat(db.recipeImportDao().getAll()).isEmpty()
+        awaitNothingStored()
     }
 
     @Test
@@ -292,7 +296,7 @@ class DefaultRecipeImporterTest {
         online = true
         assertThat(restarted.awaitEnd(waiting.id)).isInstanceOf<ImportPhase.Done>()
         assertThat(calls).containsExactly("/api/recipes/create/url/stream")
-        assertThat(db.recipeImportDao().getAll()).isEmpty()
+        awaitNothingStored()
     }
 
     @Test

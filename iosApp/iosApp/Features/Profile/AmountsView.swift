@@ -18,7 +18,7 @@ struct AmountsView: View {
                 ) {
                     Picker(
                         "Numbers",
-                        selection: Binding(get: { format.numbers }, set: model.selectNumbers).tickOnChange()
+                        selection: Binding(get: { format.numbers }, set: { model.selectNumbers($0) }).tickOnChange()
                     ) {
                         Text("½  Fractions").tag(NumberStyle.Fractions)
                         Text("0.5  Decimals").tag(NumberStyle.Decimals)
@@ -49,7 +49,7 @@ struct AmountsView: View {
                             subtitle: format.numbers == .Fractions
                                 ? String(localized: "Snaps to ⅛, ¼, ⅓, ½, ⅔, ¾ and friends. Off shows exact 16ths.")
                                 : String(localized: "Two decimal places at most. Off shows up to three."),
-                            isOn: Binding(get: { format.roundWhenScaled }, set: model.setRoundWhenScaled)
+                            isOn: Binding(get: { format.roundWhenScaled }, set: { model.setRoundWhenScaled($0) })
                         )
                     }
                 }
