@@ -14,7 +14,7 @@ struct AppearanceView: View {
                 RecipePreview()
 
                 group("Theme") {
-                    Picker("Theme", selection: Binding(get: { settings.themeMode }, set: model.selectTheme).tickOnChange()) {
+                    Picker("Theme", selection: Binding(get: { settings.themeMode }, set: { model.selectTheme($0) }).tickOnChange()) {
                         Label("System", systemImage: "circle.lefthalf.filled").tag(ThemeMode.System)
                         Label("Light", systemImage: "sun.max").tag(ThemeMode.Light)
                         Label("Dark", systemImage: "moon").tag(ThemeMode.Dark)
@@ -30,7 +30,7 @@ struct AppearanceView: View {
                             icon: "circle.lefthalf.striped.horizontal",
                             title: String(localized: "Pure black dark theme"),
                             subtitle: String(localized: "Easier on OLED screens at night"),
-                            isOn: Binding(get: { settings.pureBlack }, set: model.setPureBlack),
+                            isOn: Binding(get: { settings.pureBlack }, set: { model.setPureBlack($0) }),
                             enabled: colorScheme == .dark
                         )
                     }
