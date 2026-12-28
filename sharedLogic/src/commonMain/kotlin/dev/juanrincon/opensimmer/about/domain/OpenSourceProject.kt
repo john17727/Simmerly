@@ -139,4 +139,4 @@ fun appProject(version: String): OpenSourceProject = OpenSourceProject(
     kind = ProjectKind.App,
 )
 
-const val OPENSIMMER_REPO_URL = "https://github.com/john17727/Simmerly"
+const val OPENSIMMER_REPO_URL = "https://github.com/john17727/OpenSimmer"

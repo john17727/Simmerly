@@ -36,7 +36,7 @@ enum class ProfileRow(
     SwitchServer(ProfileSection.Server, ProfileRowKind.Link),
     SignOut(ProfileSection.Server, ProfileRowKind.Danger),
 
-    SourceCode(ProfileSection.About, ProfileRowKind.Web, "https://github.com/john17727/Simmerly"),
+    SourceCode(ProfileSection.About, ProfileRowKind.Web, "https://github.com/john17727/OpenSimmer"),
     SendFeedback(ProfileSection.About, ProfileRowKind.Link),
     Licenses(ProfileSection.About, ProfileRowKind.Link),
 

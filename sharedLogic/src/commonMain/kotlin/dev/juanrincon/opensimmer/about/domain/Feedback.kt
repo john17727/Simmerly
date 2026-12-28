@@ -46,7 +46,7 @@ fun feedbackThemeLine(settings: DeviceSettings, dynamicColorOffered: Boolean): S
     return "$mode · $color"
 }
 
-const val FEEDBACK_ISSUES_URL = "https://github.com/john17727/Simmerly/issues/new"
+const val FEEDBACK_ISSUES_URL = "https://github.com/john17727/OpenSimmer/issues/new"
 
 private const val TITLE_MAX = 80
 
