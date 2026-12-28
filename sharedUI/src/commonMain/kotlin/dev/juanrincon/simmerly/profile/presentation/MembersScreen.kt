@@ -45,7 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
@@ -82,6 +81,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.domain.HouseholdMember
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
@@ -761,7 +761,7 @@ private fun DeleteAccountDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = delete.typed,
                     onValueChange = { onEvent(MembersIntent.DeleteTyped(it)) },
                     label = { Text(stringResource(Res.string.members_delete_type, word)) },

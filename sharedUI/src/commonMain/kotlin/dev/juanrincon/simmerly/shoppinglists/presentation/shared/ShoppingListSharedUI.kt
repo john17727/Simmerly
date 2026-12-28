@@ -12,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,12 +30,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.common_cancel
@@ -126,7 +125,7 @@ fun ListNameDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(Res.string.shopping_list_name)) },
@@ -135,7 +134,7 @@ fun ListNameDialog(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { if (name.isNotBlank()) onConfirm(name) }),
+                onKeyboardAction = { if (name.isNotBlank()) onConfirm(name) },
                 modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             )
         },

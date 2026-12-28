@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.input.delete
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Article
 import androidx.compose.material.icons.automirrored.rounded.Backspace
@@ -43,7 +44,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -72,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.profile.domain.AiPrompt
 import dev.juanrincon.simmerly.profile.domain.AiPrompts
 import dev.juanrincon.simmerly.profile.domain.GLOBAL_PROMPT
@@ -656,7 +657,7 @@ private fun ModePicker(state: AiPromptEditState, onEvent: (AiPromptEditIntent) -
 @Composable
 private fun PromptText(state: AiPromptEditState, onEvent: (AiPromptEditIntent) -> Unit) {
     val override = !state.isGlobal && state.mode == PromptMode.Override
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = state.text,
         onValueChange = { onEvent(AiPromptEditIntent.TextChanged(it)) },
         label = {
@@ -686,6 +687,8 @@ private fun PromptText(state: AiPromptEditState, onEvent: (AiPromptEditIntent) -
                 Text(stringResource(Res.string.ai_prompt_count, state.text.length.grouped(), PROMPT_MAX_LENGTH.grouped()))
             }
         },
+        // As the view model does: the rest of a paste that's too long is cut off.
+        inputTransformation = { if (length > PROMPT_MAX_LENGTH) delete(PROMPT_MAX_LENGTH, length) },
         enabled = !state.saving,
         minLines = if (override) 9 else 6,
         modifier = Modifier.fillMaxWidth().heightIn(min = if (override) 240.dp else 168.dp),

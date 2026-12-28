@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -50,6 +49,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
@@ -259,14 +259,14 @@ private fun EditForm(
                 Text("${state.type.label()} · ${state.date}", style = MaterialTheme.typography.titleSmall)
             }
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.subject,
             onValueChange = { onEvent(TimelineEditIntent.SubjectChanged(it)) },
             label = { Text(stringResource(Res.string.timeline_subject)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.message,
             onValueChange = { onEvent(TimelineEditIntent.MessageChanged(it)) },
             label = { Text(stringResource(Res.string.timeline_message)) },

@@ -29,7 +29,6 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
 import coil3.request.ImageRequest
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
@@ -182,7 +182,7 @@ private fun PanelBody(
                 .navigationBarsPadding()
                 .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp)
         ) {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = state.commentText,
                 onValueChange = { onEvent(RecipeCommentsIntent.OnCommentTextChanged(it)) },
                 placeholder = { Text(stringResource(Res.string.comments_join_the_conversation)) },

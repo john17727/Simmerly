@@ -47,7 +47,10 @@ interface CookbookRepository {
 
     fun observeCookbook(id: String): Flow<Cookbook?>
 
-    /** Syncs the list and covers; skips the network within the TTL unless [force]. */
+    /**
+     * Syncs the list and covers; skips the network within the TTL unless [force]. Also tells the
+     * server about deletes whose Undo is over but which never reached it.
+     */
     suspend fun refresh(force: Boolean = false): Either<CookbookError, Unit>
 
     /** Save as cookbook: a new cookbook in the user's household, last on the shelf. */
@@ -71,6 +74,12 @@ interface CookbookRepository {
     suspend fun markDeleted(id: String)
 
     suspend fun undoDelete(id: String)
+
+    /**
+     * The Undo for [id] is over. Call it before [commitDelete]: if that never gets to run, because
+     * its screen went away, the next [refresh] deletes the cookbook instead.
+     */
+    fun endUndo(id: String)
 
     /** Deletes it on the server; on failure it comes back. */
     suspend fun commitDelete(id: String): Either<CookbookError, Unit>

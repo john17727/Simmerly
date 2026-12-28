@@ -6,13 +6,11 @@ import dev.juanrincon.simmerly.core.presentation.EmptyMessage
 import dev.juanrincon.simmerly.core.presentation.ErrorMessage
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.SyncedTextField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,7 +31,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
@@ -58,7 +55,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -405,7 +401,7 @@ private fun AddItemRow(
 
     Box(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(
+            SyncedTextField(
                 value = state.addText,
                 onValueChange = { onEvent(ShoppingListDetailIntent.OnAddTextChanged(it)) },
                 placeholder = { Text(stringResource(Res.string.shopping_add_an_item_like_2_lb)) },
@@ -427,7 +423,7 @@ private fun AddItemRow(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
+                onKeyboardAction = { submit() },
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
@@ -830,15 +826,16 @@ private fun DesktopItemRow(
     onEdit: () -> Unit,
 ) {
     val haptics = rememberAppHaptics()
-    val interactionSource = remember { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .hoverable(interactionSource)
-            .background(if (hovered) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
+            // On the whole row, before its padding, so the hover reaches the card's edges.
+            .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
+                haptics.toggle(it)
+                onCheckedChange(it)
+            })
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
     ) {
         Row(
@@ -846,11 +843,7 @@ private fun DesktopItemRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 48.dp)
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
-                    haptics.toggle(it)
-                    onCheckedChange(it)
-                }),
+                .heightIn(min = 48.dp),
         ) {
             Checkbox(
                 checked = item.checked,

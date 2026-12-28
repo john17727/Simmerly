@@ -88,6 +88,7 @@ import dev.juanrincon.simmerly.cookbooks.presentation.CookbookViewModel
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbookSnackbar
+import dev.juanrincon.simmerly.cookbooks.presentation.RefreshCookbooksOnResume
 import dev.juanrincon.simmerly.cookbooks.presentation.EmptyCookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.cookbookSummary
 import dev.juanrincon.simmerly.cookbooks.presentation.filterComparison
@@ -236,6 +237,7 @@ fun RecipeLibraryRoute(
     CollectListEffects(listViewModel, snackbar, onOpenCookbook = library::select, onUndoShowOnly = onUndoShowOnly)
     ShowOnlyEffect(showOnly, allViewModel, cookbooks.shelf, onShowOnlyHandled)
     CollectCookbooksEffects(cookbooksViewModel, snackbar)
+    RefreshCookbooksOnResume(cookbooksViewModel)
     if (bookViewModel != null) {
         // Deleted is handled where the delete is confirmed, so the Undo can't be lost if the
         // cookbook disappears (and these effects stop) before the message arrives.
@@ -575,6 +577,7 @@ internal fun RecipeLibraryScreen(
                         selectedRecipeId = selectedRecipeId,
                         onEvent = onListEvent,
                         onRecipeSelected = onRecipeSelected,
+                        onRefreshed = { onCookbooksEvent(CookbooksIntent.OnRefresh) },
                         onChangeFilters = { cookbook?.let(onChangeFilters) },
                         onOrganizerClick = onOrganizerClick,
                         sharedTransitionScope = sharedTransitionScope,
@@ -766,6 +769,7 @@ private fun LibraryRecipes(
     selectedRecipeId: String,
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (String) -> Unit,
+    onRefreshed: () -> Unit,
     onChangeFilters: () -> Unit,
     onOrganizerClick: OnOrganizerClick,
     sharedTransitionScope: SharedTransitionScope?,
@@ -795,6 +799,7 @@ private fun LibraryRecipes(
             onRecipeSelected = onRecipeSelected,
             onOrganizerClick = onOrganizerClick,
             state = rememberLazyListState(),
+            onRefreshed = onRefreshed,
             // The library shows its own messages.
             snackbarHostState = remember { SnackbarHostState() },
             underStatusBar = false,
@@ -804,6 +809,7 @@ private fun LibraryRecipes(
             isRefreshing = recipes.isRefreshingExistingItems,
             onRefresh = {
                 if (state.query.sort.key == RecipeSortKey.Random) onEvent(RecipeListIntent.OnRefresh) else recipes.refresh()
+                onRefreshed()
             },
             modifier = modifier,
         ) {

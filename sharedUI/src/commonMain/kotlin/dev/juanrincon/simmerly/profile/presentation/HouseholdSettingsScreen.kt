@@ -39,7 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarDuration
@@ -67,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.displayName
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.profile.presentation.components.LinkRow
@@ -493,7 +493,7 @@ private fun RenameHouseholdDialog(dialog: RenameDialog, onEvent: (HouseholdSetti
         icon = { Icon(Icons.Rounded.Home, null) },
         title = { Text(stringResource(Res.string.household_rename)) },
         text = {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = dialog.name,
                 onValueChange = { onEvent(HouseholdSettingsIntent.RenameChanged(it)) },
                 label = { Text(stringResource(Res.string.household_rename_label)) },

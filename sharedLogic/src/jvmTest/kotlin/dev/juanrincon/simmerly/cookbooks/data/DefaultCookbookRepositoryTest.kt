@@ -41,6 +41,8 @@ class DefaultCookbookRepositoryTest {
 
     private lateinit var db: SimmerlyDatabase
     private lateinit var repository: DefaultCookbookRepository
+    /** Another repository over the same database, as after the app restarts. */
+    private lateinit var newRepository: () -> DefaultCookbookRepository
     private val requests = mutableListOf<Pair<HttpRequestData, String?>>()
 
     private var listBody = cookbooks(
@@ -48,6 +50,7 @@ class DefaultCookbookRepositoryTest {
         cookbook("other", household = "h2", position = 1),
     )
     private var writeStatus = HttpStatusCode.OK
+    private var readStatus = HttpStatusCode.OK
 
     @BeforeTest
     fun setUp() {
@@ -61,7 +64,7 @@ class DefaultCookbookRepositoryTest {
                 path.endsWith("/api/recipes") -> HttpStatusCode.OK to
                     """{"page":1,"per_page":4,"total":7,"total_pages":2,"next":null,"previous":null,
                        "items":[{"id":"r1"},{"id":"r2"}]}"""
-                request.method == HttpMethod.Get -> HttpStatusCode.OK to listBody
+                request.method == HttpMethod.Get -> readStatus to listBody
                 request.method == HttpMethod.Put && path.endsWith("/cookbooks") -> writeStatus to "[]"
                 else -> writeStatus to cookbook("new", household = "h1", position = 2)
             }
@@ -72,8 +75,13 @@ class DefaultCookbookRepositoryTest {
             defaultRequest { contentType(ContentType.Application.Json) }
         })
         val session = FakeSessionDataStore().apply { serverAddress = "https://mealie.test" }
-        repository = DefaultCookbookRepository(client, db, session, FakeUserRepository(), Freshness(db.cacheMetadataDao()))
+        newRepository = {
+            DefaultCookbookRepository(client, db, session, FakeUserRepository(), Freshness(db.cacheMetadataDao()))
+        }
+        repository = newRepository()
     }
+
+    private fun deletes() = requests.count { it.first.method == HttpMethod.Delete }
 
     @AfterTest
     fun tearDown() = db.close()
@@ -147,6 +155,72 @@ class DefaultCookbookRepositoryTest {
         writeStatus = HttpStatusCode.InternalServerError
         assertThat(repository.commitDelete("mine").isLeft()).isTrue()
         assertThat(repository.observeCookbook("mine").first()).isNotNull()
+    }
+
+    @Test
+    fun aDeleteCutShortByARestartIsSentOnTheNextRefresh() = runTest {
+        repository.refresh(force = true)
+        repository.markDeleted("mine")
+        repository = newRepository()
+        // Not forced, and the list is still fresh: the delete goes out anyway.
+        repository.refresh()
+        assertThat(deletes()).isEqualTo(1)
+        // The server's list was read before the delete took hold: it stays gone.
+        assertThat(repository.observeCookbooks().first().map { it.id }).containsExactly("other")
+    }
+
+    @Test
+    fun aDeleteWhoseCommitNeverRanIsSentOnTheNextRefresh() = runTest {
+        repository.refresh(force = true)
+        repository.markDeleted("mine")
+        repository.endUndo("mine")
+        repository.refresh()
+        assertThat(deletes()).isEqualTo(1)
+    }
+
+    @Test
+    fun aRefreshLeavesADeleteThatCanStillBeUndone() = runTest {
+        repository.refresh(force = true)
+        repository.markDeleted("mine")
+        repository.refresh(force = true)
+        assertThat(deletes()).isEqualTo(0)
+        assertThat(repository.observeCookbook("mine").first()).isNull()
+        repository.undoDelete("mine")
+        assertThat(repository.observeCookbook("mine").first()).isNotNull()
+    }
+
+    @Test
+    fun anUnsentDeleteTheServerRefusesBringsItBack() = runTest {
+        repository.refresh(force = true)
+        repository.markDeleted("mine")
+        writeStatus = HttpStatusCode.Forbidden
+        repository = newRepository()
+        repository.refresh()
+        assertThat(repository.observeCookbook("mine").first()).isNotNull()
+    }
+
+    @Test
+    fun anUnsentDeleteWaitsWhileTheServerIsUnreachable() = runTest {
+        repository.refresh(force = true)
+        repository.markDeleted("mine")
+        writeStatus = HttpStatusCode.ServiceUnavailable
+        readStatus = HttpStatusCode.ServiceUnavailable
+        repository = newRepository()
+        assertThat(repository.refresh().isLeft()).isTrue()
+        assertThat(repository.observeCookbook("mine").first()).isNull()
+        writeStatus = HttpStatusCode.OK
+        readStatus = HttpStatusCode.OK
+        repository.refresh()
+        assertThat(deletes()).isEqualTo(2)
+        assertThat(repository.observeCookbook("mine").first()).isNull()
+    }
+
+    @Test
+    fun aCookbookDeletedOnAnotherDeviceGoesOnRefresh() = runTest {
+        repository.refresh(force = true)
+        listBody = cookbooks(cookbook("other", household = "h2", position = 1))
+        repository.refresh(force = true)
+        assertThat(repository.observeCookbooks().first().map { it.id }).containsExactly("other")
     }
 
     @Test

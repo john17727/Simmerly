@@ -38,7 +38,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -60,6 +59,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
@@ -194,7 +194,7 @@ internal fun OrganizerPickerBody(
             Text(FilterText.groupTitle(group).asString(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             if (filter.isActive) TextButton(onClick = { onEvent(RecipeListIntent.OnGroupCleared(group)) }) { Text(stringResource(Res.string.common_clear)) }
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = query,
             onValueChange = { if (isFoods) onEvent(RecipeListIntent.OnFoodSearchChanged(it)) else localQuery = it },
             placeholder = { Text(stringResource(Res.string.filters_search, FilterText.groupTitle(group).asString().lowercase())) },
@@ -293,7 +293,7 @@ internal fun SaveCookbookFields(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = name,
             onValueChange = onNameChange,
             label = { Text(stringResource(Res.string.filters_name)) },

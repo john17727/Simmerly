@@ -2,6 +2,7 @@ package dev.juanrincon.simmerly.recipes.presentation.cookmode
 
 import androidx.compose.ui.semantics.Role
 import dev.juanrincon.simmerly.core.presentation.SelectableChip
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,7 +44,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -429,7 +429,7 @@ fun NewTimerSheet(
                 modifier = Modifier.fillMaxWidth().height(188.dp)
             )
 
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = draft.label,
                 onValueChange = { onDraftChange(draft.copy(label = it)) },
                 label = { Text(stringResource(Res.string.cook_name)) },

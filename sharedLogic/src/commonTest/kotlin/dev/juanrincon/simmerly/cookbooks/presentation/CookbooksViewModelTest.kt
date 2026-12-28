@@ -78,6 +78,14 @@ class CookbooksViewModelTest {
     }
 
     @Test
+    fun comingBackToTheScreenRefreshes() = runTest(testDispatcher) {
+        start(viewModel)
+        awaitUntil { repo.refreshes == 1 }
+        viewModel.onEvent(CookbooksIntent.OnResumed)
+        awaitUntil { repo.refreshes == 2 }
+    }
+
+    @Test
     fun reorderingSendsTheNewOrderOnDone() = runTest(testDispatcher) {
         start(viewModel)
         awaitUntil { state.loaded }
@@ -134,8 +142,9 @@ class CookbooksViewModelTest {
         start(viewModel)
         viewModel.onEvent(CookbooksIntent.OnUndoDelete("a"))
         viewModel.onEvent(CookbooksIntent.OnCommitDelete("b"))
-        awaitUntil { repo.events.size == 2 }
-        assertThat(repo.events).containsExactly("undo:a", "commit:b")
+        awaitUntil { repo.events.size == 3 }
+        // endUndo is outside the intents, so it may come before the undo.
+        assertThat(repo.events.sorted()).containsExactly("commit:b", "endUndo:b", "undo:a")
     }
 
     @Test

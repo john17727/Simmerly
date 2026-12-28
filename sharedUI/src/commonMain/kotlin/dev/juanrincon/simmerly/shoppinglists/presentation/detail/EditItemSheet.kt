@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.shoppinglists.presentation.detail.models.FoodOptionUi
@@ -128,7 +129,7 @@ private fun EditItemContent(
     ) {
         Text(stringResource(Res.string.shopping_edit_item), style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = editor.quantity,
                 onValueChange = { onEvent(ShoppingListDetailIntent.OnEditorQuantityChanged(it)) },
                 label = { Text(stringResource(Res.string.shopping_quantity_text)) },
@@ -149,7 +150,7 @@ private fun EditItemContent(
             onQueryChanged = { onEvent(ShoppingListDetailIntent.OnEditorFoodQueryChanged(it)) },
             onSelected = { onEvent(ShoppingListDetailIntent.OnEditorFoodSelected(it)) },
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = editor.note,
             onValueChange = { onEvent(ShoppingListDetailIntent.OnEditorNoteChanged(it)) },
             label = { Text(if (editor.food == null) stringResource(Res.string.shopping_item) else stringResource(Res.string.shopping_note)) },
@@ -218,7 +219,7 @@ private fun FoodPicker(
         expanded = expanded && suggestions.isNotEmpty(),
         onExpandedChange = { expanded = it },
     ) {
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = query,
             onValueChange = {
                 expanded = true

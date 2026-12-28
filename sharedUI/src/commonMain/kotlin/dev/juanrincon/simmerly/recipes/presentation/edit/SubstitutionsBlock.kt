@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.recipes.edit.domain.EditSubstitution
 import org.jetbrains.compose.resources.stringResource
 import simmerly.shared.generated.resources.Res
@@ -71,7 +71,7 @@ internal fun SubstitutionsBlock(
                 PickerField(stringResource(Res.string.edit_food_optional), substitution.food?.name.orEmpty(), Modifier.fillMaxWidth()) { onPickFood(index) }
             }
             val note = @Composable { fieldModifier: Modifier ->
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = substitution.note,
                     onValueChange = { onNoteChange(index, it) },
                     label = { Text(stringResource(Res.string.edit_note)) },

@@ -47,6 +47,7 @@ internal fun SelectableList(
     onRecipeSelected: (String) -> Unit,
     state: LazyListState,
     snackbarHostState: SnackbarHostState,
+    onRefreshed: () -> Unit,
     modifier: Modifier = Modifier,
     onOrganizerClick: OnOrganizerClick = { _, _ -> },
     /** False when something above the list already keeps it clear of the status bar. */
@@ -98,7 +99,10 @@ internal fun SelectableList(
     // Pull-to-refresh always asks the server, whatever the list's age.
     PullToRefreshBox(
         isRefreshing = lazyPagingItems.isRefreshingExistingItems,
-        onRefresh = lazyPagingItems::refresh,
+        onRefresh = {
+            lazyPagingItems.refresh()
+            onRefreshed()
+        },
         indicator = {
             PullToRefreshDefaults.Indicator(
                 state = rememberPullToRefreshState(),

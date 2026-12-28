@@ -44,7 +44,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +77,7 @@ import dev.juanrincon.simmerly.about.presentation.LicensesState
 import dev.juanrincon.simmerly.about.presentation.LicensesViewModel
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.SyncedTextField
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
@@ -362,7 +362,7 @@ private fun AppLicenseCard(app: OpenSourceProject, onViewLicense: () -> Unit) {
 
 @Composable
 private fun LicenseSearchField(query: String, total: Int, onQueryChange: (String) -> Unit, onClear: () -> Unit) {
-    TextField(
+    SyncedTextField(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,

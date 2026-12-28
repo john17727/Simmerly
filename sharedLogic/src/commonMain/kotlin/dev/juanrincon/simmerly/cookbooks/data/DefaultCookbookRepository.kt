@@ -31,8 +31,12 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
 internal class DefaultCookbookRepository(
@@ -43,6 +47,17 @@ internal class DefaultCookbookRepository(
     private val freshness: Freshness,
 ) : CookbookRepository {
     private val dao = database.cookbookDao()
+
+    private val refreshMutex = Mutex()
+
+    /**
+     * Deletes that can still be undone. Only in memory: after a restart nothing offers the Undo any
+     * more, so a cookbook still marked as deleted is one the server has to be told about.
+     */
+    private val undoable = MutableStateFlow(emptySet<String>())
+
+    /** Deleted on the server from here, so a list fetched just before can't bring them back. */
+    private val deletedHere = MutableStateFlow(emptySet<String>())
 
     private val userIdFlow: Flow<String?> = flow { emit(userRepository.currentUserId().getOrNull()) }
 
@@ -60,8 +75,14 @@ internal class DefaultCookbookRepository(
         database.recipeDao().observeImageKeys(),
     ) { cookbook, host, userId, imageKeys -> cookbook?.toDomain(host, userId, imageKeys) }
 
-    override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> = either {
-        if (!force && !freshness.isStale(CacheKeys.COOKBOOKS, CacheTtl.COOKBOOKS)) return@either
+    override suspend fun refresh(force: Boolean): Either<CookbookError, Unit> =
+        refreshMutex.withLock { sync(force) }
+
+    private suspend fun sync(force: Boolean): Either<CookbookError, Unit> = either {
+        val unsent = dao.getAll().filter { it.pendingDelete && it.id !in undoable.value }.map { it.id }
+        if (!force && unsent.isEmpty() && !freshness.isStale(CacheKeys.COOKBOOKS, CacheTtl.COOKBOOKS)) return@either
+        // Offline they stay hidden for the next refresh; the list request below fails as well.
+        val refused = unsent.filter { deleteOnServer(it).isLeft() }.toSet()
         val remote = networkClient.getAll().mapLeft { CookbookError.Network }.bind().items
         // Without the user's household nothing can be told apart as theirs, so this fails the
         // refresh rather than showing every cookbook as read-only.
@@ -72,20 +93,22 @@ internal class DefaultCookbookRepository(
                 async { cookbook.id to networkClient.getCover(cookbook.id).getOrNull() }
             }.awaitAll().toMap()
         }
-        val existing = dao.getAll().associateBy { it.id }
-        val rows = remote.map { dto ->
-            val old = existing[dto.id]
-            val cover = covers[dto.id]
-            dto.toEntity(
-                isMine = dto.householdId == myHousehold,
-                total = cover?.total ?: old?.total,
-                coverIds = cover?.items?.joinToString(",") { it.id } ?: old?.coverRecipeIds.orEmpty(),
-                isNew = old?.isNew ?: false,
-                pendingDelete = old?.pendingDelete ?: false,
-            )
-        }
         database.useWriterConnection { transactor ->
             transactor.immediateTransaction {
+                // Read here, not before the requests: one may have been deleted or undone meanwhile.
+                val existing = dao.getAll().associateBy { it.id }
+                val rows = remote.filter { it.id !in deletedHere.value }.map { dto ->
+                    val old = existing[dto.id]
+                    val cover = covers[dto.id]
+                    dto.toEntity(
+                        isMine = dto.householdId == myHousehold,
+                        total = cover?.total ?: old?.total,
+                        coverIds = cover?.items?.joinToString(",") { it.id } ?: old?.coverRecipeIds.orEmpty(),
+                        isNew = old?.isNew ?: false,
+                        // The server answered but kept it: show it again rather than hide it forever.
+                        pendingDelete = old?.pendingDelete == true && dto.id !in refused,
+                    )
+                }
                 dao.deleteAllExcept(rows.map { it.id })
                 dao.upsertAll(rows)
             }
@@ -145,20 +168,33 @@ internal class DefaultCookbookRepository(
         ).map { }.bind()
     }
 
-    override suspend fun markDeleted(id: String) = dao.setPendingDelete(id, true)
+    override suspend fun markDeleted(id: String) {
+        undoable.update { it + id }
+        dao.setPendingDelete(id, true)
+    }
 
-    override suspend fun undoDelete(id: String) = dao.setPendingDelete(id, false)
+    override suspend fun undoDelete(id: String) {
+        dao.setPendingDelete(id, false)
+        endUndo(id)
+    }
+
+    override fun endUndo(id: String) = undoable.update { it - id }
 
     override suspend fun commitDelete(id: String): Either<CookbookError, Unit> = either {
         val current = ensureNotNull(dao.get(id)) { CookbookError.NotFound }
         ensure(current.isMine) { CookbookError.NotEditable }
-        networkClient.delete(id)
-            .onLeft { dao.setPendingDelete(id, false) }
-            .mapLeft { CookbookError.Network }
-            .map { }
-            .bind()
-        dao.delete(id)
+        deleteOnServer(id).onLeft {
+            // A refresh may have deleted it first, and then the server no longer knows it.
+            if (id in deletedHere.value) return@either
+            dao.setPendingDelete(id, false)
+        }.bind()
     }
+
+    private suspend fun deleteOnServer(id: String): Either<CookbookError, Unit> =
+        networkClient.delete(id).mapLeft { CookbookError.Network }.map {
+            deletedHere.update { it + id }
+            dao.delete(id)
+        }
 
     override suspend fun reorder(orderedIds: List<String>): Either<CookbookError, Unit> = either {
         val mine = dao.getAll().filter { it.isMine }.associateBy { it.id }

@@ -60,7 +60,10 @@ struct RecipesTabView: View {
             imports.follow(route)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { imports.resumed() }
+            if phase == .active {
+                imports.resumed()
+                cookbooks.send(CookbooksIntent.OnResumed.shared)
+            }
             if phase == .background { imports.backgrounded() }
         }
     }
@@ -277,7 +280,8 @@ private struct RecipesSplitView: View {
                     library.panes = []
                     library.columns = .all
                     cookbooks.send(CookbooksIntent.OnStartReorder.shared)
-                }
+                },
+                onRefreshed: { cookbooks.send(CookbooksIntent.OnRefresh.shared) }
             )
             .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 480)
         } detail: {

@@ -37,7 +37,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportJob
@@ -290,7 +290,7 @@ internal fun OrganizerPickerSheet(
     var query by remember { mutableStateOf("") }
     val shown = options.filter { it.name.contains(query.trim(), ignoreCase = true) }
     ImportBottomSheet(title, onDismiss) {
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(searchLabel) },

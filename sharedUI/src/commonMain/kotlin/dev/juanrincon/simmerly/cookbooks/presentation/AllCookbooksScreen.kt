@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksSideEffect
@@ -81,6 +83,7 @@ fun AllCookbooksRoute(
         if (startReordering) viewModel.onEvent(CookbooksIntent.OnStartReorder)
     }
     CollectCookbooksEffects(viewModel, snackbar)
+    RefreshCookbooksOnResume(viewModel)
     DeletedCookbookSnackbar(deleted, snackbar, viewModel::onEvent, onDeletedShown)
     AllCookbooksScreen(
         state = state,
@@ -255,6 +258,15 @@ internal fun CollectCookbooksEffects(viewModel: CookbooksViewModel, snackbar: Sn
     }
 }
 
+/** Picks up cookbooks changed on other devices whenever the screen is looked at again. */
+@Composable
+internal fun RefreshCookbooksOnResume(viewModel: CookbooksViewModel) {
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(CookbooksIntent.OnResumed)
+        onPauseOrDispose { }
+    }
+}
+
 /** A cookbook deleted from its screen; the screen shown next offers Undo, then commits. */
 data class DeletedCookbook(val id: String, val name: String)
 
@@ -273,7 +285,12 @@ internal fun DeletedCookbookSnackbar(
         if (deleted == null) return@LaunchedEffect
         var undone = false
         try {
-            val result = snackbar.showSnackbar(getString(Res.string.cookbooks_deleted, deleted.name), actionLabel = getString(Res.string.common_undo))
+            val result = snackbar.showSnackbar(
+                getString(Res.string.cookbooks_deleted, deleted.name),
+                actionLabel = getString(Res.string.common_undo),
+                // With an action the default is to stay until tapped, and the server would wait too.
+                duration = SnackbarDuration.Long,
+            )
             if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
                 undone = true
                 onEvent(CookbooksIntent.OnUndoDelete(deleted.id))
