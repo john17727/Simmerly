@@ -20,6 +20,8 @@ data class CookbooksState(
 
 sealed interface CookbooksIntent {
     data object OnRefresh : CookbooksIntent
+    /** The screen is being looked at again: picks up other devices' changes once the list is stale. */
+    data object OnResumed : CookbooksIntent
     data object OnStartReorder : CookbooksIntent
     /** Moves one of the user's cookbooks [by] places (negative is up) in the draft order. */
     data class OnMove(val id: String, val by: Int) : CookbooksIntent

@@ -66,6 +66,8 @@ import dev.juanrincon.simmerly.cookbooks.presentation.CookbookShelf
 import dev.juanrincon.simmerly.cookbooks.presentation.CookbooksViewModel
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.DeletedCookbookSnackbar
+import dev.juanrincon.simmerly.cookbooks.presentation.RefreshCookbooksOnResume
+import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbooksIntent
 import dev.juanrincon.simmerly.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.simmerly.core.presentation.shimmer
 import dev.juanrincon.simmerly.core.presentation.shimmerColors
@@ -129,6 +131,7 @@ fun RecipeListRoute(
     val snackbarHostState = remember { SnackbarHostState() }
     CollectListEffects(viewModel, snackbarHostState, onOpenCookbook, onUndoShowOnly)
     ShowOnlyEffect(showOnly, viewModel, cookbooks.shelf, onShowOnlyHandled)
+    RefreshCookbooksOnResume(cookbooksViewModel)
     DeletedCookbookSnackbar(deletedCookbook, snackbarHostState, cookbooksViewModel::onEvent, onDeletedCookbookShown)
     imports?.let { ImportedSnackbar(it, snackbarHostState) }
     // The shelf is for browsing: it steps aside while anything is filtered or sorted.
@@ -142,6 +145,7 @@ fun RecipeListRoute(
         onEvent = viewModel::onEvent,
         onRecipeSelected = onRecipeSelected,
         onSearchClicked = onSearchClicked,
+        onRefreshed = { cookbooksViewModel.onEvent(CookbooksIntent.OnRefresh) },
         snackbarHostState = snackbarHostState,
         shelf = shelf,
         imports = imports,
@@ -262,6 +266,8 @@ internal fun RecipeListScreen(
     onEvent: (RecipeListIntent) -> Unit,
     onRecipeSelected: (recipeId: String) -> Unit,
     onSearchClicked: () -> Unit,
+    /** Pulled to refresh: the shelf refreshes along with the recipes. */
+    onRefreshed: () -> Unit,
     snackbarHostState: SnackbarHostState,
     shelf: (@Composable () -> Unit)?,
     imports: RecipeImports?,
@@ -290,6 +296,7 @@ internal fun RecipeListScreen(
             selected = selectedRecipeId,
             onRecipeSelected = onRecipeSelected,
             state = lazyListState,
+            onRefreshed = onRefreshed,
             snackbarHostState = snackbarHostState,
             modifier = modifier
         )
@@ -299,6 +306,7 @@ internal fun RecipeListScreen(
             state = state,
             onEvent = onEvent,
             onSearchClicked = onSearchClicked,
+            onRefreshed = onRefreshed,
             onRecipeSelected = onRecipeSelected,
             sharedTransitionScope = sharedTransitionScope,
             lazyGridState = lazyGridState,

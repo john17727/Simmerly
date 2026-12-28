@@ -183,7 +183,10 @@ struct RecipeListRoot: View {
             onRecipeTapped: onRecipeTapped,
             onRecipeAppeared: model.loadAround,
             onSearchTapped: onSearchTapped,
-            onRefresh: { await model.refresh() }
+            onRefresh: {
+                cookbooks?.send(CookbooksIntent.OnRefresh.shared)
+                await model.refresh()
+            }
         )
         .snackbar($model.snackbar)
         .sheet(item: $model.sheet) { route in

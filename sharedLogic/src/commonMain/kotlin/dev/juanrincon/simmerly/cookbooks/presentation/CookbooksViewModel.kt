@@ -30,6 +30,7 @@ class CookbooksViewModel(
     fun onEvent(event: CookbooksIntent) {
         when (event) {
             CookbooksIntent.OnRefresh -> intent { repository.refresh(force = true) }
+            CookbooksIntent.OnResumed -> intent { repository.refresh() }
             CookbooksIntent.OnStartReorder -> intent { reduce { state.copy(isReordering = true) } }
             is CookbooksIntent.OnMove -> intent {
                 val list = state.mine.toMutableList()
@@ -50,10 +51,14 @@ class CookbooksViewModel(
                     .onLeft { postSideEffect(CookbooksSideEffect.OrderSaveFailed) }
             }
             is CookbooksIntent.OnUndoDelete -> intent { repository.undoDelete(event.id) }
-            is CookbooksIntent.OnCommitDelete -> intent {
-                repository.commitDelete(event.id).onLeft { error ->
-                    // Already gone (committed by another screen) isn't a failure worth a message.
-                    if (error != CookbookError.NotFound) postSideEffect(CookbooksSideEffect.DeleteFailed)
+            is CookbooksIntent.OnCommitDelete -> {
+                // Outside the intent, which doesn't run if this view model is being cleared.
+                repository.endUndo(event.id)
+                intent {
+                    repository.commitDelete(event.id).onLeft { error ->
+                        // Already gone (committed by another screen) isn't a failure worth a message.
+                        if (error != CookbookError.NotFound) postSideEffect(CookbooksSideEffect.DeleteFailed)
+                    }
                 }
             }
         }

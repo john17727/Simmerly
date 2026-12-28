@@ -75,6 +75,7 @@ internal fun CompactRecipeList(
     state: RecipeListState,
     onEvent: (RecipeListIntent) -> Unit,
     onSearchClicked: () -> Unit,
+    onRefreshed: () -> Unit,
     onRecipeSelected: (String) -> Unit,
     lazyGridState: LazyGridState,
     snackbarHostState: SnackbarHostState,
@@ -170,6 +171,7 @@ internal fun CompactRecipeList(
                 onRefresh = {
                     if (state.query.sort.key == RecipeSortKey.Random) onEvent(RecipeListIntent.OnRefresh)
                     else lazyPagingItems.refresh()
+                    onRefreshed()
                 },
                 modifier = Modifier.fillMaxSize()
             ) {

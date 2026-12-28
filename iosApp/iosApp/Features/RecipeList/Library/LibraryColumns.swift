@@ -11,6 +11,8 @@ struct LibraryRecipesColumn: View {
     let onRecipeTapped: (RecipeSummary) -> Void
     let onSearch: () -> Void
     let onReorder: () -> Void
+    /// Pulled to refresh: the sidebar's cookbooks refresh along with the recipes.
+    let onRefreshed: () -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 300), spacing: 8, alignment: .top)]
 
@@ -75,7 +77,10 @@ struct LibraryRecipesColumn: View {
                 RecipeCardSkeleton().padding(.horizontal, 16).padding(.bottom, 16)
             }
         }
-        .refreshable { await list.refresh() }
+        .refreshable {
+            onRefreshed()
+            await list.refresh()
+        }
         .safeAreaBar(edge: .top) {
             VStack(alignment: .leading, spacing: 4) {
                 if state.offline { OfflineFiltersBanner() }

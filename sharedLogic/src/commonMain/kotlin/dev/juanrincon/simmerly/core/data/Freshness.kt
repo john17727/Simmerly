@@ -36,7 +36,7 @@ internal object CacheTtl {
     val RECIPE_TIMELINE = 5.minutes
     val MEAL_PLAN = 2.minutes
     val RECIPE_QUERY = 15.minutes
-    val COOKBOOKS = 15.minutes
+    val COOKBOOKS = 2.minutes
 }
 
 /**

@@ -112,6 +112,9 @@ class FakeCookbookRepository : CookbookRepository {
     override suspend fun undoDelete(id: String) {
         events += "undo:$id"
     }
+    override fun endUndo(id: String) {
+        events += "endUndo:$id"
+    }
     override suspend fun commitDelete(id: String): Either<CookbookError, Unit> = commitResult.also { events += "commit:$id" }
     override suspend fun reorder(orderedIds: List<String>): Either<CookbookError, Unit> =
         reorderResult.also { reorders += orderedIds }
