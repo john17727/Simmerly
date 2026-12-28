@@ -31,10 +31,10 @@ import kotlin.math.roundToInt
  */
 internal fun RecipeDetailDto.toEditable(): EditableRecipe = EditableRecipe(
     name = name,
-    description = description,
+    description = description.orEmpty(),
     servings = recipeServings.roundToInt(),
     yieldQuantity = yieldText(recipeYieldQuantity),
-    yieldText = recipeYield,
+    yieldText = recipeYield.orEmpty(),
     // Some recipes keep only the seconds (set by the server or another app); show those as text,
     // the same way the recipe page does.
     prepTime = timeText(prepTime, prepTimeSeconds),
