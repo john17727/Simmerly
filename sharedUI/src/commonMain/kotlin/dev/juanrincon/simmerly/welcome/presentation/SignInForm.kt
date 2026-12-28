@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.LocalNetworkBlockedHint
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.welcome.presentation.model.CredentialType
@@ -171,7 +172,7 @@ private fun ServerAddressField(
         } else {
             null
         },
-        supportingText = { ServerStatusText(state) },
+        supportingText = { ServerStatusText(state, onRetry = onContinue) },
         isError = unreachable,
         enabled = !state.isLoading && !state.isSigningIn,
         // Switch server already found this server; signing in here is only for it.
@@ -186,14 +187,17 @@ private fun ServerAddressField(
 }
 
 @Composable
-private fun ServerStatusText(state: WelcomeState) {
+private fun ServerStatusText(state: WelcomeState, onRetry: () -> Unit) {
     when (val server = state.server) {
         ServerStatus.Unchecked -> Text(stringResource(Res.string.welcome_server_helper))
         ServerStatus.Checking -> Text(stringResource(Res.string.welcome_server_checking))
-        ServerStatus.Unreachable -> StatusLine(
-            icon = { Icon(Icons.Default.Error, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            text = stringResource(Res.string.welcome_server_unreachable),
-        )
+        ServerStatus.Unreachable -> Column {
+            StatusLine(
+                icon = { Icon(Icons.Default.Error, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                text = stringResource(Res.string.welcome_server_unreachable),
+            )
+            LocalNetworkBlockedHint(state.serverAddress, onAllowed = onRetry)
+        }
 
         is ServerStatus.Found -> {
             val color = sageTextColor()

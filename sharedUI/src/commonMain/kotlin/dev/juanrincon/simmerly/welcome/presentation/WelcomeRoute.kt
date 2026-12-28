@@ -15,15 +15,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
+import dev.juanrincon.simmerly.core.presentation.rememberLocalNetworkAccess
 import dev.juanrincon.simmerly.welcome.presentation.orbit.SsoStatus
 import dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeIntent
 import dev.juanrincon.simmerly.welcome.presentation.orbit.WelcomeSideEffect
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -46,6 +50,20 @@ fun WelcomeRoute(
         awaiting = state.sso == SsoStatus.AwaitingBrowser,
         onDismissed = { viewModel.onEvent(WelcomeIntent.OnSsoCancelled) },
     )
+
+    // Asked for before the first try: without it, a server at home just doesn't answer.
+    val localNetwork = rememberLocalNetworkAccess()
+    var continuing by remember { mutableStateOf<Job?>(null) }
+    val onEvent: (WelcomeIntent) -> Unit = { event ->
+        if (event != WelcomeIntent.OnContinueClicked) {
+            viewModel.onEvent(event)
+        } else if (continuing?.isActive != true) {
+            continuing = scope.launch {
+                if (localNetwork.isBlockedFor(state.serverAddress)) localNetwork.request()
+                viewModel.onEvent(event)
+            }
+        }
+    }
 
     // Snackbars are shown from their own coroutine: waiting for one would hold up the effects
     // behind it, including the one that opens the browser.
@@ -74,7 +92,7 @@ fun WelcomeRoute(
     Box(modifier.fillMaxSize()) {
         WelcomeScreen(
             state = state,
-            onEvent = viewModel::onEvent,
+            onEvent = onEvent,
             snackbarHostState = snackbarHostState,
             modifier = Modifier.fillMaxSize()
         )

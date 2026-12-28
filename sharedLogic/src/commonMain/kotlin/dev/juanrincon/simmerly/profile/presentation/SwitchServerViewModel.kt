@@ -54,8 +54,10 @@ class SwitchServerViewModel(
             }
 
             SwitchServerIntent.OnCheckNow -> intent {
-                if (state.address.isBlank() || state.phase !is SwitchPhase.Checking) return@intent
+                val canCheck = state.phase == SwitchPhase.Checking || state.phase == SwitchPhase.Unreachable
+                if (state.address.isBlank() || !canCheck) return@intent
                 pendingCheck?.cancel()
+                reduce { state.copy(phase = SwitchPhase.Checking) }
                 pendingCheck = check(state.address, 0)
             }
 

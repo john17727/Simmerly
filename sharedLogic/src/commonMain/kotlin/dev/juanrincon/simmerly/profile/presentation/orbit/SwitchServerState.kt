@@ -37,7 +37,7 @@ data class SwitchServerState(
 sealed interface SwitchServerIntent {
     data class OnAddressChanged(val value: String) : SwitchServerIntent
 
-    /** The keyboard's Go: check now rather than after the pause. */
+    /** The keyboard's Go: check now rather than after the pause, or again if there was no answer. */
     data object OnCheckNow : SwitchServerIntent
     data object OnContinue : SwitchServerIntent
 

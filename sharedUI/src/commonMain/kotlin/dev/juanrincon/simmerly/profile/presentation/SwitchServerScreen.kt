@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.LocalNetworkBlockedHint
 import dev.juanrincon.simmerly.offline.domain.formatBytes
 import dev.juanrincon.simmerly.profile.presentation.components.SettingsNotice
 import dev.juanrincon.simmerly.profile.presentation.orbit.SwitchPhase
@@ -290,7 +291,14 @@ private fun AddressField(state: SwitchServerState, onEvent: (SwitchServerIntent)
         } else {
             null
         },
-        supportingText = { AddressHelp(state.phase) },
+        supportingText = {
+            Column {
+                AddressHelp(state.phase)
+                if (state.phase == SwitchPhase.Unreachable) {
+                    LocalNetworkBlockedHint(state.address, onAllowed = { onEvent(SwitchServerIntent.OnCheckNow) })
+                }
+            }
+        },
         isError = error,
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
