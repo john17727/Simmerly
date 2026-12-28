@@ -33,7 +33,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedTextField
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.amountText
@@ -189,7 +189,7 @@ private fun ReorderableCollectionItemScope.DragHandle(description: String) {
 private fun ReorderableCollectionItemScope.SectionRow(row: EditIngredient.Section, onEvent: (RecipeEditIntent) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
         DragHandle(stringResource(Res.string.edit_move_section))
-        TextField(
+        SyncedTextField(
             value = row.title,
             onValueChange = { onEvent(RecipeEditIntent.SectionTitleChanged(row.key, it)) },
             placeholder = { Text(stringResource(Res.string.edit_section_name)) },

@@ -3,6 +3,8 @@ package dev.juanrincon.simmerly.recipes.presentation.cookmode
 import androidx.compose.ui.semantics.Role
 import dev.juanrincon.simmerly.core.presentation.SelectableChip
 import dev.juanrincon.simmerly.core.presentation.Eyebrow
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
+import dev.juanrincon.simmerly.core.presentation.rememberSyncedText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,8 +25,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.placeCursorAtEnd
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -40,10 +40,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -205,7 +203,7 @@ internal fun DesktopNewTimerDialog(
                 }
 
                 Eyebrow(stringResource(Res.string.cook_name), modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = draft.label,
                     onValueChange = { onDraftChange(draft.copy(label = it)) },
                     singleLine = true,
@@ -264,21 +262,10 @@ private fun DurationField(
     step: Int,
     modifier: Modifier = Modifier
 ) {
-    val state = rememberTextFieldState(formatDuration(value))
+    // The input transformation already leaves the text in its final form, so what comes back as
+    // `value` is what was sent. Stepper arrows and preset chips change it from outside the field.
+    val state = rememberSyncedText(formatDuration(value)) { text -> text.toIntOrNull()?.let(onValueChange) }.field
     val currentNormalize by rememberUpdatedState(normalize)
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
-    // The input transformation already leaves the text in its final form, so reporting each change
-    // and then syncing `value` back in below settles in one round instead of looping.
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect { text ->
-            text.toIntOrNull()?.let(currentOnValueChange)
-        }
-    }
-    // Stepper arrows and preset chips change `value` from outside the field.
-    LaunchedEffect(value) {
-        val formatted = formatDuration(value)
-        if (state.text.toString() != formatted) state.setTextAndPlaceCursorAtEnd(formatted)
-    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -22,7 +22,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.recipes.edit.domain.Nutrient
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditState
@@ -102,7 +102,7 @@ private fun NutritionSection(state: RecipeEditState, onEvent: (RecipeEditIntent)
         Nutrient.entries.chunked(perRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { nutrient ->
-                    OutlinedTextField(
+                    SyncedOutlinedTextField(
                         value = state.draft.nutrition[nutrient].orEmpty(),
                         onValueChange = { onEvent(RecipeEditIntent.NutrientChanged(nutrient, it)) },
                         label = { Text(nutrient.label) },
@@ -132,7 +132,7 @@ private fun NotesSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> 
             ) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
+                        SyncedOutlinedTextField(
                             value = note.title,
                             onValueChange = { onEvent(RecipeEditIntent.NoteTitleChanged(note.key, it)) },
                             label = { Text(stringResource(Res.string.edit_title)) },
@@ -144,7 +144,7 @@ private fun NotesSection(state: RecipeEditState, onEvent: (RecipeEditIntent) -> 
                             Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.edit_delete_note))
                         }
                     }
-                    OutlinedTextField(
+                    SyncedOutlinedTextField(
                         value = note.text,
                         onValueChange = { onEvent(RecipeEditIntent.NoteTextChanged(note.key, it)) },
                         label = { Text(stringResource(Res.string.edit_note)) },

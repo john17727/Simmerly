@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Comment
@@ -27,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.CookPhase
@@ -162,13 +161,13 @@ internal fun CookDoneView(
                 }
             }
             item {
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = state.noteDraft,
                     onValueChange = { onEvent(CookModeIntent.UpdateNote(it)) },
                     placeholder = { Text(stringResource(Res.string.cook_leave_a_note_for_next_time)) },
                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.Comment, contentDescription = null) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                    onKeyboardAction = { focusManager.clearFocus() },
                     modifier = Modifier.fillMaxWidth()
                 )
             }

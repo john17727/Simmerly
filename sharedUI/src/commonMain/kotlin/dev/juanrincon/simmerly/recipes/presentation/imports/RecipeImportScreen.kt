@@ -6,7 +6,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.navigation.isRecipeLibraryWidth
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportDrop
 import dev.juanrincon.simmerly.recipes.imports.domain.ImportError
@@ -248,7 +248,7 @@ internal fun AiNote(state: RecipeImportState) {
 
 @Composable
 internal fun NoteField(value: String, placeholder: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(Res.string.import_anything_to_add_optional)) },

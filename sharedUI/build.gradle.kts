@@ -91,6 +91,9 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.ui.test)
+            // Skia for this machine, which the UI tests draw with.
+            implementation(compose.desktop.currentOs)
         }
 
         all {

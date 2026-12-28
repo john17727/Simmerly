@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.recipes.edit.domain.EditFood
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditOrganizer
@@ -273,7 +274,7 @@ private fun PhotoSheet(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Un
                 }
             }
         } else {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = url,
                 onValueChange = { url = it },
                 label = { Text(stringResource(Res.string.edit_picture_or_page_address)) },
@@ -331,7 +332,7 @@ private fun OrganizerSheet(state: RecipeEditState, kind: OrganizerKind, onEvent:
     val exists = options.any { it.name.equals(trimmed, ignoreCase = true) }
     EditBottomSheet(onClose) {
         SheetTitle(kind.label)
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(stringResource(Res.string.edit_search_or_add, kind.label.lowercase())) },
@@ -392,7 +393,7 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(
+                        SyncedOutlinedTextField(
                             value = item.quantity,
                             onValueChange = { onEvent(RecipeEditIntent.EditingQuantityChanged(it)) },
                             label = { Text(stringResource(Res.string.edit_amount)) },
@@ -410,7 +411,7 @@ private fun IngredientSheet(state: RecipeEditState, editor: IngredientEditor, on
                         mode = PickMode.Food
                     }
                     Hint(stringResource(Res.string.edit_linked_to_a_food_it_groups))
-                    OutlinedTextField(
+                    SyncedOutlinedTextField(
                         value = item.note,
                         onValueChange = { onEvent(RecipeEditIntent.EditingNoteChanged(it)) },
                         label = { Text(stringResource(Res.string.edit_note)) },
@@ -613,7 +614,7 @@ internal fun SearchField(
     loading: Boolean = false,
     modifier: Modifier = Modifier.padding(horizontal = 24.dp),
 ) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = value,
         onValueChange = onChange,
         placeholder = { Text(placeholder) },
@@ -647,7 +648,7 @@ private fun PasteSheet(
             stringResource(Res.string.edit_paste_ingredients),
             stringResource(Res.string.edit_one_per_line_your_server_splits),
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = text,
             onValueChange = onTextChange,
             minLines = 6,

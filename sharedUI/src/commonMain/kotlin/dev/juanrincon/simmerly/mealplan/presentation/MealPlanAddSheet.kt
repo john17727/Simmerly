@@ -50,7 +50,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -74,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.asStringSuspend
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.core.presentation.shortDayLabel
@@ -351,7 +351,7 @@ private fun PickerRow(
 internal fun RecipePicker(state: MealPlanAddState, onEvent: (MealPlanAddIntent) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.query,
             onValueChange = { onEvent(MealPlanAddIntent.SetQuery(it)) },
             placeholder = { Text(stringResource(Res.string.meal_plan_search_recipes)) },
@@ -536,7 +536,7 @@ internal fun RecipeExtras(state: MealPlanAddState, onEvent: (MealPlanAddIntent) 
 @Composable
 internal fun NoteFields(state: MealPlanAddState, onEvent: (MealPlanAddIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.noteTitle,
             onValueChange = { onEvent(MealPlanAddIntent.SetNoteTitle(it)) },
             label = { Text(stringResource(Res.string.meal_plan_title)) },
@@ -544,7 +544,7 @@ internal fun NoteFields(state: MealPlanAddState, onEvent: (MealPlanAddIntent) ->
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.noteText,
             onValueChange = { onEvent(MealPlanAddIntent.SetNoteText(it)) },
             label = { Text(stringResource(Res.string.meal_plan_note_optional)) },

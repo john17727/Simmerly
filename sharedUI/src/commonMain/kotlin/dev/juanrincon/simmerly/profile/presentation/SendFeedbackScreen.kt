@@ -34,7 +34,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -68,6 +67,7 @@ import dev.juanrincon.simmerly.about.presentation.FeedbackIntent
 import dev.juanrincon.simmerly.about.presentation.FeedbackNotice
 import dev.juanrincon.simmerly.about.presentation.FeedbackState
 import dev.juanrincon.simmerly.about.presentation.FeedbackViewModel
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.core.presentation.rememberAppVersion
 import dev.juanrincon.simmerly.core.presentation.rememberPlatformDetails
@@ -301,7 +301,7 @@ internal fun FeedbackBody(
             }
         }
 
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.text,
             onValueChange = { onEvent(FeedbackIntent.TextChanged(it)) },
             label = { Text(stringResource(kind.fieldLabel)) },

@@ -38,7 +38,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookIntent
 import dev.juanrincon.simmerly.cookbooks.presentation.orbit.CookbookState
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
 import org.jetbrains.compose.resources.stringResource
@@ -367,7 +367,7 @@ private fun EditSheet(
     var description by rememberSaveable { mutableStateOf(cookbook.description) }
     var public by rememberSaveable { mutableStateOf(cookbook.public) }
     val fields: @Composable () -> Unit = {
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = name,
             onValueChange = { name = it },
             label = { Text(stringResource(Res.string.cookbooks_name)) },
@@ -375,7 +375,7 @@ private fun EditSheet(
             isError = name.isBlank(),
             modifier = Modifier.fillMaxWidth(),
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = description,
             onValueChange = { description = it },
             label = { Text(stringResource(Res.string.cookbooks_description_optional)) },

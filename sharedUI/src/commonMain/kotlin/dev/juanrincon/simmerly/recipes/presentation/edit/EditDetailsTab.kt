@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.juanrincon.simmerly.core.presentation.StepperPill
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.recipes.edit.domain.OrganizerKind
 import dev.juanrincon.simmerly.recipes.edit.domain.PhotoEdit
 import dev.juanrincon.simmerly.recipes.edit.domain.organizers
@@ -183,7 +183,7 @@ internal fun EditDetailsAside(
 
 @Composable
 private fun NameField(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = state.draft.name,
         onValueChange = { onEvent(RecipeEditIntent.NameChanged(it)) },
         label = { Text(stringResource(Res.string.edit_name)) },
@@ -202,7 +202,7 @@ private fun NameField(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Uni
 
 @Composable
 private fun DescriptionField(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = state.draft.description,
         onValueChange = { onEvent(RecipeEditIntent.DescriptionChanged(it)) },
         label = { Text(stringResource(Res.string.edit_description)) },
@@ -214,7 +214,7 @@ private fun DescriptionField(state: RecipeEditState, onEvent: (RecipeEditIntent)
 
 @Composable
 private fun OriginalLinkField(state: RecipeEditState, onEvent: (RecipeEditIntent) -> Unit) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = state.draft.originalUrl,
         onValueChange = { onEvent(RecipeEditIntent.OriginalUrlChanged(it)) },
         label = { Text(stringResource(Res.string.edit_original_recipe_link)) },
@@ -250,7 +250,7 @@ private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = draft.yieldQuantity,
                 onValueChange = { onEvent(RecipeEditIntent.YieldQuantityChanged(it)) },
                 label = { Text(stringResource(Res.string.edit_makes)) },
@@ -258,7 +258,7 @@ private fun ServingsSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
                 singleLine = true,
                 modifier = Modifier.width(104.dp),
             )
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = draft.yieldText,
                 onValueChange = { onEvent(RecipeEditIntent.YieldTextChanged(it)) },
                 label = { Text(stringResource(Res.string.edit_what_it_makes_optional)) },
@@ -303,7 +303,7 @@ private fun OrganizeSection(state: RecipeEditState, onEvent: (RecipeEditIntent) 
 
 @Composable
 private fun TimeField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },

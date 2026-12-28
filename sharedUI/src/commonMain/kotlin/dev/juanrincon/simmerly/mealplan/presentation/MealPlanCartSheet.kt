@@ -30,7 +30,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.UiText
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.core.presentation.navigation.isMediumWidthOrWider
@@ -254,7 +254,7 @@ internal fun MealPlanCartContent(
             }
             if (state.creatingNew) {
                 item(key = "newName") {
-                    OutlinedTextField(
+                    SyncedOutlinedTextField(
                         value = state.newListName,
                         onValueChange = { onEvent(MealPlanCartIntent.SetNewListName(it)) },
                         label = { Text(stringResource(Res.string.meal_plan_list_name)) },

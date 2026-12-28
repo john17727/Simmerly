@@ -21,6 +21,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -58,7 +59,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarDuration
@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.theme.SimmerlyTheme
 import kotlinx.coroutines.flow.drop
@@ -932,8 +933,9 @@ private fun EditorField(
     error: Boolean = false,
     enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
+    inputTransformation: InputTransformation? = null,
 ) {
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
@@ -942,6 +944,7 @@ private fun EditorField(
         isError = error,
         singleLine = true,
         enabled = enabled,
+        inputTransformation = inputTransformation,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier,
     )
@@ -1027,6 +1030,11 @@ private fun EditorAdvanced(editor: ProviderEditor, onEvent: (GroupSettingsIntent
             help = stringResource(Res.string.group_field_timeout_help),
             error = ProviderField.Timeout in errors,
             keyboardType = KeyboardType.Number,
+            // As the view model does: only digits.
+            inputTransformation = {
+                val digits = asCharSequence().filter(Char::isDigit)
+                if (digits.length != length) replace(0, length, digits)
+            },
             enabled = !editor.saving,
             modifier = Modifier.widthIn(max = 276.dp).fillMaxWidth(),
         )
@@ -1118,7 +1126,7 @@ private fun NewValueRow(
 ) {
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = row.key,
                 onValueChange = { onChange(it, row.value) },
                 label = { Text(stringResource(Res.string.group_kv_name)) },
@@ -1128,7 +1136,7 @@ private fun NewValueRow(
                 isError = needsValue && row.key.isBlank(),
                 modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = row.value,
                 onValueChange = { onChange(row.key, it) },
                 label = { Text(stringResource(Res.string.group_kv_value)) },
@@ -1317,7 +1325,7 @@ private fun RenameGroupDialog(dialog: RenameDialog, onEvent: (GroupSettingsInten
         title = { Text(stringResource(Res.string.group_rename)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = dialog.name,
                     onValueChange = { onEvent(GroupSettingsIntent.RenameChanged(it)) },
                     label = { Text(stringResource(Res.string.group_rename_label)) },

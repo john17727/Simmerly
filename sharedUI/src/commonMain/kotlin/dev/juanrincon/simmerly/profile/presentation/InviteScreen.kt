@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,7 +48,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -86,6 +84,7 @@ import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
 import dev.juanrincon.simmerly.core.presentation.QrCode
 import dev.juanrincon.simmerly.core.presentation.StepperPill
 import dev.juanrincon.simmerly.core.presentation.StepperPillSize
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.core.presentation.rememberShareText
 import dev.juanrincon.simmerly.profile.domain.Invite
@@ -465,7 +464,7 @@ private fun EmailSection(state: InviteState, onEvent: (InviteIntent) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            SyncedOutlinedTextField(
                 value = state.email,
                 onValueChange = { onEvent(InviteIntent.EmailChanged(it)) },
                 label = { Text(stringResource(Res.string.invite_email_label)) },
@@ -474,7 +473,7 @@ private fun EmailSection(state: InviteState, onEvent: (InviteIntent) -> Unit) {
                 isError = failed,
                 enabled = !state.sending,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onEvent(InviteIntent.SendEmailClicked) }),
+                onKeyboardAction = { onEvent(InviteIntent.SendEmailClicked) },
                 modifier = Modifier.weight(1f),
             )
             OutlinedButton(

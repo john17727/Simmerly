@@ -40,11 +40,9 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +58,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.SimmerlyMarkdown
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
+import dev.juanrincon.simmerly.core.presentation.SyncedTextField
 import dev.juanrincon.simmerly.recipes.edit.domain.EditIngredient
 import dev.juanrincon.simmerly.recipes.edit.domain.EditStep
 import dev.juanrincon.simmerly.recipes.edit.presentation.orbit.RecipeEditIntent
@@ -155,7 +155,7 @@ internal fun EditStepsTab(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (step.isSection) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                            TextField(
+                            SyncedTextField(
                                 value = step.title,
                                 onValueChange = { onEvent(RecipeEditIntent.StepTitleChanged(step.key, it)) },
                                 placeholder = { Text(stringResource(Res.string.edit_section_name)) },
@@ -242,7 +242,7 @@ internal fun EditStepsTab(
                                     }
                                 }
                             } else {
-                                OutlinedTextField(
+                                SyncedOutlinedTextField(
                                     value = step.summary,
                                     onValueChange = { onEvent(RecipeEditIntent.StepSummaryChanged(step.key, it)) },
                                     placeholder = { Text(stringResource(Res.string.edit_step_title_optional)) },
@@ -255,7 +255,7 @@ internal fun EditStepsTab(
                                     modifier = Modifier.fillMaxWidth().padding(end = 4.dp)
                                         .semantics { contentDescription = titleDescription },
                                 )
-                                OutlinedTextField(
+                                SyncedOutlinedTextField(
                                     value = step.text,
                                     onValueChange = { onEvent(RecipeEditIntent.StepTextChanged(step.key, it)) },
                                     placeholder = { Text(stringResource(Res.string.edit_what_to_do_in_this_step)) },

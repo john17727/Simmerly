@@ -64,7 +64,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -102,6 +101,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.simmerly.core.presentation.BackHandler
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.markdownToPlainText
 import dev.juanrincon.simmerly.recipes.edit.domain.CheckLine
@@ -717,7 +717,7 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
         else if (line.isUnsure) Notice(stringResource(Res.string.check_your_server_wasnt_sure_how_to))
     }
     val amount = @Composable { modifier: Modifier ->
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = line.quantity,
             onValueChange = { onEvent(CheckIntent.QuantityChanged(it)) },
             label = { Text(stringResource(Res.string.check_amount), maxLines = 1) },
@@ -782,7 +782,7 @@ internal fun LineFields(state: RecipeEditState, check: CheckState, line: CheckLi
         Checkbox(checked = line.remember, onCheckedChange = null)
         Text(stringResource(Res.string.check_remember_alias, standsInFor, line.food?.name?.lowercase().orEmpty()), style = MaterialTheme.typography.bodyMedium)
     }
-    OutlinedTextField(
+    SyncedOutlinedTextField(
         value = line.note,
         onValueChange = { onEvent(CheckIntent.NoteChanged(it)) },
         label = { Text(stringResource(Res.string.check_note)) },

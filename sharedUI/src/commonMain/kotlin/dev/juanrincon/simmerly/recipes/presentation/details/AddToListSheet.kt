@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,6 +58,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.rememberAppHaptics
 import dev.juanrincon.simmerly.recipes.presentation.details.models.IngredientUi
 import dev.juanrincon.simmerly.recipes.presentation.details.orbit.AddToListRowUi
@@ -334,7 +333,7 @@ private fun NewListNameContent(
             subtitle = stringResource(Res.string.recipe_for, recipeTitle),
             onBack = { onEvent(RecipeDetailsIntent.AddToListBack) },
         )
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = sheet.newListName,
             onValueChange = { onEvent(RecipeDetailsIntent.AddToListNameChanged(it)) },
             label = { Text(stringResource(Res.string.recipe_list_name)) },
@@ -347,9 +346,9 @@ private fun NewListNameContent(
                 }
             } else null,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            keyboardActions = KeyboardActions(onNext = {
+            onKeyboardAction = {
                 if (canContinue) onEvent(RecipeDetailsIntent.AddToListNameConfirmed)
-            }),
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).focusRequester(focusRequester),
         )
         Row(

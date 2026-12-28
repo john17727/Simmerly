@@ -4,6 +4,7 @@ import dev.juanrincon.simmerly.core.presentation.ChipIcon
 import dev.juanrincon.simmerly.core.presentation.ChipTone
 import dev.juanrincon.simmerly.core.presentation.SimmerlyChip
 import dev.juanrincon.simmerly.core.presentation.SelectableChip
+import dev.juanrincon.simmerly.core.presentation.SyncedTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -50,7 +51,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -302,7 +302,7 @@ private fun TopBar(
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
         TopAppBar(
             title = {
-                TextField(
+                SyncedTextField(
                     value = query,
                     onValueChange = { onEvent(ShoppingListsIntent.OnQueryChanged(it)) },
                     placeholder = { Text(stringResource(Res.string.shopping_search_lists)) },

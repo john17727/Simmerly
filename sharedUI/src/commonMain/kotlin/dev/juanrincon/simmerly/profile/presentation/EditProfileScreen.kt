@@ -28,8 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -71,7 +69,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -87,7 +84,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,6 +102,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import dev.juanrincon.simmerly.core.presentation.OutlinedSurface
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
+import dev.juanrincon.simmerly.core.presentation.rememberSyncedText
 import dev.juanrincon.simmerly.core.presentation.plainTextClipEntry
 import dev.juanrincon.simmerly.profile.domain.ApiToken
 import dev.juanrincon.simmerly.profile.presentation.components.ProfileAvatar
@@ -130,7 +128,6 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.extension
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -373,7 +370,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
         if (locked) {
             SettingsNotice(icon = Icons.Rounded.Badge, body = stringResource(Res.string.edit_profile_managed_note, provider))
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.fullName,
             onValueChange = { onEvent(EditProfileIntent.FullNameChanged(it)) },
             label = { Text(stringResource(Res.string.edit_profile_full_name)) },
@@ -391,7 +388,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
             !locked && state.loaded && state.username.isBlank() -> stringResource(Res.string.edit_profile_username_required)
             else -> null
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.username,
             onValueChange = { onEvent(EditProfileIntent.UsernameChanged(it)) },
             label = { Text(stringResource(Res.string.edit_profile_username)) },
@@ -423,7 +420,7 @@ private fun DetailsSection(state: EditProfileState, onEvent: (EditProfileIntent)
                 stringResource(Res.string.edit_profile_email_invalid)
             else -> null
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.email,
             onValueChange = { onEvent(EditProfileIntent.EmailChanged(it)) },
             label = { Text(stringResource(Res.string.edit_profile_email)) },
@@ -590,15 +587,8 @@ private fun PasswordField(
     supporting: (@Composable () -> Unit)? = null,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
-    // The secure field keeps its own text; mirror it both ways so the form can also clear it.
-    val field = rememberTextFieldState(value)
-    val currentOnValueChange by rememberUpdatedState(onValueChange)
-    LaunchedEffect(field) {
-        snapshotFlow { field.text.toString() }.drop(1).collect { currentOnValueChange(it) }
-    }
-    LaunchedEffect(value) {
-        if (value != field.text.toString()) field.setTextAndPlaceCursorAtEnd(value)
-    }
+    // The secure field keeps its own text, synced both ways so the form can also clear it.
+    val field = rememberSyncedText(value, onValueChange).field
     OutlinedSecureTextField(
         state = field,
         label = { Text(label) },
@@ -879,7 +869,7 @@ private fun NameToken(dialog: TokenDialog.Naming, onEvent: (EditProfileIntent) -
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = dialog.name,
             onValueChange = { onEvent(EditProfileIntent.TokenNameChanged(it)) },
             label = { Text(stringResource(Res.string.edit_profile_token_name)) },

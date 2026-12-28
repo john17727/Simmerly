@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -34,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +62,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import dev.juanrincon.simmerly.core.presentation.SyncedOutlinedTextField
 import dev.juanrincon.simmerly.core.presentation.plainText
 import dev.juanrincon.simmerly.recipes.domain.query.Organizer
 import dev.juanrincon.simmerly.recipes.imports.domain.ExistingRecipe
@@ -192,7 +191,7 @@ internal fun LinkForm(
                 iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedTextField(
+        SyncedOutlinedTextField(
             value = state.url,
             onValueChange = { onEvent(RecipeImportIntent.UrlChanged(it)) },
             label = { Text(stringResource(Res.string.import_link_to_the_recipe)) },
@@ -220,7 +219,7 @@ internal fun LinkForm(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             // The view model ignores it while there's nothing to import.
-            keyboardActions = KeyboardActions(onGo = { onEvent(RecipeImportIntent.ImportClicked) }),
+            onKeyboardAction = { onEvent(RecipeImportIntent.ImportClicked) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -444,7 +443,7 @@ internal fun TextForm(
         FormColumns(
             startWeight = 1.4f,
             start = {
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = state.text,
                     onValueChange = { onEvent(RecipeImportIntent.TextChanged(it)) },
                     label = { Text(stringResource(Res.string.import_recipe_text)) },
@@ -591,7 +590,7 @@ internal fun SeveralForm(
         FormColumns(
             startWeight = 1.4f,
             start = {
-                OutlinedTextField(
+                SyncedOutlinedTextField(
                     value = state.links,
                     onValueChange = { onEvent(RecipeImportIntent.LinksChanged(it)) },
                     label = { Text(stringResource(Res.string.import_links_one_per_line)) },
