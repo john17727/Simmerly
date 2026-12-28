@@ -95,7 +95,7 @@ struct ImportBrowserView: View {
     }
 
     private func load() {
-        // iOS blocks plain http pages, and nearly every site answers on https too.
+        // Nearly every site answers on https too, so a plain http link is opened securely.
         var secure = url
         if let range = secure.range(of: "http://", options: [.anchored, .caseInsensitive]) {
             secure.replaceSubrange(range, with: "https://")
