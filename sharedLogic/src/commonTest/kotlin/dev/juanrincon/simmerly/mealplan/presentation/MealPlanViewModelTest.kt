@@ -226,18 +226,20 @@ class MealPlanViewModelTest {
 
     @Test
     fun droppingACardMovesItToThatDayAndMealWithUndo() = runTest(dispatcher) {
-        val friday = LocalDate(2026, 11, 27)
+        // Onto today: the message names any other day with a pattern that only Android devices support,
+        // not the Java runtime the Android host tests use.
+        val friday = dinner.copy(date = LocalDate(2026, 11, 27))
         viewModel.testWithInternalState(this) {
             runOnCreate()
-            repo.planFlow.emit(loaded(dinner))
+            repo.planFlow.emit(loaded(friday))
             awaitStateMatching { !it.isLoading }
-            viewModel.onEvent(MealPlanIntent.Move(1, friday, MealType.Lunch))
+            viewModel.onEvent(MealPlanIntent.Move(1, today, MealType.Lunch))
 
             val effect = awaitSideEffectSkippingStates() as MealPlanSideEffect.ShowUndo
-            assertThat(effect.undo).isEqualTo(MealPlanIntent.UndoMove(dinner))
+            assertThat(effect.undo).isEqualTo(MealPlanIntent.UndoMove(friday))
             cancelAndIgnoreRemainingItems()
         }
-        val moved = dinner.copy(date = friday, type = MealType.Lunch)
+        val moved = friday.copy(date = today, type = MealType.Lunch)
         assertThat(repo.updated.single()).isEqualTo(moved)
         assertThat(viewModel.container.stateFlow.value.entries).isEqualTo(listOf(moved))
     }
