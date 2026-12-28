@@ -18,7 +18,7 @@ struct RecipeCard: View {
                     targetSize: CGSize(width: 100, height: 100)
                 ) {
                     RoundedRectangle(cornerRadius: 8).fill(
-                        SimmerlyColor.surfaceContainer
+                        OpenSimmerColor.surfaceContainer
                     )
                 }
                 .frame(width: 100, height: 100)
@@ -26,16 +26,16 @@ struct RecipeCard: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(recipe.name)
-                        .font(SimmerlyFont.titleMedium)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .multilineTextAlignment(.leading)
 
                     RecipeLimitedMetaRow(rating: recipe.rating, totalTime: recipe.totalTime)
 
                     if let madeLabel {
                         Label(madeLabel, systemImage: "fork.knife")
-                            .font(SimmerlyFont.labelMedium)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.labelMedium)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
 
                     TagRow(tags: recipe.tags)
@@ -49,12 +49,12 @@ struct RecipeCard: View {
         }
         .buttonStyle(.plain)
         .background(
-            selected ? SimmerlyColor.secondaryContainer.opacity(0.4) : SimmerlyColor.surfaceContainerLow,
+            selected ? OpenSimmerColor.secondaryContainer.opacity(0.4) : OpenSimmerColor.surfaceContainerLow,
             in: RoundedRectangle(cornerRadius: 12)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12).strokeBorder(
-                selected ? SimmerlyColor.primary : SimmerlyColor.outlineVariant,
+                selected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant,
                 lineWidth: 1
             )
         )
@@ -63,7 +63,7 @@ struct RecipeCard: View {
                 Button { onFavoriteToggled(!recipe.isFavorite) } label: {
                     Image(systemName: recipe.isFavorite ? "heart.fill" : "heart")
                         .font(.system(size: 20))
-                        .foregroundStyle(recipe.isFavorite ? SimmerlyColor.secondary : SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(recipe.isFavorite ? OpenSimmerColor.secondary : OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -92,7 +92,7 @@ struct RecipeCardSkeleton: View {
             }
         }
         .padding(10)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityHidden(true)
     }
 }

@@ -24,7 +24,7 @@ struct RecipePrintSheet: View {
         .task { photo = await PrintPhoto.load(recipe.image) }
         .presentationDetents([.large])
         .presentationSizing(.form)
-        .presentationBackground(SimmerlyColor.surface)
+        .presentationBackground(OpenSimmerColor.surface)
     }
 }
 
@@ -130,11 +130,11 @@ private struct PrintPreview: View {
             .accessibilityAddTraits(.isImage)
             .accessibilityLabel(shown == 1 ? "Preview of the printed page" : "Preview of the first two printed pages")
             Text(layout.pageCount == 1 ? String(localized: "1 page") : String(localized: "\(layout.pageCount) pages"))
-                .font(SimmerlyFont.bodyMedium.weight(.medium))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .padding(EdgeInsets(top: 16, leading: 8, bottom: 12, trailing: 8))
         .frame(maxWidth: .infinity)
-        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 16))
+        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 16))
     }
 }

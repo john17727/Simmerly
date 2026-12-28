@@ -28,7 +28,7 @@ struct QuickLookCard: View {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark.circle").font(.system(size: 18)).accessibilityHidden(true)
                 Text("Imported. Give it a quick look")
-                    .font(SimmerlyFont.titleMedium)
+                    .font(OpenSimmerFont.titleMedium)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 Button(action: quickLook.onDismiss) {
@@ -39,22 +39,22 @@ struct QuickLookCard: View {
                 }
                 .accessibilityLabel("Dismiss")
             }
-            Text(message).font(SimmerlyFont.bodyMedium).padding(.trailing, 12)
+            Text(message).font(OpenSimmerFont.bodyMedium).padding(.trailing, 12)
             if let onMatch = quickLook.onMatch {
                 Button(action: onMatch) {
                     HStack {
                         Text("Match ingredients to foods")
-                            .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .accessibilityHidden(true)
                     }
                     .padding(.horizontal, 16)
                     .frame(minHeight: 48)
-                    .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 12))
                 }
                 .padding(.top, 8)
                 .padding(.trailing, 12)
@@ -65,13 +65,13 @@ struct QuickLookCard: View {
                 if let onSeeOriginal = quickLook.onSeeOriginal { Button("See original", action: onSeeOriginal) }
                 Button("Edit", action: quickLook.onEdit)
             }
-            .font(SimmerlyFont.labelLarge)
+            .font(OpenSimmerFont.labelLarge)
             .frame(minHeight: 44)
             .padding(.trailing, 12)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         .padding(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 4))
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 16))
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 16))
     }
 }

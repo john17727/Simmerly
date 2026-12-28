@@ -3,9 +3,9 @@
 <!--suppress HtmlDeprecatedAttribute, CheckImageSize -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo/simmerly_logo_text_white.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/media/logo/simmerly_logo_text_black.png">
-    <img src="docs/media/logo/simmerly_logo_text_black.png" alt="Simmerly Logo" width="300">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/logo/opensimmer_logo_text_white.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/logo/opensimmer_logo_text_black.png">
+    <img src="docs/media/logo/opensimmer_logo_text_black.png" alt="OpenSimmer Logo" width="370">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@
   <img src="docs/media/screenshots/profile.png" width="160" alt="Profile and settings">
 </p>
 
-Simmerly brings your [Mealie](https://mealie.io/) server to your phone and desktop. Browse and cook
+OpenSimmer brings your [Mealie](https://mealie.io/) server to your phone and desktop. Browse and cook
 your recipes, plan the week's meals and shop from a list that sorts itself by aisle. Android and
 desktop share one Compose UI, and the iOS app uses native SwiftUI on top of the same Kotlin
 business logic.
@@ -61,7 +61,7 @@ business logic.
 | iOS (26.1+)                     | SwiftUI               | ✅ Supported |
 | Desktop (Windows, macOS, Linux) | Compose Multiplatform | ✅ Supported |
 
-Simmerly needs a running [Mealie](https://docs.mealie.io/) server that you can reach from your
+OpenSimmer needs a running [Mealie](https://docs.mealie.io/) server that you can reach from your
 device.
 
 ### Single sign-on
@@ -71,7 +71,7 @@ next to the one Mealie's website uses:
 
 | App          | Callback URL                |
 |--------------|-----------------------------|
-| Android, iOS | `simmerly://oauth/callback` |
+| Android, iOS | `opensimmer://oauth/callback` |
 | Desktop      | `http://127.0.0.1/callback` |
 
 The desktop app listens on a different port for each sign-in, so the provider has to accept any port
@@ -118,19 +118,19 @@ Then run `./gradlew :desktopApp:packageDmg :desktopApp:notarizeDmg`.
 Release builds are unsigned unless you provide a key. Create one once, outside the repository:
 
 ```bash
-keytool -genkeypair -keystore ~/.keystores/simmerly-release.p12 -storetype PKCS12 \
-  -alias simmerly -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -keystore ~/.keystores/opensimmer-release.p12 -storetype PKCS12 \
+  -alias opensimmer -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Then add it to `~/.gradle/gradle.properties`, never to the repository. The path has to be absolute:
 
 ```properties
-simmerlyKeystoreFile=/Users/you/.keystores/simmerly-release.p12
-simmerlyKeystorePassword=your-keystore-password
-simmerlyKeyAlias=simmerly
+openSimmerKeystoreFile=/Users/you/.keystores/opensimmer-release.p12
+openSimmerKeystorePassword=your-keystore-password
+openSimmerKeyAlias=opensimmer
 ```
 
-On CI, set the same values as `ORG_GRADLE_PROJECT_simmerlyKeystoreFile` and so on.
+On CI, set the same values as `ORG_GRADLE_PROJECT_openSimmerKeystoreFile` and so on.
 
 ```bash
 # Signed APK, in androidApp/build/outputs/apk/release
@@ -169,7 +169,7 @@ To check that a release build still compiles, without an account:
 
 ```bash
 xcodebuild archive -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath build/Simmerly.xcarchive CODE_SIGNING_ALLOWED=NO
+  -destination 'generic/platform=iOS' -archivePath build/OpenSimmer.xcarchive CODE_SIGNING_ALLOWED=NO
 ```
 
 ## Project structure
@@ -231,7 +231,7 @@ xcodebuild archive -project iosApp/iosApp.xcodeproj -scheme iosApp -configuratio
 
 ## License
 
-Simmerly is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for
+OpenSimmer is licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for
 details.
 
-Simmerly is an independent project and isn't affiliated with Mealie.
+OpenSimmer is an independent project and isn't affiliated with Mealie.

@@ -33,16 +33,16 @@ struct InviteView: View {
     private var header: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Invite someone").font(SimmerlyFont.headlineSmall).foregroundStyle(SimmerlyColor.onSurface)
+                Text("Invite someone").font(OpenSimmerFont.headlineSmall).foregroundStyle(OpenSimmerColor.onSurface)
                 Text("They'll make their own Mealie account and share your recipes, meal plan and lists.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -70,8 +70,8 @@ private struct SetupStep: View {
                     onEvent(InviteIntent.OpenExistingClicked.shared)
                 }
                 Text("Open invites can't be cancelled. Each one stops working once all its uses are taken.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
         }
@@ -87,7 +87,7 @@ private struct SetupStep: View {
                 StatusLine(
                     icon: "exclamationmark.circle.fill",
                     text: String(localized: "Couldn't create the invite. Check your connection and try again."),
-                    color: SimmerlyColor.error
+                    color: OpenSimmerColor.error
                 )
                 .padding(.horizontal, 4)
             }
@@ -130,18 +130,18 @@ private struct HouseholdRow: View {
             Image(systemName: "house")
                 .font(.system(size: 20))
                 .frame(width: 24)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Joins").font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text("Joins").font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(householdLabel(state.selectedHouseholdName))
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if pickable {
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
         }
         .padding(.leading, 16)
@@ -161,12 +161,12 @@ private struct UsesRow: View {
             Image(systemName: "person.2.badge.plus")
                 .font(.system(size: 18))
                 .frame(width: 24)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Can be used").font(SimmerlyFont.bodyLarge.weight(.medium)).foregroundStyle(SimmerlyColor.onSurface)
+                Text("Can be used").font(OpenSimmerFont.bodyLarge.weight(.medium)).foregroundStyle(OpenSimmerColor.onSurface)
                 Text("Up to 20. The link stops working after this.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             StepperPill(
@@ -204,25 +204,25 @@ private struct OpenInvitesRow: View {
                 Image(systemName: "link")
                     .font(.system(size: 18))
                     .frame(width: 24)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(count == 1 ? String(localized: "1 invite still open") : String(localized: "\(count) invites still open"))
-                        .font(SimmerlyFont.bodyMedium.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Text(count == 1 ? String(localized: "\(left) · tap to share it again") : String(localized: "Newest: \(left) · tap to share it again"))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
             .padding(.leading, 16)
             .padding(.trailing, 12)
             .padding(.vertical, 8)
             .frame(minHeight: 56)
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
@@ -245,13 +245,13 @@ private struct ReadyStep: View {
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityLabel("QR code for the invite link")
             Text("Scan with a phone camera to join in person")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(SimmerlyColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
 
         let uses = state.inviteIsExisting ? usesLeftText(Int(invite.usesLeft)) : usesText(Int(invite.usesLeft))
         LinkCopyRow(meta: String(localized: "Joins \(householdLabel(state.inviteHouseholdName)) · \(uses)"), link: invite.link)
@@ -259,11 +259,11 @@ private struct ReadyStep: View {
         if let url = URL(string: invite.link) {
             ShareLink(item: url, subject: Text("Share invite link")) {
                 Label("Share link", systemImage: "square.and.arrow.up")
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.onPrimary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 48)
-                    .background(SimmerlyColor.primary, in: Capsule())
+                    .background(OpenSimmerColor.primary, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -280,10 +280,10 @@ struct LinkCopyRow: View {
     var body: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(meta).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(meta).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(displayLink(link))
                     .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -294,19 +294,19 @@ struct LinkCopyRow: View {
                 copied = true
             } label: {
                 Label(copied ? String(localized: "Copied") : String(localized: "Copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(copied ? SimmerlyColor.onTertiaryContainer : SimmerlyColor.onPrimaryContainer)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(copied ? OpenSimmerColor.onTertiaryContainer : OpenSimmerColor.onPrimaryContainer)
                     .padding(.leading, 10)
                     .padding(.trailing, 14)
                     .frame(height: 40)
-                    .background(copied ? SimmerlyColor.tertiaryContainer : SimmerlyColor.primaryContainer, in: Capsule())
+                    .background(copied ? OpenSimmerColor.tertiaryContainer : OpenSimmerColor.primaryContainer, in: Capsule())
             }
             .buttonStyle(.plain)
         }
         .padding(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 4))
         .frame(minHeight: 56)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .task(id: copied) {
             guard copied else { return }
             try? await Task.sleep(for: .seconds(2))
@@ -323,8 +323,8 @@ private struct EmailSection: View {
         let failed = state.emailStatus is EmailStatus.Failed
         VStack(alignment: .leading, spacing: 8) {
             Text("Or send it by email")
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             HStack(alignment: .top, spacing: 8) {
                 OutlinedInput(
                     label: String(localized: "Email"),
@@ -335,7 +335,7 @@ private struct EmailSection: View {
                     contentType: .emailAddress,
                     keyboard: .emailAddress,
                     autocapitalize: false,
-                    fill: SimmerlyColor.surface,
+                    fill: OpenSimmerColor.surface,
                     onSubmit: { if state.canSendEmail { onEvent(InviteIntent.SendEmailClicked.shared) } }
                 )
                 OutlinedActionButton(
@@ -351,7 +351,7 @@ private struct EmailSection: View {
                 switch status.sealedType() {
                 case .sent(let sentBox):
                     let sent = sentBox.value
-                    StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Invite sent to \(sent.to)"), color: SimmerlyColor.tertiary)
+                    StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Invite sent to \(sent.to)"), color: OpenSimmerColor.tertiary)
                         .padding(.horizontal, 4)
                 case .failed(let failureBox):
                     let failure = failureBox.value
@@ -360,7 +360,7 @@ private struct EmailSection: View {
                         icon: "exclamationmark.circle.fill",
                         text: reason.map { String(localized: "Couldn't send the email. Mealie said: \($0). You can still share the link.") }
                             ?? String(localized: "Couldn't send the email. You can still share the link."),
-                        color: SimmerlyColor.error
+                        color: OpenSimmerColor.error
                     )
                     .padding(.horizontal, 4)
                 }
@@ -411,16 +411,16 @@ struct FilledButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if busy {
-                    ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary)
+                    ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary)
                 } else {
                     Image(systemName: icon).font(.system(size: 15, weight: .semibold))
                 }
-                Text(title).font(SimmerlyFont.labelLarge)
+                Text(title).font(OpenSimmerFont.labelLarge)
             }
-            .foregroundStyle(SimmerlyColor.onPrimary)
+            .foregroundStyle(OpenSimmerColor.onPrimary)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
-            .background(SimmerlyColor.primary, in: Capsule())
+            .background(OpenSimmerColor.primary, in: Capsule())
             .opacity(enabled || busy ? 1 : 0.45)
         }
         .buttonStyle(.plain)

@@ -16,7 +16,7 @@ struct EditIngredientsList: View {
             Group {
                 if titled {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Ingredients").font(SimmerlyFont.titleLarge).accessibilityAddTraits(.isHeader)
+                        Text("Ingredients").font(OpenSimmerFont.titleLarge).accessibilityAddTraits(.isHeader)
                         EditHint("Touch and hold to move")
                     }
                     .editRow(top: 16, bottom: 8)
@@ -75,34 +75,34 @@ struct EditIngredientsList: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             DragGrip()
             Text(row.amount)
-                .font(SimmerlyFont.titleSmall)
+                .font(OpenSimmerFont.titleSmall)
                 .frame(width: 96, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(SimmerlyFont.bodyMedium)
+                Text(row.title).font(OpenSimmerFont.bodyMedium)
                 if !row.note.isEmpty {
                     MarkdownText(markdown: row.note)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if let substitutions = row.substitutions?.localized {
-                    Text(substitutions).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(substitutions).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if row.isPlainText {
                     Text("Plain text")
-                        .font(SimmerlyFont.labelSmall)
-                        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                        .font(OpenSimmerFont.labelSmall)
+                        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 4))
+                        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 4))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(SimmerlyColor.outline)
+                .foregroundStyle(OpenSimmerColor.outline)
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(SimmerlyColor.onSurface)
+        .foregroundStyle(OpenSimmerColor.onSurface)
         .padding(.vertical, 12)
         .frame(minHeight: 52)
         .contentShape(Rectangle())
@@ -113,25 +113,25 @@ struct EditIngredientsList: View {
         let count = Int(state.draft.plainTextCount)
         return VStack(alignment: .trailing, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "textformat").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Image(systemName: "textformat").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(count == 1
                     ? "1 ingredient is plain text, so it won’t scale with servings or group on shopping lists."
                     : "\(count) ingredients are plain text, so they won’t scale with servings or group on shopping lists.")
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Button(String(localized: "Match \(count) to foods")) {
                 onEvent(CheckIntent.ReadPlainText(openFirst: wide))
             }
             .buttonStyle(.borderless)
-            .font(SimmerlyFont.labelLarge)
-            .tint(SimmerlyColor.primary)
+            .font(OpenSimmerFont.labelLarge)
+            .tint(OpenSimmerColor.primary)
             .frame(minHeight: 44)
             .disabled(state.isOffline)
         }
         .padding(.horizontal, 16)
         .padding(.top, 12)
-        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var actions: some View {
@@ -155,12 +155,12 @@ struct EditAddButton: View {
     var body: some View {
         Button(action: action) {
             IconLabel(title, systemImage: icon)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(prominent ? SimmerlyColor.onSecondaryContainer : SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(prominent ? OpenSimmerColor.onSecondaryContainer : OpenSimmerColor.primary)
                 .padding(.horizontal, 16)
                 .frame(height: 40)
-                .background(prominent ? SimmerlyColor.secondaryContainer : .clear, in: Capsule())
-                .overlay { if !prominent { Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1) } }
+                .background(prominent ? OpenSimmerColor.secondaryContainer : .clear, in: Capsule())
+                .overlay { if !prominent { Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(.borderless)

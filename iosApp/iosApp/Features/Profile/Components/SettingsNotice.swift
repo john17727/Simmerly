@@ -21,26 +21,26 @@ struct SettingsNotice: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .font(.system(size: 18))
-                .foregroundStyle(isError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(isError ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
-                    Text(title).font(SimmerlyFont.bodyMedium.weight(.semibold)).foregroundStyle(SimmerlyColor.onSurface)
+                    Text(title).font(OpenSimmerFont.bodyMedium.weight(.semibold)).foregroundStyle(OpenSimmerColor.onSurface)
                 }
                 Text(message)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(title != nil ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(title != nil ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let action {
                 Button(action.0, action: action.1)
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(isError ? SimmerlyColor.error : SimmerlyColor.primary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(isError ? OpenSimmerColor.error : OpenSimmerColor.primary)
             }
         }
         .padding(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: action != nil ? 8 : 16))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isError ? SimmerlyColor.errorContainer.opacity(0.5) : SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(isError ? OpenSimmerColor.errorContainer.opacity(0.5) : OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }

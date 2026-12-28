@@ -38,7 +38,7 @@ struct SubstitutionsSection<Picker: View>: View {
                 }
             }
             Button("Add a substitution", systemImage: "plus", action: onAdd)
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
         } header: {
             Text("Substitutions")
         }
@@ -48,7 +48,7 @@ struct SubstitutionsSection<Picker: View>: View {
         Button { onPickFood(index, substitution.food) } label: {
             HStack {
                 Text(substitution.food?.name ?? String(localized: "Food (optional)"))
-                    .foregroundStyle(substitution.food == nil ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                    .foregroundStyle(substitution.food == nil ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 PickerChevron(opensBeside: Picker.self != EmptyView.self && wide)
             }
@@ -67,7 +67,7 @@ struct SubstitutionsSection<Picker: View>: View {
     private func delete(_ index: Int) -> some View {
         Button { onRemove(index) } label: {
             Image(systemName: "trash")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -99,7 +99,7 @@ struct PickerChevron: View {
     var body: some View {
         Image(systemName: opensBeside ? "chevron.up.chevron.down" : "chevron.right")
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(SimmerlyColor.outline)
+            .foregroundStyle(OpenSimmerColor.outline)
             .accessibilityHidden(true)
     }
 }

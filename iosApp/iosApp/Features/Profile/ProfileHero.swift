@@ -7,7 +7,7 @@ extension ProfileState {
 }
 
 /// The pale step of the primary container: the middle of the hero gradient and the collapsed bar.
-@MainActor private var heroTint: Color { SimmerlyColor.primaryContainer.mix(with: SimmerlyColor.background, by: 0.6) }
+@MainActor private var heroTint: Color { OpenSimmerColor.primaryContainer.mix(with: OpenSimmerColor.background, by: 0.6) }
 
 /// The account block that opens the Profile screen: a large photo with a change-photo button, the
 /// name, the username line and the household, centered on a gradient that fades into `fadeTo`.
@@ -16,7 +16,7 @@ struct ProfileHero: View {
     let account: ProfileAccount
     let canEdit: Bool
     let onChangePhoto: () -> Void
-    var fadeTo: Color = SimmerlyColor.background
+    var fadeTo: Color = OpenSimmerColor.background
     var topPadding: CGFloat = 48
 
     var body: some View {
@@ -24,8 +24,8 @@ struct ProfileHero: View {
             photo
             VStack(spacing: 2) {
                 Text(account.name)
-                    .font(SimmerlyFont.headlineLarge)
-                    .foregroundStyle(SimmerlyColor.onBackground)
+                    .font(OpenSimmerFont.headlineLarge)
+                    .foregroundStyle(OpenSimmerColor.onBackground)
                     .lineLimit(1)
                     .accessibilityAddTraits(.isHeader)
                 HandleLine(account: account)
@@ -39,7 +39,7 @@ struct ProfileHero: View {
         .background(
             LinearGradient(
                 stops: [
-                    .init(color: SimmerlyColor.primaryContainer, location: 0),
+                    .init(color: OpenSimmerColor.primaryContainer, location: 0),
                     .init(color: heroTint, location: 0.55),
                     .init(color: fadeTo, location: 1),
                 ],
@@ -53,17 +53,17 @@ struct ProfileHero: View {
     private var photo: some View {
         ProfileAvatar(account: account, size: 120)
             .padding(4)
-            .background(SimmerlyColor.background, in: Circle())
-            .shadow(color: SimmerlyColor.onPrimaryContainer.opacity(0.16), radius: 12, y: 8)
+            .background(OpenSimmerColor.background, in: Circle())
+            .shadow(color: OpenSimmerColor.onPrimaryContainer.opacity(0.16), radius: 12, y: 8)
             .overlay(alignment: .bottomTrailing) {
                 Button(action: onChangePhoto) {
                     Image(systemName: "camera.fill")
                         .font(.system(size: 13))
-                        .foregroundStyle(SimmerlyColor.onPrimary)
+                        .foregroundStyle(OpenSimmerColor.onPrimary)
                         .frame(width: 30, height: 30)
-                        .background(SimmerlyColor.primary, in: Circle())
+                        .background(OpenSimmerColor.primary, in: Circle())
                         .padding(3)
-                        .background(SimmerlyColor.background, in: Circle())
+                        .background(OpenSimmerColor.background, in: Circle())
                         // A 48pt target around the 36pt button.
                         .frame(width: 48, height: 48)
                         .contentShape(Circle())
@@ -88,11 +88,11 @@ struct CollapsedProfileBar: View {
         HStack(spacing: 12) {
             ProfileAvatar(account: account, size: 36)
                 .padding(2)
-                .background(SimmerlyColor.background, in: Circle())
+                .background(OpenSimmerColor.background, in: Circle())
             VStack(alignment: .leading, spacing: 0) {
                 Text(account.name)
-                    .font(SimmerlyFont.titleLarge)
-                    .foregroundStyle(SimmerlyColor.onBackground)
+                    .font(OpenSimmerFont.titleLarge)
+                    .foregroundStyle(OpenSimmerColor.onBackground)
                     .lineLimit(1)
                 HandleLine(account: account)
             }
@@ -111,7 +111,7 @@ struct CollapsedProfileBar: View {
         }
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(SimmerlyColor.primaryContainer)
+                .fill(OpenSimmerColor.primaryContainer)
                 .frame(height: 1)
                 .padding(.horizontal, cornerRadius)
         }
@@ -126,7 +126,7 @@ struct ProfileTitle: View {
     var body: some View {
         HStack {
             Text("Profile")
-                .font(SimmerlyFont.headlineLarge)
+                .font(OpenSimmerFont.headlineLarge)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             if loading { ProgressView().accessibilityLabel("Loading your profile") }
@@ -139,8 +139,8 @@ private struct HandleLine: View {
 
     var body: some View {
         Text(account.isAdmin ? "\(account.handle) · \(String(localized: "Admin"))" : account.handle)
-            .font(SimmerlyFont.bodyMedium)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodyMedium)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .lineLimit(1)
     }
 }
@@ -151,12 +151,12 @@ private struct HouseholdChip: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: ProfileSection.Household.icon).font(.system(size: 12))
-            Text(name).font(SimmerlyFont.labelMedium).lineLimit(1)
+            Text(name).font(OpenSimmerFont.labelMedium).lineLimit(1)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1))
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.tertiary, lineWidth: 1))
     }
 }

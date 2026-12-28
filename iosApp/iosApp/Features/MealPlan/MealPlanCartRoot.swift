@@ -11,12 +11,12 @@ final class MealPlanCartModel {
 
     init(args: MealPlanCartArgs, onAdded: @escaping (String, String) -> Void) {
         self.onAdded = onAdded
-        vm = SimmerlyViewModels.shared.mealPlanCart(args: args)
+        vm = OpenSimmerViewModels.shared.mealPlanCart(args: args)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

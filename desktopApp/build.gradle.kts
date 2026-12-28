@@ -16,11 +16,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "dev.juanrincon.simmerly.MainKt"
+        mainClass = "dev.juanrincon.opensimmer.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "Simmerly"
+            packageName = "OpenSimmer"
             packageVersion = "1.0.0"
             description = "A client for Mealie recipe servers"
             vendor = "Juan Rincon"
@@ -35,12 +35,12 @@ compose.desktop {
             )
 
             macOS {
-                bundleID = "dev.juanrincon.simmerly"
+                bundleID = "dev.juanrincon.opensimmer"
                 appCategory = "public.app-category.food-and-drink"
-                iconFile = file("icons/simmerly.icns")
+                iconFile = file("icons/opensimmer.icns")
             }
             windows {
-                iconFile = file("icons/simmerly.ico")
+                iconFile = file("icons/opensimmer.ico")
                 menu = true
                 shortcut = true
                 perUserInstall = true
@@ -48,8 +48,8 @@ compose.desktop {
                 upgradeUuid = "8c556c91-97c5-40b5-a615-31698cebff6a"
             }
             linux {
-                packageName = "simmerly"
-                iconFile = file("src/main/resources/simmerly_icon.png")
+                packageName = "opensimmer"
+                iconFile = file("src/main/resources/opensimmer_icon.png")
                 shortcut = true
                 menuGroup = "Utility"
             }

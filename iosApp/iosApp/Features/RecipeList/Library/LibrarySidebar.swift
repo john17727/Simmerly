@@ -76,8 +76,8 @@ private struct LibraryFiltersPane: View {
             if editing, let cookbook, let book = library.book {
                 VStack(spacing: 8) {
                     Text(cookbookCountText(cookbook: cookbook, state: list.state, editing: true))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack {
                         Button("Cancel") { library.stopEditing() }
@@ -123,16 +123,16 @@ private struct LibraryList: View {
                     ) {
                         Image(systemName: "book")
                             .font(.system(size: 20))
-                            .foregroundStyle(SimmerlyColor.primary)
+                            .foregroundStyle(OpenSimmerColor.primary)
                             .frame(width: 44, height: 44)
-                            .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 10))
+                            .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 10))
                     }
                     .tag(Self.allRecipes)
                     Section("Your household") {
                         if cookbooks.loaded && cookbooks.mine.isEmpty {
                             Text("None yet. Pick filters, then Save as cookbook to make one.")
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .font(OpenSimmerFont.bodySmall)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 .selectionDisabled()
                         }
                         ForEach(cookbooks.mine, id: \.id) { cookbook in
@@ -218,14 +218,14 @@ private struct LibraryRow<Cover: View>: View {
             cover()
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(title).font(SimmerlyFont.bodyLarge).lineLimit(1)
+                    Text(title).font(OpenSimmerFont.bodyLarge).lineLimit(1)
                     if isNew {
                         Text("New")
-                            .font(SimmerlyFont.labelSmall)
-                            .foregroundStyle(SimmerlyColor.onPrimary)
+                            .font(OpenSimmerFont.labelSmall)
+                            .foregroundStyle(OpenSimmerColor.onPrimary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(SimmerlyColor.primary, in: RoundedRectangle(cornerRadius: 4))
+                            .background(OpenSimmerColor.primary, in: RoundedRectangle(cornerRadius: 4))
                     }
                 }
                 // System styles, so the text stays readable on the selected row's highlight.
@@ -239,7 +239,7 @@ private struct LibraryRow<Cover: View>: View {
                     }
                 }
                 .foregroundStyle(.secondary)
-                .font(SimmerlyFont.bodySmall)
+                .font(OpenSimmerFont.bodySmall)
                 .lineLimit(1)
             }
         }

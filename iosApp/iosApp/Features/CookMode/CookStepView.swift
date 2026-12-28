@@ -40,7 +40,7 @@ struct CookStepView: View {
                         onEvent(CookModeIntent.StartDetectedTimer(duration: duration, label: step.instruction.summary))
                     },
                     onSelectRangeOption: { millis in
-                        onEvent(ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.cookmode.orbit.selectRangeOptionMillis(millis: millis))
+                        onEvent(ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.selectRangeOptionMillis(millis: millis))
                     },
                     onStartSelectedRangeTimer: {
                         onEvent(CookModeIntent.StartSelectedRangeTimer(label: step.instruction.summary))
@@ -50,7 +50,7 @@ struct CookStepView: View {
             }
             bottomBar(isLastStep: isLastStep, nextStepName: nextStepName)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 
     private func header(step: CookStepUi) -> some View {
@@ -58,14 +58,14 @@ struct CookStepView: View {
             HStack {
                 Button(action: onExit) {
                     Image(systemName: "xmark")
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text("STEP \(state.stepIndex + 1) OF \(steps.count)")
-                        .font(SimmerlyFont.labelSmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Text(state.recipe.title.localized)
-                        .font(SimmerlyFont.titleSmall)
+                        .font(OpenSimmerFont.titleSmall)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,13 +124,13 @@ private struct StepProgress: View {
             HStack(spacing: 4) {
                 ForEach(0..<total, id: \.self) { index in
                     Capsule()
-                        .fill(index <= current ? SimmerlyColor.primary : SimmerlyColor.outlineVariant)
+                        .fill(index <= current ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant)
                         .frame(height: 4)
                 }
             }
         } else {
             ProgressView(value: Double(current + 1), total: Double(total))
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
         }
     }
 }
@@ -153,7 +153,7 @@ private struct StepBody: View {
         VStack(alignment: .leading, spacing: 16) {
             if let image = step.instruction.images.first {
                 RemoteImage(url: image) {
-                    Rectangle().fill(SimmerlyColor.surfaceContainer)
+                    Rectangle().fill(OpenSimmerColor.surfaceContainer)
                 }
                 .aspectRatio(contentMode: .fit)
                 .frame(maxWidth: .infinity)
@@ -161,8 +161,8 @@ private struct StepBody: View {
             }
 
             Text(step.instruction.summary.localized)
-                .font(SimmerlyFont.headlineMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.headlineMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
 
             if !step.ingredients.isEmpty {
                 FlowLayout(spacing: 8) {
@@ -173,8 +173,8 @@ private struct StepBody: View {
             }
 
             MarkdownBlocks(markdown: step.instruction.text)
-                .font(SimmerlyFont.recipeBodyLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.recipeBodyLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
 
             if let firstDetected, !alreadyStarted {
                 if firstDetected.isRange {
@@ -204,11 +204,11 @@ private struct StepIngredientChip: View {
             }
             Text(ingredient.chipLabel.localized)
         }
-        .font(SimmerlyFont.bodySmall)
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+        .font(OpenSimmerFont.bodySmall)
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
@@ -225,27 +225,27 @@ private struct DetectedRangeCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Image(systemName: "timer")
-                    .foregroundStyle(SimmerlyColor.secondary)
+                    .foregroundStyle(OpenSimmerColor.secondary)
                 Text("Range detected · \(optionsMillis.count) timers suggested")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
 
             FlowLayout(spacing: 8) {
                 ForEach(optionsMillis, id: \.self) { option in
                     let isSelected = option == selectedMillis
                     Text(formatPresetLength(millis: option))
-                        .font(SimmerlyFont.titleSmall)
-                        .foregroundStyle(isSelected ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleSmall)
+                        .foregroundStyle(isSelected ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
                         .background(
-                            isSelected ? SimmerlyColor.primary : SimmerlyColor.surface,
+                            isSelected ? OpenSimmerColor.primary : OpenSimmerColor.surface,
                             in: RoundedRectangle(cornerRadius: 8)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(isSelected ? SimmerlyColor.primary : SimmerlyColor.outlineVariant, lineWidth: 1)
+                                .strokeBorder(isSelected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant, lineWidth: 1)
                         )
                         .onTapGesture { onSelect(option) }
                 }
@@ -265,8 +265,8 @@ private struct DetectedRangeCard: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(SimmerlyColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }
 
@@ -280,20 +280,20 @@ private struct DetectedTimerCard: View {
         HStack(spacing: 12) {
             Image(systemName: "timer")
                 .font(.system(size: 20))
-                .foregroundStyle(SimmerlyColor.secondary)
+                .foregroundStyle(OpenSimmerColor.secondary)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(formatPresetLength(millis: durationMillis)) timer")
-                    .font(SimmerlyFont.titleMedium)
+                    .font(OpenSimmerFont.titleMedium)
                 Text(setByHand ? "Set for this step" : "Detected in this step")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Spacer()
             Button("Start", action: onStart)
                 .buttonStyle(.borderedProminent)
         }
         .padding(12)
-        .background(SimmerlyColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }

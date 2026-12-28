@@ -9,12 +9,12 @@ final class TimelineModel {
     var snackbar: SnackbarMessage?
 
     init(recipeId: String) {
-        vm = SimmerlyViewModels.shared.timeline(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.timeline(recipeId: recipeId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

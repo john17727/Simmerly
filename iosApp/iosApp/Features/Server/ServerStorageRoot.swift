@@ -12,12 +12,12 @@ final class ServerStorageModel {
     var openBackups = false
 
     init() {
-        vm = SimmerlyViewModels.shared.serverStorage()
+        vm = OpenSimmerViewModels.shared.serverStorage()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

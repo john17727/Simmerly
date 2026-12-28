@@ -25,8 +25,8 @@ struct OfflineRecipesView: View {
                         onIntent(OfflineRecipesIntent.RemoveAll.shared)
                     } label: {
                         Label("Remove offline copies", systemImage: "trash")
-                            .font(SimmerlyFont.labelLarge)
-                            .foregroundStyle(SimmerlyColor.error)
+                            .font(OpenSimmerFont.labelLarge)
+                            .foregroundStyle(OpenSimmerColor.error)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
                     }
@@ -38,7 +38,7 @@ struct OfflineRecipesView: View {
             .padding(.bottom, 32)
             .animation(.snappy, value: state.shown.count)
         }
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .navigationTitle("Offline recipes")
         .navigationBarTitleDisplayMode(.large)
         .navigationDestination(
@@ -77,7 +77,7 @@ struct OfflineRecipesView: View {
         }
         var body: String
         if let count = state.allCount {
-            let size = ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: state.estimate.bytesFor(count: count, photos: photos))
+            let size = ExportedKotlinPackages.dev.juanrincon.opensimmer.offline.domain.formatBytes(bytes: state.estimate.bytesFor(count: count, photos: photos))
             body = String(localized: "That’s about \(size) with \(word) photos, an estimate until it’s done. New recipes on your server download too.")
         } else {
             body = String(localized: "Every recipe on your server downloads, with \(word) photos. New recipes download too.")
@@ -99,8 +99,8 @@ struct SavedRecipesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if state.shown.isEmpty {
                     Text("Nothing saved yet. Pick what to keep above.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.vertical, 16)
                         .padding(.horizontal, 4)
                 } else {
@@ -113,7 +113,7 @@ struct SavedRecipesView: View {
                                 } label: {
                                     Image(systemName: "trash")
                                         .font(.system(size: 17))
-                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                         .frame(width: 44, height: 44)
                                 }
                                 .buttonStyle(.plain)
@@ -128,7 +128,7 @@ struct SavedRecipesView: View {
             .padding(.bottom, 32)
             .animation(.snappy, value: state.shown.count)
         }
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .navigationTitle("Saved recipes")
         .navigationSubtitle(savedSummary(state))
         .navigationBarTitleDisplayMode(.large)
@@ -146,13 +146,13 @@ private struct DeviceFullBanner: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "externaldrive.badge.exclamationmark")
                     .font(.system(size: 18))
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Your device is full").font(SimmerlyFont.bodyMedium.weight(.semibold)).foregroundStyle(SimmerlyColor.onSurface)
+                    Text("Your device is full").font(OpenSimmerFont.bodyMedium.weight(.semibold)).foregroundStyle(OpenSimmerColor.onSurface)
                     Text("Downloads stopped at \(state.savedCount) of \(state.shown.count) recipes. Free up space, or save room with smaller photos.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -164,7 +164,7 @@ private struct DeviceFullBanner: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(SimmerlyColor.errorContainer.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.errorContainer.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .contain)
     }
 }
@@ -176,22 +176,22 @@ private struct StorageCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .lastTextBaseline, spacing: 8) {
-                Text(bytes(state.totalBytes)).font(SimmerlyFont.headlineLarge).foregroundStyle(SimmerlyColor.onSurface)
-                Text("on this device").font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(bytes(state.totalBytes)).font(OpenSimmerFont.headlineLarge).foregroundStyle(OpenSimmerColor.onSurface)
+                Text("on this device").font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             StorageBar(photoBytes: state.photoBytes, textBytes: state.textBytes)
             HStack(spacing: 16) {
-                LegendItem(color: SimmerlyColor.primary, label: String(localized: "Photos \(bytes(state.photoBytes))"))
-                LegendItem(color: SimmerlyColor.tertiary, label: String(localized: "Recipes \(bytes(state.textBytes))"))
+                LegendItem(color: OpenSimmerColor.primary, label: String(localized: "Photos \(bytes(state.photoBytes))"))
+                LegendItem(color: OpenSimmerColor.tertiary, label: String(localized: "Recipes \(bytes(state.textBytes))"))
             }
             RowDivider()
             HStack(spacing: 8) {
                 let status = statusLine(state)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(countLabel(state)).font(SimmerlyFont.bodyMedium.weight(.semibold)).foregroundStyle(SimmerlyColor.onSurface)
+                    Text(countLabel(state)).font(OpenSimmerFont.bodyMedium.weight(.semibold)).foregroundStyle(OpenSimmerColor.onSurface)
                     Text(status.text)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(status.isError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(status.isError ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
@@ -207,8 +207,8 @@ private struct StorageCard: View {
             }
         }
         .padding(16)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }
 
@@ -224,13 +224,13 @@ private struct StorageBar: View {
         let text = total > 0 ? max(0.015, Double(textBytes) / scale) : 0
         GeometryReader { proxy in
             HStack(spacing: 2) {
-                if photo > 0 { Rectangle().fill(SimmerlyColor.primary).frame(width: proxy.size.width * photo) }
-                if text > 0 { Rectangle().fill(SimmerlyColor.tertiary).frame(width: proxy.size.width * text) }
+                if photo > 0 { Rectangle().fill(OpenSimmerColor.primary).frame(width: proxy.size.width * photo) }
+                if text > 0 { Rectangle().fill(OpenSimmerColor.tertiary).frame(width: proxy.size.width * text) }
                 Spacer(minLength: 0)
             }
         }
         .frame(height: 10)
-        .background(SimmerlyColor.outlineVariant)
+        .background(OpenSimmerColor.outlineVariant)
         .clipShape(Capsule())
         .accessibilityHidden(true)
     }
@@ -243,7 +243,7 @@ private struct LegendItem: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 8, height: 8)
-            Text(label).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurface)
+            Text(label).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurface)
         }
     }
 }
@@ -264,13 +264,13 @@ private struct TonalButton: View {
                         .font(.system(size: 14, weight: .semibold))
                         .symbolEffect(.rotate, options: .repeat(.continuous), isActive: spinning)
                 }
-                Text(title).font(SimmerlyFont.labelLarge)
+                Text(title).font(OpenSimmerFont.labelLarge)
             }
-            .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+            .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
             .padding(.leading, icon == nil ? 20 : 16)
             .padding(.trailing, 20)
             .frame(minHeight: 40)
-            .background(SimmerlyColor.primaryContainer, in: Capsule())
+            .background(OpenSimmerColor.primaryContainer, in: Capsule())
             .opacity(enabled ? 1 : 0.45)
         }
         .buttonStyle(.plain)
@@ -374,13 +374,13 @@ private struct SavedSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Saved recipes")
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("See all \(state.shown.count)") { onIntent(OfflineRecipesIntent.SeeAllOpened.shared) }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .frame(minHeight: 44)
             }
             .padding(.leading, 4)
@@ -407,20 +407,20 @@ private struct SavedRecipeRow<Trailing: View>: View {
         let meta = rowMeta(recipe, photosOff: photosOff)
         HStack(spacing: 12) {
             RemoteImage(url: recipe.image, targetSize: CGSize(width: thumbnail, height: thumbnail)) {
-                SimmerlyColor.surfaceContainerHighest
+                OpenSimmerColor.surfaceContainerHighest
             }
             .frame(width: thumbnail, height: thumbnail)
-            .background(SimmerlyColor.surfaceContainerHighest)
+            .background(OpenSimmerColor.surfaceContainerHighest)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .opacity(dimmed ? 0.6 : 1)
             VStack(alignment: .leading, spacing: 0) {
                 Text(recipe.name)
-                    .font(SimmerlyFont.bodyMedium.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(2)
                 Text(meta.text)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(meta.isError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(meta.isError ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             trailing
@@ -438,11 +438,11 @@ private struct RowStatusIcon: View {
         case .Downloading:
             ProgressView().controlSize(.small).accessibilityLabel("Downloading")
         case .Failed:
-            icon("exclamationmark.circle.fill", SimmerlyColor.error, String(localized: "Download failed"))
+            icon("exclamationmark.circle.fill", OpenSimmerColor.error, String(localized: "Download failed"))
         case .Queued:
-            icon("clock", SimmerlyColor.onSurfaceVariant, String(localized: "Waiting to download"))
+            icon("clock", OpenSimmerColor.onSurfaceVariant, String(localized: "Waiting to download"))
         default:
-            icon("checkmark.circle", SimmerlyColor.tertiary, String(localized: "Saved"))
+            icon("checkmark.circle", OpenSimmerColor.tertiary, String(localized: "Saved"))
         }
     }
 
@@ -457,7 +457,7 @@ private struct RowStatusIcon: View {
 
 // MARK: - Wording
 
-private func bytes(_ value: Int64) -> String { ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: value) }
+private func bytes(_ value: Int64) -> String { ExportedKotlinPackages.dev.juanrincon.opensimmer.offline.domain.formatBytes(bytes: value) }
 
 private func savedSummary(_ state: OfflineRecipesState) -> String {
     let count = state.shown.count

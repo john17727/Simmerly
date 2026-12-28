@@ -18,8 +18,8 @@ struct ServerBackupsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("A backup holds everything on \(state.host): every group, household, person, recipe and photo.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                     actions
                 }
@@ -29,7 +29,7 @@ struct ServerBackupsView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Backups")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
@@ -84,7 +84,7 @@ struct ServerBackupsView: View {
             } label: {
                 HStack(spacing: 8) {
                     if state.creating {
-                        ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary)
+                        ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary)
                     } else {
                         Image(systemName: "plus")
                     }
@@ -94,7 +94,7 @@ struct ServerBackupsView: View {
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .disabled(state.busy && !state.creating)
             Button {
                 if !state.busy { onUpload() }
@@ -111,10 +111,10 @@ struct ServerBackupsView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .disabled(state.busy && !state.uploading)
         }
-        .font(SimmerlyFont.titleMedium)
+        .font(OpenSimmerFont.titleMedium)
     }
 
     @ViewBuilder
@@ -180,26 +180,26 @@ private struct BackupRow: View {
             Image(systemName: "doc.zipper")
                 .font(.system(size: 20))
                 .frame(width: 24)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(backup.whenText)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text(backup.subtitle)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if isNew {
                 Text("New")
-                    .font(SimmerlyFont.labelMedium.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                    .font(OpenSimmerFont.labelMedium.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(SimmerlyColor.tertiaryContainer, in: Capsule())
+                    .background(OpenSimmerColor.tertiaryContainer, in: Capsule())
             }
             if downloading {
                 ProgressView().frame(width: 40, height: 40)
@@ -207,7 +207,7 @@ private struct BackupRow: View {
                 Button { onDownload(backup) } label: {
                     Image(systemName: "arrow.down.circle")
                         .font(.system(size: 20))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
@@ -226,14 +226,14 @@ private struct BackupRow: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(String(localized: "More for \(backup.whenText) backup"))
             } else {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 40, height: 40)
                     .accessibilityHidden(true)
             }
@@ -252,17 +252,17 @@ private struct EmptyBackups: View {
         VStack(spacing: 12) {
             Image(systemName: "doc.zipper")
                 .font(.system(size: 32))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 72, height: 72)
-                .background(SimmerlyColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 24))
+                .background(OpenSimmerColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 24))
                 .accessibilityHidden(true)
             Text("No backups yet")
-                .font(SimmerlyFont.headlineSmall)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.headlineSmall)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .accessibilityAddTraits(.isHeader)
             Text("Make one before you update Mealie or clean up storage. Mealie doesn’t make them on its own.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -306,14 +306,14 @@ private struct RestoreConfirmSheet: View {
             onCancel: { onEvent(ServerBackupsIntent.RestoreDismissed.shared) },
             onConfirm: { onEvent(ServerBackupsIntent.RestoreConfirmed.shared) }
         ) {
-            ConfirmText(String(localized: "Everything on \(host) is replaced with this backup, for everyone. Recipes, meal plans and lists added since \(day) are lost. Simmerly signs you out when it’s done."))
+            ConfirmText(String(localized: "Everything on \(host) is replaced with this backup, for everyone. Recipes, meal plans and lists added since \(day) are lost. OpenSimmer signs you out when it’s done."))
             Toggle(isOn: Binding(
                 get: { confirm.backUpFirst },
                 set: { onEvent(ServerBackupsIntent.BackUpFirstToggled(on: $0)) }
             )) {
                 Text("Back up today’s data first")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
             }
             .toggleStyle(CheckboxToggleStyle())
             .frame(minHeight: 48)
@@ -328,7 +328,7 @@ private struct CheckboxToggleStyle: ToggleStyle {
             HStack(spacing: 12) {
                 Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
                     .font(.system(size: 20))
-                    .foregroundStyle(configuration.isOn ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(configuration.isOn ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                 configuration.label
                 Spacer(minLength: 0)
             }
@@ -364,11 +364,11 @@ private struct RestoreFailedSheet: View {
         ) {
             ConfirmText(summary(beforeRestore: beforeRestore))
             Text(detail)
-                .font(SimmerlyFont.bodySmall)
+                .font(OpenSimmerFont.bodySmall)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(SimmerlyColor.background, in: RoundedRectangle(cornerRadius: 12))
+                .background(OpenSimmerColor.background, in: RoundedRectangle(cornerRadius: 12))
             if let safety {
                 ConfirmText(String(localized: "To get back to where you were, restore today’s \(safety.timeText) backup, made just before this one."))
             }
@@ -385,7 +385,7 @@ private struct RestoreFailedSheet: View {
             }
             return String(localized: "Mealie couldn’t restore it. Some data on \(host) may be missing until you restore again.")
         }
-        return String(localized: "Simmerly lost touch with Mealie partway. The restore may still be running on \(host), or it may have stopped. Check in a minute.")
+        return String(localized: "OpenSimmer lost touch with Mealie partway. The restore may still be running on \(host), or it may have stopped. Check in a minute.")
     }
 
     private var detail: String {
@@ -407,12 +407,12 @@ private struct RestoringView: View {
         VStack(spacing: 16) {
             ProgressView().controlSize(.large)
             Text("Restoring backup…")
-                .font(SimmerlyFont.headlineSmall)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.headlineSmall)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .multilineTextAlignment(.center)
-            Text("Keep Simmerly open. Other people using Mealie may see errors for a minute.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("Keep OpenSimmer open. Other people using Mealie may see errors for a minute.")
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
             VStack(alignment: .leading, spacing: 8) {
@@ -424,7 +424,7 @@ private struct RestoringView: View {
         }
         .padding(.horizontal, 40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .interactiveDismissDisabled()
         .accessibilityElement(children: .contain)
     }
@@ -433,7 +433,7 @@ private struct RestoringView: View {
         switch step {
         case .BackUp: done ? String(localized: "Backed up today’s data") : String(localized: "Backing up today’s data")
         case .Restore: String(localized: "Restoring \(running.backup.dayText) backup")
-        default: pane ? String(localized: "Signing out of Simmerly") : String(localized: "Signing out of this phone")
+        default: pane ? String(localized: "Signing out of OpenSimmer") : String(localized: "Signing out of this phone")
         }
     }
 }
@@ -444,13 +444,13 @@ private struct StepRow: View {
     let current: Bool
 
     var body: some View {
-        let color: Color = done ? SignInColor.sage : (current ? SimmerlyColor.onSurface : SimmerlyColor.onSurfaceVariant)
+        let color: Color = done ? SignInColor.sage : (current ? OpenSimmerColor.onSurface : OpenSimmerColor.onSurfaceVariant)
         HStack(spacing: 8) {
             Image(systemName: done ? "checkmark.circle.fill" : (current ? "smallcircle.filled.circle" : "circle"))
                 .font(.system(size: 18))
-                .foregroundStyle(done ? SignInColor.sage : (current ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant))
+                .foregroundStyle(done ? SignInColor.sage : (current ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant))
             Text(label)
-                .font(current ? SimmerlyFont.bodyMedium.weight(.medium) : SimmerlyFont.bodyMedium)
+                .font(current ? OpenSimmerFont.bodyMedium.weight(.medium) : OpenSimmerFont.bodyMedium)
                 .foregroundStyle(color)
         }
     }

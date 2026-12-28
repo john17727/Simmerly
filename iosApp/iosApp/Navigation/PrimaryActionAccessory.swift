@@ -13,16 +13,16 @@ struct PrimaryActionAccessory: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 // The system would pick white here, which is unreadable in dark mode where
                 // `primary` resolves to a light coral. `onPrimary` is the design system's answer.
-                .foregroundStyle(SimmerlyColor.onPrimary)
+                .foregroundStyle(OpenSimmerColor.onPrimary)
                 // Fill the accessory rather than sitting a second pill inside it: the container
                 // draws its own glass capsule, and a bordered button leaves that glass showing
                 // as a ring around the fill. Nothing tints or suppresses the container, so the
                 // content has to cover it.
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(SimmerlyColor.primary)
+                .background(OpenSimmerColor.primary)
                 .contentShape(Rectangle())
         }
         .buttonStyle(FilledAccessoryButtonStyle())

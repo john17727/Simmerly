@@ -37,7 +37,7 @@ struct CheckLineScreen: View {
         HStack(spacing: 4) {
             ForEach(check.flagged, id: \.key) { other in
                 Capsule()
-                    .fill(other.key == line.key ? SimmerlyColor.primary : other.needsCheck ? SimmerlyColor.outlineVariant : SimmerlyColor.tertiary)
+                    .fill(other.key == line.key ? OpenSimmerColor.primary : other.needsCheck ? OpenSimmerColor.outlineVariant : OpenSimmerColor.tertiary)
                     .frame(height: 4)
             }
         }
@@ -81,11 +81,11 @@ struct CheckLineForm: View {
                     picker: { pickerBeside }
                 )
                 Section("Shows as") {
-                    MarkdownText(markdown: line.showsAs.isEmpty ? "–" : line.showsAs).font(SimmerlyFont.bodyLarge)
+                    MarkdownText(markdown: line.showsAs.isEmpty ? "–" : line.showsAs).font(OpenSimmerFont.bodyLarge)
                 }
                 Section {
                     Button("Keep as text", systemImage: "textformat") { onEvent(CheckIntent.KeepAsText.shared) }
-                        .tint(SimmerlyColor.primary)
+                        .tint(OpenSimmerColor.primary)
                     Button("Remove", systemImage: "trash", role: .destructive) { onEvent(CheckIntent.Remove.shared) }
                 }
             }
@@ -97,24 +97,24 @@ struct CheckLineForm: View {
     private var source: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text(line.input).font(SimmerlyFont.bodyLarge).italic()
+                Text(line.input).font(OpenSimmerFont.bodyLarge).italic()
                 HStack {
                     if let confidence = line.confidence {
                         IconLabel(
                             "\(Int((confidence * 100).rounded()))% sure",
                             systemImage: line.isUnsure ? "questionmark.circle" : "checkmark.circle"
                         )
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(line.isUnsure ? SimmerlyAmber.content : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(line.isUnsure ? OpenSimmerAmber.content : OpenSimmerColor.onSurfaceVariant)
                     }
                     Spacer()
                     if check.isRereading {
                         ProgressView()
-                        Text("Reading…").font(SimmerlyFont.labelLarge)
+                        Text("Reading…").font(OpenSimmerFont.labelLarge)
                     } else {
                         ReadAgainMenu(title: "Read again", all: false, state: state, onEvent: onEvent)
-                            .font(SimmerlyFont.labelLarge)
-                            .tint(SimmerlyColor.primary)
+                            .font(OpenSimmerFont.labelLarge)
+                            .tint(OpenSimmerColor.primary)
                             .buttonStyle(.borderless)
                     }
                 }
@@ -124,8 +124,8 @@ struct CheckLineForm: View {
             if wide {
                 HStack {
                     Text(line.flagged ? "Check ingredient" : "Edit ingredient")
-                        .font(SimmerlyFont.titleMedium)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Spacer()
                     if line.flagged { Text(checkPosition(check, line)) }
                 }
@@ -142,7 +142,7 @@ struct CheckLineForm: View {
                 ? "This one is left out of the recipe."
                 : "Stays exactly as written. It won’t scale with servings or group on shopping lists.")
             Button(line.removed ? "Put it back" : "Split it up instead") { onEvent(CheckIntent.Restore.shared) }
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
         }
     }
 
@@ -208,7 +208,7 @@ struct CheckLineForm: View {
                     "Next time, read “\(name)” as \(line.food?.name.lowercased() ?? "")",
                     isOn: Binding(get: { line.remember }, set: { _ in onEvent(CheckIntent.RememberToggled.shared) })
                 )
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
             }
         }
     }
@@ -222,7 +222,7 @@ struct CheckLineForm: View {
             .accessibilityLabel("Note")
             if let leftover = line.leftover {
                 Button("Add “\(leftover)” to the note", systemImage: "plus") { onEvent(CheckIntent.LeftoverAdded.shared) }
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
             }
         }
     }
@@ -236,13 +236,13 @@ struct CheckLineForm: View {
     ) -> some View {
         Button(action: action) {
             HStack {
-                Text(label).foregroundStyle(SimmerlyColor.onSurface)
+                Text(label).foregroundStyle(OpenSimmerColor.onSurface)
                 Spacer()
                 if attention {
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(SimmerlyAmber.content).accessibilityHidden(true)
+                    Image(systemName: "exclamationmark.circle").foregroundStyle(OpenSimmerAmber.content).accessibilityHidden(true)
                 }
                 Text(value)
-                    .foregroundStyle(attention ? SimmerlyAmber.content : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(attention ? OpenSimmerAmber.content : OpenSimmerColor.onSurfaceVariant)
                     .multilineTextAlignment(.trailing)
                 PickerChevron(opensBeside: wide)
             }
@@ -278,18 +278,18 @@ private struct CheckNotice<Actions: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(text).font(SimmerlyFont.bodyMedium)
+            Text(text).font(OpenSimmerFont.bodyMedium)
             if Actions.self != EmptyView.self {
                 FlowLayout(spacing: 8) { actions }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
-                    .font(SimmerlyFont.labelLarge)
-                    .tint(SimmerlyAmber.content)
+                    .font(OpenSimmerFont.labelLarge)
+                    .tint(OpenSimmerAmber.content)
             }
         }
-        .foregroundStyle(SimmerlyAmber.content)
+        .foregroundStyle(OpenSimmerAmber.content)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .listRowBackground(SimmerlyAmber.container)
+        .listRowBackground(OpenSimmerAmber.container)
     }
 }
 
@@ -317,12 +317,12 @@ private struct CheckPickerList: View {
         if beside {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(SimmerlyColor.onSurfaceVariant).accessibilityHidden(true)
+                    Image(systemName: "magnifyingglass").foregroundStyle(OpenSimmerColor.onSurfaceVariant).accessibilityHidden(true)
                     TextField(prompt, text: query)
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 40)
-                .background(SimmerlyColor.surfaceContainer, in: Capsule())
+                .background(OpenSimmerColor.surfaceContainer, in: Capsule())
                 .padding(12)
                 list
             }
@@ -354,7 +354,7 @@ private struct CheckPickerList: View {
                     .padding(.vertical, 12)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(SimmerlyColor.background)
+                .background(OpenSimmerColor.background)
             }
         }
     }

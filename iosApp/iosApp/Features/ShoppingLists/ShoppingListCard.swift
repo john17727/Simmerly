@@ -14,12 +14,12 @@ struct ShoppingListCard: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(list.name.localized)
-                        .font(SimmerlyFont.titleMedium)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .lineLimit(2)
                     Text(itemSummary)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Menu {
@@ -28,7 +28,7 @@ struct ShoppingListCard: View {
                 } label: {
                     Image(systemName: "ellipsis")
                         .rotationEffect(.degrees(90))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -40,8 +40,8 @@ struct ShoppingListCard: View {
             footer
         }
         .padding(16)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .contain)
@@ -75,11 +75,11 @@ struct ShoppingListCard: View {
                     .accessibilityLabel("Recipe photo, \(one.recipe.name.localized)")
             } trailing: {
                 Text("×\(one.quantity)")
-                    .font(SimmerlyFont.labelMedium.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelMedium.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityLabel("Quantity \(one.quantity)")
             }
         case .severalRecipes(let severalBox):
@@ -96,9 +96,9 @@ struct ShoppingListCard: View {
             FooterDivider()
             FooterRow(title: String(localized: "Added by hand"), subtitle: handAddedPreview(byHand)) {
                 Image(systemName: "square.and.pencil")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 48, height: 48)
-                    .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityHidden(true)
             }
         case .recipesAndExtras(let mixedBox):
@@ -117,16 +117,16 @@ struct ShoppingListCard: View {
                     SourceChip(
                         text: String(localized: "\(Int(mixed.fromRecipesCount)) from recipes"),
                         systemImage: "fork.knife",
-                        foreground: SimmerlyColor.onTertiaryContainer,
-                        background: SimmerlyColor.tertiaryContainer,
-                        border: SimmerlyColor.tertiary
+                        foreground: OpenSimmerColor.onTertiaryContainer,
+                        background: OpenSimmerColor.tertiaryContainer,
+                        border: OpenSimmerColor.tertiary
                     )
                     SourceChip(
                         text: String(localized: "\(Int(mixed.byHandCount)) added by hand"),
                         systemImage: "square.and.pencil",
-                        foreground: SimmerlyColor.onSurfaceVariant,
-                        background: SimmerlyColor.surface,
-                        border: SimmerlyColor.surfaceContainerHighest
+                        foreground: OpenSimmerColor.onSurfaceVariant,
+                        background: OpenSimmerColor.surface,
+                        border: OpenSimmerColor.surfaceContainerHighest
                     )
                 }
             }
@@ -148,8 +148,8 @@ struct ListProgressBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(SimmerlyColor.outlineVariant)
-                Capsule().fill(SimmerlyColor.primary)
+                Capsule().fill(OpenSimmerColor.outlineVariant)
+                Capsule().fill(OpenSimmerColor.primary)
                     .frame(width: proxy.size.width * min(max(progress, 0), 1))
             }
         }
@@ -167,10 +167,10 @@ struct RecipeThumbnail: View {
     var body: some View {
         RemoteImage(url: imageUrl, targetSize: CGSize(width: size, height: size)) {
             ZStack {
-                SimmerlyColor.primaryContainer
+                OpenSimmerColor.primaryContainer
                 Image(systemName: "fork.knife")
                     .font(.system(size: size / 2.5))
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
             }
         }
         .frame(width: size, height: size)
@@ -180,7 +180,7 @@ struct RecipeThumbnail: View {
 
 private struct FooterDivider: View {
     var body: some View {
-        Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+        Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
     }
 }
 
@@ -195,12 +195,12 @@ private struct FooterRow<Leading: View, Trailing: View>: View {
             leading
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 Text(subtitle)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -225,17 +225,17 @@ private struct AvatarStack: View {
             ForEach(Array(recipes.enumerated()), id: \.offset) { _, recipe in
                 RecipeThumbnail(imageUrl: recipe.imageUrl, size: 32, cornerRadius: 16)
                     .padding(2)
-                    .background(SimmerlyColor.surfaceContainerLow, in: Circle())
+                    .background(OpenSimmerColor.surfaceContainerLow, in: Circle())
             }
             let overflow = recipeCount - recipes.count
             if overflow > 0 {
                 Text("+\(overflow)")
-                    .font(SimmerlyFont.labelMedium.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.labelMedium.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .frame(width: 32, height: 32)
-                    .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                    .background(OpenSimmerColor.surfaceContainerHigh, in: Circle())
                     .padding(2)
-                    .background(SimmerlyColor.surfaceContainerLow, in: Circle())
+                    .background(OpenSimmerColor.surfaceContainerLow, in: Circle())
             }
         }
         .accessibilityHidden(true)
@@ -251,7 +251,7 @@ private struct SourceChip: View {
 
     var body: some View {
         Label(text, systemImage: systemImage)
-            .font(SimmerlyFont.labelMedium)
+            .font(OpenSimmerFont.labelMedium)
             .foregroundStyle(foreground)
             .padding(.leading, 8)
             .padding(.trailing, 10)
@@ -265,7 +265,7 @@ private struct SourceChip: View {
 struct ShoppingListCardSkeleton: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 12)
-            .fill(SimmerlyColor.surfaceContainer)
+            .fill(OpenSimmerColor.surfaceContainer)
             .frame(height: 148)
             .redacted(reason: .placeholder)
             .accessibilityHidden(true)

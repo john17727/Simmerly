@@ -17,17 +17,17 @@ struct DuplicateRecipeSheet: View {
                         enabled: !state.isSubmitting,
                         error: state.isNameMissing ? String(localized: "Give the copy a name") : nil,
                         help: String(localized: "You can change this later"),
-                        fill: SimmerlyColor.surface,
+                        fill: OpenSimmerColor.surface,
                         onSubmit: submit
                     )
                     Text("The copy keeps the photo, ingredients, steps, tags and notes. Comments and the timeline stay with the original.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     if state.failed {
                         StatusLine(
                             icon: "exclamationmark.circle.fill",
                             text: String(localized: "Couldn't duplicate the recipe. Your server didn't answer."),
-                            color: SimmerlyColor.error
+                            color: OpenSimmerColor.error
                         )
                     }
                     FilledButton(
@@ -46,7 +46,7 @@ struct DuplicateRecipeSheet: View {
         .interactiveDismissDisabled(state.isSubmitting)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
-        .presentationBackground(SimmerlyColor.surface)
+        .presentationBackground(OpenSimmerColor.surface)
     }
 
     private func submit() {
@@ -65,13 +65,13 @@ struct SheetHeader: View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(1)
                 }
             }
@@ -79,7 +79,7 @@ struct SheetHeader: View {
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)

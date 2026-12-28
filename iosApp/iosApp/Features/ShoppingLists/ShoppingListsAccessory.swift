@@ -19,11 +19,11 @@ struct ShoppingListsAccessory: View {
                 )
                 Button(action: content.onNewList) {
                     Label("New list", systemImage: "plus")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onPrimary)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.onPrimary)
                         .padding(.horizontal, 16)
                         .frame(maxHeight: .infinity)
-                        .background(SimmerlyColor.primary, in: Capsule())
+                        .background(OpenSimmerColor.primary, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -68,10 +68,10 @@ private struct AccessoryFieldButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(text.isEmpty ? placeholder : text)
-                    .font(SimmerlyFont.bodyLarge)
-                    .foregroundStyle(text.isEmpty ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge)
+                    .foregroundStyle(text.isEmpty ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -94,15 +94,15 @@ struct AddButton: View {
         Button(action: action) {
             Group {
                 if isAdding {
-                    ProgressView().tint(SimmerlyColor.onPrimary)
+                    ProgressView().tint(OpenSimmerColor.onPrimary)
                 } else {
-                    Text("Add").font(SimmerlyFont.labelLarge)
+                    Text("Add").font(OpenSimmerFont.labelLarge)
                 }
             }
-            .foregroundStyle(SimmerlyColor.onPrimary)
+            .foregroundStyle(OpenSimmerColor.onPrimary)
             .padding(.horizontal, 18)
             .frame(maxHeight: .infinity)
-            .background(SimmerlyColor.primary.opacity(isEnabled ? 1 : 0.5), in: Capsule())
+            .background(OpenSimmerColor.primary.opacity(isEnabled ? 1 : 0.5), in: Capsule())
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)

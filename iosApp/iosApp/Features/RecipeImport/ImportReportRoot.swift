@@ -8,12 +8,12 @@ final class ImportReportModel {
     private(set) var state: ImportReportState
 
     init(reportId: String) {
-        vm = SimmerlyViewModels.shared.importReport(reportId: reportId)
+        vm = OpenSimmerViewModels.shared.importReport(reportId: reportId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -70,7 +70,7 @@ struct ImportReportView: View {
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Import results")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -78,20 +78,20 @@ struct ImportReportView: View {
     private func summary(_ report: ImportReport) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(report.imported.count) of \(report.results.count) imported")
-                .font(SimmerlyFont.headlineMedium)
+                .font(OpenSimmerFont.headlineMedium)
                 .accessibilityAddTraits(.isHeader)
             if let seconds = report.startedAtSeconds {
                 Text(Date(timeIntervalSince1970: seconds).formatted(.dateTime.month().day().hour().minute()))
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
     }
 
     private func failed(_ result: ImportResult) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Didn’t work").font(SimmerlyFont.bodyMedium.weight(.semibold))
-            Text(result.url.map { ImportLinks.shared.display(url: $0) } ?? result.message).font(SimmerlyFont.bodyMedium)
+            Text("Didn’t work").font(OpenSimmerFont.bodyMedium.weight(.semibold))
+            Text(result.url.map { ImportLinks.shared.display(url: $0) } ?? result.message).font(OpenSimmerFont.bodyMedium)
             if let url = result.url {
                 let retried = state.retried.contains(url)
                 HStack(spacing: 8) {
@@ -103,20 +103,20 @@ struct ImportReportView: View {
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .frame(minHeight: 44)
             }
         }
-        .foregroundStyle(SimmerlyAmber.content)
-        .tint(SimmerlyAmber.content)
+        .foregroundStyle(OpenSimmerAmber.content)
+        .tint(OpenSimmerAmber.content)
         .padding(EdgeInsets(top: 12, leading: 16, bottom: result.url == nil ? 12 : 4, trailing: 12))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyAmber.container, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerAmber.container, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func imported(_ report: ImportReport) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Imported").font(SimmerlyFont.titleLarge).accessibilityAddTraits(.isHeader)
+            Text("Imported").font(OpenSimmerFont.titleLarge).accessibilityAddTraits(.isHeader)
             SettingsCard {
                 ForEach(Array(report.imported.enumerated()), id: \.offset) { index, result in
                     if index > 0 { RowDivider() }
@@ -132,15 +132,15 @@ struct ImportReportView: View {
 
     private func row(_ label: String, opens: Bool) -> some View {
         HStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(SimmerlyColor.tertiary).accessibilityHidden(true)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(OpenSimmerColor.tertiary).accessibilityHidden(true)
             Text(label)
-                .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if opens {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .accessibilityHidden(true)
             }
         }

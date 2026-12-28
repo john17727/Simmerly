@@ -168,17 +168,17 @@ struct FiltersButton: View {
         Button(action: action) {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(count > 0 ? SimmerlyColor.onSecondaryContainer : SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(count > 0 ? OpenSimmerColor.onSecondaryContainer : OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 40, height: 40)
-                .background(count > 0 ? SimmerlyColor.secondaryContainer : Color.clear, in: Circle())
-                .overlay { if count == 0 { Circle().strokeBorder(SimmerlyColor.outline, lineWidth: 1) } }
+                .background(count > 0 ? OpenSimmerColor.secondaryContainer : Color.clear, in: Circle())
+                .overlay { if count == 0 { Circle().strokeBorder(OpenSimmerColor.outline, lineWidth: 1) } }
                 .overlay(alignment: .topTrailing) {
                     if count > 0 {
                         Text("\(count)")
-                            .font(SimmerlyFont.labelSmall)
-                            .foregroundStyle(SimmerlyColor.onError)
+                            .font(OpenSimmerFont.labelSmall)
+                            .foregroundStyle(OpenSimmerColor.onError)
                             .frame(minWidth: 16, minHeight: 16)
-                            .background(SimmerlyColor.error, in: Capsule())
+                            .background(OpenSimmerColor.error, in: Capsule())
                             .offset(x: 4, y: -2)
                     }
                 }
@@ -205,7 +205,7 @@ struct RailChip: View {
             if let systemImage {
                 Image(systemName: systemImage).font(.system(size: 13, weight: .semibold))
             }
-            Text(label).font(SimmerlyFont.labelLarge).lineLimit(1)
+            Text(label).font(OpenSimmerFont.labelLarge).lineLimit(1)
             if dropdown {
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
             }
@@ -214,7 +214,7 @@ struct RailChip: View {
         .padding(.leading, 10)
         .padding(.trailing, dropdown ? 8 : 12)
         .frame(height: height)
-        .background(selected ? SimmerlyColor.secondaryContainer : Color.clear, in: shape)
+        .background(selected ? OpenSimmerColor.secondaryContainer : Color.clear, in: shape)
         .overlay { border }
         .contentShape(shape)
         .accessibilityElement(children: .combine)
@@ -225,15 +225,15 @@ struct RailChip: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 8) }
 
     private var foreground: Color {
-        if !enabled { return SimmerlyColor.onSurface.opacity(0.38) }
-        return selected ? SimmerlyColor.onSecondaryContainer : SimmerlyColor.onSurfaceVariant
+        if !enabled { return OpenSimmerColor.onSurface.opacity(0.38) }
+        return selected ? OpenSimmerColor.onSecondaryContainer : OpenSimmerColor.onSurfaceVariant
     }
 
     @ViewBuilder private var border: some View {
         if highlighted {
-            shape.strokeBorder(SimmerlyColor.primary, lineWidth: 2)
+            shape.strokeBorder(OpenSimmerColor.primary, lineWidth: 2)
         } else if !selected {
-            shape.strokeBorder(enabled ? SimmerlyColor.outline : SimmerlyColor.outlineVariant, lineWidth: 1)
+            shape.strokeBorder(enabled ? OpenSimmerColor.outline : OpenSimmerColor.outlineVariant, lineWidth: 1)
         }
     }
 
@@ -253,17 +253,17 @@ struct ResultLine: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(text)
-                .font(resultCount == nil ? SimmerlyFont.bodyMedium : SimmerlyFont.bodyMedium.weight(.medium))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(resultCount == nil ? OpenSimmerFont.bodyMedium : OpenSimmerFont.bodyMedium.weight(.medium))
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .contentTransition(.numericText())
             Spacer()
             Button("Save", systemImage: "bookmark", action: onSave)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .padding(.horizontal, 8)
             Button("Clear all", action: onClearAll)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .padding(.horizontal, 8)
         }
         .buttonStyle(.borderless)
@@ -283,15 +283,15 @@ struct OfflineFiltersBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "icloud.slash")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             Text("You’re offline. Filters work on the recipes saved on this device. Ingredients come back when you reconnect.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
         .padding(.horizontal, 16)
     }
 }

@@ -52,13 +52,13 @@ final class ImportHubModel {
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
 
     init() {
-        vm = SimmerlyViewModels.shared.importHub()
+        vm = OpenSimmerViewModels.shared.importHub()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
         endBackgroundTask()
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -235,7 +235,7 @@ struct ImportWaysView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Import a recipe")
-                    .font(SimmerlyFont.titleLarge)
+                    .font(OpenSimmerFont.titleLarge)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 8)
                     .padding(.bottom, 8)
@@ -266,7 +266,7 @@ struct ImportWaysView: View {
                 } else {
                     ImportBanner(
                         icon: "square.and.arrow.up",
-                        text: String(localized: "Reading a recipe in your browser? Share the page and pick Simmerly.")
+                        text: String(localized: "Reading a recipe in your browser? Share the page and pick OpenSimmer.")
                     )
                     .padding(.top, 8)
                 }
@@ -308,16 +308,16 @@ struct ImportWaysView: View {
         HStack(spacing: 16) {
             Image(systemName: icon)
                 .font(.system(size: 19))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 26)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text(sub)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -429,30 +429,30 @@ struct ImportJobCard: View {
                 if let icon {
                     Image(systemName: icon).font(.system(size: 20))
                 } else {
-                    ProgressView().tint(SimmerlyColor.onPrimaryContainer)
+                    ProgressView().tint(OpenSimmerColor.onPrimaryContainer)
                 }
             }
-            .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+            .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
             .frame(width: 48, height: 48)
-            .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 8))
+            .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 8))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(SimmerlyFont.titleMedium).foregroundStyle(SimmerlyColor.onSurface)
+                Text(title).font(OpenSimmerFont.titleMedium).foregroundStyle(OpenSimmerColor.onSurface)
                 Text(sub)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if action != nil {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .accessibilityHidden(true)
             }
         }
         .padding(12)
-        .background(SimmerlyColor.primaryContainer.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
     }
@@ -474,10 +474,10 @@ struct WaitingLinksSheet: View {
                         HStack(spacing: 12) {
                             Button { onOpen(job) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(source.title).font(SimmerlyFont.bodyLarge).foregroundStyle(SimmerlyColor.onSurface)
+                                    Text(source.title).font(OpenSimmerFont.bodyLarge).foregroundStyle(OpenSimmerColor.onSurface)
                                     Text(source.sub)
-                                        .font(SimmerlyFont.bodySmall)
-                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                        .font(OpenSimmerFont.bodySmall)
+                                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                         .lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -486,14 +486,14 @@ struct WaitingLinksSheet: View {
                             Button { onRemove(job) } label: {
                                 Image(systemName: "xmark").frame(width: 44, height: 44).contentShape(Rectangle())
                             }
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .accessibilityLabel("Don’t import \(source.sub)")
                         }
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("These import the next time Simmerly is open and reaches your server.")
-                        .font(SimmerlyFont.bodyMedium)
+                    Text("These import the next time OpenSimmer is open and reaches your server.")
+                        .font(OpenSimmerFont.bodyMedium)
                         .textCase(nil)
                 }
             }

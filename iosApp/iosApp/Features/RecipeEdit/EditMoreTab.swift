@@ -63,7 +63,7 @@ struct EditMoreTab: View {
                         ))
                         Button { onEvent(RecipeEditIntent.DeleteNote(key: note.key)) } label: {
                             Image(systemName: "trash")
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -76,7 +76,7 @@ struct EditMoreTab: View {
                     ), minLines: 3)
                 }
                 .padding(12)
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
             }
             EditAddButton(title: "Note", prominent: true) { onEvent(RecipeEditIntent.AddNote.shared) }
         }

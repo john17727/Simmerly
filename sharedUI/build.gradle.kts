@@ -12,7 +12,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "dev.juanrincon.simmerly.ui"
+        namespace = "dev.juanrincon.opensimmer.ui"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -127,7 +127,7 @@ aboutLibraries {
 }
 
 compose.resources {
-    packageOfResClass = "simmerly.shared.generated.resources"
+    packageOfResClass = "opensimmer.shared.generated.resources"
 }
 
 /**

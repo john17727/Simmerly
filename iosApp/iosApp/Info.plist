@@ -4,17 +4,17 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>dev.juanrincon.simmerly.reminders.refresh</string>
-		<string>dev.juanrincon.simmerly.offline.sync</string>
+		<string>dev.juanrincon.opensimmer.reminders.refresh</string>
+		<string>dev.juanrincon.opensimmer.offline.sync</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>dev.juanrincon.simmerly</string>
+			<string>dev.juanrincon.opensimmer</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>simmerly</string>
+				<string>opensimmer</string>
 			</array>
 		</dict>
 	</array>

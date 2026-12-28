@@ -17,7 +17,7 @@ struct CheckIngredientsView: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(SimmerlyColor.background)
+            .background(OpenSimmerColor.background)
             .navigationTitle("Check ingredients")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -67,8 +67,8 @@ struct CheckIngredientsView: View {
         } actions: {
             Button("Try again") { onEvent(CheckIntent.ReadAllAgain(reader: nil)) }
                 .buttonStyle(.borderedProminent)
-                .foregroundStyle(SimmerlyColor.onPrimary)
-                .tint(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.onPrimary)
+                .tint(OpenSimmerColor.primary)
             ReadAgainMenu(title: "Read another way", all: true, state: state, onEvent: onEvent)
                 .buttonStyle(.bordered)
             if !check.isMatch {
@@ -104,10 +104,10 @@ struct CheckIngredientsView: View {
         return ContentUnavailableView {
             if left == 0 {
                 Label { Text("Everything’s checked") } icon: {
-                    Image(systemName: "checkmark.circle").foregroundStyle(SimmerlyColor.tertiary)
+                    Image(systemName: "checkmark.circle").foregroundStyle(OpenSimmerColor.tertiary)
                 }
             } else {
-                Image(systemName: "exclamationmark.circle").font(.system(size: 40)).foregroundStyle(SimmerlyAmber.content)
+                Image(systemName: "exclamationmark.circle").font(.system(size: 40)).foregroundStyle(OpenSimmerAmber.content)
             }
         } description: {
             if left == 0 {
@@ -164,9 +164,9 @@ private struct CheckLineList: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
                     FlowLayout(spacing: 8) {
-                        chip("\(check.lines.count - left) ready", icon: "checkmark.circle", SimmerlyColor.tertiaryContainer, SimmerlyColor.onTertiaryContainer)
+                        chip("\(check.lines.count - left) ready", icon: "checkmark.circle", OpenSimmerColor.tertiaryContainer, OpenSimmerColor.onTertiaryContainer)
                         if left > 0 {
-                            chip("\(left) to check", icon: "exclamationmark.circle", SimmerlyAmber.container, SimmerlyAmber.content)
+                            chip("\(left) to check", icon: "exclamationmark.circle", OpenSimmerAmber.container, OpenSimmerAmber.content)
                         }
                     }
                     .padding(.horizontal, 8)
@@ -187,8 +187,8 @@ private struct CheckLineList: View {
     private func group(_ title: LocalizedStringKey, _ lines: [CheckLine]) -> some View {
         if !lines.isEmpty {
             Text(title)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 8)
                 .padding(.top, 12)
                 .accessibilityAddTraits(.isHeader)
@@ -202,7 +202,7 @@ private struct CheckLineList: View {
 
     private func chip(_ text: LocalizedStringKey, icon: String, _ container: Color, _ content: Color) -> some View {
         IconLabel(text, systemImage: icon)
-            .font(SimmerlyFont.labelLarge)
+            .font(OpenSimmerFont.labelLarge)
             .foregroundStyle(content)
             .padding(.horizontal, 12)
             .frame(minHeight: 32)
@@ -223,15 +223,15 @@ private struct CheckLineRow: View {
                 Image(systemName: icon).foregroundStyle(tint).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(asWritten ? AttributedString(line.input) : settled)
-                        .font(SimmerlyFont.bodyMedium)
+                        .font(OpenSimmerFont.bodyMedium)
                         .strikethrough(line.removed)
-                        .foregroundStyle(line.removed ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                        .foregroundStyle(line.removed ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                     if !asWritten, let substitutions = line.settledSubstitutions?.localized {
-                        Text(substitutions).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text(substitutions).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     Text(status)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(line.needsCheck ? SimmerlyAmber.content : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(line.needsCheck ? OpenSimmerAmber.content : OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(asWritten ? 2 : 1)
                 }
                 .multilineTextAlignment(.leading)
@@ -254,14 +254,14 @@ private struct CheckLineRow: View {
         let amount = line.settledAmount
         guard !amount.isEmpty, text.hasPrefix(amount) else { return AttributedString(text) }
         var start = AttributedString(amount)
-        start.foregroundColor = SimmerlyColor.primary
-        start.font = SimmerlyFont.bodyMedium.weight(.semibold)
+        start.foregroundColor = OpenSimmerColor.primary
+        start.font = OpenSimmerFont.bodyMedium.weight(.semibold)
         return start + AttributedString(text.dropFirst(amount.count))
     }
 
     private var background: Color {
-        if selected == true { return SimmerlyColor.primaryContainer.opacity(0.6) }
-        return line.needsCheck ? SimmerlyAmber.container.opacity(0.5) : .clear
+        if selected == true { return OpenSimmerColor.primaryContainer.opacity(0.6) }
+        return line.needsCheck ? OpenSimmerAmber.container.opacity(0.5) : .clear
     }
 
     private var icon: String {
@@ -271,8 +271,8 @@ private struct CheckLineRow: View {
     }
 
     private var tint: Color {
-        if line.removed || line.asText { return SimmerlyColor.onSurfaceVariant }
-        return line.needsCheck ? SimmerlyAmber.content : SimmerlyColor.tertiary
+        if line.removed || line.asText { return OpenSimmerColor.onSurfaceVariant }
+        return line.needsCheck ? OpenSimmerAmber.content : OpenSimmerColor.tertiary
     }
 
     private var status: String {
@@ -325,11 +325,11 @@ struct CheckFooter<Content: View>: View {
 
     var body: some View {
         HStack(spacing: 16) { content }
-            .font(SimmerlyFont.labelLarge)
-            .tint(SimmerlyColor.primary)
+            .font(OpenSimmerFont.labelLarge)
+            .tint(OpenSimmerColor.primary)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: Self.height)
-            .background(SimmerlyColor.background)
+            .background(OpenSimmerColor.background)
             .overlay(alignment: .top) { Divider() }
     }
 }
@@ -340,7 +340,7 @@ struct CheckMainButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title).foregroundStyle(SimmerlyColor.onPrimary).padding(.horizontal, 8)
+            Text(title).foregroundStyle(OpenSimmerColor.onPrimary).padding(.horizontal, 8)
         }
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)

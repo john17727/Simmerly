@@ -22,8 +22,8 @@ struct AppearanceView: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     Text(themeNote(settings.themeMode))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                     SettingsCard {
                         SwitchRow(
@@ -38,7 +38,7 @@ struct AppearanceView: View {
 
                 group("Color") {
                     Text("Accent")
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
                         .padding(.horizontal, 16)
                     HStack(spacing: 8) {
                         ForEach(AccentColor.allCases, id: \.self) { accent in
@@ -59,7 +59,7 @@ struct AppearanceView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -67,8 +67,8 @@ struct AppearanceView: View {
     private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             content()
         }
     }
@@ -99,8 +99,8 @@ private struct AccentSwatch: View {
                         }
                     }
                 Text(accent.label)
-                    .font(SimmerlyFont.labelSmall.weight(selected ? .semibold : .regular))
-                    .foregroundStyle(selected ? SimmerlyColor.onSurface : SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelSmall.weight(selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? OpenSimmerColor.onSurface : OpenSimmerColor.onSurfaceVariant)
             }
             .frame(width: 56)
         }
@@ -118,12 +118,12 @@ private struct TextSizeSlider: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Size").font(SimmerlyFont.bodyLarge.weight(.medium))
+                Text("Size").font(OpenSimmerFont.bodyLarge.weight(.medium))
                 Spacer()
-                Text(label(selected)).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(label(selected)).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             HStack(spacing: 12) {
-                Text("A").font(.system(size: 13)).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text("A").font(.system(size: 13)).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Slider(
                     value: Binding(
                         get: { Double(sizes.firstIndex(of: selected) ?? 0) },
@@ -136,11 +136,11 @@ private struct TextSizeSlider: View {
                     in: 0...Double(sizes.count - 1),
                     step: 1
                 )
-                Text("A").font(.system(size: 22)).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text("A").font(.system(size: 22)).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Text("Changes ingredients and steps only. The rest of the app follows your device’s font size.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .padding(.horizontal, 16)
     }
@@ -166,17 +166,17 @@ private struct RecipePreview: View {
                     .frame(width: 72, height: 72)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Sheet Pan Chicken and Roasted Carrots").font(SimmerlyFont.titleMedium)
+                    Text("Sheet Pan Chicken and Roasted Carrots").font(OpenSimmerFont.titleMedium)
                     HStack(spacing: 0) {
                         ForEach(0..<5, id: \.self) { _ in
-                            Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(SimmerlyColor.primary)
+                            Image(systemName: "star.fill").font(.system(size: 13)).foregroundStyle(OpenSimmerColor.primary)
                         }
                     }
                 }
             }
             Text("Roast at 425°F until the carrots are tender and the chicken reaches 165°F, about 25 minutes.")
-                .font(SimmerlyFont.recipeBodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.recipeBodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             HStack(spacing: 8) {
                 pill("fork.knife", String(localized: "Dinner"), filled: false)
                 pill("play.fill", String(localized: "Start cooking"), filled: true)
@@ -187,12 +187,12 @@ private struct RecipePreview: View {
     private func pill(_ icon: String, _ label: String, filled: Bool) -> some View {
         HStack(spacing: 6) {
             Image(systemName: icon).font(.system(size: 13))
-            Text(label).font(SimmerlyFont.labelLarge)
+            Text(label).font(OpenSimmerFont.labelLarge)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
-        .foregroundStyle(filled ? SimmerlyColor.onPrimary : SimmerlyColor.onSurfaceVariant)
-        .background(filled ? SimmerlyColor.primary : Color.clear, in: Capsule())
-        .overlay { if !filled { Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1) } }
+        .foregroundStyle(filled ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurfaceVariant)
+        .background(filled ? OpenSimmerColor.primary : Color.clear, in: Capsule())
+        .overlay { if !filled { Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1) } }
     }
 }

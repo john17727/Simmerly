@@ -21,20 +21,20 @@ struct PreviewStage<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Opaque on purpose, as on Android: white at 92% laid over the stage's end color.
             .background(
-                dark ? SimmerlyColor.surfaceContainerLow : Color.white.opacity(0.92),
+                dark ? OpenSimmerColor.surfaceContainerLow : Color.white.opacity(0.92),
                 in: RoundedRectangle(cornerRadius: 16)
             )
-            .background(dark ? Color.clear : SimmerlyColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 16))
+            .background(dark ? Color.clear : OpenSimmerColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 16))
             .shadow(color: .black.opacity(dark ? 0.3 : 0.12), radius: dark ? 3 : 2, y: 1)
             Text(caption)
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
         .padding(16)
         .background {
-            CSSLinearGradient(angle: 160, from: SimmerlyColor.primaryContainer, to: SimmerlyColor.surfaceContainerHigh, endStop: 0.7)
+            CSSLinearGradient(angle: 160, from: OpenSimmerColor.primaryContainer, to: OpenSimmerColor.surfaceContainerHigh, endStop: 0.7)
                 .clipShape(RoundedRectangle(cornerRadius: 20))
         }
     }

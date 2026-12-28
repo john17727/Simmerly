@@ -44,7 +44,7 @@ struct EditProfileView: View {
             .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Edit profile")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: Binding(
@@ -77,19 +77,19 @@ private struct SectionTitle: View {
 
     var body: some View {
         Text(text)
-            .font(SimmerlyFont.titleSmall.weight(.semibold))
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.titleSmall.weight(.semibold))
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
 private struct Footnote: View {
     let text: String
-    var color: Color = SimmerlyColor.onSurfaceVariant
+    var color: Color = OpenSimmerColor.onSurfaceVariant
 
     var body: some View {
         Text(text)
-            .font(SimmerlyFont.bodySmall)
+            .font(OpenSimmerFont.bodySmall)
             .foregroundStyle(color)
             .padding(.horizontal, 4)
     }
@@ -103,7 +103,7 @@ private struct PhotoSection: View {
     var body: some View {
         let enabled = state.canEdit && !state.uploadingPhoto
         // Read here: PhotosPicker's label closure is Sendable, and these colors follow the settings.
-        let badge = (fill: SimmerlyColor.primary, icon: SimmerlyColor.onPrimary, ring: SimmerlyColor.background)
+        let badge = (fill: OpenSimmerColor.primary, icon: OpenSimmerColor.onPrimary, ring: OpenSimmerColor.background)
         VStack(spacing: 12) {
             ZStack(alignment: .bottomTrailing) {
                 ProfileAvatar(account: state.account, size: 96)
@@ -135,7 +135,7 @@ private struct PhotoSection: View {
             if state.uploadingPhoto {
                 Footnote(text: String(localized: "Uploading photo…"))
             } else if state.photoFailed {
-                Footnote(text: String(localized: "Couldn’t upload that photo. Try again."), color: SimmerlyColor.error)
+                Footnote(text: String(localized: "Couldn’t upload that photo. Try again."), color: OpenSimmerColor.error)
             } else {
                 Footnote(text: String(localized: "Shown to everyone in your household"))
             }
@@ -250,21 +250,21 @@ private struct PasswordSection: View {
                         Image(systemName: "lock")
                             .font(.system(size: 20))
                             .frame(width: 24)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         VStack(alignment: .leading, spacing: 0) {
                             Text("Change password")
-                                .font(SimmerlyFont.bodyLarge.weight(.medium))
-                                .foregroundStyle(SimmerlyColor.onSurface)
+                                .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                                .foregroundStyle(OpenSimmerColor.onSurface)
                             if state.passwordChanged {
                                 Text("Password updated")
-                                    .font(SimmerlyFont.bodySmall)
-                                    .foregroundStyle(SimmerlyColor.tertiary)
+                                    .font(OpenSimmerFont.bodySmall)
+                                    .foregroundStyle(OpenSimmerColor.tertiary)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: state.passwordOpen ? "chevron.up" : "chevron.down")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(SimmerlyColor.outline)
+                            .foregroundStyle(OpenSimmerColor.outline)
                     }
                     .padding(.leading, 16)
                     .padding(.trailing, 12)
@@ -300,14 +300,14 @@ private struct PasswordForm: View {
                 secure: true,
                 error: wrongCurrent ? String(localized: "Current password is wrong") : nil,
                 contentType: .password,
-                fill: SimmerlyColor.surface
+                fill: OpenSimmerColor.surface
             )
             OutlinedInput(
                 label: String(localized: "New password"),
                 text: Binding(get: { state.newPassword }, set: { onEvent(EditProfileIntent.NewPasswordChanged(value: $0)) }),
                 secure: true,
                 contentType: .newPassword,
-                fill: SimmerlyColor.surface,
+                fill: OpenSimmerColor.surface,
                 supporting: { StrengthMeter(password: state.newPassword, strength: Int(state.passwordStrength)) }
             )
             OutlinedInput(
@@ -316,17 +316,17 @@ private struct PasswordForm: View {
                 secure: true,
                 isError: confirmTyped && !state.passwordsMatch,
                 contentType: .newPassword,
-                fill: SimmerlyColor.surface,
+                fill: OpenSimmerColor.surface,
                 supporting: {
                     if state.passwordsMatch {
-                        StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Passwords match"), color: SimmerlyColor.tertiary)
+                        StatusLine(icon: "checkmark.circle.fill", text: String(localized: "Passwords match"), color: OpenSimmerColor.tertiary)
                     } else if confirmTyped {
-                        StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Passwords don’t match"), color: SimmerlyColor.error)
+                        StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Passwords don’t match"), color: OpenSimmerColor.error)
                     }
                 }
             )
             if state.passwordError == .NoResponse {
-                StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Your Mealie server didn’t respond. Try again."), color: SimmerlyColor.error)
+                StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Your Mealie server didn’t respond. Try again."), color: OpenSimmerColor.error)
             }
             HStack {
                 Spacer()
@@ -339,7 +339,7 @@ private struct PasswordForm: View {
             }
         }
         .padding(EdgeInsets(top: 12, leading: 16, bottom: 16, trailing: 16))
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
     }
 }
 
@@ -351,23 +351,23 @@ private struct StrengthMeter: View {
     var body: some View {
         let empty = password.isEmpty
         let color: Color = switch strength {
-        case 0, 1: SimmerlyColor.error
-        case 2: SimmerlyColor.secondary
-        default: SimmerlyColor.tertiary
+        case 0, 1: OpenSimmerColor.error
+        case 2: OpenSimmerColor.secondary
+        default: OpenSimmerColor.tertiary
         }
         VStack(alignment: .leading, spacing: 6) {
             if !empty {
                 HStack(spacing: 4) {
                     ForEach(0..<4, id: \.self) { index in
                         Capsule()
-                            .fill(index < strength ? color : SimmerlyColor.outlineVariant)
+                            .fill(index < strength ? color : OpenSimmerColor.outlineVariant)
                             .frame(height: 4)
                     }
                 }
             }
             Text(label(empty: empty))
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(empty ? SimmerlyColor.onSurfaceVariant : color)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(empty ? OpenSimmerColor.onSurfaceVariant : color)
         }
     }
 
@@ -414,8 +414,8 @@ private struct TokensSection: View {
             SettingsCard {
                 if state.tokens.isEmpty {
                     Text("No tokens yet. Create one to connect apps like Home Assistant.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
                 }
@@ -427,7 +427,7 @@ private struct TokensSection: View {
                 }
             }
             if state.deleteFailed {
-                StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Couldn’t delete that token. Try again."), color: SimmerlyColor.error)
+                StatusLine(icon: "exclamationmark.circle.fill", text: String(localized: "Couldn’t delete that token. Try again."), color: OpenSimmerColor.error)
             }
             OutlinedActionButton(
                 title: String(localized: "Create token"),
@@ -450,23 +450,23 @@ private struct TokenRow: View {
             Image(systemName: "key")
                 .font(.system(size: 20))
                 .frame(width: 24)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 0) {
                 Text(token.name)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 if let createdAt = token.createdAt {
                     Text("Created \(createdAt.date.formatted(date: .abbreviated, time: .omitted))")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDelete) {
                 Image(systemName: "trash")
                     .font(.system(size: 18))
-                    .foregroundStyle(enabled ? SimmerlyColor.error : SimmerlyColor.outline)
+                    .foregroundStyle(enabled ? OpenSimmerColor.error : OpenSimmerColor.outline)
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -508,14 +508,14 @@ private struct PermissionChip: View {
         }
         HStack(spacing: 6) {
             Image(systemName: icon).font(.system(size: 14))
-            Text(label).font(SimmerlyFont.labelLarge)
+            Text(label).font(OpenSimmerFont.labelLarge)
         }
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         .padding(.leading, 8)
         .padding(.trailing, 12)
         .frame(height: 32)
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1))
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.tertiary, lineWidth: 1))
     }
 }
 
@@ -541,7 +541,7 @@ private struct TokenSheet: View {
             .padding(EdgeInsets(top: 24, leading: 16, bottom: 24, trailing: 16))
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         // While Mealie makes the token the sheet stays put, and once it's shown only Done closes
@@ -559,10 +559,10 @@ private struct NameToken: View {
         let canCreate = !dialog.name.trimmingCharacters(in: .whitespaces).isEmpty && !dialog.creating
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("New API token").font(SimmerlyFont.headlineSmall)
+                Text("New API token").font(OpenSimmerFont.headlineSmall)
                 Text("Give it a name so you know what it’s for. Mealie makes the token.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .padding(.horizontal, 8)
             OutlinedInput(
@@ -572,27 +572,27 @@ private struct NameToken: View {
                 enabled: !dialog.creating,
                 error: dialog.failed ? String(localized: "Couldn’t create the token. Try again.") : nil,
                 help: String(localized: "Like the app or device that will use it"),
-                fill: SimmerlyColor.surfaceContainerLow,
+                fill: OpenSimmerColor.surfaceContainerLow,
                 onSubmit: { if canCreate { onEvent(EditProfileIntent.CreateTokenConfirmed.shared) } }
             )
             .focused($focused)
             HStack(spacing: 8) {
                 Spacer()
                 Button("Cancel") { onEvent(EditProfileIntent.TokenDialogDismissed.shared) }
-                    .font(SimmerlyFont.labelLarge)
+                    .font(OpenSimmerFont.labelLarge)
                     .disabled(dialog.creating)
                     .padding(.horizontal, 12)
                 Button {
                     onEvent(EditProfileIntent.CreateTokenConfirmed.shared)
                 } label: {
                     HStack(spacing: 8) {
-                        if dialog.creating { ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary) }
-                        Text("Create token").font(SimmerlyFont.labelLarge)
+                        if dialog.creating { ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary) }
+                        Text("Create token").font(OpenSimmerFont.labelLarge)
                     }
-                    .foregroundStyle(SimmerlyColor.onPrimary)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
                     .padding(.horizontal, 24)
                     .frame(height: 40)
-                    .background(SimmerlyColor.primary, in: Capsule())
+                    .background(OpenSimmerColor.primary, in: Capsule())
                     .opacity(canCreate || dialog.creating ? 1 : disabledOpacity)
                 }
                 .buttonStyle(.plain)
@@ -613,14 +613,14 @@ private struct RevealToken: View {
             HStack(spacing: 12) {
                 Image(systemName: "key.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
                     .frame(width: 40, height: 40)
-                    .background(SimmerlyColor.tertiaryContainer, in: Circle())
+                    .background(OpenSimmerColor.tertiaryContainer, in: Circle())
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Token created").font(SimmerlyFont.headlineSmall)
+                    Text("Token created").font(OpenSimmerFont.headlineSmall)
                     Text(dialog.name)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(1)
                 }
             }
@@ -641,36 +641,36 @@ private struct RevealToken: View {
                     copied = true
                 } label: {
                     Label(copied ? String(localized: "Copied") : String(localized: "Copy token"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                         .frame(maxWidth: .infinity)
                         .frame(height: 40)
-                        .background(SimmerlyColor.secondaryContainer, in: Capsule())
+                        .background(OpenSimmerColor.secondaryContainer, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
             .padding(12)
-            .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+            .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 18))
                 Text("Copy it now. You won’t be able to see this token again, and anyone who has it can use your account.")
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
             }
-            .foregroundStyle(SimmerlyColor.onErrorContainer)
+            .foregroundStyle(OpenSimmerColor.onErrorContainer)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SimmerlyColor.errorContainer.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+            .background(OpenSimmerColor.errorContainer.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
             HStack {
                 Spacer()
                 Button(action: onDone) {
                     Text("Done")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onPrimary)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.onPrimary)
                         .padding(.horizontal, 24)
                         .frame(height: 40)
-                        .background(SimmerlyColor.primary, in: Capsule())
+                        .background(OpenSimmerColor.primary, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

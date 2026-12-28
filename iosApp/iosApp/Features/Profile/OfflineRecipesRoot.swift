@@ -13,13 +13,13 @@ final class OfflineRecipesModel {
     private var undone = false
 
     init() {
-        vm = SimmerlyViewModels.shared.offlineRecipes()
+        vm = OpenSimmerViewModels.shared.offlineRecipes()
         state = vm.state.value
     }
 
     /// Leaving while the snackbar is up still removes the copies: the ViewModel commits on clear.
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

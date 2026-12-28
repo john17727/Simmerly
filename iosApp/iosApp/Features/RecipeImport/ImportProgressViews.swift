@@ -14,7 +14,7 @@ struct ImportProgressView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Importing your recipe")
-                    .font(SimmerlyFont.headlineMedium)
+                    .font(OpenSimmerFont.headlineMedium)
                     .accessibilityAddTraits(.isHeader)
                 ImportSourceCard(source: ImportSourceText(source: job.source))
                 VStack(alignment: .leading, spacing: 4) {
@@ -30,10 +30,10 @@ struct ImportProgressView: View {
             VStack(spacing: 10) {
                 ImportFootnote(
                     icon: "checkmark.icloud",
-                    text: String(localized: "You can leave. Your server finishes the import even if you close Simmerly.")
+                    text: String(localized: "You can leave. Your server finishes the import even if you close OpenSimmer.")
                 )
                 Button(action: onHide) {
-                    Text("Back to recipes").font(SimmerlyFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
+                    Text("Back to recipes").font(OpenSimmerFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.glass)
             }
@@ -53,7 +53,7 @@ struct ImportProgressView: View {
                 if done {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 20))
-                        .foregroundStyle(SimmerlyColor.tertiary)
+                        .foregroundStyle(OpenSimmerColor.tertiary)
                         .accessibilityLabel("Done")
                 } else {
                     ProgressView()
@@ -61,8 +61,8 @@ struct ImportProgressView: View {
             }
             .frame(width: 24)
             Text(label)
-                .font(SimmerlyFont.bodyLarge.weight(done ? .regular : .semibold))
-                .foregroundStyle(done ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyLarge.weight(done ? .regular : .semibold))
+                .foregroundStyle(done ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
         }
         .frame(minHeight: 40)
         .accessibilityElement(children: .combine)
@@ -97,10 +97,10 @@ struct LinkFailureView: View {
             }
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(headline).font(SimmerlyFont.headlineSmall).accessibilityAddTraits(.isHeader)
-                    Text(message).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(headline).font(OpenSimmerFont.headlineSmall).accessibilityAddTraits(.isHeader)
+                    Text(message).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     if case .rejected(let box) = state.error?.sealedType(), let said = box.value.message {
-                        Text("Your server said: \(said)").font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text("Your server said: \(said)").font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 .padding(.horizontal, 20)
@@ -141,7 +141,7 @@ struct LinkFailureView: View {
 
     private var message: String {
         if siteFailed {
-            return String(localized: "Some sites block servers like yours but open fine on your own device. Open the page here and Simmerly sends your server what you see.")
+            return String(localized: "Some sites block servers like yours but open fine on your own device. Open the page here and OpenSimmer sends your server what you see.")
         }
         return state.error.map { ImportText.shared.error(error: $0, way: .Link).localized } ?? ""
     }
@@ -149,15 +149,15 @@ struct LinkFailureView: View {
     private func way(_ way: ImportWay, _ title: LocalizedStringKey, _ sub: LocalizedStringKey, icon: String) -> some View {
         Button { onEvent(RecipeImportIntent.WayChanged(way: way)) } label: {
             HStack(spacing: 16) {
-                Image(systemName: icon).foregroundStyle(SimmerlyColor.onSurfaceVariant).frame(width: 24).accessibilityHidden(true)
+                Image(systemName: icon).foregroundStyle(OpenSimmerColor.onSurfaceVariant).frame(width: 24).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(SimmerlyFont.bodyLarge.weight(.medium)).foregroundStyle(SimmerlyColor.onSurface)
-                    Text(sub).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(title).font(OpenSimmerFont.bodyLarge.weight(.medium)).foregroundStyle(OpenSimmerColor.onSurface)
+                    Text(sub).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

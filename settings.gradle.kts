@@ -1,4 +1,4 @@
-rootProject.name = "Simmerly"
+rootProject.name = "OpenSimmer"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

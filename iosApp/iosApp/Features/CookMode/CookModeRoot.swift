@@ -19,14 +19,14 @@ final class CookModeModel {
     var snackbar: SnackbarMessage?
 
     init(recipeId: String) {
-        vm = SimmerlyViewModels.shared.cookMode(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.cookMode(recipeId: recipeId)
         let initial = vm.stateFlow.value
         state = initial
         nowMillis = initial.nowMillis
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -84,7 +84,7 @@ struct CookModeRoot: View {
             if model.state.loading {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(SimmerlyColor.background)
+                    .background(OpenSimmerColor.background)
             } else {
                 phaseContent
                     .animation(.easeInOut(duration: 0.2), value: model.state.phase)
@@ -114,7 +114,7 @@ struct CookModeRoot: View {
             if let draft = model.state.newTimerDraft {
                 NewTimerSheet(
                     draft: draft,
-                    presets: ExportedKotlinPackages.dev.juanrincon.simmerly.recipes.presentation.cookmode.models.toTimerPresets(model.state.steps),
+                    presets: ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.toTimerPresets(model.state.steps),
                     onDraftChange: { model.send(CookModeIntent.UpdateTimerDraft(draft: $0)) },
                     onDismiss: { model.send(CookModeIntent.DismissNewTimerSheet.shared) },
                     onConfirm: { model.send(CookModeIntent.ConfirmNewTimer.shared) }

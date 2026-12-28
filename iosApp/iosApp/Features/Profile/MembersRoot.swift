@@ -12,12 +12,12 @@ final class MembersModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.members()
+        vm = OpenSimmerViewModels.shared.members()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

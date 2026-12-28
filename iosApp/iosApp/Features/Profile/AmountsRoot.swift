@@ -9,12 +9,12 @@ final class AmountsModel {
     private(set) var format: AmountFormat
 
     init() {
-        vm = SimmerlyViewModels.shared.amounts()
+        vm = OpenSimmerViewModels.shared.amounts()
         format = vm.format.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

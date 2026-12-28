@@ -36,7 +36,7 @@ struct MiseEnPlaceView: View {
             }
             bottomBar
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 
     private var header: some View {
@@ -44,10 +44,10 @@ struct MiseEnPlaceView: View {
             HStack {
                 Button(action: onExit) {
                     Image(systemName: "xmark")
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                 }
                 Text("Mise en place")
-                    .font(SimmerlyFont.headlineSmall)
+                    .font(OpenSimmerFont.headlineSmall)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Skip") { onEvent(CookModeIntent.SkipMiseEnPlace.shared) }
             }
@@ -56,8 +56,8 @@ struct MiseEnPlaceView: View {
 
             HStack(spacing: 12) {
                 Text(recipe.title.localized)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -69,8 +69,8 @@ struct MiseEnPlaceView: View {
                             action: { onEvent(CookModeIntent.RemoveServing.shared) }
                         )
                         Text(recipe.formattedServings.localized)
-                            .font(SimmerlyFont.labelMedium)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.labelMedium)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .frame(minWidth: 76)
                             .multilineTextAlignment(.center)
                         ServingStepperButton(
@@ -81,8 +81,8 @@ struct MiseEnPlaceView: View {
                     }
                 } else {
                     Text(recipe.formattedServings.localized)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .padding(.horizontal, 24)
@@ -90,26 +90,26 @@ struct MiseEnPlaceView: View {
 
             HStack {
                 Text("\(readyCount) OF \(totalCount) READY")
-                    .font(SimmerlyFont.labelSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Spacer()
                 HStack(spacing: 6) {
                     Image(systemName: "basket")
                         .font(.system(size: 14))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Text("Add missing")
-                        .font(SimmerlyFont.labelMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(SimmerlyColor.surfaceContainer, in: Capsule())
+                .background(OpenSimmerColor.surfaceContainer, in: Capsule())
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 8)
 
             ProgressView(value: progress)
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 8)
         }
@@ -120,10 +120,10 @@ struct MiseEnPlaceView: View {
             HStack(spacing: 8) {
                 Image(systemName: "eye")
                     .font(.system(size: 14))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text("Screen stays awake while you cook.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Button {
                 onEvent(CookModeIntent.BeginSteps.shared)
@@ -148,7 +148,7 @@ private struct CheckableIngredientRow: View {
     var body: some View {
         Button(action: onToggle) {
             HStack(alignment: .top, spacing: 16) {
-                SimmerlyCheckbox(checked: checked)
+                OpenSimmerCheckbox(checked: checked)
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .top, spacing: 4) {
@@ -156,23 +156,23 @@ private struct CheckableIngredientRow: View {
                             Text(quantity)
                                 .fontWeight(.bold)
                                 .strikethrough(checked)
-                                .foregroundStyle(checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.primary)
+                                .foregroundStyle(checked ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.primary)
                         }
                         Text(ingredient.plainDisplay)
                             .strikethrough(checked)
-                            .foregroundStyle(checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                            .foregroundStyle(checked ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                     }
-                    .font(SimmerlyFont.recipeBodyLarge)
+                    .font(OpenSimmerFont.recipeBodyLarge)
 
                     if let note = ingredient.plainNote, !note.isEmpty {
                         Text(note)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     if let substitutions = ingredient.substitutionText?.localized {
                         Text(substitutions)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
@@ -190,8 +190,8 @@ private struct ToolsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("TOOLS")
-                .font(SimmerlyFont.labelSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             FlowLayout(spacing: 8) {
                 ForEach(tools, id: \.id) { tool in
                     TagChip(name: tool.name)
@@ -212,9 +212,9 @@ private struct ServingStepperButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 14))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant.opacity(enabled ? 1 : 0.4))
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant.opacity(enabled ? 1 : 0.4))
                 .frame(width: 32, height: 32)
-                .background(SimmerlyColor.surfaceContainer, in: Circle())
+                .background(OpenSimmerColor.surfaceContainer, in: Circle())
         }
         .disabled(!enabled)
     }

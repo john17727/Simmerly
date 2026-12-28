@@ -1,7 +1,7 @@
 import SwiftUI
 import Shared
 
-/// What Simmerly opens to: four cards with a sketch of each screen, then that choice's details.
+/// What OpenSimmer opens to: four cards with a sketch of each screen, then that choice's details.
 /// Mirrors `StartScreenBody` in profile/presentation/StartScreenScreen.kt.
 struct StartScreenView: View {
     let model: StartScreenModel
@@ -14,9 +14,9 @@ struct StartScreenView: View {
         let start = settings.startScreen
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Choose what Simmerly opens to. Saved on this device only.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text("Choose what OpenSimmer opens to. Saved on this device only.")
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
 
                 Grid(horizontalSpacing: 12, verticalSpacing: 12) {
@@ -44,7 +44,7 @@ struct StartScreenView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Start screen")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -57,7 +57,7 @@ struct StartScreenView: View {
                 heading: String(localized: "Open the meal plan on"),
                 options: [
                     RadioOption(value: MealPlanStart.Today, label: String(localized: "Today"), sub: String(localized: "Jump straight to today’s meals")),
-                    RadioOption(value: MealPlanStart.NextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After \(ExportedKotlinPackages.dev.juanrincon.simmerly.settings.StartScreenIos.shared.eveningClock()), skips ahead to tomorrow’s first meal")),
+                    RadioOption(value: MealPlanStart.NextPlannedMeal, label: String(localized: "Next planned meal"), sub: String(localized: "After \(ExportedKotlinPackages.dev.juanrincon.opensimmer.settings.StartScreenIos.shared.eveningClock()), skips ahead to tomorrow’s first meal")),
                 ],
                 selected: settings.mealPlanStart,
                 onSelect: model.selectMealPlanStart
@@ -81,10 +81,10 @@ struct StartScreenView: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "info.circle")
                     .font(.system(size: 14))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-                Text("If it’s been more than a day, Simmerly opens the meal plan instead.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                Text("If it’s been more than a day, OpenSimmer opens the meal plan instead.")
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .padding(.horizontal, 4)
         default:
@@ -140,11 +140,11 @@ private struct StartCard: View {
                     RadioIndicator(selected: selected)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(option.label)
-                            .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                         Text(option.sub)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -154,13 +154,13 @@ private struct StartCard: View {
             // Even heights per row, like a grid, whichever card's line wraps.
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(
-                selected ? SimmerlyColor.primary.opacity(0.08) : Color.clear,
+                selected ? OpenSimmerColor.primary.opacity(0.08) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 16)
             )
-            .background(selected ? SimmerlyColor.surface : SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 16))
+            .background(selected ? OpenSimmerColor.surface : OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 16))
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(selected ? SimmerlyColor.primary : SimmerlyColor.outlineVariant, lineWidth: selected ? 2 : 1)
+                    .strokeBorder(selected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant, lineWidth: selected ? 2 : 1)
             )
             .contentShape(RoundedRectangle(cornerRadius: 16))
             .animation(.easeInOut(duration: 0.2), value: selected)
@@ -180,15 +180,15 @@ private struct ScreenSketch: View {
         ZStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.custom(SimmerlyFont.displayFamily, size: 11))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(.custom(OpenSimmerFont.displayFamily, size: 11))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 ForEach(0..<3, id: \.self) { i in
                     HStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 4).fill(thumbColors[i]).frame(width: thumbWidth, height: 18)
                         VStack(alignment: .leading, spacing: 3) {
-                            bar(width: lineWidths[i], height: 5, color: SimmerlyColor.outlineVariant)
-                            bar(width: 0.4, height: 4, color: SimmerlyColor.surfaceContainerHigh)
+                            bar(width: lineWidths[i], height: 5, color: OpenSimmerColor.outlineVariant)
+                            bar(width: 0.4, height: 4, color: OpenSimmerColor.surfaceContainerHigh)
                         }
                     }
                 }
@@ -199,20 +199,20 @@ private struct ScreenSketch: View {
             HStack(spacing: 0) {
                 ForEach(0..<4, id: \.self) { i in
                     Capsule()
-                        .fill(i == activeTab ? SimmerlyColor.primary : SimmerlyColor.outline.opacity(0.45))
+                        .fill(i == activeTab ? OpenSimmerColor.primary : OpenSimmerColor.outline.opacity(0.45))
                         .frame(width: 14, height: 6)
                         .frame(maxWidth: .infinity)
                 }
             }
             .frame(height: 20)
-            .background(SimmerlyColor.surfaceContainer)
+            .background(OpenSimmerColor.surfaceContainer)
         }
         .frame(maxWidth: .infinity)
         .frame(height: 132)
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .clipShape(RoundedRectangle(cornerRadius: 10))
         // Drawn over the content, so the tab bar doesn't cover the frame.
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .accessibilityHidden(true)
     }
 
@@ -225,9 +225,9 @@ private struct ScreenSketch: View {
 
     private var thumbColors: [Color] {
         switch option {
-        case .ShoppingList: return [SimmerlyColor.primary, SimmerlyColor.outlineVariant, SimmerlyColor.outlineVariant]
-        case .LastScreen: return Array(repeating: SimmerlyColor.surfaceContainerHigh, count: 3)
-        default: return [SimmerlyColor.primaryContainer, SimmerlyColor.secondaryContainer, SimmerlyColor.surfaceContainerHigh]
+        case .ShoppingList: return [OpenSimmerColor.primary, OpenSimmerColor.outlineVariant, OpenSimmerColor.outlineVariant]
+        case .LastScreen: return Array(repeating: OpenSimmerColor.surfaceContainerHigh, count: 3)
+        default: return [OpenSimmerColor.primaryContainer, OpenSimmerColor.secondaryContainer, OpenSimmerColor.surfaceContainerHigh]
         }
     }
 

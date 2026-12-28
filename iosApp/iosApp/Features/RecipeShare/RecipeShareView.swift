@@ -66,19 +66,19 @@ private struct ShareTabs: View {
             tab(.Text, "Text", icon: "text.alignleft")
         }
         .padding(4)
-        .background(SimmerlyColor.surfaceContainer, in: Capsule())
+        .background(OpenSimmerColor.surfaceContainer, in: Capsule())
     }
 
     private func tab(_ tab: ShareTab, _ title: LocalizedStringKey, icon: String) -> some View {
         let isSelected = tab == selected
         return Button { onSelect(tab) } label: {
             Label(title, systemImage: icon)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(isSelected ? SimmerlyColor.onSurface : SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(isSelected ? OpenSimmerColor.onSurface : OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background {
-                    if isSelected { Capsule().fill(SimmerlyColor.surface).shadow(color: .black.opacity(0.16), radius: 1, y: 1) }
+                    if isSelected { Capsule().fill(OpenSimmerColor.surface).shadow(color: .black.opacity(0.16), radius: 1, y: 1) }
                 }
                 .contentShape(Capsule())
         }
@@ -95,12 +95,12 @@ private struct BannerLine: View {
             banner == .LinkTurnedOff ? String(localized: "Link turned off") : String(localized: "Link copied"),
             systemImage: "checkmark.circle.fill"
         )
-        .font(SimmerlyFont.bodyMedium.weight(.medium))
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+        .font(OpenSimmerFont.bodyMedium.weight(.medium))
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -111,9 +111,9 @@ private struct InfoLine: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).font(.system(size: 17)).frame(width: 22)
-            Text(text).font(SimmerlyFont.bodyMedium)
+            Text(text).font(OpenSimmerFont.bodyMedium)
         }
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 }
 
@@ -138,7 +138,7 @@ private struct NewStep: View {
         }
         InfoLine(icon: "globe", text: "Anyone with the link can see this recipe in a browser, without an account. If you edit the recipe, they see the new version.")
         VStack(alignment: .leading, spacing: 8) {
-            Text("Link works for").font(SimmerlyFont.titleSmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("Link works for").font(OpenSimmerFont.titleSmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             FlowLayout(spacing: 8) {
                 span(.Day, String(localized: "1 day"))
                 span(.Week, String(localized: "1 week"))
@@ -154,14 +154,14 @@ private struct NewStep: View {
                 }
             }
             Text("Stops working after \(state.lastDayLabel).")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         if state.createFailed {
             StatusLine(
                 icon: "exclamationmark.circle.fill",
                 text: String(localized: "Couldn't create the link. Your server didn't answer."),
-                color: SimmerlyColor.error
+                color: OpenSimmerColor.error
             )
         }
         FilledButton(
@@ -182,19 +182,19 @@ private struct NewStep: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).font(.system(size: 17)).frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(SimmerlyFont.titleSmall)
-                Text(text).font(SimmerlyFont.bodyMedium)
+                Text(title).font(OpenSimmerFont.titleSmall)
+                Text(text).font(OpenSimmerFont.bodyMedium)
                 Button("Share as text instead") { onEvent(RecipeShareIntent.TabSelected(tab: .Text)) }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .frame(minHeight: 44)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+        .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
         .padding(EdgeInsets(top: 12, leading: 16, bottom: 0, trailing: 16))
-        .background(SimmerlyColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }
 
@@ -211,13 +211,13 @@ private struct PillChip: View {
         } label: {
             HStack(spacing: 6) {
                 if checkmark, isOn { Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold)) }
-                Text(title).font(SimmerlyFont.labelLarge)
+                Text(title).font(OpenSimmerFont.labelLarge)
             }
-            .foregroundStyle(isOn ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+            .foregroundStyle(isOn ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
             .padding(.horizontal, 16)
             .frame(height: 44)
-            .background { if isOn { Capsule().fill(SimmerlyColor.primaryContainer) } }
-            .overlay { if !isOn { Capsule().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1) } }
+            .background { if isOn { Capsule().fill(OpenSimmerColor.primaryContainer) } }
+            .overlay { if !isOn { Capsule().strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1) } }
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -243,7 +243,7 @@ private struct LastDayPicker: View {
         )
         .datePickerStyle(.graphical)
         .environment(\.timeZone, PlanDay.calendar.timeZone)
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
         .frame(width: 320)
         .padding(12)
         .presentationCompactAdaptation(.popover)
@@ -266,13 +266,13 @@ private struct ReadyStep: View {
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityLabel("QR code for the recipe link")
             Text("Scan with a phone camera to open the recipe")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .padding(16)
         .frame(maxWidth: .infinity)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
 
         LinkCopyRow(meta: String(localized: "Works until \(link.until)"), link: link.url)
 
@@ -283,14 +283,14 @@ private struct ReadyStep: View {
             Button { onEvent(RecipeShareIntent.MoreClicked.shared) } label: {
                 Label(hasMore ? "All links" : "New link", systemImage: hasMore ? "list.bullet" : "link.badge.plus")
             }
-            .foregroundStyle(SimmerlyColor.primary)
+            .foregroundStyle(OpenSimmerColor.primary)
             Spacer()
             Button { onEvent(RecipeShareIntent.TurnOffRequested(id: link.id)) } label: {
                 Label("Turn off link", systemImage: "xmark.circle")
             }
-            .foregroundStyle(SimmerlyColor.error)
+            .foregroundStyle(OpenSimmerColor.error)
         }
-        .font(SimmerlyFont.labelLarge)
+        .font(OpenSimmerFont.labelLarge)
         .buttonStyle(.plain)
         .frame(minHeight: 44)
         .padding(.horizontal, 12)
@@ -303,7 +303,7 @@ private struct ListStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Links that work now").font(SimmerlyFont.titleSmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("Links that work now").font(OpenSimmerFont.titleSmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             SettingsCard {
                 ForEach(Array(links.enumerated()), id: \.element.id) { index, link in
                     if index > 0 { RowDivider() }
@@ -311,8 +311,8 @@ private struct ListStep: View {
                 }
             }
             Text("Tap a link to share it or show its QR code. Links made in Mealie's web app are here too.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         OutlinedWideButton(title: "Create another link", icon: "link.badge.plus") {
             onEvent(RecipeShareIntent.NewLinkClicked.shared)
@@ -326,13 +326,13 @@ private struct ListStep: View {
                     Image(systemName: "link")
                         .font(.system(size: 18))
                         .frame(width: 24)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Until \(link.until)")
-                            .font(SimmerlyFont.bodyLarge.weight(.medium))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                         if let created = link.created?.localized {
-                            Text(created).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            Text(created).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -342,13 +342,13 @@ private struct ListStep: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            iconButton("doc.on.doc", SimmerlyColor.onSurfaceVariant) {
+            iconButton("doc.on.doc", OpenSimmerColor.onSurfaceVariant) {
                 UIPasteboard.general.string = link.url
                 AppHaptics.confirm()
                 onEvent(RecipeShareIntent.ListLinkCopied.shared)
             }
             .accessibilityLabel("Copy link that works until \(link.until)")
-            iconButton("xmark.circle", SimmerlyColor.error) { onEvent(RecipeShareIntent.TurnOffRequested(id: link.id)) }
+            iconButton("xmark.circle", OpenSimmerColor.error) { onEvent(RecipeShareIntent.TurnOffRequested(id: link.id)) }
                 .accessibilityLabel("Turn off link that works until \(link.until)")
         }
         .padding(.trailing, 4)
@@ -389,18 +389,18 @@ private struct TextTab: View {
         }
         ScrollView {
             Text(message)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
         }
         .frame(height: 296)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         if recipe.servings > 0, hasIngredients {
             Text("Amounts are for \(recipe.formattedServings.localized), as set on the recipe page.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         HStack(spacing: 8) {
             OutlinedWideButton(title: copied ? "Copied" : "Copy", icon: copied ? "checkmark" : "doc.on.doc") {
@@ -430,11 +430,11 @@ private struct ShareLabel: View {
 
     var body: some View {
         Label(title, systemImage: "square.and.arrow.up")
-            .font(SimmerlyFont.labelLarge)
-            .foregroundStyle(SimmerlyColor.onPrimary)
+            .font(OpenSimmerFont.labelLarge)
+            .foregroundStyle(OpenSimmerColor.onPrimary)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
-            .background(SimmerlyColor.primary, in: Capsule())
+            .background(OpenSimmerColor.primary, in: Capsule())
     }
 }
 
@@ -446,11 +446,11 @@ private struct OutlinedWideButton: View {
     var body: some View {
         Button(action: action) {
             Label(title, systemImage: icon)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 48)
-                .overlay(Capsule().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                .overlay(Capsule().strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

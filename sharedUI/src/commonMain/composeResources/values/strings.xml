@@ -153,7 +153,7 @@
     <string name="profile_section_household_sub_unnamed">Shared with everyone in your household.</string>
     <string name="profile_section_group_sub">Shared across every household in your group.</string>
     <string name="profile_section_server_sub">The Mealie server this app is signed in to.</string>
-    <string name="profile_section_about_sub">Simmerly %1$s · Made for Mealie</string>
+    <string name="profile_section_about_sub">OpenSimmer %1$s · Made for Mealie</string>
     <string name="profile_summary_device">Appearance, cooking, offline, reminders</string>
     <string name="profile_summary_household">Settings, members, webhooks</string>
     <string name="profile_summary_group">Privacy, AI features, data</string>
@@ -198,7 +198,7 @@
     <string name="profile_theme_light">Light theme</string>
     <string name="profile_theme_dark">Dark theme</string>
     <string name="profile_dynamic_color">Dynamic color</string>
-    <string name="start_screen_intro">Choose what Simmerly opens to. Saved on this device only.</string>
+    <string name="start_screen_intro">Choose what OpenSimmer opens to. Saved on this device only.</string>
     <string name="start_screen_meal_plan">Meal plan</string>
     <string name="start_screen_meal_plan_sub">What’s cooking this week</string>
     <string name="start_screen_recipes">Recipes</string>
@@ -218,7 +218,7 @@
     <string name="start_screen_list_recent_sub_named">The last list you opened on this device, %1$s right now</string>
     <string name="start_screen_list_all">All lists</string>
     <string name="start_screen_list_all_sub">Pick a list each time</string>
-    <string name="start_screen_last_note">If it’s been more than a day, Simmerly opens the meal plan instead.</string>
+    <string name="start_screen_last_note">If it’s been more than a day, OpenSimmer opens the meal plan instead.</string>
     <string name="start_screen_mock_last">Last screen</string>
     <string name="amounts_preview_title">Ingredients</string>
     <string name="amounts_preview_caption">Preview from a recipe that serves 4. Try changing the servings. Lines without an amount, like “to taste”, always stay as written.</string>
@@ -257,7 +257,7 @@
     <string name="profile_server_not_responding">Not responding · %1$s</string>
     <string name="profile_server_unknown">Mealie server</string>
     <string name="profile_update_available_title">Mealie v%1$s is available</string>
-    <string name="profile_update_available_body">Your server is on v%1$s. Updates happen where you host Mealie, for example by pulling the new Docker image. Simmerly keeps working in the meantime.</string>
+    <string name="profile_update_available_body">Your server is on v%1$s. Updates happen where you host Mealie, for example by pulling the new Docker image. OpenSimmer keeps working in the meantime.</string>
     <string name="profile_update_not_now">Not now</string>
     <string name="profile_update_whats_new">What’s new</string>
     <string name="profile_update_badge">v%1$s</string>
@@ -274,10 +274,10 @@
     <string name="profile_sign_out_title">Sign out of %1$s?</string>
     <string name="profile_sign_out_title_plain">Sign out?</string>
     <plurals name="profile_sign_out_body_offline">
-        <item quantity="one">You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including %1$d offline recipe (%2$s).</item>
-        <item quantity="other">You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including %1$d offline recipes (%2$s).</item>
+        <item quantity="one">You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account, including %1$d offline recipe (%2$s).</item>
+        <item quantity="other">You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account, including %1$d offline recipes (%2$s).</item>
     </plurals>
-    <string name="profile_sign_out_body">You’ll need to sign in again. Simmerly removes what it saved on this device for your account.</string>
+    <string name="profile_sign_out_body">You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account.</string>
     <string name="profile_sign_out_keeps">Device settings like appearance and reminders stay. Nothing on the server changes.</string>
     <plurals name="profile_sign_out_offline_note">
         <item quantity="one">You’re offline. You’ll need a connection to sign back in, and the %1$d offline recipe won’t be on this device until then.</item>
@@ -290,7 +290,7 @@
     <string name="profile_signing_out">Signing out…</string>
     <string name="server_title">Server</string>
     <string name="server_offline_title">You’re offline</string>
-    <string name="server_offline_body">Showing what Simmerly knew at %1$s. Maintenance and backups need a connection.</string>
+    <string name="server_offline_body">Showing what OpenSimmer knew at %1$s. Maintenance and backups need a connection.</string>
     <string name="server_offline_body_plain">Maintenance and backups need a connection.</string>
     <string name="server_chip_checking">Checking…</string>
     <string name="server_chip_connected">Connected · Mealie v%1$s</string>
@@ -307,7 +307,7 @@
     <string name="server_try_again">Try again</string>
     <string name="server_trying">Trying…</string>
     <string name="server_update_title">Mealie v%1$s is out</string>
-    <string name="server_update_body">You’re on v%1$s. Updates happen where you host Mealie, for example by pulling the new Docker image. Simmerly keeps working in the meantime.</string>
+    <string name="server_update_body">You’re on v%1$s. Updates happen where you host Mealie, for example by pulling the new Docker image. OpenSimmer keeps working in the meantime.</string>
     <string name="server_update_not_now">Not now</string>
     <string name="server_update_whats_new">What’s new</string>
     <string name="server_section_connection">Connection</string>
@@ -346,7 +346,7 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
-    <string name="server_stay_note">Simmerly renews it while you use the app</string>
+    <string name="server_stay_note">OpenSimmer renews it while you use the app</string>
     <string name="server_stay_note_token">API tokens don’t expire this way</string>
     <string name="server_health_version">Version</string>
     <string name="server_update_available">Update available</string>
@@ -403,7 +403,7 @@
     <string name="server_email_to">Send to</string>
     <string name="server_email_failed">Mealie couldn’t send it</string>
     <string name="server_email_failed_hint">Check the SMTP settings where you host Mealie, then try again.</string>
-    <string name="server_email_network">Simmerly couldn’t reach Mealie. Check your connection, then try again.</string>
+    <string name="server_email_network">OpenSimmer couldn’t reach Mealie. Check your connection, then try again.</string>
     <string name="server_email_send">Send</string>
     <string name="server_email_sending">Sending…</string>
     <string name="server_email_sent">Test email sent to %1$s</string>
@@ -489,19 +489,19 @@
     <string name="backups_restore_this">Restore this backup</string>
     <string name="backups_delete_this">Delete from server</string>
     <string name="backups_restore_title">Restore %1$s backup?</string>
-    <string name="backups_restore_body">Everything on %1$s is replaced with this backup, for everyone. Recipes, meal plans and lists added since %2$s are lost. Simmerly signs you out when it’s done.</string>
+    <string name="backups_restore_body">Everything on %1$s is replaced with this backup, for everyone. Recipes, meal plans and lists added since %2$s are lost. OpenSimmer signs you out when it’s done.</string>
     <string name="backups_back_up_first">Back up today’s data first</string>
     <string name="backups_restore">Restore</string>
     <string name="backups_restoring">Restoring backup…</string>
-    <string name="backups_restoring_body">Keep Simmerly open. Other people using Mealie may see errors for a minute.</string>
+    <string name="backups_restoring_body">Keep OpenSimmer open. Other people using Mealie may see errors for a minute.</string>
     <string name="backups_step_backup">Backing up today’s data</string>
     <string name="backups_step_backup_done">Backed up today’s data</string>
     <string name="backups_step_restore">Restoring %1$s backup</string>
     <string name="backups_step_signout_phone">Signing out of this phone</string>
-    <string name="backups_step_signout_device">Signing out of Simmerly</string>
+    <string name="backups_step_signout_device">Signing out of OpenSimmer</string>
     <string name="backups_restore_failed">Couldn’t restore</string>
     <string name="backups_restore_failed_status">Mealie stopped partway with Error %1$d. Some data on %2$s may be missing until you restore again.</string>
-    <string name="backups_restore_failed_lost">Simmerly lost touch with Mealie partway. The restore may still be running on %1$s, or it may have stopped. Check in a minute.</string>
+    <string name="backups_restore_failed_lost">OpenSimmer lost touch with Mealie partway. The restore may still be running on %1$s, or it may have stopped. Check in a minute.</string>
     <string name="backups_restore_failed_other">Mealie couldn’t restore it. Some data on %1$s may be missing until you restore again.</string>
     <string name="backups_restore_log">Mealie’s server log has the details.</string>
     <string name="backups_restore_safety">To get back to where you were, restore today’s %1$s backup, made just before this one.</string>
@@ -526,13 +526,13 @@
     <string name="switch_server_signed_in_now">Signed in now</string>
     <string name="switch_server_account">%1$s · %2$s household</string>
     <string name="switch_server_heading">Which server next?</string>
-    <string name="switch_server_intro">Simmerly uses one Mealie server at a time. You stay signed in to %1$s until you’ve signed in to the new one.</string>
+    <string name="switch_server_intro">OpenSimmer uses one Mealie server at a time. You stay signed in to %1$s until you’ve signed in to the new one.</string>
     <string name="switch_server_same">You’re already signed in to this server</string>
     <string name="switch_server_note">When you switch, recipes and lists saved on this device for %1$s are removed. Device settings like appearance and reminders stay.</string>
     <string name="switch_server_continue">Continue</string>
     <string name="switch_server_checking">Checking…</string>
     <string name="switch_server_confirm_title">Switch to %1$s?</string>
-    <string name="switch_server_confirm_body">Once you sign in there, Simmerly signs you out of %1$s and removes what it saved on this device for it:</string>
+    <string name="switch_server_confirm_body">Once you sign in there, OpenSimmer signs you out of %1$s and removes what it saved on this device for it:</string>
     <plurals name="switch_server_confirm_offline">
         <item quantity="one">%1$d offline recipe, %2$s</item>
         <item quantity="other">%1$d offline recipes, %2$s</item>
@@ -662,7 +662,7 @@
     <string name="edit_profile_copied">Copied</string>
     <string name="edit_profile_token_warning">Copy it now. You won’t be able to see this token again, and anyone who has it can use your account.</string>
     <string name="edit_profile_done">Done</string>
-    <string name="welcome_title">Welcome to Simmerly</string>
+    <string name="welcome_title">Welcome to OpenSimmer</string>
     <string name="welcome_tagline">Your self‑hosted recipe nook.</string>
     <string name="welcome_sign_in">Sign in</string>
     <string name="welcome_start_hint">Start with the address of your Mealie server.</string>
@@ -673,7 +673,7 @@
     <string name="welcome_server_checking">Looking for Mealie…</string>
     <string name="welcome_server_found">Mealie %1$s found</string>
     <string name="welcome_server_unreachable">Can't reach Mealie at this address</string>
-    <string name="local_network_blocked">Android is keeping Simmerly off your home network. Allow access to nearby devices to connect.</string>
+    <string name="local_network_blocked">Android is keeping OpenSimmer off your home network. Allow access to nearby devices to connect.</string>
     <string name="local_network_allow">Allow access</string>
     <string name="welcome_continue">Continue</string>
     <string name="welcome_checking">Checking…</string>
@@ -739,13 +739,13 @@
     <string name="invite_email_failed">Couldn't send the email. You can still share the link.</string>
 
     <!-- Reminders setting -->
-    <string name="reminders_blocked_title">Notifications are off for Simmerly</string>
+    <string name="reminders_blocked_title">Notifications are off for OpenSimmer</string>
     <string name="reminders_blocked_body">Your reminders are saved, but they can’t show up until you allow notifications in system settings.</string>
     <string name="reminders_not_asked_body">Your reminders are saved, but they can’t show up until you allow notifications.</string>
     <string name="reminders_open_settings">Open settings</string>
     <string name="reminders_allow">Allow notifications</string>
     <string name="reminders_preview_label">Example notification</string>
-    <string name="reminders_preview_app">Simmerly</string>
+    <string name="reminders_preview_app">OpenSimmer</string>
     <string name="reminders_preview_view_recipe">View recipe</string>
     <string name="reminders_preview_add_to_list">Add to list</string>
     <string name="reminders_preview_caption">Preview. Add to list opens that day’s recipes, ready to add to a list.</string>
@@ -1152,7 +1152,7 @@
     <string name="ai_prompt_load_failed">Couldn’t load this prompt</string>
 
     <!-- Send feedback -->
-    <string name="feedback_intro">Simmerly is built by one developer, who reads every message. Bugs, ideas and small annoyances are all welcome.</string>
+    <string name="feedback_intro">OpenSimmer is built by one developer, who reads every message. Bugs, ideas and small annoyances are all welcome.</string>
     <string name="feedback_kind_heading">What's it about?</string>
     <string name="feedback_kind_problem">Problem</string>
     <string name="feedback_kind_idea">Idea</string>
@@ -1161,7 +1161,7 @@
     <string name="feedback_label_idea">What would help?</string>
     <string name="feedback_label_other">Your message</string>
     <string name="feedback_placeholder_problem">What you did, what you expected, and what happened instead</string>
-    <string name="feedback_placeholder_idea">What you’d like Simmerly to do, and when you’d use it</string>
+    <string name="feedback_placeholder_idea">What you’d like OpenSimmer to do, and when you’d use it</string>
     <string name="feedback_placeholder_other">Anything on your mind</string>
     <string name="feedback_help_problem">Steps to make it happen again help the most.</string>
     <string name="feedback_help_idea">Say what you were trying to get done, not only the feature.</string>
@@ -1180,8 +1180,8 @@
     <string name="feedback_close">Close</string>
 
     <!-- Open-source licenses -->
-    <string name="licenses_app_title">Simmerly %1$s</string>
-    <string name="licenses_app_body">Simmerly is open source, and it's built on the open-source projects below. Thank you to everyone who makes them.</string>
+    <string name="licenses_app_title">OpenSimmer %1$s</string>
+    <string name="licenses_app_body">OpenSimmer is open source, and it's built on the open-source projects below. Thank you to everyone who makes them.</string>
     <string name="licenses_view_license">View license</string>
     <string name="licenses_source_code">Source code</string>
     <string name="licenses_search">Search %1$d projects</string>
@@ -1233,7 +1233,7 @@
     <string name="common_clear">Clear</string>
     <string name="common_delete">Delete</string>
     <string name="common_try_again">Try again</string>
-    <string name="common_simmerly_logo">Simmerly Logo</string>
+    <string name="common_opensimmer_logo">OpenSimmer Logo</string>
     <string name="common_close">Close</string>
     <string name="common_servings_text">Servings</string>
     <string name="common_fewer_servings">Fewer servings</string>
@@ -1244,7 +1244,7 @@
     <string name="common_next">Next</string>
     <string name="common_remove">Remove</string>
     <string name="common_rename">Rename</string>
-    <string name="common_simmerly">Simmerly</string>
+    <string name="common_opensimmer">OpenSimmer</string>
     <string name="cookbooks_from_household_inline">from %1$s</string>
     <string name="cookbooks_count_of_recipes">%1$s of %2$s</string>
     <string name="cookbooks_back_to_recipes">Back to recipes</string>
@@ -1302,7 +1302,7 @@
     <string name="cookbooks_edit_cookbook">Edit cookbook</string>
     <string name="cookbooks_shows">Shows</string>
     <string name="cookbooks_today_new_ones_that_match_join">%1$s today. New ones that match join on their own.</string>
-    <string name="cookbooks_built_in_mealie_with_an_or">Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.</string>
+    <string name="cookbooks_built_in_mealie_with_an_or">Built in Mealie with an “or” between different kinds of filter. OpenSimmer can show it but can’t change it yet.</string>
     <string name="cookbooks_edit_filters_in_mealie">Edit filters in Mealie</string>
     <string name="cookbooks_public_link">Public link</string>
     <string name="cookbooks_anyone_with_the_link_can_browse">Anyone with the link can browse it without signing in, if your group allows public pages.</string>
@@ -1931,7 +1931,7 @@
     <string name="import_file_too_big">%1$s is too big to send. The limit is 100 MB.</string>
     <string name="import_file_unreadable">Couldn’t open %1$s.</string>
     <string name="import_no_link_dropped">There’s no link in what you dropped.</string>
-    <string name="import_unsupported_file">Simmerly can’t import this kind of file.</string>
+    <string name="import_unsupported_file">OpenSimmer can’t import this kind of file.</string>
     <string name="import_results_failed">Couldn’t get the results. %1$s</string>
     <string name="import_get_it_from_your_browser">Get it from your browser</string>
     <string name="import_open_page">Open page</string>
@@ -1955,7 +1955,7 @@
     <string name="import_save_link_for_later">Save link for later</string>
     <string name="import_import_a_second_copy">Import a second copy</string>
     <string name="import_import_recipe">Import recipe</string>
-    <string name="import_simmerly_cant_reach_your_server_right">Simmerly can’t reach your server right now. Save the link and it imports the next time you’re connected.</string>
+    <string name="import_opensimmer_cant_reach_your_server_right">OpenSimmer can’t reach your server right now. Save the link and it imports the next time you’re connected.</string>
     <string name="import_link_to_the_recipe">Link to the recipe</string>
     <string name="import_a_recipe_page_or_a_cooking">A recipe page, or a cooking video from sites like YouTube or Instagram.</string>
     <string name="import_paste">Paste</string>
@@ -2006,7 +2006,7 @@
     <string name="import_categories">Categories</string>
     <string name="import_search_categories">Search categories</string>
     <string name="import_import_several_links">Import several links</string>
-    <string name="import_your_server_works_through_the_list">Your server works through the list. You can close Simmerly.</string>
+    <string name="import_your_server_works_through_the_list">Your server works through the list. You can close OpenSimmer.</string>
     <string name="import_add_a_link_first">Add a link first</string>
     <string name="import_links_one_per_line">Links, one per line</string>
     <string name="import_you_already_have_from_one_of">You already have %1$s from one of these links.</string>
@@ -2026,7 +2026,7 @@
     <string name="import_paste_copied_link">Paste copied link</string>
     <string name="import_theres_no_link_in_what_you">There’s no link in what you copied last</string>
     <string name="import_uses_the_link_you_copied_last">Uses the link you copied last</string>
-    <string name="import_you_can_leave_your_server_finishes">You can leave. Your server finishes the import even if you close Simmerly.</string>
+    <string name="import_you_can_leave_your_server_finishes">You can leave. Your server finishes the import even if you close OpenSimmer.</string>
     <string name="import_importing_your_recipe">Importing your recipe</string>
     <string name="import_hide_the_import_keeps_going">Hide, the import keeps going</string>
     <string name="import_hide">Hide</string>
@@ -2035,8 +2035,8 @@
     <string name="import_this_link_wasnt_imported">This link wasn’t imported</string>
     <string name="import_open_the_page_here">Open the page here</string>
     <string name="import_get_it_from_my_browser">Get it from my browser</string>
-    <string name="import_some_sites_block_servers_like_yours">Some sites block servers like yours but open fine on your own device. Open the page here and Simmerly sends your server what you see.</string>
-    <string name="import_some_sites_block_servers_like_yours_but">Some sites block servers like yours but open fine in your browser. Open the page there, save it, and Simmerly sends your server what you saw.</string>
+    <string name="import_some_sites_block_servers_like_yours">Some sites block servers like yours but open fine on your own device. Open the page here and OpenSimmer sends your server what you see.</string>
+    <string name="import_some_sites_block_servers_like_yours_but">Some sites block servers like yours but open fine in your browser. Open the page there, save it, and OpenSimmer sends your server what you saw.</string>
     <string name="import_your_server_said">Your server said: %1$s</string>
     <string name="import_other_ways_in">Other ways in</string>
     <string name="import_paste_the_recipes_text">Paste the recipe’s text</string>
@@ -2067,10 +2067,10 @@
     <string name="import_a_zip_saved_from_another_mealie">A .zip saved from another Mealie</string>
     <string name="import_several_links">Several links</string>
     <string name="import_bring_over_a_whole_list_at">Bring over a whole list at once</string>
-    <string name="import_reading_a_recipe_in_your_browser">Reading a recipe in your browser? Share the page and pick Simmerly.</string>
+    <string name="import_reading_a_recipe_in_your_browser">Reading a recipe in your browser? Share the page and pick OpenSimmer.</string>
     <string name="import_set_up_ai">Set up AI</string>
     <string name="import_waiting_to_import">Waiting to import</string>
-    <string name="import_these_import_the_next_time_simmerly">These import the next time Simmerly is open and reaches your server.</string>
+    <string name="import_these_import_the_next_time_opensimmer">These import the next time OpenSimmer is open and reaches your server.</string>
     <string name="import_dont_import">Don’t import %1$s</string>
     <string name="import_there_are_none_on_your_server">There are none on your server yet.</string>
     <string name="import_nothing_matches">Nothing matches.</string>
@@ -2092,7 +2092,7 @@
     <string name="import_delete_this_import">Delete this import?</string>
     <string name="import_the_recipe_is_removed_from_your">The recipe is removed from your server for everyone. You can import it again later.</string>
     <string name="import_keep_it">Keep it</string>
-    <string name="import_simmerly_cant_reach_your_server_right_now">Simmerly can’t reach your server right now. You can import this once you’re connected.</string>
+    <string name="import_opensimmer_cant_reach_your_server_right_now">OpenSimmer can’t reach your server right now. You can import this once you’re connected.</string>
     <string name="import_translate_to">Translate to %1$s</string>
     <string name="import_create_new_tags_and_categories">Create new tags and categories</string>
     <string name="import_off_it_only_uses_ones_you">Off, it only uses ones you already have</string>
@@ -2100,11 +2100,11 @@
     <string name="import_read_by_the_ai_provider_your_group">Read by the AI provider your group set up.</string>
     <string name="import_anything_to_add_optional">Anything to add? (optional)</string>
     <string name="import_no_link_to_import">No link to import</string>
-    <string name="import_simmerly_couldnt_find_a_link_in">Simmerly couldn’t find a link in what you shared.</string>
-    <string name="import_sign_in_to_simmerly_first">Sign in to Simmerly first</string>
+    <string name="import_opensimmer_couldnt_find_a_link_in">OpenSimmer couldn’t find a link in what you shared.</string>
+    <string name="import_sign_in_to_opensimmer_first">Sign in to OpenSimmer first</string>
     <string name="import_then_this_link_is_ready_to">Then this link is ready to import.</string>
-    <string name="import_open_simmerly">Open Simmerly</string>
-    <string name="import_import_to_simmerly">Import to Simmerly</string>
+    <string name="import_open_opensimmer">Open OpenSimmer</string>
+    <string name="import_import_to_opensimmer">Import to OpenSimmer</string>
     <string name="import_bring_the_sites_tags_and_categories">Bring the site’s tags and categories</string>
     <string name="import_import_again">Import again</string>
     <string name="import_no_need_to_wait_your_server">No need to wait. Your server finishes it either way.</string>
@@ -2112,8 +2112,8 @@
     <string name="import_its_in_your_recipes">It’s in your recipes</string>
     <string name="import_open_recipe">Open recipe</string>
     <string name="import_saved_for_later">Saved for later</string>
-    <string name="import_simmerly_cant_reach_your_server_right_now_it">Simmerly can’t reach your server right now. It imports this link the next time you open the app and you’re connected.</string>
-    <string name="import_simmerly_has_other_ways_to_get">Simmerly has other ways to get it, like opening the page itself.</string>
+    <string name="import_opensimmer_cant_reach_your_server_right_now_it">OpenSimmer can’t reach your server right now. It imports this link the next time you open the app and you’re connected.</string>
+    <string name="import_opensimmer_has_other_ways_to_get">OpenSimmer has other ways to get it, like opening the page itself.</string>
     <string name="import_see_other_ways">See other ways</string>
     <plurals name="library_more_recipes_than_now">
         <item quantity="one">%1$s more recipe than now.</item>
@@ -2129,7 +2129,7 @@
     <string name="library_cookbook">Cookbook</string>
     <string name="library_public">Public</string>
     <string name="library_youre_offline_changing_a_cookbook_needs">You’re offline. Changing a cookbook needs your server.</string>
-    <string name="library_built_in_mealie_with_an_or">Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.</string>
+    <string name="library_built_in_mealie_with_an_or">Built in Mealie with an “or” between different kinds of filter. OpenSimmer can show it but can’t change it yet.</string>
     <string name="library_edit_filters_in_mealie">Edit filters in Mealie</string>
     <string name="library_change_filters">Change filters</string>
     <string name="library_edit_details">Edit details</string>
@@ -2202,7 +2202,7 @@
     <string name="filters_edit_all_shortcuts">Edit all shortcuts</string>
     <string name="filters_shortcuts">Shortcuts</string>
     <string name="filters_reset_to_defaults">Reset to defaults</string>
-    <string name="filters_the_chips_next_to_sort_simmerly">The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.</string>
+    <string name="filters_the_chips_next_to_sort_opensimmer">The chips next to Sort. OpenSimmer adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.</string>
     <string name="filters_in_your_row_of">In your row · %1$s of %2$s</string>
     <string name="filters_pin">Pin %1$s</string>
     <string name="filters_remove">Remove %1$s</string>
@@ -2389,7 +2389,7 @@
     <string name="substitution_option">or %1$s</string>
     <string name="cookbook_public">Public</string>
     <string name="cookbook_other_household">From %1$s’s household. Only they can change it.</string>
-    <string name="cookbook_set_up_in_mealie">Set up in Mealie with filters Simmerly can’t show yet.</string>
+    <string name="cookbook_set_up_in_mealie">Set up in Mealie with filters OpenSimmer can’t show yet.</string>
     <string name="cookbook_counting">Counting…</string>
     <string name="cookbook_would_hold">%1$s would be in %2$s.</string>
     <string name="cookbook_would_hold_now">%1$s would be in %2$s (now %3$s).</string>
@@ -2403,7 +2403,7 @@
     <string name="import_not_allowed">Your account isn’t allowed to add recipes on this server.</string>
     <string name="import_unsupported">Your server’s version of Mealie can’t import this way. Updating it should help.</string>
     <string name="import_lost">The connection to your server dropped and no recipe has turned up since. Check your recipes before trying again.</string>
-    <string name="import_server_unreachable">Simmerly can’t reach your server right now.</string>
+    <string name="import_server_unreachable">OpenSimmer can’t reach your server right now.</string>
     <string name="import_server_said">Your server said: %1$s</string>
     <string name="import_failed">Your server couldn’t import this. Try again.</string>
     <string name="import_sending">Sending it to your server</string>

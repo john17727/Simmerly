@@ -21,7 +21,7 @@ struct TimelineEditView: View {
                 form
             }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Edit entry")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
@@ -33,7 +33,7 @@ struct TimelineEditView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { onEvent(TimelineEditIntent.Save.shared) }
                     .disabled(!state.canSave)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
             }
         }
         .confirmationDialog(
@@ -62,10 +62,10 @@ struct TimelineEditView: View {
                 HStack(spacing: 12) {
                     TimelineTypeDot(type: state.type)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("\(state.type.title) · \(state.date)").font(SimmerlyFont.titleSmall)
+                        Text("\(state.type.title) · \(state.date)").font(OpenSimmerFont.titleSmall)
                         Text(state.recipeName)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .lineLimit(1)
                     }
                 }
@@ -78,7 +78,7 @@ struct TimelineEditView: View {
                             set: { onEvent(TimelineEditIntent.SubjectChanged(text: $0)) }
                         )
                     )
-                    .font(SimmerlyFont.bodyLarge)
+                    .font(OpenSimmerFont.bodyLarge)
                     .padding(.horizontal, 16)
                     .frame(height: 56)
                 }
@@ -91,14 +91,14 @@ struct TimelineEditView: View {
                                 set: { onEvent(TimelineEditIntent.MessageChanged(text: $0)) }
                             )
                         )
-                        .font(SimmerlyFont.bodyLarge)
+                        .font(OpenSimmerFont.bodyLarge)
                         .scrollContentBackground(.hidden)
                         .padding(.horizontal, 11)
                         .padding(.vertical, 8)
                         if state.message.isEmpty {
                             Text("What happened this time?")
-                                .font(SimmerlyFont.bodyLarge)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant.opacity(0.7))
+                                .font(OpenSimmerFont.bodyLarge)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant.opacity(0.7))
                                 .padding(16)
                                 .allowsHitTesting(false)
                         }
@@ -109,13 +109,13 @@ struct TimelineEditView: View {
                 photoSection
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Divider().overlay(SimmerlyColor.outlineVariant)
+                    Divider().overlay(OpenSimmerColor.outlineVariant)
                     Button(role: .destructive) {
                         onEvent(TimelineEditIntent.DeleteClicked.shared)
                     } label: {
                         Label("Delete entry", systemImage: "trash")
-                            .font(SimmerlyFont.labelLarge)
-                            .foregroundStyle(SimmerlyColor.error)
+                            .font(OpenSimmerFont.labelLarge)
+                            .foregroundStyle(OpenSimmerColor.error)
                             .padding(.horizontal, 12)
                             .frame(height: 48)
                     }
@@ -134,12 +134,12 @@ struct TimelineEditView: View {
 
     private var photoSection: some View {
         // Read here: PhotosPicker's label closure is Sendable, and the surface follows Pure black.
-        let surface = SimmerlyColor.surface
+        let surface = OpenSimmerColor.surface
         return VStack(alignment: .leading, spacing: 8) {
             Text("Photo")
-                .font(SimmerlyFont.labelMedium)
+                .font(OpenSimmerFont.labelMedium)
                 .tracking(0.5)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             if state.hasPhoto {
                 VStack(alignment: .leading, spacing: 12) {
                     photoPreview
@@ -149,11 +149,11 @@ struct TimelineEditView: View {
                     HStack(spacing: 8) {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             Label("Replace", systemImage: "photo.on.rectangle")
-                                .font(SimmerlyFont.labelLarge)
-                                .foregroundStyle(SimmerlyColor.onSurface)
+                                .font(OpenSimmerFont.labelLarge)
+                                .foregroundStyle(OpenSimmerColor.onSurface)
                                 .padding(.horizontal, 16)
                                 .frame(height: 40)
-                                .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                                .overlay(Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                         }
                         Button {
                             photoItem = nil
@@ -161,8 +161,8 @@ struct TimelineEditView: View {
                             onEvent(TimelineEditIntent.RemovePhoto.shared)
                         } label: {
                             Label("Remove photo", systemImage: "trash")
-                                .font(SimmerlyFont.labelLarge)
-                                .foregroundStyle(SimmerlyColor.error)
+                                .font(OpenSimmerFont.labelLarge)
+                                .foregroundStyle(OpenSimmerColor.error)
                                 .padding(.horizontal, 12)
                                 .frame(height: 40)
                         }
@@ -172,27 +172,27 @@ struct TimelineEditView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "photo.badge.plus")
                         .font(.system(size: 32))
-                        .foregroundStyle(SimmerlyColor.outline)
+                        .foregroundStyle(OpenSimmerColor.outline)
                     Text("Add a photo of how it turned out.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         Label("Choose from gallery", systemImage: "photo.on.rectangle")
-                            .font(SimmerlyFont.labelLarge)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.labelLarge)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)
                             .background(surface, in: Capsule())
-                            .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                            .overlay(Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                     }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 24)
                 .frame(maxWidth: .infinity)
-                .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+                .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(SimmerlyColor.outline, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                        .strokeBorder(OpenSimmerColor.outline, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                 )
             }
         }
@@ -204,7 +204,7 @@ struct TimelineEditView: View {
             Image(uiImage: picked).resizable().scaledToFill()
         } else if let existing = state.existingImage {
             RemoteImage(url: existing, targetSize: CGSize(width: 358, height: 220)) {
-                SimmerlyColor.surfaceContainer
+                OpenSimmerColor.surfaceContainer
             }
         }
     }
@@ -228,14 +228,14 @@ private struct LabeledOutline<Content: View>: View {
     var body: some View {
         content
             .overlay(
-                RoundedRectangle(cornerRadius: 4).strokeBorder(SimmerlyColor.outline, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 4).strokeBorder(OpenSimmerColor.outline, lineWidth: 1)
             )
             .overlay(alignment: .topLeading) {
                 Text(label)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
-                    .background(SimmerlyColor.background)
+                    .background(OpenSimmerColor.background)
                     .padding(.leading, 12)
                     .offset(y: -8)
             }

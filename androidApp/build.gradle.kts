@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.juanrincon.simmerly"
+    namespace = "dev.juanrincon.opensimmer"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.juanrincon.simmerly"
+        applicationId = "dev.juanrincon.opensimmer"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -29,12 +29,12 @@ android {
     }
     // The release key lives outside the repository (see "Signing Android releases" in README.md).
     // Without it, release builds still work but come out unsigned.
-    val keystoreFile = providers.gradleProperty("simmerlyKeystoreFile").orNull
+    val keystoreFile = providers.gradleProperty("openSimmerKeystoreFile").orNull
     if (keystoreFile != null) {
         signingConfigs.create("release") {
             storeFile = file(keystoreFile)
-            storePassword = providers.gradleProperty("simmerlyKeystorePassword").get()
-            keyAlias = providers.gradleProperty("simmerlyKeyAlias").get()
+            storePassword = providers.gradleProperty("openSimmerKeystorePassword").get()
+            keyAlias = providers.gradleProperty("openSimmerKeyAlias").get()
             // A PKCS12 keystore uses one password for the store and its keys.
             keyPassword = storePassword
         }
@@ -61,7 +61,7 @@ android {
 androidComponents {
     onVariants { variant ->
         if (variant.buildType in setOf("benchmarkRelease", "nonMinifiedRelease")) {
-            variant.applicationId.set("dev.juanrincon.simmerly.benchmark")
+            variant.applicationId.set("dev.juanrincon.opensimmer.benchmark")
         }
     }
 }

@@ -66,7 +66,7 @@ struct EditIngredientSheet: View {
                 }
                 Section("Shows as") {
                     MarkdownText(markdown: editor.showsAs.isEmpty ? "–" : editor.showsAs)
-                        .font(SimmerlyFont.bodyLarge)
+                        .font(OpenSimmerFont.bodyLarge)
                 }
                 if !editor.isNew {
                     Section {
@@ -99,12 +99,12 @@ struct EditIngredientSheet: View {
     private func pickerRow(_ label: LocalizedStringKey, value: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(label).foregroundStyle(SimmerlyColor.onSurface)
+                Text(label).foregroundStyle(OpenSimmerColor.onSurface)
                 Spacer()
-                Text(value).foregroundStyle(SimmerlyColor.onSurfaceVariant).multilineTextAlignment(.trailing)
+                Text(value).foregroundStyle(OpenSimmerColor.onSurfaceVariant).multilineTextAlignment(.trailing)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())
@@ -243,13 +243,13 @@ struct PickRow: View {
         Button(action: action) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(label).foregroundStyle(SimmerlyColor.onSurface)
+                    Text(label).foregroundStyle(OpenSimmerColor.onSurface)
                     if !detail.isEmpty {
-                        Text(detail).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text(detail).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 Spacer()
-                if selected { Image(systemName: "checkmark").foregroundStyle(SimmerlyColor.primary) }
+                if selected { Image(systemName: "checkmark").foregroundStyle(OpenSimmerColor.primary) }
             }
             .contentShape(Rectangle())
         }
@@ -268,12 +268,12 @@ struct CreateRow: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Create “\(name)”")
-                    Text(note).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(note).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             } icon: {
                 Image(systemName: "plus.circle")
             }
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 }

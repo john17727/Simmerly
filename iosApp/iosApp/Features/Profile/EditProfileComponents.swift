@@ -28,7 +28,7 @@ struct OutlinedInput<Supporting: View>: View {
     var keyboard: UIKeyboardType = .default
     var autocapitalize = true
     /// The fill behind the label, so it can sit on the border over any background.
-    var fill: Color = SimmerlyColor.background
+    var fill: Color = OpenSimmerColor.background
     var onSubmit: () -> Void = {}
     @ViewBuilder var supporting: Supporting
 
@@ -36,15 +36,15 @@ struct OutlinedInput<Supporting: View>: View {
 
     var body: some View {
         let showError = error != nil || isError
-        let border = showError ? SimmerlyColor.error : (locked ? SimmerlyColor.outlineVariant : SimmerlyColor.outline)
+        let border = showError ? OpenSimmerColor.error : (locked ? OpenSimmerColor.outlineVariant : OpenSimmerColor.outline)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 if let prefix {
-                    Text(prefix).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(prefix).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 field
-                    .font(SimmerlyFont.bodyLarge)
-                    .foregroundStyle(locked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge)
+                    .foregroundStyle(locked ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                     .textContentType(contentType)
                     .keyboardType(keyboard)
                     .textInputAutocapitalization(autocapitalize ? .sentences : .never)
@@ -52,17 +52,17 @@ struct OutlinedInput<Supporting: View>: View {
                     .submitLabel(.done)
                     .onSubmit(onSubmit)
                 if let suffix {
-                    Text(suffix).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(suffix).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if showError {
-                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(SimmerlyColor.error)
+                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(OpenSimmerColor.error)
                 } else if locked {
-                    Image(systemName: "lock.fill").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Image(systemName: "lock.fill").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if secure {
                     Button { revealed.toggle() } label: {
                         Image(systemName: revealed ? "eye.slash" : "eye")
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)
@@ -72,12 +72,12 @@ struct OutlinedInput<Supporting: View>: View {
             .padding(.horizontal, 16)
             .padding(.vertical, minLines == nil ? 0 : 16)
             .frame(minHeight: 56)
-            .background(locked ? SimmerlyColor.surfaceContainerHigh : Color.clear, in: RoundedRectangle(cornerRadius: 4))
+            .background(locked ? OpenSimmerColor.surfaceContainerHigh : Color.clear, in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(border, lineWidth: showError ? 2 : 1))
             .overlay(alignment: .topLeading) {
                 Text(label)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(showError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(showError ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
                     .background(fill)
                     .padding(.leading, 12)
@@ -87,12 +87,12 @@ struct OutlinedInput<Supporting: View>: View {
             .opacity(enabled || locked ? 1 : 0.6)
             Group {
                 if let error {
-                    Text(error).foregroundStyle(SimmerlyColor.error)
+                    Text(error).foregroundStyle(OpenSimmerColor.error)
                 } else if let help {
-                    Text(help).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(help).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
-            .font(SimmerlyFont.bodySmall)
+            .font(OpenSimmerFont.bodySmall)
             .padding(.horizontal, 16)
             supporting.padding(.horizontal, 16)
         }
@@ -128,7 +128,7 @@ extension OutlinedInput where Supporting == EmptyView {
         contentType: UITextContentType? = nil,
         keyboard: UIKeyboardType = .default,
         autocapitalize: Bool = true,
-        fill: Color = SimmerlyColor.background,
+        fill: Color = OpenSimmerColor.background,
         onSubmit: @escaping () -> Void = {}
     ) {
         self.init(
@@ -156,13 +156,13 @@ struct OutlinedActionButton: View {
                 } else if let icon {
                     Image(systemName: icon).font(.system(size: 14, weight: .semibold))
                 }
-                Text(title).font(SimmerlyFont.labelLarge)
+                Text(title).font(OpenSimmerFont.labelLarge)
             }
-            .foregroundStyle(SimmerlyColor.primary)
+            .foregroundStyle(OpenSimmerColor.primary)
             .padding(.leading, icon != nil || busy ? 12 : 24)
             .padding(.trailing, icon != nil || busy ? 16 : 24)
             .frame(height: 40)
-            .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

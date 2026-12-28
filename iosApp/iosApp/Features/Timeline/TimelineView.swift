@@ -25,7 +25,7 @@ struct TimelineView: View {
                 content
             }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Timeline")
         .navigationSubtitle(state.recipeName)
         .navigationBarTitleDisplayMode(.inline)
@@ -56,8 +56,8 @@ struct TimelineView: View {
                 sortRow(count: events.count)
                 if events.isEmpty {
                     Text("No events match these filters. Turn a type back on to see more.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 24)
@@ -93,16 +93,16 @@ struct TimelineView: View {
     private func lastMadeCard(_ lastMade: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Last made")
-                .font(SimmerlyFont.labelMedium)
+                .font(OpenSimmerFont.labelMedium)
                 .tracking(0.5)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-            Text(lastMade).font(SimmerlyFont.titleMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            Text(lastMade).font(OpenSimmerFont.titleMedium)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .padding(.horizontal, 16)
         .padding(.top, 4)
     }
@@ -122,15 +122,15 @@ struct TimelineView: View {
                             }
                             Text(type.title)
                         }
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(selected ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(selected ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
                         .padding(.leading, selected ? 8 : 16)
                         .padding(.trailing, 16)
                         .frame(height: 32)
-                        .background(selected ? SimmerlyColor.primaryContainer : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+                        .background(selected ? OpenSimmerColor.primaryContainer : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(SimmerlyColor.outline, lineWidth: selected ? 0 : 1)
+                                .strokeBorder(OpenSimmerColor.outline, lineWidth: selected ? 0 : 1)
                         )
                     }
                     .buttonStyle(.plain)
@@ -146,9 +146,9 @@ struct TimelineView: View {
     private func sortRow(count: Int) -> some View {
         HStack {
             Text(count == 1 ? "1 event" : "\(count) events")
-                .font(SimmerlyFont.labelMedium)
+                .font(OpenSimmerFont.labelMedium)
                 .tracking(0.5)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             Spacer()
             Button {
                 onEvent(TimelineIntent.ToggleSort.shared)
@@ -157,8 +157,8 @@ struct TimelineView: View {
                     state.newestFirst ? "Newest first" : "Oldest first",
                     systemImage: state.newestFirst ? "arrow.down" : "arrow.up"
                 )
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .padding(.horizontal, 12)
                 .frame(height: 40)
             }
@@ -188,17 +188,17 @@ extension TimelineEventType {
 
     @MainActor var dotBackground: Color {
         switch self {
-        case .Info: return SimmerlyColor.tertiaryContainer
-        case .Comment: return SimmerlyColor.primaryContainer
-        case .System: return SimmerlyColor.surfaceContainer
+        case .Info: return OpenSimmerColor.tertiaryContainer
+        case .Comment: return OpenSimmerColor.primaryContainer
+        case .System: return OpenSimmerColor.surfaceContainer
         }
     }
 
     @MainActor var dotForeground: Color {
         switch self {
-        case .Info: return SimmerlyColor.onTertiaryContainer
-        case .Comment: return SimmerlyColor.onPrimaryContainer
-        case .System: return SimmerlyColor.onSurfaceVariant
+        case .Info: return OpenSimmerColor.onTertiaryContainer
+        case .Comment: return OpenSimmerColor.onPrimaryContainer
+        case .System: return OpenSimmerColor.onSurfaceVariant
         }
     }
 }
@@ -228,7 +228,7 @@ private struct TimelineRow: View {
             VStack(spacing: 0) {
                 TimelineTypeDot(type: event.type)
                 Rectangle()
-                    .fill(isLast ? Color.clear : SimmerlyColor.outlineVariant)
+                    .fill(isLast ? Color.clear : OpenSimmerColor.outlineVariant)
                     .frame(width: 2)
                     .padding(.vertical, 4)
                     .frame(maxHeight: .infinity)
@@ -245,11 +245,11 @@ private struct TimelineRow: View {
     private var compact: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(event.subject)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             Text(event.date)
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .topLeading)
         .padding(.top, 6)
@@ -261,15 +261,15 @@ private struct TimelineRow: View {
             HStack(spacing: 12) {
                 Text(event.authorInitials)
                     .font(.custom("DM Serif Display", size: 13))
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .frame(width: 32, height: 32)
-                    .background(SimmerlyColor.primaryContainer, in: Circle())
+                    .background(OpenSimmerColor.primaryContainer, in: Circle())
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(event.subject).font(SimmerlyFont.titleSmall)
+                    Text(event.subject).font(OpenSimmerFont.titleSmall)
                     Text(event.date)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if event.canEdit {
@@ -279,7 +279,7 @@ private struct TimelineRow: View {
                     } label: {
                         Image(systemName: "ellipsis")
                             .rotationEffect(.degrees(90))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .frame(width: 40, height: 40)
                     }
                     .padding(.vertical, -4)
@@ -289,7 +289,7 @@ private struct TimelineRow: View {
             }
             if let image = event.image {
                 RemoteImage(url: image, targetSize: CGSize(width: 300, height: 180)) {
-                    SimmerlyColor.surfaceContainer
+                    OpenSimmerColor.surfaceContainer
                 }
                 .frame(height: 180)
                 .frame(maxWidth: .infinity)
@@ -297,14 +297,14 @@ private struct TimelineRow: View {
             }
             if let message = event.message, !message.isEmpty {
                 Text(message)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .padding(.bottom, 16)
     }
 }

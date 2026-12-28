@@ -7,11 +7,11 @@ final class InitialLoadModel {
     private let vm: InitialLoadViewModel
 
     init() {
-        vm = SimmerlyViewModels.shared.initialLoad()
+        vm = OpenSimmerViewModels.shared.initialLoad()
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate(onLoadComplete: @escaping () -> Void) async {
@@ -30,13 +30,13 @@ struct InitialLoadRoot: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(minWidth: 100, idealWidth: 125, maxWidth: 150, minHeight: 100, idealHeight: 125, maxHeight: 150)
-                .foregroundStyle(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.primary)
             ProgressView()
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
                 .frame(maxWidth: 200)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .task { await model.activate(onLoadComplete: onLoadComplete) }
     }
 }

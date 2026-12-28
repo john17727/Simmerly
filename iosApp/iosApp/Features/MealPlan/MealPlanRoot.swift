@@ -9,12 +9,12 @@ final class MealPlanModel {
     var snackbar: SnackbarMessage?
 
     init() {
-        vm = SimmerlyViewModels.shared.mealPlan()
+        vm = OpenSimmerViewModels.shared.mealPlan()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

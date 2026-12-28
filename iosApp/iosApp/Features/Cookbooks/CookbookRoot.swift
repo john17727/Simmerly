@@ -24,12 +24,12 @@ final class CookbookModel {
     var isGoneElsewhere: Bool { state.loaded && state.cookbook == nil && !isDeleting }
 
     init(cookbookId: String) {
-        vm = SimmerlyViewModels.shared.cookbook(cookbookId: cookbookId)
+        vm = OpenSimmerViewModels.shared.cookbook(cookbookId: cookbookId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -212,13 +212,13 @@ struct CookbookView: View {
                 NarrowChips(state: listState, onEvent: onListEvent, onOpenFilters: onOpenFilters)
                 HStack {
                     Text(cookbookCountText(cookbook: cookbook, state: listState))
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Spacer()
                     if narrowed {
                         Button("Clear") { onListEvent(RecipeListIntent.OnClearFilters.shared) }
-                            .font(SimmerlyFont.labelLarge)
-                            .foregroundStyle(SimmerlyColor.primary)
+                            .font(OpenSimmerFont.labelLarge)
+                            .foregroundStyle(OpenSimmerColor.primary)
                     }
                 }
                 .frame(minHeight: 40)
@@ -324,32 +324,32 @@ struct CookbookHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             if editing {
                 Label("Editing filters", systemImage: "pencil")
-                    .font(SimmerlyFont.labelMedium)
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .font(OpenSimmerFont.labelMedium)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 8))
             }
             if !cookbook.isMine {
                 Label("From \(cookbook.householdName)", systemImage: "house")
-                    .font(SimmerlyFont.labelMedium)
-                    .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                    .font(OpenSimmerFont.labelMedium)
+                    .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
-                    .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
             }
             if !cookbook.descriptionText.isEmpty {
                 Text(cookbook.descriptionText)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Label {
                 Text(summary)
             } icon: {
                 Image(systemName: "line.3.horizontal.decrease")
             }
-            .font(SimmerlyFont.bodySmall)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodySmall)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 12)
@@ -412,11 +412,11 @@ struct OfflineNote: View {
             Image(systemName: "icloud.slash")
             Text(text).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(SimmerlyFont.bodyMedium)
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .font(OpenSimmerFont.bodyMedium)
+        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -431,17 +431,17 @@ struct EmptyCookbook: View {
         VStack(spacing: 8) {
             Image(systemName: "book.closed")
                 .font(.system(size: 28))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 64, height: 64)
-                .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                .background(OpenSimmerColor.surfaceContainerHigh, in: Circle())
             Text(base > 0 ? "None of these match" : "Nothing here yet")
-                .font(SimmerlyFont.headlineSmall)
+                .font(OpenSimmerFont.headlineSmall)
                 .accessibilityAddTraits(.isHeader)
             Text(base > 0
                 ? "This cookbook has \(CookbookText.shared.recipeCount(count: Int32(base)).localized), but none fit the chips you picked."
                 : "No recipes match this cookbook right now. Ones that do will show up here on their own.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
             if canChangeFilters {
                 Button("Change filters", systemImage: "slider.horizontal.3", action: onChangeFilters)
@@ -542,15 +542,15 @@ struct CookbookEditSheet: View {
                     Text(listState.cookbookSummary(cookbook: cookbook).localized)
                     if let count = listState.libraryCount ?? cookbook.total {
                         Text("\(CookbookText.shared.recipeCount(count: count).localized) today. New ones that match join on their own.")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     if cookbook.isAdvanced {
                         Label(
-                            "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.",
+                            "Built in Mealie with an “or” between different kinds of filter. OpenSimmer can show it but can’t change it yet.",
                             systemImage: "info.circle"
                         )
-                        .font(SimmerlyFont.bodySmall)
+                        .font(OpenSimmerFont.bodySmall)
                         Button("Edit filters in Mealie", systemImage: "arrow.up.forward.square", action: onEditInMealie)
                     } else {
                         Button("Change filters", systemImage: "slider.horizontal.3") {
@@ -632,12 +632,12 @@ private struct CookbookFiltersSheet: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
                     Text(CookbookText.shared.filterComparison(count: list.state.resultCount, name: cookbook.name, now: cookbook.total).localized)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Button {
                         model.send(CookbookIntent.OnSaveFilters(filters: filters))
                     } label: {
-                        Text("Save").font(SimmerlyFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
+                        Text("Save").font(OpenSimmerFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
                     }
                     .buttonStyle(.glassProminent)
                     .disabled(!started || filters.isEmpty || filters.sameAs(other: cookbook.filters) || model.state.isSaving)

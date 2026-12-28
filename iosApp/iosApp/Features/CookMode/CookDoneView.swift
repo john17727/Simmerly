@@ -31,7 +31,7 @@ struct CookDoneView: View {
             HStack {
                 Button(action: onExit) {
                     Image(systemName: "xmark")
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                 }
                 Spacer()
             }
@@ -41,17 +41,17 @@ struct CookDoneView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     RemoteImage(url: state.recipe.image, targetSize: CGSize(width: 400, height: 260)) {
-                        Rectangle().fill(SimmerlyColor.surfaceContainer)
+                        Rectangle().fill(OpenSimmerColor.surfaceContainer)
                     }
                     .frame(height: 260)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Plated.")
-                            .font(SimmerlyFont.headlineLarge)
+                            .font(OpenSimmerFont.headlineLarge)
                         Text("\(stepsText), \(minutesText). Rate it while it is still in front of you.")
-                        .font(SimmerlyFont.bodyLarge)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
 
                     HStack(spacing: 4) {
@@ -59,7 +59,7 @@ struct CookDoneView: View {
                             Button(action: { onEvent(CookModeIntent.SetRating(rating: Int32(star))) }) {
                                 Image(systemName: star <= Int(state.rating) ? "star.fill" : "star")
                                     .font(.system(size: 28))
-                                    .foregroundStyle(SimmerlyColor.primary)
+                                    .foregroundStyle(OpenSimmerColor.primary)
                             }
                             .accessibilityLabel("Rate \(star) stars")
                         }
@@ -67,7 +67,7 @@ struct CookDoneView: View {
 
                     HStack(spacing: 8) {
                         Image(systemName: "bubble.left")
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         TextField(
                             "Leave a note for next time",
                             text: Binding(
@@ -77,7 +77,7 @@ struct CookDoneView: View {
                         )
                     }
                     .padding(12)
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                 }
                 .padding(.horizontal, 24)
             }
@@ -102,6 +102,6 @@ struct CookDoneView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 }

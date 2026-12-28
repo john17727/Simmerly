@@ -17,11 +17,11 @@ struct SignOutSheet: View {
             VStack(spacing: 16) {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
                     .font(.system(size: 24))
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 12) {
                     if signOut.offline {
@@ -47,23 +47,23 @@ struct SignOutSheet: View {
                     } label: {
                         HStack(spacing: 8) {
                             if signOut.busy {
-                                ProgressView().controlSize(.small).tint(SimmerlyColor.onError)
+                                ProgressView().controlSize(.small).tint(OpenSimmerColor.onError)
                             }
                             Text(signOut.busy ? String(localized: "Signing out…") : String(localized: "Sign out"))
                         }
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.error)
+                    .tint(OpenSimmerColor.error)
                     // Stays red while signing out: the spinner says it's busy.
                     .allowsHitTesting(!signOut.busy)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(signOut.busy)
@@ -86,18 +86,18 @@ struct SignOutSheet: View {
     private var bodyText: String {
         let count = Int(signOut.offlineCount)
         if count == 0 {
-            return String(localized: "You’ll need to sign in again. Simmerly removes what it saved on this device for your account.")
+            return String(localized: "You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account.")
         }
-        let size = ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: signOut.offlineBytes)
+        let size = ExportedKotlinPackages.dev.juanrincon.opensimmer.offline.domain.formatBytes(bytes: signOut.offlineBytes)
         return count == 1
-            ? String(localized: "You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including 1 offline recipe (\(size)).")
-            : String(localized: "You’ll need to sign in again. Simmerly removes what it saved on this device for your account, including \(count) offline recipes (\(size)).")
+            ? String(localized: "You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account, including 1 offline recipe (\(size)).")
+            : String(localized: "You’ll need to sign in again. OpenSimmer removes what it saved on this device for your account, including \(count) offline recipes (\(size)).")
     }
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(SimmerlyFont.bodyMedium)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodyMedium)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

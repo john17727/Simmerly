@@ -89,8 +89,8 @@ struct ShoppingListDetailView: View {
                 }
                 if state.sections.isEmpty && state.checkedItems.isEmpty {
                     Text("Nothing on this list yet. Add your first item below.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal, 32)
@@ -151,8 +151,8 @@ struct ShoppingListDetailView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(progressSummary)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             ListProgressBar(progress: Double(state.progress))
         }
         .padding(.horizontal, 16)
@@ -218,24 +218,24 @@ private struct LinkedRecipesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Linked recipes")
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurface.opacity(0.8))
                 .padding(.bottom, 4)
             ForEach(Array(recipes.enumerated()), id: \.element.recipeId) { index, recipe in
                 if index > 0 {
-                    Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                    Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
                 }
                 HStack(spacing: 12) {
                     RecipeThumbnail(imageUrl: recipe.imageUrl, size: 40)
                         .accessibilityLabel("Recipe photo, \(recipe.name.localized)")
                     VStack(alignment: .leading, spacing: 0) {
                         Text(recipe.name.localized)
-                            .font(SimmerlyFont.titleSmall)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.titleSmall)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .lineLimit(1)
                         Text(summary(recipe))
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     QuantityStepper(
@@ -255,8 +255,8 @@ private struct LinkedRecipesCard: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 
     private func summary(_ recipe: LinkedRecipeUi) -> String {
@@ -279,7 +279,7 @@ private struct QuantityStepper: View {
             }
             .accessibilityLabel(quantity <= 1 ? "Remove \(recipeName) from this list" : "Fewer servings of \(recipeName)")
             Text("\(quantity)")
-                .font(SimmerlyFont.titleSmall)
+                .font(OpenSimmerFont.titleSmall)
                 .frame(minWidth: 20)
                 .accessibilityLabel("Quantity \(quantity)")
             Button(action: onIncrease) {
@@ -288,9 +288,9 @@ private struct QuantityStepper: View {
             .accessibilityLabel("More servings of \(recipeName)")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(SimmerlyColor.onSurface)
-        .background(SimmerlyColor.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .foregroundStyle(OpenSimmerColor.onSurface)
+        .background(OpenSimmerColor.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }
 
@@ -307,8 +307,8 @@ private struct SectionsControl: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(countLabel)
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Only shown while there are unchecked items, so it never needs a disabled state.
             if showCheckAll {
@@ -328,8 +328,8 @@ private struct SectionsControl: View {
             }
         }
         .buttonStyle(.plain)
-        .font(SimmerlyFont.labelLarge)
-        .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
+        .font(OpenSimmerFont.labelLarge)
+        .foregroundStyle(OpenSimmerColor.onSurface.opacity(0.8))
         .labelStyle(CompactLabelStyle())
         .padding(.leading, 16)
         .padding(.trailing, 8)
@@ -371,26 +371,26 @@ private struct ItemSection: View {
             } label: {
                 HStack(spacing: 8) {
                     Text(title)
-                        .font(SimmerlyFont.titleSmall)
-                        .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
+                        .font(OpenSimmerFont.titleSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurface.opacity(0.8))
                     Text("\(section.items.filter { !$0.checked }.count)")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Spacer()
                     Image(systemName: collapsed ? "chevron.down" : "chevron.up")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.leading, 16)
                 .padding(.trailing, 12)
                 .frame(minHeight: 48)
-                .background(SimmerlyColor.surfaceContainerLow)
+                .background(OpenSimmerColor.surfaceContainerLow)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityValue(collapsed ? "Collapsed" : "Expanded")
             if !collapsed {
                 ForEach(section.items, id: \.id) { item in
-                    Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                    Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
                     ItemRow(
                         item: item,
                         onToggle: { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: true)) },
@@ -399,9 +399,9 @@ private struct ItemSection: View {
                 }
             }
         }
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 
     private var title: String {
@@ -422,18 +422,18 @@ private struct ItemRow: View {
         HStack(alignment: .top, spacing: 4) {
             Button(action: onToggle) {
                 HStack(alignment: .top, spacing: 16) {
-                    SimmerlyCheckbox(checked: item.checked)
+                    OpenSimmerCheckbox(checked: item.checked)
                         .padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
                         // Checked items sit here only when "Move checked items to the bottom" is off.
                         itemText(item)
-                            .font(SimmerlyFont.bodyLarge)
+                            .font(OpenSimmerFont.bodyLarge)
                             .strikethrough(item.checked)
-                            .foregroundStyle(item.checked ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onSurface)
+                            .foregroundStyle(item.checked ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onSurface)
                         if let note = item.note {
                             Text(note.localized)
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .font(OpenSimmerFont.bodySmall)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                         if let attribution = item.attribution {
                             Attribution(text: attribution.localized)
@@ -448,7 +448,7 @@ private struct ItemRow: View {
             .accessibilityValue(item.checked ? "Checked" : "Unchecked")
             Button(action: onEdit) {
                 Image(systemName: "pencil")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -472,8 +472,8 @@ private struct Attribution: View {
 
     var body: some View {
         Label(text, systemImage: "fork.knife")
-            .font(SimmerlyFont.labelMedium)
-            .foregroundStyle(muted ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onTertiaryContainer)
+            .font(OpenSimmerFont.labelMedium)
+            .foregroundStyle(muted ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onTertiaryContainer)
             .labelStyle(AttributionLabelStyle())
     }
 }
@@ -498,12 +498,12 @@ private struct CheckedCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 4) {
                 Text("\(items.count) checked")
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface.opacity(0.8))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Uncheck all") { onEvent(ShoppingListDetailIntent.OnUncheckAllClicked.shared) }
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .padding(.horizontal, 8)
                     .frame(minHeight: 44)
                 Button {
@@ -520,31 +520,31 @@ private struct CheckedCard: View {
                 .accessibilityLabel(expanded ? "Hide checked items" : "Show checked items")
             }
             .buttonStyle(.plain)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .padding(.leading, 16)
             .padding(.trailing, 4)
             .padding(.vertical, 2)
             if expanded {
-                Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         if index > 0 {
-                            Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                            Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
                         }
                         Button {
                             onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: false))
                         } label: {
                             HStack(alignment: .top, spacing: 16) {
-                                SimmerlyCheckbox(checked: true).padding(.top, 1)
+                                OpenSimmerCheckbox(checked: true).padding(.top, 1)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(
                                         [item.quantityText.localized, item.name.localized]
                                             .filter { !$0.isEmpty }
                                             .joined(separator: " ")
                                     )
-                                    .font(SimmerlyFont.bodyLarge)
+                                    .font(OpenSimmerFont.bodyLarge)
                                     .strikethrough()
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                     if let attribution = item.attribution {
                                         Attribution(text: attribution.localized, muted: true)
                                     }
@@ -562,8 +562,8 @@ private struct CheckedCard: View {
                 .padding(.bottom, 8)
             }
         }
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }
 
@@ -575,14 +575,14 @@ private struct ScrollToTopButton: View {
         Button(action: action) {
             Image(systemName: "arrow.up")
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(SimmerlyColor.onSurface.opacity(0.8))
+                .foregroundStyle(OpenSimmerColor.onSurface.opacity(0.8))
                 .frame(width: 48, height: 48)
                 .background {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(SimmerlyColor.surface)
+                        .fill(OpenSimmerColor.surface)
                         .shadow(color: .black.opacity(0.12), radius: 6, y: 4)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Scroll to top")

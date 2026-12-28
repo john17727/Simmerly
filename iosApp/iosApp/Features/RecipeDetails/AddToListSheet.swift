@@ -50,7 +50,7 @@ struct AddToListSheet: View {
         .onChange(of: sheet.step) { _, step in
             detent = step == .PickIngredients ? .large : .medium
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 
     private var title: LocalizedStringKey {
@@ -107,15 +107,15 @@ struct AddToListSheet: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(list.name)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text(list.alreadyHasRecipe ? String(localized: "Already has this recipe") : itemCountText(list.itemCount))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.footnote)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 
@@ -144,7 +144,7 @@ struct AddToListSheet: View {
                             onEvent(RecipeDetailsIntent.AddToListNameChanged(name: ""))
                         } label: {
                             Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Clear name")
@@ -160,11 +160,11 @@ struct AddToListSheet: View {
                 } label: {
                     HStack {
                         Label(recipeTitle, systemImage: "fork.knife")
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                         Spacer()
                         if sheet.newListName == recipeTitle {
                             Image(systemName: "checkmark")
-                                .foregroundStyle(SimmerlyColor.primary)
+                                .foregroundStyle(OpenSimmerColor.primary)
                         }
                     }
                 }
@@ -181,10 +181,10 @@ struct AddToListSheet: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(servingsText)
-                            .font(SimmerlyFont.titleSmall)
+                            .font(OpenSimmerFont.titleSmall)
                         Text("Amounts scale to match")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     Spacer()
                     HStack(spacing: 4) {
@@ -208,15 +208,15 @@ struct AddToListSheet: View {
                         onEvent(RecipeDetailsIntent.AddToListToggleIngredient(index: Int32(index)))
                     } label: {
                         HStack(spacing: 12) {
-                            SimmerlyCheckbox(checked: sheet.selected.contains(Int32(index)))
+                            OpenSimmerCheckbox(checked: sheet.selected.contains(Int32(index)))
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(ingredientText(ingredient))
-                                    .font(SimmerlyFont.bodyMedium)
-                                    .foregroundStyle(SimmerlyColor.onSurface)
+                                    .font(OpenSimmerFont.bodyMedium)
+                                    .foregroundStyle(OpenSimmerColor.onSurface)
                                 if let note = ingredient.note, !note.isEmpty {
                                     Text(note)
-                                        .font(SimmerlyFont.bodySmall)
-                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                        .font(OpenSimmerFont.bodySmall)
+                                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 }
                             }
                             Spacer(minLength: 0)
@@ -297,10 +297,10 @@ private struct AddToListStepperButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: .medium))
                 .frame(width: 32, height: 32)
-                .overlay(Circle().strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                .overlay(Circle().strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         .accessibilityLabel(label)
     }
 }

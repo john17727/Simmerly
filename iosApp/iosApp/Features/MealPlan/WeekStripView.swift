@@ -19,21 +19,21 @@ struct WeekStripView: View {
                 } label: {
                     VStack(spacing: 4) {
                         Text(PlanDay.weekdayShort(day))
-                            .font(SimmerlyFont.labelMedium)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.labelMedium)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         ZStack {
                             if isSelected {
-                                Circle().fill(SimmerlyColor.primary)
+                                Circle().fill(OpenSimmerColor.primary)
                             } else if isToday {
-                                Circle().strokeBorder(SimmerlyColor.primary, lineWidth: 2)
+                                Circle().strokeBorder(OpenSimmerColor.primary, lineWidth: 2)
                             }
                             Text("\(PlanDay.dayOfMonth(day))")
-                                .font(SimmerlyFont.titleMedium)
-                                .foregroundStyle(isSelected ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface)
+                                .font(OpenSimmerFont.titleMedium)
+                                .foregroundStyle(isSelected ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface)
                         }
                         .frame(width: 38, height: 38)
                         Circle()
-                            .fill(plannedDays.contains(day) ? SimmerlyColor.primary : .clear)
+                            .fill(plannedDays.contains(day) ? OpenSimmerColor.primary : .clear)
                             .frame(width: 5, height: 5)
                     }
                     .frame(maxWidth: .infinity)

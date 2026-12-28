@@ -81,23 +81,23 @@ func linkCount(_ count: Int) -> String {
 /// What is being imported: a link, a file, some photos.
 struct ImportSourceCard<Action: View>: View {
     let source: ImportSourceText
-    var container: Color = SimmerlyColor.surfaceContainer
+    var container: Color = OpenSimmerColor.surfaceContainer
     @ViewBuilder var action: Action
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: source.icon)
                 .font(.system(size: 18))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(source.title)
-                    .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text(source.sub)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -110,7 +110,7 @@ struct ImportSourceCard<Action: View>: View {
 }
 
 extension ImportSourceCard where Action == EmptyView {
-    init(source: ImportSourceText, container: Color = SimmerlyColor.surfaceContainer) {
+    init(source: ImportSourceText, container: Color = OpenSimmerColor.surfaceContainer) {
         self.init(source: source, container: container) {}
     }
 }
@@ -119,8 +119,8 @@ extension ImportSourceCard where Action == EmptyView {
 struct ImportBanner: View {
     let icon: String
     let text: String
-    var container: Color = SimmerlyColor.surfaceContainer
-    var content: Color = SimmerlyColor.onSurface
+    var container: Color = OpenSimmerColor.surfaceContainer
+    var content: Color = OpenSimmerColor.onSurface
     var action: (label: String, run: () -> Void)?
 
     var body: some View {
@@ -128,12 +128,12 @@ struct ImportBanner: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: icon).font(.system(size: 17)).accessibilityHidden(true)
                 Text(text)
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let action {
                 Button(action.label, action: action.run)
-                    .font(SimmerlyFont.labelLarge)
+                    .font(OpenSimmerFont.labelLarge)
                     .buttonStyle(.borderless)
                     .frame(minHeight: 44)
             }
@@ -161,18 +161,18 @@ struct ImportFooter: View {
             Button(action: action) {
                 HStack(spacing: 8) {
                     if busy {
-                        ProgressView().tint(SimmerlyColor.onPrimary)
+                        ProgressView().tint(OpenSimmerColor.onPrimary)
                     } else if let icon {
                         Image(systemName: icon).accessibilityHidden(true)
                     }
                     Text(label)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.glassProminent)
-            .tint(SimmerlyColor.primary)
-            .foregroundStyle(enabled ? SimmerlyColor.onPrimary : SimmerlyColor.onSurfaceVariant)
+            .tint(OpenSimmerColor.primary)
+            .foregroundStyle(enabled ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurfaceVariant)
             .disabled(!enabled)
         }
         .padding(.horizontal, 24)
@@ -189,8 +189,8 @@ struct ImportFootnote: View {
             if let icon { Image(systemName: icon).accessibilityHidden(true) }
             Text(text).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(SimmerlyFont.bodySmall)
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .font(OpenSimmerFont.bodySmall)
+        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 }
 
@@ -230,6 +230,6 @@ struct ImportPasteButton: View {
             Task { @MainActor in onPaste(text) }
         }
         .buttonBorderShape(.capsule)
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 }

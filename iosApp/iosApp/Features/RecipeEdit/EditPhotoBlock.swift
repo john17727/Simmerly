@@ -31,11 +31,11 @@ struct EditPhotoBlock: View {
                     .overlay(alignment: .bottomTrailing) {
                         menu {
                             Label("Change photo", systemImage: "camera")
-                                .font(SimmerlyFont.labelLarge)
-                                .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                                .font(OpenSimmerFont.labelLarge)
+                                .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                                 .padding(.horizontal, 16)
                                 .frame(height: 40)
-                                .background(SimmerlyColor.secondaryContainer, in: Capsule())
+                                .background(OpenSimmerColor.secondaryContainer, in: Capsule())
                         }
                         .padding(12)
                     }
@@ -44,21 +44,21 @@ struct EditPhotoBlock: View {
                     VStack(spacing: 8) {
                         Image(systemName: "photo.badge.plus")
                             .font(.system(size: 24))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         Text("Add a photo")
-                            .font(SimmerlyFont.labelLarge)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.labelLarge)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                     }
                     .frame(height: 140)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
-                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.outline, lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.outline, lineWidth: 1.5))
                 }
             }
         }
         .overlay {
             if dropTargeted {
-                RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.primary, lineWidth: 3)
+                RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.primary, lineWidth: 3)
             }
         }
         .onDrop(of: [.image], isTargeted: $dropTargeted, perform: drop)
@@ -117,15 +117,15 @@ struct EditPhotoBlock: View {
             if let image = pickedPhoto ?? UIImage(contentsOfFile: path) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                SimmerlyColor.surfaceContainerHigh
+                OpenSimmerColor.surfaceContainerHigh
             }
         } else if let url = state.photoWebAddress {
             GeometryReader { geometry in
                 RemoteImage(url: url, targetSize: geometry.size) {
                     // Also what a page address shows: the server finds its picture on Save.
                     ZStack {
-                        SimmerlyColor.surfaceContainerHigh
-                        Image(systemName: "photo").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        OpenSimmerColor.surfaceContainerHigh
+                        Image(systemName: "photo").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }

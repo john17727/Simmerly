@@ -14,13 +14,13 @@ final class RootModel {
     private(set) var sessionsReplaced = 0
 
     init() {
-        vm = SimmerlyViewModels.shared.authNavigation()
+        vm = OpenSimmerViewModels.shared.authNavigation()
         route = vm.isAuthenticated.enumValue
         switchTarget = vm.switchTarget.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

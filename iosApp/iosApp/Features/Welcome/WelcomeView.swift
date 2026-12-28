@@ -18,7 +18,7 @@ struct WelcomeView: View {
                 compactLayout(size: geometry.size)
             }
         }
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         // Opened by Switch server over the signed-in app: closing it goes back there untouched.
         .overlay(alignment: .topLeading) {
             if state.switching {
@@ -27,9 +27,9 @@ struct WelcomeView: View {
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .frame(width: 44, height: 44)
-                        .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                        .background(OpenSimmerColor.surfaceContainerHigh, in: Circle())
                 }
                 .accessibilityLabel(String(localized: "Close, stay on the current server"))
                 // The same rule as WelcomeViewModel: not while a sign-in is finishing.
@@ -74,8 +74,8 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Sign in")
-                            .font(SimmerlyFont.headlineLarge)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.headlineLarge)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                         Group {
                             if state.serverInfo == nil {
                                 Text("Start with the address of your Mealie server.")
@@ -83,8 +83,8 @@ struct WelcomeView: View {
                                 Text("Connected to \(state.serverAddress.trimmingCharacters(in: .whitespaces)).")
                             }
                         }
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     form
                 }
@@ -109,13 +109,13 @@ struct WelcomeView: View {
 
     /// The faint accent wash the screen fades out of.
     private func wash(from start: UnitPoint, to end: UnitPoint, tintEnd: CGFloat, surfaceStart: CGFloat) -> some View {
-        let tint = SimmerlyColor.surface.mix(with: SimmerlyColor.primaryContainer, by: 0.4)
+        let tint = OpenSimmerColor.surface.mix(with: OpenSimmerColor.primaryContainer, by: 0.4)
         return LinearGradient(
             stops: [
                 .init(color: tint, location: 0),
                 .init(color: tint, location: tintEnd),
-                .init(color: SimmerlyColor.surface, location: surfaceStart),
-                .init(color: SimmerlyColor.surface, location: 1),
+                .init(color: OpenSimmerColor.surface, location: surfaceStart),
+                .init(color: OpenSimmerColor.surface, location: 1),
             ],
             startPoint: start,
             endPoint: end
@@ -125,11 +125,11 @@ struct WelcomeView: View {
 
     private var header: some View {
         VStack(spacing: 10) {
-            Text("Welcome to Simmerly")
-                .font(SimmerlyFont.displayMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+            Text("Welcome to OpenSimmer")
+                .font(OpenSimmerFont.displayMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             Text("Your self-hosted recipe nook.")
-                .font(SimmerlyFont.bodyLarge)
+                .font(OpenSimmerFont.bodyLarge)
                 .foregroundStyle(SignInColor.sage)
         }
         .multilineTextAlignment(.center)

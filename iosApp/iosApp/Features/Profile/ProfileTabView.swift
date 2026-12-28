@@ -155,7 +155,7 @@ private struct ProfileSplitView: View {
                         .padding(24)
                     }
                 }
-                .background(SimmerlyColor.background)
+                .background(OpenSimmerColor.background)
                 .navigationDestination(for: ProfileRow.self) { row in
                     ProfileSubScreen(row: row, model: model)
                 }
@@ -178,7 +178,7 @@ private struct ProfileListPane: View {
     @State private var heroHeight: CGFloat = 0
 
     var body: some View {
-        let fill = tinted ? SimmerlyColor.surfaceContainerLow : SimmerlyColor.background
+        let fill = tinted ? OpenSimmerColor.surfaceContainerLow : OpenSimmerColor.background
         let account = state.heroAccount
         let collapsed = account != nil && heroHeight > 0 && scrollOffset >= heroHeight - 64
         GeometryReader { proxy in
@@ -216,11 +216,11 @@ private struct ProfileListPane: View {
                     ProfileTitle(loading: state.status == .Loading)
                 }
                 ProfileSummary(state: state, onIntent: onIntent)
-                Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+                Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Settings")
-                        .font(SimmerlyFont.labelMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.leading, 4)
                         .padding(.bottom, 4)
                     ForEach(sections, id: \.section) { entry in
@@ -233,8 +233,8 @@ private struct ProfileListPane: View {
                     }
                 }
                 Text(AppInfo.aboutLine)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
@@ -304,17 +304,17 @@ private struct PoppingSwitchServer: View {
 struct ComingSoonView: View {
     var body: some View {
         VStack(spacing: 8) {
-            Text("Coming soon").font(SimmerlyFont.titleMedium)
+            Text("Coming soon").font(OpenSimmerFont.titleMedium)
             Text("This screen isn’t ready yet. It will open here when it’s designed.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .padding(16)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 }

@@ -11,12 +11,12 @@ final class LicensesModel {
     private var loaded = false
 
     init() {
-        vm = SimmerlyViewModels.shared.licenses()
+        vm = OpenSimmerViewModels.shared.licenses()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -36,7 +36,7 @@ final class LicensesModel {
     private func load() {
         let catalog = Self.bundledText("aboutlibraries", "json") ?? "{}"
         var texts: [String: String] = [:]
-        for id in ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.BUNDLED_LICENSE_TEXTS {
+        for id in ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.BUNDLED_LICENSE_TEXTS {
             if let text = Self.bundledText(id, "txt") { texts[id] = text }
         }
         send(LicensesIntent.Load(catalog: catalog, texts: texts, appVersion: AppInfo.version))

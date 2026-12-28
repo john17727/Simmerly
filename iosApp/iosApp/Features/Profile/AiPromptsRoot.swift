@@ -10,12 +10,12 @@ final class AiPromptsModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.aiPrompts()
+        vm = OpenSimmerViewModels.shared.aiPrompts()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -44,12 +44,12 @@ final class AiPromptEditModel {
 
     init(name: String) {
         self.name = name
-        vm = SimmerlyViewModels.shared.aiPromptEdit()
+        vm = OpenSimmerViewModels.shared.aiPromptEdit()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

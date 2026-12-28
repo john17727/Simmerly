@@ -10,12 +10,12 @@ final class ServerDetailsModel {
     var snackbar: SnackbarMessage?
 
     init() {
-        vm = SimmerlyViewModels.shared.serverDetails()
+        vm = OpenSimmerViewModels.shared.serverDetails()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

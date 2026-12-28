@@ -45,8 +45,8 @@ struct MembersView: View {
                     Text(state.canManageGroup
                          ? String(localized: "Tap someone to change what they can do.")
                          : String(localized: "Only group managers can change what people can do."))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                 }
 
@@ -86,7 +86,7 @@ struct MembersView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Members")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: Binding(
@@ -105,17 +105,17 @@ struct MembersView: View {
                 ? String(localized: "1 person")
                 : String(localized: "\(state.members.count) people")
             Text("\(count) in \(householdName)")
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if state.canInvite {
                 Button(action: onInvite) {
                     Label("Invite", systemImage: "person.badge.plus")
-                        .font(SimmerlyFont.labelLarge)
+                        .font(OpenSimmerFont.labelLarge)
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
                 .disabled(state.isOffline)
             }
         }
@@ -139,20 +139,20 @@ private struct MemberRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(member.fullName)
-                            .font(SimmerlyFont.bodyLarge.weight(.medium))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .lineLimit(1)
                         if isYou {
                             Text("(you)")
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .font(OpenSimmerFont.bodySmall)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                         if member.admin { AdminBadge() }
                     }
                     if let summary = member.summary {
                         Text(summary)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .lineLimit(1)
                     }
                 }
@@ -160,7 +160,7 @@ private struct MemberRow: View {
                 if editable {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.outline)
+                        .foregroundStyle(OpenSimmerColor.outline)
                 }
             }
             .padding(.leading, 16)
@@ -178,11 +178,11 @@ private struct MemberRow: View {
 private struct AdminBadge: View {
     var body: some View {
         Text("Admin")
-            .font(SimmerlyFont.labelSmall.weight(.semibold))
-            .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+            .font(OpenSimmerFont.labelSmall.weight(.semibold))
+            .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 6))
+            .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -194,7 +194,7 @@ private struct MemberAvatar: View {
     var body: some View {
         let colors = avatarColors
         Text(initials)
-            .font(size >= 52 ? SimmerlyFont.titleLarge : SimmerlyFont.titleMedium)
+            .font(size >= 52 ? OpenSimmerFont.titleLarge : OpenSimmerFont.titleMedium)
             .foregroundStyle(colors.1)
             .frame(width: size, height: size)
             .background(colors.0, in: Circle())
@@ -210,11 +210,11 @@ private struct MemberAvatar: View {
     /// The signed-in user is green, as on their own profile; everyone else gets a steady colour
     /// from their id (Swift's hashValue changes every launch, so the scalars are summed instead).
     private var avatarColors: (Color, Color) {
-        if isYou { return (SimmerlyColor.tertiaryContainer, SimmerlyColor.onTertiaryContainer) }
+        if isYou { return (OpenSimmerColor.tertiaryContainer, OpenSimmerColor.onTertiaryContainer) }
         let options: [(Color, Color)] = [
-            (SimmerlyColor.primaryContainer, SimmerlyColor.onPrimaryContainer),
-            (SimmerlyColor.secondaryContainer, SimmerlyColor.onSecondaryContainer),
-            (SimmerlyColor.surfaceContainerHighest, SimmerlyColor.onSurfaceVariant),
+            (OpenSimmerColor.primaryContainer, OpenSimmerColor.onPrimaryContainer),
+            (OpenSimmerColor.secondaryContainer, OpenSimmerColor.onSecondaryContainer),
+            (OpenSimmerColor.surfaceContainerHighest, OpenSimmerColor.onSurfaceVariant),
         ]
         let seed = member.id.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
         return options[seed % options.count]
@@ -301,16 +301,16 @@ private struct MemberSheet: View {
                     MemberAvatar(member: member, isYou: isSelf, size: 52)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(member.fullName)
-                            .font(SimmerlyFont.headlineSmall)
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.headlineSmall)
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .lineLimit(1)
                         let handle = [member.username.isEmpty ? nil : "@\(member.username)", member.email.isEmpty ? nil : member.email]
                             .compactMap { $0 }
                             .joined(separator: " · ")
                         if !handle.isEmpty {
                             Text(handle)
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .font(OpenSimmerFont.bodySmall)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 .lineLimit(1)
                         }
                     }
@@ -320,7 +320,7 @@ private struct MemberSheet: View {
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .frame(width: 40, height: 40)
                     }
                     .buttonStyle(.plain)
@@ -339,8 +339,8 @@ private struct MemberSheet: View {
                 }
 
                 Text(isSelf ? String(localized: "What you can do") : String(localized: "What \(first) can do"))
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 4)
 
@@ -360,8 +360,8 @@ private struct MemberSheet: View {
 
                 if !isSelf {
                     Text("Saves right away. \(first) sees the change next time the app refreshes.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 24)
                         .padding(.top, 8)
                 }
@@ -370,11 +370,11 @@ private struct MemberSheet: View {
                     RowDivider().padding(.top, 12)
                     HStack(spacing: 6) {
                         Text("Admin")
-                            .font(SimmerlyFont.titleSmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.titleSmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         Text("· only admins see this")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 16)
@@ -408,7 +408,7 @@ private struct MemberSheet: View {
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.large])
         .presentationSizing(.form)
         .sheet(isPresented: Binding(
@@ -438,19 +438,19 @@ private struct PermissionFailure: View {
     var body: some View {
         HStack(spacing: 8) {
             Text("Couldn’t update \(name)’s permissions. Nothing changed.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.inverseOnSurface)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.inverseOnSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Retry", action: onRetry)
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.inversePrimary)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.inversePrimary)
                 .frame(minHeight: 40)
         }
         .padding(.leading, 16)
         .padding(.trailing, 8)
         .padding(.vertical, 4)
         .frame(minHeight: 48)
-        .background(SimmerlyColor.inverseSurface, in: RoundedRectangle(cornerRadius: 8))
+        .background(OpenSimmerColor.inverseSurface, in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
@@ -467,13 +467,13 @@ private struct MoveSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Move \(first) to…")
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 4)
                 Text("Households in your group. \(first) keeps their account and permissions, and starts using the new household’s meal plans and shopping lists.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 12)
                 if move.loading {
@@ -490,12 +490,12 @@ private struct MoveSheet: View {
                             RadioIndicator(selected: selected)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(household.name)
-                                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                                    .foregroundStyle(SimmerlyColor.onSurface)
+                                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                                    .foregroundStyle(OpenSimmerColor.onSurface)
                                 if current {
                                     Text("Current household")
-                                        .font(SimmerlyFont.bodySmall)
-                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                        .font(OpenSimmerFont.bodySmall)
+                                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 }
                             }
                             Spacer()
@@ -536,15 +536,15 @@ private struct MoveSheet: View {
                     .buttonBorderShape(.capsule)
                     .disabled(move.destinationId == nil || move.moving)
                 }
-                .font(SimmerlyFont.labelLarge)
-                .tint(SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .tint(OpenSimmerColor.primary)
                 .padding(.horizontal, 24)
                 .padding(.top, 16)
             }
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(move.moving)
@@ -568,19 +568,19 @@ private struct DeleteAccountSheet: View {
             VStack(spacing: 16) {
                 Image(systemName: "person.badge.minus")
                     .font(.system(size: 24))
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                 Text("Delete \(target.fullName)’s account?")
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .multilineTextAlignment(.center)
                 Text("\(first) is removed from Mealie, not just from \(state.householdName), and signed out everywhere. To come back they’d need a new invite. This can’t be undone.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Type \(word) to confirm")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(focused || delete.failed ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(focused || delete.failed ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                     TextField(
                         String(localized: "Type \(word) to confirm"),
@@ -597,12 +597,12 @@ private struct DeleteAccountSheet: View {
                     .frame(minHeight: 56)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
-                            .strokeBorder(focused || delete.failed ? SimmerlyColor.error : SimmerlyColor.outline, lineWidth: focused ? 2 : 1)
+                            .strokeBorder(focused || delete.failed ? OpenSimmerColor.error : OpenSimmerColor.outline, lineWidth: focused ? 2 : 1)
                     )
                     if delete.failed {
                         Text("Couldn’t delete the account. Nothing changed.")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.error)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.error)
                             .padding(.horizontal, 16)
                     }
                 }
@@ -621,16 +621,16 @@ private struct DeleteAccountSheet: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.error)
+                    .tint(OpenSimmerColor.error)
                     .disabled(!matches || delete.deleting)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(delete.deleting)

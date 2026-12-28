@@ -13,12 +13,12 @@ final class ProfileModel {
     var webToOpen: String?
 
     init() {
-        vm = SimmerlyViewModels.shared.profileScreen()
+        vm = OpenSimmerViewModels.shared.profileScreen()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

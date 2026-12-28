@@ -23,7 +23,7 @@ struct ShortcutsList: View {
             } header: {
                 Text("In your row · \(settings.shortcuts.count) of \(ShortcutKeys.shared.MAX)")
             } footer: {
-                Text("The chips next to Sort. Simmerly adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.")
+                Text("The chips next to Sort. OpenSimmer adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.")
             }
             if !missing.isEmpty {
                 Section {
@@ -75,8 +75,8 @@ struct ShortcutsList: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(label)
                     Text(FilterText.shared.shortcutKind(shortcut: shortcut).localized)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(shortcut.pinned ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(shortcut.pinned ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                 }
             } icon: {
                 Image(systemName: shortcutSystemImage(shortcut.key))
@@ -86,14 +86,14 @@ struct ShortcutsList: View {
                 onEvent(RecipeListIntent.OnShortcutPinToggled(key: shortcut.key, fromMenu: false))
             } label: {
                 Image(systemName: shortcut.pinned ? "pin.fill" : "pin")
-                    .foregroundStyle(shortcut.pinned ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(shortcut.pinned ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(shortcut.pinned ? "Unpin \(label)" : "Pin \(label)")
             Button {
                 onEvent(RecipeListIntent.OnShortcutRemoved(key: shortcut.key, fromMenu: false))
             } label: {
-                Image(systemName: "xmark").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Image(systemName: "xmark").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Remove \(label)")
@@ -111,11 +111,11 @@ struct NoMatchesView: View {
         VStack(spacing: 16) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 40))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
-            Text("No recipes match").font(SimmerlyFont.titleLarge)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            Text("No recipes match").font(OpenSimmerFont.titleLarge)
             Text("Every filter narrows the list. Loosen one of these to see recipes again.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
             if !state.suggestions.isEmpty {
                 VStack(spacing: 0) {
@@ -128,13 +128,13 @@ struct NoMatchesView: View {
                                 Image(systemName: atomSystemImage(suggestion.atom))
                                     .frame(width: 20)
                                 Text(state.loosenLabel(atom: suggestion.atom).localized)
-                                    .font(SimmerlyFont.bodyLarge)
-                                    .foregroundStyle(SimmerlyColor.onSurface)
+                                    .font(OpenSimmerFont.bodyLarge)
+                                    .foregroundStyle(OpenSimmerColor.onSurface)
                                     .multilineTextAlignment(.leading)
                                 Spacer()
                                 Text(suggestion.count == 1 ? String(localized: "1 recipe") : String(localized: "\(suggestion.count) recipes"))
-                                    .font(SimmerlyFont.labelLarge)
-                                    .foregroundStyle(suggestion.count > 0 ? SimmerlyColor.tertiary : SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.labelLarge)
+                                    .foregroundStyle(suggestion.count > 0 ? OpenSimmerColor.tertiary : OpenSimmerColor.onSurfaceVariant)
                             }
                             .padding(.horizontal, 16)
                             .padding(.vertical, 14)
@@ -143,7 +143,7 @@ struct NoMatchesView: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant))
+                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant))
                 .frame(maxWidth: 480)
             }
             Button("Clear all filters") { onEvent(RecipeListIntent.OnClearFilters.shared) }

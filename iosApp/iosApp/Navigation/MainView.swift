@@ -8,12 +8,12 @@ final class ProfileTabModel {
     private(set) var user: UiUser?
 
     init() {
-        vm = SimmerlyViewModels.shared.profile()
+        vm = OpenSimmerViewModels.shared.profile()
         user = vm.user.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -31,12 +31,12 @@ final class AppStartModel {
     private(set) var start: StartDestination?
 
     init() {
-        vm = SimmerlyViewModels.shared.appStart()
+        vm = OpenSimmerViewModels.shared.appStart()
         start = vm.start.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -44,7 +44,7 @@ final class AppStartModel {
     }
 
     func tabChanged(_ tab: AppTab) {
-        let kotlinTab: ExportedKotlinPackages.dev.juanrincon.simmerly.settings.domain.AppTab = switch tab {
+        let kotlinTab: ExportedKotlinPackages.dev.juanrincon.opensimmer.settings.domain.AppTab = switch tab {
         case .recipes: .Recipes
         case .mealPlan: .MealPlan
         case .shoppingList: .ShoppingList
@@ -68,7 +68,7 @@ struct MainView: View {
                 MainTabs(start: start, startModel: startModel)
             } else {
                 // The start screen is read from local data only, so this blank moment is brief.
-                SimmerlyColor.surface.ignoresSafeArea()
+                OpenSimmerColor.surface.ignoresSafeArea()
             }
         }
         .task { await startModel.activate() }

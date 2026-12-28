@@ -2,12 +2,12 @@ import Shared
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Simmerly in the share sheet: reads the link that was shared and shows `ShareImportRoot` over the
+/// OpenSimmer in the share sheet: reads the link that was shared and shows `ShareImportRoot` over the
 /// other app. The counterpart of Android's `ShareImportActivity`. Nothing is imported without a tap.
 final class ShareViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor(SimmerlyColor.surface)
+        view.backgroundColor = UIColor(OpenSimmerColor.surface)
         Task {
             let shared = await SharedPage(items: extensionContext?.inputItems as? [NSExtensionItem] ?? [])
             // Starts the shared code, or refreshes what it knows of the account.
@@ -36,12 +36,12 @@ final class ShareViewController: UIViewController {
 
     /// iOS has no call for a share extension to open its app, so this asks the application object
     /// at the end of the responder chain. Where to go waits in the app group: if this ever stops
-    /// working, opening Simmerly by hand soon after still leads there.
+    /// working, opening OpenSimmer by hand soon after still leads there.
     private func openApp(_ destination: ShareDestination, _ value: String) {
         ShareOpenRequests.shared.put(destination: destination, value: value)
         var responder: UIResponder? = self
         while let current = responder {
-            if let application = current as? UIApplication, let url = URL(string: "simmerly://open") {
+            if let application = current as? UIApplication, let url = URL(string: "opensimmer://open") {
                 application.open(url, options: [:], completionHandler: nil)
                 break
             }

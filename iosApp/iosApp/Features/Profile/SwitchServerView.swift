@@ -42,11 +42,11 @@ struct SwitchServerView: View {
                 CurrentServerCard(state: state)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Which server next?")
-                        .font(SimmerlyFont.titleLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
-                    Text("Simmerly uses one Mealie server at a time. You stay signed in to \(state.currentHost) until you’ve signed in to the new one.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.titleLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
+                    Text("OpenSimmer uses one Mealie server at a time. You stay signed in to \(state.currentHost) until you’ve signed in to the new one.")
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.horizontal, 4)
                 addressField
@@ -69,7 +69,7 @@ struct SwitchServerView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Switch server")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if state.address.isEmpty { addressFocused = true } }
@@ -117,7 +117,7 @@ struct SwitchServerView: View {
                 }
             }
             addressHelp
-                .font(SimmerlyFont.bodySmall)
+                .font(OpenSimmerFont.bodySmall)
                 .padding(.horizontal, 16)
                 .accessibilityAddTraits(.updatesFrequently)
         }
@@ -128,19 +128,19 @@ struct SwitchServerView: View {
         switch state.phase.sealedType() {
         case .start:
             Text("Your Mealie address, like recipes.example.com")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         case .checking:
             Text("Looking for Mealie…")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         case .found(let foundBox):
             Label("Mealie \(foundBox.value.server.version) found", systemImage: "checkmark.circle.fill")
                 .foregroundStyle(SignInColor.sage)
         case .same:
             Label("You’re already signed in to this server", systemImage: "exclamationmark.circle.fill")
-                .foregroundStyle(SimmerlyColor.error)
+                .foregroundStyle(OpenSimmerColor.error)
         case .unreachable:
             Label("Can't reach Mealie at this address", systemImage: "exclamationmark.circle.fill")
-                .foregroundStyle(SimmerlyColor.error)
+                .foregroundStyle(OpenSimmerColor.error)
         }
     }
 }
@@ -152,30 +152,30 @@ private struct CurrentServerCard: View {
         HStack(spacing: 16) {
             Image(systemName: "checkmark.icloud")
                 .font(.system(size: 20))
-                .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
                 .frame(width: 44, height: 44)
-                .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 12))
+                .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 12))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Signed in now")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(state.currentHost)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 if let account {
                     Text(account)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(16)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
@@ -196,14 +196,14 @@ private struct SwitchConfirmSheet: View {
             VStack(spacing: 16) {
                 Image(systemName: "arrow.left.arrow.right")
                     .font(.system(size: 24))
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .accessibilityHidden(true)
                 Text("Switch to \(state.targetHost)?")
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 12) {
-                    paragraph(String(localized: "Once you sign in there, Simmerly signs you out of \(state.currentHost) and removes what it saved on this device for it:"))
+                    paragraph(String(localized: "Once you sign in there, OpenSimmer signs you out of \(state.currentHost) and removes what it saved on this device for it:"))
                     VStack(alignment: .leading, spacing: 6) {
                         if let saved = state.footprint, saved.count > 0 {
                             item("arrow.down.circle", offlineLine(saved))
@@ -219,20 +219,20 @@ private struct SwitchConfirmSheet: View {
                     Button("Go to sign in") { onEvent(SwitchServerIntent.OnGoToSignIn.shared) }
                         .buttonStyle(.borderedProminent)
                         .buttonBorderShape(.capsule)
-                        .tint(SimmerlyColor.primary)
+                        .tint(OpenSimmerColor.primary)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
     }
 
     private func offlineLine(_ saved: OfflineFootprint) -> String {
-        let size = ExportedKotlinPackages.dev.juanrincon.simmerly.offline.domain.formatBytes(bytes: saved.bytes)
+        let size = ExportedKotlinPackages.dev.juanrincon.opensimmer.offline.domain.formatBytes(bytes: saved.bytes)
         return saved.count == 1
             ? String(localized: "1 offline recipe, \(size)")
             : String(localized: "\(Int(saved.count)) offline recipes, \(size)")
@@ -240,8 +240,8 @@ private struct SwitchConfirmSheet: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(SimmerlyFont.bodyMedium)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodyMedium)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -249,11 +249,11 @@ private struct SwitchConfirmSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 16))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .accessibilityHidden(true)
             Text(text)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 }

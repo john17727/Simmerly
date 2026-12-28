@@ -4,9 +4,9 @@ import Shared
 // MARK: - What each prompt is
 
 /// The instructions added to every recipe prompt, which Mealie lists apart from the prompts.
-let globalPrompt = ExportedKotlinPackages.dev.juanrincon.simmerly.profile.domain.GLOBAL_PROMPT
+let globalPrompt = ExportedKotlinPackages.dev.juanrincon.opensimmer.profile.domain.GLOBAL_PROMPT
 /// The longest text Mealie takes for a prompt.
-private let promptMaxLength = ExportedKotlinPackages.dev.juanrincon.simmerly.profile.domain.PROMPT_MAX_LENGTH
+private let promptMaxLength = ExportedKotlinPackages.dev.juanrincon.opensimmer.profile.domain.PROMPT_MAX_LENGTH
 
 /// How a prompt reads in the app; Mealie only gives its name. Mirrors `PromptInfo` in
 /// AiPromptsScreen.kt.
@@ -139,8 +139,8 @@ struct AiPromptsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text("What Mealie tells your AI provider for each task. Prompts are in English, but recipes keep their own language. Write yours in any language.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
                 if let prompts = state.prompts {
                     content(prompts)
@@ -161,7 +161,7 @@ struct AiPromptsView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("AI prompts")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -195,8 +195,8 @@ struct AiPromptsView: View {
             SettingsSection(heading: String(localized: "System prompts")) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("These copy your source as faithfully as possible before it becomes a recipe. Instructions for all prompts don’t apply, and changing them can make imports less reliable.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                     PromptCard(prompts: system, onOpenPrompt: onOpenPrompt)
                 }
@@ -205,8 +205,8 @@ struct AiPromptsView: View {
 
         if !state.groupName.trimmingCharacters(in: .whitespaces).isEmpty {
             Text("Applies to everyone in \(state.groupName). Imports already done aren’t changed.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 4)
         }
     }
@@ -247,26 +247,26 @@ private struct PromptRow: View {
             HStack(spacing: 16) {
                 Image(systemName: icon)
                     .font(.system(size: 20))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 8) {
                         Text(title)
-                            .font(SimmerlyFont.bodyLarge.weight(.medium))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                             .lineLimit(1)
                         chip
                     }
                     Text(sub)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(singleLineSub ? 1 : nil)
                         .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
             .padding(.leading, 16)
             .padding(.trailing, 12)
@@ -287,9 +287,9 @@ private struct PromptChip: View {
         case .Override where prompt.defaultChanged:
             Chip(label: String(localized: "Mealie updated it"), icon: "exclamationmark.triangle.fill", container: Amber.container, content: Amber.content)
         case .Override:
-            Chip(label: String(localized: "Replaced"), icon: "arrow.left.arrow.right", container: SimmerlyColor.primaryContainer, content: SimmerlyColor.onPrimaryContainer)
+            Chip(label: String(localized: "Replaced"), icon: "arrow.left.arrow.right", container: OpenSimmerColor.primaryContainer, content: OpenSimmerColor.onPrimaryContainer)
         case .Append:
-            Chip(label: String(localized: "Added to"), icon: "plus", container: SimmerlyColor.tertiaryContainer, content: SimmerlyColor.onTertiaryContainer)
+            Chip(label: String(localized: "Added to"), icon: "plus", container: OpenSimmerColor.tertiaryContainer, content: OpenSimmerColor.onTertiaryContainer)
         case nil:
             EmptyView()
         }
@@ -307,7 +307,7 @@ private struct Chip: View {
             if let icon {
                 Image(systemName: icon).font(.system(size: 10, weight: .semibold))
             }
-            Text(label).font(SimmerlyFont.labelMedium).lineLimit(1)
+            Text(label).font(OpenSimmerFont.labelMedium).lineLimit(1)
         }
         .foregroundStyle(content)
         .padding(.horizontal, 8)
@@ -348,7 +348,7 @@ struct AiPromptEditView: View {
             .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 
     @ViewBuilder
@@ -363,8 +363,8 @@ struct AiPromptEditView: View {
         }
         if let desc = PromptInfo.of(state.name).desc {
             Text(desc)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 4)
         }
         if !state.isGlobal { ModePicker(state: state, onEvent: onEvent) }
@@ -375,8 +375,8 @@ struct AiPromptEditView: View {
                 onEvent(AiPromptEditIntent.ClearClicked.shared)
             } label: {
                 Label("Clear instructions", systemImage: "delete.left")
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.error)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
             }
@@ -394,9 +394,9 @@ private struct ChangedBanner: View {
                 .font(.system(size: 18))
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Mealie updated this prompt").font(SimmerlyFont.bodyMedium.weight(.semibold))
+                Text("Mealie updated this prompt").font(OpenSimmerFont.bodyMedium.weight(.semibold))
                 Text("It changed after you replaced it, so you aren’t getting the update. Compare it with yours below, or switch to Default.")
-                    .font(SimmerlyFont.bodySmall)
+                    .font(OpenSimmerFont.bodySmall)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -428,8 +428,8 @@ private struct ModePicker: View {
             .pickerStyle(.segmented)
             .disabled(state.saving)
             Text(help)
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 4)
         }
     }
@@ -454,7 +454,7 @@ private struct PromptText: View {
             ZStack(alignment: .topLeading) {
                 if state.text.isEmpty {
                     Text("e.g. Always use metric units.")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant.opacity(0.7))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant.opacity(0.7))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 8)
                         .allowsHitTesting(false)
@@ -466,21 +466,21 @@ private struct PromptText: View {
                 .focused($focused)
                 .scrollContentBackground(.hidden)
             }
-            .font(SimmerlyFont.bodyLarge)
-            .foregroundStyle(SimmerlyColor.onSurface)
+            .font(OpenSimmerFont.bodyLarge)
+            .foregroundStyle(OpenSimmerColor.onSurface)
             .padding(.horizontal, 11)
             .padding(.vertical, 8)
             .frame(minHeight: override ? 240 : 168, alignment: .topLeading)
             .overlay(
                 RoundedRectangle(cornerRadius: 4)
-                    .strokeBorder(focused ? SimmerlyColor.primary : SimmerlyColor.outline, lineWidth: focused ? 2 : 1)
+                    .strokeBorder(focused ? OpenSimmerColor.primary : OpenSimmerColor.outline, lineWidth: focused ? 2 : 1)
             )
             .overlay(alignment: .topLeading) {
                 Text(label)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(focused ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(focused ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
-                    .background(SimmerlyColor.background)
+                    .background(OpenSimmerColor.background)
                     .padding(.leading, 12)
                     .offset(y: -8)
             }
@@ -490,8 +490,8 @@ private struct PromptText: View {
                 Text("\(state.text.count.formatted()) / \(Int(promptMaxLength).formatted())")
                     .monospacedDigit()
             }
-            .font(SimmerlyFont.bodySmall)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodySmall)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .padding(.horizontal, 16)
         }
         .padding(.top, 8)
@@ -519,18 +519,18 @@ private struct DefaultPrompt: View {
             Button { onEvent(AiPromptEditIntent.DefaultToggled.shared) } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "doc.text")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 24)
                     Text("Mealie’s prompt")
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if state.showChangedBanner {
                         Chip(label: String(localized: "Updated"), container: Amber.container, content: Amber.content)
                     }
                     Image(systemName: state.defaultOpen ? "chevron.up" : "chevron.down")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
@@ -544,17 +544,17 @@ private struct DefaultPrompt: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(state.defaultContent)
                         .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                        .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                     Text(state.showChangedBanner
                          ? String(localized: "This is Mealie’s current version. Switch to Default to use it.")
                          : String(localized: "Read only."))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)

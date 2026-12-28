@@ -104,7 +104,7 @@ struct EditDetails: View {
         return EditSection(title: "Servings and yield") {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Servings").font(SimmerlyFont.bodyLarge)
+                    Text("Servings").font(OpenSimmerFont.bodyLarge)
                     EditHint("Ingredients scale from this number")
                 }
                 Spacer()
@@ -166,7 +166,7 @@ struct EditDetails: View {
     private var organize: some View {
         EditSection(title: "Organize") {
             ForEach(OrganizerKind.allCases, id: \.self) { kind in
-                if kind != .Categories { Divider().overlay(SimmerlyColor.outlineVariant) }
+                if kind != .Categories { Divider().overlay(OpenSimmerColor.outlineVariant) }
                 organizers(kind)
             }
         }
@@ -176,12 +176,12 @@ struct EditDetails: View {
         let chosen = state.chosenOrganizers(kind: kind)
         return VStack(alignment: .leading, spacing: 8) {
             Text(kind.title)
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             FlowLayout(spacing: 8) {
                 ForEach(chosen, id: \.name) { organizer in
                     HStack(spacing: 0) {
-                        Text(organizer.name).font(SimmerlyFont.labelLarge).lineLimit(1)
+                        Text(organizer.name).font(OpenSimmerFont.labelLarge).lineLimit(1)
                         Button {
                             onEvent(RecipeEditIntent.OrganizerRemoved(kind: kind, organizer: organizer))
                         } label: {
@@ -246,17 +246,17 @@ extension OrganizerKind {
 
     @MainActor fileprivate var chipFill: Color {
         switch self {
-        case .Categories: SimmerlyColor.secondaryContainer
-        case .Tags: SimmerlyColor.tertiaryContainer
-        case .Tools: SimmerlyColor.surfaceContainerHigh
+        case .Categories: OpenSimmerColor.secondaryContainer
+        case .Tags: OpenSimmerColor.tertiaryContainer
+        case .Tools: OpenSimmerColor.surfaceContainerHigh
         }
     }
 
     @MainActor fileprivate var chipText: Color {
         switch self {
-        case .Categories: SimmerlyColor.onSecondaryContainer
-        case .Tags: SimmerlyColor.onTertiaryContainer
-        case .Tools: SimmerlyColor.onSurface
+        case .Categories: OpenSimmerColor.onSecondaryContainer
+        case .Tags: OpenSimmerColor.onTertiaryContainer
+        case .Tools: OpenSimmerColor.onSurface
         }
     }
 }
@@ -310,11 +310,11 @@ struct CheckRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SimmerlyCheckbox(checked: checked)
-            Text(label).foregroundStyle(SimmerlyColor.onSurface)
+            OpenSimmerCheckbox(checked: checked)
+            Text(label).foregroundStyle(OpenSimmerColor.onSurface)
             Spacer()
             if !detail.isEmpty {
-                Text(detail).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(detail).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .contentShape(Rectangle())

@@ -13,12 +13,12 @@ final class RecipeEditModel {
 
     init(recipeId: String, onClose: @escaping () -> Void) {
         self.onClose = onClose
-        vm = SimmerlyViewModels.shared.recipeEdit(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.recipeEdit(recipeId: recipeId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

@@ -18,12 +18,12 @@ final class ServerBackupsModel {
     private var uploadCopy: URL?
 
     init() {
-        vm = SimmerlyViewModels.shared.serverBackups()
+        vm = OpenSimmerViewModels.shared.serverBackups()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -57,7 +57,7 @@ final class ServerBackupsModel {
             try FileManager.default.createDirectory(at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
             try FileManager.default.copyItem(at: picked, to: copy)
         } catch {
-            snackbar = SnackbarMessage(text: String(localized: "Couldn’t upload. Simmerly couldn’t read that file."))
+            snackbar = SnackbarMessage(text: String(localized: "Couldn’t upload. OpenSimmer couldn’t read that file."))
             return
         }
         uploadCopy = copy

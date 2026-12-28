@@ -14,12 +14,12 @@ final class CookbooksModel {
     private var pendingDeletes: Set<String> = []
 
     init() {
-        vm = SimmerlyViewModels.shared.cookbooks()
+        vm = OpenSimmerViewModels.shared.cookbooks()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -75,11 +75,11 @@ struct CookbookCover: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            SimmerlyColor.surfaceContainerHigh
+            OpenSimmerColor.surfaceContainerHigh
             if cookbook.coverImages.isEmpty {
                 Image(systemName: "book.closed")
                     .font(.system(size: 28))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 let cells: [String?] = Array(cookbook.coverImages.prefix(4)).map { Optional($0) }
@@ -110,15 +110,15 @@ struct CookbookCover: View {
                 .overlay {
                     RemoteImage(url: image) {
                         ZStack {
-                            SimmerlyColor.primaryContainer
-                            Image(systemName: "fork.knife").foregroundStyle(SimmerlyColor.primary)
+                            OpenSimmerColor.primaryContainer
+                            Image(systemName: "fork.knife").foregroundStyle(OpenSimmerColor.primary)
                         }
                     }
                     .aspectRatio(contentMode: .fill)
                 }
                 .clipped()
         } else {
-            SimmerlyColor.surfaceContainerLow.frame(maxWidth: .infinity, maxHeight: .infinity)
+            OpenSimmerColor.surfaceContainerLow.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
@@ -133,7 +133,7 @@ struct CookbookShelf: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("Cookbooks")
-                    .font(SimmerlyFont.titleMedium)
+                    .font(OpenSimmerFont.titleMedium)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(action: onSeeAll) {
@@ -142,8 +142,8 @@ struct CookbookShelf: View {
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
                     }
                 }
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.primary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.primary)
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 40)
@@ -170,12 +170,12 @@ private struct ShelfCard: View {
                 .frame(width: 140, height: 104)
             VStack(alignment: .leading, spacing: 2) {
                 Text(cookbook.name)
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine).localized)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
             }
             .padding(.horizontal, 2)
@@ -206,21 +206,21 @@ struct CookbookRow: View {
                 .frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 2) {
                 Text(cookbook.name)
-                    .font(SimmerlyFont.bodyLarge)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 HStack(spacing: 6) {
                     Text(CookbookText.shared.meta(cookbook: cookbook, withHousehold: !cookbook.isMine).localized)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     if cookbook.public {
                         HStack(spacing: 4) {
                             Image(systemName: "globe")
                             Text("Public")
                         }
-                        .foregroundStyle(SimmerlyColor.tertiary)
+                        .foregroundStyle(OpenSimmerColor.tertiary)
                     }
                 }
-                .font(SimmerlyFont.bodyMedium)
+                .font(OpenSimmerFont.bodyMedium)
             }
         }
         .padding(.vertical, 4)

@@ -8,13 +8,13 @@ struct TagChip: View {
 
     var body: some View {
         Text(name)
-            .font(SimmerlyFont.bodySmall)
-            .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+            .font(OpenSimmerFont.bodySmall)
+            .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
             .padding(.vertical, 4)
             .padding(.horizontal, 8)
-            .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+            .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
             .overlay(
-                RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.tertiary, lineWidth: 1)
             )
     }
 }
@@ -45,12 +45,12 @@ struct RatingStars: View {
                 Image(systemName: "star.fill")
                     .font(.system(size: 14))
                     .frame(width: 16, height: 16)
-                    .foregroundStyle(index <= filled ? SimmerlyColor.secondary : SimmerlyColor.outline)
+                    .foregroundStyle(index <= filled ? OpenSimmerColor.secondary : OpenSimmerColor.outline)
             }
             if let rating {
                 Text(rating.formatted(.number.precision(.fractionLength(0...1))))
-                    .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.leading, 6)
             }
         }
@@ -71,10 +71,10 @@ struct RecipeLimitedMetaRow: View {
                 HStack(spacing: 4) {
                     Image(systemName: "timer")
                         .font(.system(size: 14))
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .foregroundStyle(OpenSimmerColor.primary)
                     Text(totalTime)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                 }
             }
         }
@@ -92,7 +92,7 @@ private struct MetaItem: View {
                 .font(.system(size: 12))
                 .foregroundStyle(tint)
             Text(text)
-                .font(SimmerlyFont.bodySmall)
+                .font(OpenSimmerFont.bodySmall)
         }
     }
 }
@@ -113,26 +113,26 @@ struct RatingPill: View {
                     ForEach(1...5, id: \.self) { index in
                         Image(systemName: "star.fill")
                             .font(.system(size: 17))
-                            .foregroundStyle(index <= filled ? SimmerlyColor.secondary : SimmerlyColor.outline)
+                            .foregroundStyle(index <= filled ? OpenSimmerColor.secondary : OpenSimmerColor.outline)
                     }
                 }
                 if let rating {
                     Text(rating.formatted(.number.precision(.fractionLength(1))))
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } else {
                     Text("Rate")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.secondary)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.secondary)
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(rating == nil ? SimmerlyColor.secondary : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(rating == nil ? OpenSimmerColor.secondary : OpenSimmerColor.onSurfaceVariant)
             }
             .padding(.leading, 12)
             .padding(.trailing, 8)
             .frame(height: 36)
-            .background(SimmerlyColor.surfaceContainer, in: Capsule())
+            .background(OpenSimmerColor.surfaceContainer, in: Capsule())
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -158,7 +158,7 @@ struct RatingInput: View {
                 } label: {
                     Image(systemName: "star.fill")
                         .font(.system(size: 24))
-                        .foregroundStyle(index <= current ? SimmerlyColor.secondary : SimmerlyColor.outline)
+                        .foregroundStyle(index <= current ? OpenSimmerColor.secondary : OpenSimmerColor.outline)
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
@@ -166,12 +166,12 @@ struct RatingInput: View {
             }
             if let rating {
                 Text(rating.formatted(.number.precision(.fractionLength(0...1))))
-                    .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                    .font(OpenSimmerFont.bodyLarge.weight(.semibold))
                     .padding(.leading, 8)
             }
             Text(rating == nil ? "Not rated yet" : "Your rating")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.leading, 8)
         }
     }
@@ -197,9 +197,9 @@ struct RecipeTimesInline: View {
             HStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 15))
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .foregroundStyle(OpenSimmerColor.primary)
                 Text(value)
-                    .font(SimmerlyFont.labelLarge)
+                    .font(OpenSimmerFont.labelLarge)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label) \(value)")
@@ -226,22 +226,22 @@ struct RecipeTimesBlock: View {
                 ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
                     VStack(alignment: .leading, spacing: 4) {
                         Label(cell.1, systemImage: cell.0)
-                            .font(SimmerlyFont.labelMedium)
-                            .foregroundStyle(cell.3 ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.labelMedium)
+                            .foregroundStyle(cell.3 ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
                         Text(cell.2)
-                            .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                            .font(OpenSimmerFont.bodyLarge.weight(.semibold))
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(cell.3 ? SimmerlyColor.primaryContainer.opacity(0.4) : Color.clear)
+                    .background(cell.3 ? OpenSimmerColor.primaryContainer.opacity(0.4) : Color.clear)
                     .overlay(alignment: .leading) {
-                        if index > 0 { Rectangle().fill(SimmerlyColor.outlineVariant).frame(width: 1) }
+                        if index > 0 { Rectangle().fill(OpenSimmerColor.outlineVariant).frame(width: 1) }
                     }
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         }
     }
 }
@@ -254,7 +254,7 @@ struct CategoryTagChip: View {
     let text: String
     let kind: CategoryTagChipKind
     var height: CGFloat = 28
-    var font: Font = SimmerlyFont.labelMedium
+    var font: Font = OpenSimmerFont.labelMedium
     var horizontalPadding: CGFloat = 10
 
     var body: some View {
@@ -266,24 +266,24 @@ struct CategoryTagChip: View {
             .background(background, in: RoundedRectangle(cornerRadius: 8))
             .overlay {
                 if kind == .tag {
-                    RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.tertiary, lineWidth: 1)
                 }
             }
     }
 
     private var foreground: Color {
         switch kind {
-        case .category: SimmerlyColor.onPrimaryContainer
-        case .tag: SimmerlyColor.onTertiaryContainer
-        case .more: SimmerlyColor.onSurfaceVariant
+        case .category: OpenSimmerColor.onPrimaryContainer
+        case .tag: OpenSimmerColor.onTertiaryContainer
+        case .more: OpenSimmerColor.onSurfaceVariant
         }
     }
 
     private var background: Color {
         switch kind {
-        case .category: SimmerlyColor.primaryContainer
-        case .tag: SimmerlyColor.tertiaryContainer
-        case .more: SimmerlyColor.surface
+        case .category: OpenSimmerColor.primaryContainer
+        case .tag: OpenSimmerColor.tertiaryContainer
+        case .more: OpenSimmerColor.surface
         }
     }
 }
@@ -302,7 +302,7 @@ struct OrganizerChipButton: View {
                 text: organizer.name,
                 kind: group == .Categories ? .category : .tag,
                 height: height,
-                font: SimmerlyFont.labelLarge,
+                font: OpenSimmerFont.labelLarge,
                 horizontalPadding: horizontalPadding
             )
             .contentShape(Rectangle())
@@ -360,7 +360,7 @@ struct CategoriesAndTagsRows: View {
     var body: some View {
         if !categories.isEmpty || !tags.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Divider().overlay(SimmerlyColor.outlineVariant)
+                Divider().overlay(OpenSimmerColor.outlineVariant)
                 if !categories.isEmpty {
                     row(categories.count == 1 ? "Category" : "Categories") {
                         ForEach(categories, id: \.id) {
@@ -382,8 +382,8 @@ struct CategoriesAndTagsRows: View {
     private func row<Chips: View>(_ title: LocalizedStringKey, @ViewBuilder chips: () -> Chips) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(title)
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 80, alignment: .leading)
                 .padding(.top, 8)
             FlowLayout(spacing: 8) { chips() }
