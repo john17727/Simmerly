@@ -81,6 +81,17 @@ class RecipeListSyncerTest {
     }
 
     @Test
+    fun aRecipeWithoutAYieldOrDescriptionDoesNotFailThePage() = runTest {
+        // Mealie sends null for these on a recipe created with only a name.
+        val bare = recipe("bare")
+            .replace("\"recipeYield\": \"\"", "\"recipeYield\": null")
+            .replace("\"description\": \"\"", "\"description\": null")
+        body = page(recipe("a"), bare)
+        assertThat(syncer.sync(cursor = null).getOrNull()).isEqualTo(false)
+        assertThat(cachedIds()).containsExactlyInAnyOrder("a", "bare")
+    }
+
+    @Test
     fun refreshReportsWhetherMorePagesRemain() = runTest {
         body = page(recipe("a"), next = "recipes?page=2")
         assertThat(syncer.sync(null).getOrNull()).isEqualTo(true)
