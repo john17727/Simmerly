@@ -116,6 +116,26 @@ Then run `./gradlew :desktopApp:packageDmg :desktopApp:notarizeDmg`.
 For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the
 `Shared` Swift module from the Kotlin code for you.
 
+### Releasing on iOS
+
+TestFlight and the App Store need a paid
+[Apple Developer Program](https://developer.apple.com/programs/) membership. Xcode's automatic
+signing creates the distribution certificate and profiles, so there's no key to set up:
+
+1. In Xcode, pick your team under **Signing & Capabilities** for both the `iosApp` and
+   `ShareExtension` targets.
+2. Raise `CURRENT_PROJECT_VERSION` in `iosApp/Configuration/Config.xcconfig`. Every upload of the
+   same `MARKETING_VERSION` needs a new number.
+3. Choose **Any iOS Device** as the destination, then **Product > Archive**.
+4. In the Organizer, choose **Distribute App > App Store Connect**.
+
+To check that a release build still compiles, without an account:
+
+```bash
+xcodebuild archive -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/Simmerly.xcarchive CODE_SIGNING_ALLOWED=NO
+```
+
 ## Project structure
 
 | Module            | What's inside                                                                                                                    |
