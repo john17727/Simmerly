@@ -113,6 +113,38 @@ compose.desktop.mac.notarization.teamID=YOURTEAMID
 
 Then run `./gradlew :desktopApp:packageDmg :desktopApp:notarizeDmg`.
 
+### Signing Android releases
+
+Release builds are unsigned unless you provide a key. Create one once, outside the repository:
+
+```bash
+keytool -genkeypair -keystore ~/.keystores/simmerly-release.p12 -storetype PKCS12 \
+  -alias simmerly -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then add it to `~/.gradle/gradle.properties`, never to the repository. The path has to be absolute:
+
+```properties
+simmerlyKeystoreFile=/Users/you/.keystores/simmerly-release.p12
+simmerlyKeystorePassword=your-keystore-password
+simmerlyKeyAlias=simmerly
+```
+
+On CI, set the same values as `ORG_GRADLE_PROJECT_simmerlyKeystoreFile` and so on.
+
+```bash
+# Signed APK, in androidApp/build/outputs/apk/release
+./gradlew :androidApp:assembleRelease
+
+# Signed app bundle for Google Play, in androidApp/build/outputs/bundle/release
+./gradlew :androidApp:bundleRelease
+```
+
+Back up the keystore and its password. Android only installs an update signed with the same key as
+the installed app.
+
+### iOS
+
 For iOS, open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` scheme. Xcode builds the
 `Shared` Swift module from the Kotlin code for you.
 
