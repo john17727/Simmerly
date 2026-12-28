@@ -135,6 +135,19 @@ object FilterText {
         }
     }
 
+    /** One set filter's name, on the chip that removes it. */
+    fun atom(atom: FilterAtom, names: FilterNames): UiText = when (atom) {
+        FilterAtom.Favorites -> uiText(StringKey.ShortcutFavorites)
+        is FilterAtom.Time -> readyIn(atom.readyIn)
+        is FilterAtom.Rating -> rating(atom.rating)
+        is FilterAtom.Made -> lastMade(atom.lastMade)
+        // A name this device doesn't know yet: say which kind of filter it is instead.
+        is FilterAtom.Organizer ->
+            names.organizer(atom.group, atom.id).ifBlank { null }?.asUiText() ?: groupTitle(atom.group)
+        is FilterAtom.MatchAll -> groupTitle(atom.group)
+        is FilterAtom.AddedBy -> uiText(StringKey.FilterAddedByPerson, names.member(atom.userId))
+    }
+
     /** A "loosen" suggestion when nothing matches. */
     fun loosen(atom: FilterAtom, names: FilterNames): UiText = when (atom) {
         FilterAtom.Favorites -> uiText(StringKey.FilterRemove, uiText(StringKey.ShortcutFavorites))

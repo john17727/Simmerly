@@ -10,11 +10,11 @@ import androidx.compose.runtime.setValue
 import dev.juanrincon.simmerly.cookbooks.domain.Cookbook
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 
-/** What the library's side pane shows. Pickers and Shortcuts remember whether to go back to Filters. */
+/** What the library's side pane shows. Pickers open from Filters; Shortcuts remembers whether it did. */
 sealed interface LibraryPane {
     data object Library : LibraryPane
     data object Filters : LibraryPane
-    data class Picker(val group: OrganizerGroup, val fromFilters: Boolean) : LibraryPane
+    data class Picker(val group: OrganizerGroup) : LibraryPane
     data class Shortcuts(val fromFilters: Boolean) : LibraryPane
 }
 
@@ -91,7 +91,7 @@ class RecipeLibraryState(
     /** Back from wherever the side pane is, one step; false when there's nowhere to go. */
     fun back(): Boolean {
         when (val current = pane) {
-            is LibraryPane.Picker -> pane = if (current.fromFilters) LibraryPane.Filters else LibraryPane.Library
+            is LibraryPane.Picker -> pane = LibraryPane.Filters
             is LibraryPane.Shortcuts -> pane = if (current.fromFilters) LibraryPane.Filters else LibraryPane.Library
             LibraryPane.Filters -> if (editing != null) stopEditing() else pane = LibraryPane.Library
             LibraryPane.Library -> if (selection != null) select(null) else return false
@@ -113,11 +113,7 @@ class RecipeLibraryState(
                         is LibraryPane.Shortcuts -> "shortcuts"
                     },
                     (pane as? LibraryPane.Picker)?.group?.name,
-                    when (pane) {
-                        is LibraryPane.Picker -> pane.fromFilters
-                        is LibraryPane.Shortcuts -> pane.fromFilters
-                        else -> false
-                    },
+                    (pane as? LibraryPane.Shortcuts)?.fromFilters ?: false,
                 )
             },
             restore = { saved ->
@@ -126,7 +122,7 @@ class RecipeLibraryState(
                     "filters" -> LibraryPane.Filters
                     "picker" -> (saved[3] as String?)
                         ?.let { name -> OrganizerGroup.entries.firstOrNull { it.name == name } }
-                        ?.let { LibraryPane.Picker(it, fromFilters) }
+                        ?.let { LibraryPane.Picker(it) }
                         ?: LibraryPane.Library
                     "shortcuts" -> LibraryPane.Shortcuts(fromFilters)
                     else -> LibraryPane.Library

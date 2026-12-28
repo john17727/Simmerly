@@ -43,11 +43,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.unit.Dp
 import dev.juanrincon.simmerly.core.presentation.asString
 import dev.juanrincon.simmerly.recipes.domain.query.OrganizerGroup
 import dev.juanrincon.simmerly.recipes.domain.query.get
@@ -166,10 +161,6 @@ internal fun RailChip(
     longClickLabel: String? = null,
     /** False for a chip that only opens something (Sort), so it isn't read as on or off. */
     toggles: Boolean = true,
-    /** 32dp on phones; the foldable and desktop designs use 40dp and 36dp. */
-    chipHeight: Dp = 32.dp,
-    /** A right-click, which opens a shortcut's menu with a mouse. */
-    onSecondaryClick: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val state = when {
@@ -196,9 +187,8 @@ internal fun RailChip(
         contentColor = content,
         border = border,
         modifier = modifier
-            .height(chipHeight)
+            .height(32.dp)
             .clip(MaterialTheme.shapes.small)
-            .then(if (onSecondaryClick != null) Modifier.onSecondaryClick(onSecondaryClick) else Modifier)
             .combinedClickable(
                 role = if (toggles) Role.Checkbox else Role.Button,
                 onClick = onClick,
@@ -217,19 +207,6 @@ internal fun RailChip(
             leadingIcon?.let { Icon(it, contentDescription = null, modifier = Modifier.size(18.dp)) }
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
             if (dropdown) Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
-        }
-    }
-}
-
-/** Calls [onClick] on a right-click (a press with the secondary button), before a click can see it. */
-private fun Modifier.onSecondaryClick(onClick: () -> Unit): Modifier = pointerInput(onClick) {
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent(PointerEventPass.Initial)
-            if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
-                event.changes.forEach { it.consume() }
-                onClick()
-            }
         }
     }
 }

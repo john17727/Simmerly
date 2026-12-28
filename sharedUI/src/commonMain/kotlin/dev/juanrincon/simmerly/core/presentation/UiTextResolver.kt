@@ -117,6 +117,7 @@ import simmerly.shared.generated.resources.shortcut_pinned
 import simmerly.shared.generated.resources.shortcut_starter
 import simmerly.shared.generated.resources.shortcut_learned
 import simmerly.shared.generated.resources.filter_remove
+import simmerly.shared.generated.resources.filter_added_by_person
 import simmerly.shared.generated.resources.filter_remove_added_by
 import simmerly.shared.generated.resources.filter_match_any
 import simmerly.shared.generated.resources.filter_show_recipes
@@ -360,6 +361,7 @@ private fun StringKey.toStringResource(): StringResource = when (this) {
     StringKey.ShortcutLearned -> Res.string.shortcut_learned
     StringKey.FilterRemove -> Res.string.filter_remove
     StringKey.FilterRemoveAddedBy -> Res.string.filter_remove_added_by
+    StringKey.FilterAddedByPerson -> Res.string.filter_added_by_person
     StringKey.FilterMatchAny -> Res.string.filter_match_any
     StringKey.FilterShowRecipes -> Res.string.filter_show_recipes
     StringKey.FilterNoRecipesMatch -> Res.string.filter_no_recipes_match

@@ -138,6 +138,7 @@ enum class StringKey {
     FilterRemove,
     /** Args: 1. */
     FilterRemoveAddedBy,
+    FilterAddedByPerson,
     /** Args: 1. */
     FilterMatchAny,
     FilterShowRecipes,
