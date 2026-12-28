@@ -3,6 +3,7 @@ package dev.juanrincon.simmerly.mealplan.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -65,14 +66,19 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -127,26 +133,39 @@ internal fun MealPlanDesktop(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.fillMaxSize().background(scheme.surface)) {
+    val drag = remember { PlanDragState() }
+    val vertical = rememberScrollState()
+    val horizontal = rememberScrollState()
+    PlanDragAutoScroll(drag, vertical, horizontal)
+    val onDrop: (MealPlanEntry, PlanSlotKey) -> Unit = { entry, slot ->
+        val type = slot.typeFor(entry)
+        if (entry.isWholeWeek || entry.date != slot.date || entry.type != type) {
+            // A new move replaces the previous "Undo" instead of queueing behind it.
+            snackbarHostState.currentSnackbarData?.dismiss()
+            actions.onEvent(MealPlanIntent.Move(entry.id, slot.date, type))
+        }
+    }
+    Box(modifier.fillMaxSize().background(scheme.surface).onGloballyPositioned { drag.root = it }.planDragCursor(drag)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             DesktopHeader(state, actions)
             if (state.isLoading || state.isRefreshing) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 32.dp))
             Column(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 32.dp, end = 32.dp, top = 8.dp, bottom = 96.dp),
+                modifier = Modifier.weight(1f).onGloballyPositioned { drag.viewport = it }.verticalScroll(vertical).padding(start = 32.dp, end = 32.dp, top = 8.dp, bottom = 96.dp),
             ) {
                 if (state.isOffline) OfflineBanner(onRetry = { actions.onEvent(MealPlanIntent.Refresh) })
                 when {
                     state.hasError -> Box(Modifier.fillMaxWidth().height(560.dp)) { ErrorState(onRetry = { actions.onEvent(MealPlanIntent.Refresh) }) }
                     !state.isLoading && state.isEmptyWeek -> EmptyWeek(state, actions, Modifier.fillMaxWidth().heightIn(min = 560.dp))
                     else -> {
-                        if (state.anyDayEntries.isNotEmpty()) AnyDayStrip(state, actions)
-                        WeekBoard(state, actions)
+                        if (state.anyDayEntries.isNotEmpty()) AnyDayStrip(state, actions, drag, onDrop)
+                        WeekBoard(state, actions, drag, horizontal, onDrop)
                     }
                 }
             }
         }
         SnackbarHost(snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).widthIn(max = 440.dp))
+        PlanDragGhost(drag) { entry -> BoardCard(entry, showType = !entry.type.isMainMeal, canEdit = false, actions = actions) }
     }
 }
 
@@ -272,7 +291,12 @@ private fun HoverTip(text: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
+private fun AnyDayStrip(
+    state: MealPlanState,
+    actions: PlanActions,
+    drag: PlanDragState,
+    onDrop: (MealPlanEntry, PlanSlotKey) -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -281,13 +305,13 @@ private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
             Text(stringResource(Res.string.meal_plan_pick_a_day_below_then_cook), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            state.anyDayEntries.forEach { entry ->
+            state.anyDayEntries.forEach { entry -> key(entry.id) {
                 val recipe = entry.recipe
                 val shape = RoundedCornerShape(12.dp)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.width(400.dp).clip(shape).background(scheme.surfaceContainerLow)
+                    modifier = Modifier.width(400.dp).alpha(drag.alphaOf(entry)).planDraggable(entry, drag, state.canEdit, onDrop).clip(shape).background(scheme.surfaceContainerLow)
                         .border(1.dp, scheme.outlineVariant, shape)
                         .then(if (recipe != null) Modifier.clickable { actions.onOpenRecipe(recipe.id) } else Modifier)
                         .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
@@ -304,7 +328,11 @@ private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
                         )
                     }
                     if (state.canEdit) {
-                        FilledTonalButton(onClick = { actions.onEvent(MealPlanIntent.CookOnSelectedDay(entry.id)) }) {
+                        FilledTonalButton(
+                            onClick = { actions.onEvent(MealPlanIntent.CookOnSelectedDay(entry.id)) },
+                            // A button, not a place to grab the card.
+                            modifier = Modifier.pointerHoverIcon(PointerIcon.Default),
+                        ) {
                             Icon(Icons.Rounded.Restaurant, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(6.dp))
                             Text(cookLabelFor(state))
@@ -312,7 +340,7 @@ private fun AnyDayStrip(state: MealPlanState, actions: PlanActions) {
                         EntryMenu(entry, actions)
                     }
                 }
-            }
+            } }
         }
     }
 }
@@ -339,7 +367,8 @@ private fun Thumb(image: String?, size: Int) {
 private fun EntryMenu(entry: MealPlanEntry, actions: PlanActions, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     val title = entry.recipe?.name ?: entry.title
-    Box(modifier) {
+    // The card around it shows a grab hand; this is a button, so it gets the normal pointer back.
+    Box(modifier.pointerHoverIcon(PointerIcon.Default)) {
         IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.meal_plan_options_for, title), modifier = Modifier.size(20.dp))
         }
@@ -393,13 +422,19 @@ private val BoardRows = listOf(
 )
 
 @Composable
-private fun WeekBoard(state: MealPlanState, actions: PlanActions) {
+private fun WeekBoard(
+    state: MealPlanState,
+    actions: PlanActions,
+    drag: PlanDragState,
+    horizontal: ScrollState,
+    onDrop: (MealPlanEntry, PlanSlotKey) -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     // Below ~1100dp the board keeps its width and scrolls sideways. The width must be explicit:
     // the columns use weight, which collapses under the scroll container's unbounded width.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val boardWidth = if (maxWidth > 1000.dp) maxWidth else 1000.dp
-        Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Box(Modifier.fillMaxWidth().horizontalScroll(horizontal)) {
         Column(Modifier.width(boardWidth)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.width(LabelColumn))
@@ -444,6 +479,9 @@ private fun WeekBoard(state: MealPlanState, actions: PlanActions) {
                     state.weekDays.forEach { day ->
                         val entries = state.entries.filter { !it.isWholeWeek && it.date == day && it.type in types }
                         BoardCell(
+                            slot = PlanSlotKey(day, types),
+                            drag = drag,
+                            onDrop = onDrop,
                             entries = entries,
                             selected = day == state.selectedDate,
                             canEdit = state.canEdit,
@@ -464,6 +502,9 @@ private fun WeekBoard(state: MealPlanState, actions: PlanActions) {
 
 @Composable
 private fun BoardCell(
+    slot: PlanSlotKey,
+    drag: PlanDragState,
+    onDrop: (MealPlanEntry, PlanSlotKey) -> Unit,
     entries: List<MealPlanEntry>,
     selected: Boolean,
     canEdit: Boolean,
@@ -479,27 +520,47 @@ private fun BoardCell(
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.heightIn(min = 120.dp).fillMaxHeight()
+            .planDropSlot(slot, drag)
             // The last row closes the selected column with rounded bottom corners, like the header's top.
             .background(
                 if (selected) scheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
                 if (isLastRow) RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp) else RoundedCornerShape(0.dp),
             )
+            .then(
+                if (drag.target == slot) {
+                    Modifier.background(scheme.primary.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                        .border(2.dp, scheme.primary, RoundedCornerShape(12.dp))
+                } else Modifier,
+            )
             .hoverable(interaction)
             .padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 12.dp),
     ) {
-        entries.forEach { entry -> BoardCard(entry, showTypes, canEdit, actions) }
+        entries.forEach { entry ->
+            key(entry.id) {
+                BoardCard(
+                    entry, showTypes, canEdit, actions,
+                    Modifier.alpha(drag.alphaOf(entry)).planDraggable(entry, drag, canEdit, onDrop),
+                )
+            }
+        }
         // The slot shows on the selected day, and on any empty cell under the pointer.
-        if (canEdit && entries.isEmpty() && (selected || hovered)) PlanSlot(stringResource(Res.string.meal_plan_plan), onClick = onPlan)
+        if (canEdit && entries.isEmpty() && (selected || (hovered && drag.entry == null))) PlanSlot(stringResource(Res.string.meal_plan_plan), onClick = onPlan)
     }
 }
 
 @Composable
-private fun BoardCard(entry: MealPlanEntry, showType: Boolean, canEdit: Boolean, actions: PlanActions) {
+private fun BoardCard(
+    entry: MealPlanEntry,
+    showType: Boolean,
+    canEdit: Boolean,
+    actions: PlanActions,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     val recipe = entry.recipe
     val shape = RoundedCornerShape(12.dp)
     Box(
-        Modifier.fillMaxWidth().clip(shape).background(scheme.surface).border(1.dp, scheme.outlineVariant, shape)
+        modifier.fillMaxWidth().clip(shape).background(scheme.surface).border(1.dp, scheme.outlineVariant, shape)
             // The whole card opens the recipe; notes aren't clickable. The ⋮ button handles its own taps.
             .then(if (recipe != null) Modifier.clickable { actions.onOpenRecipe(recipe.id) } else Modifier),
     ) {

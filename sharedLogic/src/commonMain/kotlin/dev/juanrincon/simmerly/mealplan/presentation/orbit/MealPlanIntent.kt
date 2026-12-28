@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.mealplan.presentation.orbit
 
 import dev.juanrincon.simmerly.mealplan.domain.MealPlanEntry
+import dev.juanrincon.simmerly.mealplan.domain.MealType
 import kotlinx.datetime.LocalDate
 
 sealed interface MealPlanIntent {
@@ -16,6 +17,9 @@ sealed interface MealPlanIntent {
 
     /** "Cook today": moves an any-day entry onto the selected day. */
     data class CookOnSelectedDay(val entryId: Int) : MealPlanIntent
+
+    /** A card dropped on another day or meal of the desktop board. */
+    data class Move(val entryId: Int, val date: LocalDate, val type: MealType) : MealPlanIntent
     data class Remove(val entryId: Int) : MealPlanIntent
 
     /** Undo actions carry the entry as it was. */
