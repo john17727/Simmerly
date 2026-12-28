@@ -560,13 +560,11 @@ private fun LazyStaggeredGridScope.section(
                     section.items.forEach { item ->
                         key(item.id) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            Box(modifier = Modifier.padding(start = 16.dp, end = 4.dp)) {
-                                ItemRow(
-                                    item = item,
-                                    onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
-                                    onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
-                                )
-                            }
+                            ItemRow(
+                                item = item,
+                                onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
+                                onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
+                            )
                         }
                     }
                 }
@@ -582,15 +580,22 @@ private fun ItemRow(
     onEdit: () -> Unit,
 ) {
     val haptics = rememberAppHaptics()
-    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            // On the whole row, before its padding, so the press reaches the card's edges.
+            .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
+                haptics.toggle(it)
+                onCheckedChange(it)
+            })
+            .padding(start = 16.dp, end = 4.dp),
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
-                    haptics.toggle(it)
-                    onCheckedChange(it)
-                })
                 .padding(vertical = 12.dp),
         ) {
             Checkbox(

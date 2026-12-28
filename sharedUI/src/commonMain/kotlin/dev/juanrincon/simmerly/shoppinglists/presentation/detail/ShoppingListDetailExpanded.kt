@@ -11,9 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -829,15 +826,16 @@ private fun DesktopItemRow(
     onEdit: () -> Unit,
 ) {
     val haptics = rememberAppHaptics()
-    val interactionSource = remember { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .hoverable(interactionSource)
-            .background(if (hovered) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent)
+            // On the whole row, before its padding, so the hover reaches the card's edges.
+            .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
+                haptics.toggle(it)
+                onCheckedChange(it)
+            })
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
     ) {
         Row(
@@ -845,11 +843,7 @@ private fun DesktopItemRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = 48.dp)
-                .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {
-                    haptics.toggle(it)
-                    onCheckedChange(it)
-                }),
+                .heightIn(min = 48.dp),
         ) {
             Checkbox(
                 checked = item.checked,

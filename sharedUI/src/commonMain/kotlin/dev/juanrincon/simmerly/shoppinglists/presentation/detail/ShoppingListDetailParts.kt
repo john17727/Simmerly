@@ -241,9 +241,12 @@ internal fun CheckedCard(
             }
             if (expanded) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                Column {
                     items.forEachIndexed { index, item ->
-                        if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        if (index > 0) HorizontalDivider(
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
                         CheckedItemRow(
                             item = item,
                             onUncheck = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, false)) },
@@ -266,7 +269,7 @@ internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit) {
                 haptics.toggle(false)
                 onUncheck()
             })
-            .padding(vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Checkbox(
             checked = true,
