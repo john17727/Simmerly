@@ -161,6 +161,10 @@ signing creates the distribution certificate and profiles, so there's no key to 
 3. Choose **Any iOS Device** as the destination, then **Product > Archive**.
 4. In the Organizer, choose **Distribute App > App Store Connect**.
 
+The app allows `http://` servers (`NSAllowsArbitraryLoads`), and App Review asks why. Explain it in
+the review notes: people connect to a Mealie server they run themselves, at an address the app can't
+know in advance, and some of those servers don't support HTTPS.
+
 To check that a release build still compiles, without an account:
 
 ```bash

@@ -20,11 +20,20 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<!-- Only HTTPS, the Keychain and sign-in hashing, which are exempt from export paperwork. -->
+	<!-- Only HTTP and HTTPS, the Keychain and sign-in hashing, which are exempt from export paperwork. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Many home Mealie servers only speak plain HTTP, at an address only their owner knows. Don't add
+	     NSAllowsLocalNetworking: it doesn't cover names like mealie.lan, and it switches this off. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Take a photo of a recipe to show on its page.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connect to your Mealie server when it’s on your home network.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>dm_sans_variablefont.ttf</string>
