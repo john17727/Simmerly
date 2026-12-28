@@ -225,6 +225,50 @@ class MealPlanViewModelTest {
     }
 
     @Test
+    fun droppingACardMovesItToThatDayAndMealWithUndo() = runTest(dispatcher) {
+        val friday = LocalDate(2026, 11, 27)
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            repo.planFlow.emit(loaded(dinner))
+            awaitStateMatching { !it.isLoading }
+            viewModel.onEvent(MealPlanIntent.Move(1, friday, MealType.Lunch))
+
+            val effect = awaitSideEffectSkippingStates() as MealPlanSideEffect.ShowUndo
+            assertThat(effect.undo).isEqualTo(MealPlanIntent.UndoMove(dinner))
+            cancelAndIgnoreRemainingItems()
+        }
+        val moved = dinner.copy(date = friday, type = MealType.Lunch)
+        assertThat(repo.updated.single()).isEqualTo(moved)
+        assertThat(viewModel.container.stateFlow.value.entries).isEqualTo(listOf(moved))
+    }
+
+    @Test
+    fun droppingACardWhereItAlreadyIsDoesNothing() = runTest(dispatcher) {
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            repo.planFlow.emit(loaded(dinner))
+            awaitStateMatching { !it.isLoading }
+            viewModel.onEvent(MealPlanIntent.Move(1, today, MealType.Dinner))
+            cancelAndIgnoreRemainingItems()
+        }
+        assertThat(repo.updated).hasSize(0)
+    }
+
+    @Test
+    fun aFailedMovePutsTheCardBack() = runTest(dispatcher) {
+        repo.saveFails = true
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            repo.planFlow.emit(loaded(dinner))
+            awaitStateMatching { !it.isLoading }
+            viewModel.onEvent(MealPlanIntent.Move(1, LocalDate(2026, 11, 27), MealType.Dinner))
+            assertThat(awaitSideEffectSkippingStates()).isInstanceOf(MealPlanSideEffect.ShowMessage::class)
+            cancelAndIgnoreRemainingItems()
+        }
+        assertThat(viewModel.container.stateFlow.value.entries).isEqualTo(listOf(dinner))
+    }
+
+    @Test
     fun undoMoveRestoresTheOriginalEntry() = runTest(dispatcher) {
         viewModel.testWithInternalState(this) {
             runOnCreate()

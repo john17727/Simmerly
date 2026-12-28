@@ -66,6 +66,7 @@ class MealPlanViewModel(
             MealPlanIntent.Refresh -> refresh()
             is MealPlanIntent.ChangeServings -> changeServings(event.entryId, event.delta)
             is MealPlanIntent.CookOnSelectedDay -> cook(event.entryId)
+            is MealPlanIntent.Move -> move(event.entryId, event.date, event.type)
             is MealPlanIntent.Remove -> remove(event.entryId)
             is MealPlanIntent.UndoRemove -> undoRemove(event.entry)
             is MealPlanIntent.UndoMove -> undoMove(event.entry)
@@ -155,19 +156,30 @@ class MealPlanViewModel(
         }
     }
 
-    private fun cook(entryId: Int) = intent {
+    private fun cook(entryId: Int) {
+        val state = container.stateFlow.value
+        val entry = state.entries.firstOrNull { it.id == entryId && it.isWholeWeek } ?: return
+        move(entryId, state.selectedDate, entry.type)
+    }
+
+    /** Shows the entry in its new place right away, and puts it back if the server refuses. */
+    private fun move(entryId: Int, day: LocalDate, type: MealType) = intent {
         if (!state.canEdit) return@intent
-        val entry = state.entries.firstOrNull { it.id == entryId && it.isWholeWeek } ?: return@intent
-        val day = state.selectedDate
-        repository.update(entry.copy(date = day, endDate = null)).fold(
+        val entry = state.entries.firstOrNull { it.id == entryId } ?: return@intent
+        val moved = entry.copy(date = day, endDate = null, type = type)
+        if (moved == entry) return@intent
+        reduce { state.copy(entries = state.entries.map { if (it.id == entryId) moved else it }) }
+        repository.update(moved).fold(
             ifLeft = {
+                // Only undo our own change: a refresh or a later move may have replaced it.
+                reduce { state.copy(entries = state.entries.map { if (it == moved) entry else it }) }
                 postSideEffect(MealPlanSideEffect.ShowMessage(UiText.Resource(StringKey.MealPlanSaveFailed)))
             },
             ifRight = {
                 val dayLabel = if (day == state.today) uiText(StringKey.TodayInline) else day.dayOfWeek.displayName().asUiText()
                 postSideEffect(
                     MealPlanSideEffect.ShowUndo(
-                        uiText(StringKey.MealPlanMoved, uiText(entry.type.inlineName()), dayLabel),
+                        uiText(StringKey.MealPlanMoved, uiText(type.inlineName()), dayLabel),
                         MealPlanIntent.UndoMove(entry),
                     )
                 )
