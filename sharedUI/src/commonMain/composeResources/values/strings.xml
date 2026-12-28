@@ -2164,6 +2164,11 @@
     <string name="library_from">From %1$s</string>
     <string name="library_editing_filters">Editing filters</string>
     <string name="library_search_recipes">Search recipes</string>
+    <string name="library_of_in_this_cookbook">%1$s of %2$s in this cookbook</string>
+    <string name="library_count_after_saving">%1$s after saving</string>
+    <string name="library_count_after_saving_now">%1$s after saving (now %2$s)</string>
+    <string name="library_save_as_cookbook">Save as cookbook</string>
+    <string name="library_clear_filters">Clear filters</string>
     <plurals name="filters_cookbook_preview">
         <item quantity="one">%1$s recipe today. Everyone in your household sees it under Cookbooks. Sort order isn’t saved.</item>
         <item quantity="other">%1$s recipes today. Everyone in your household sees it under Cookbooks. Sort order isn’t saved.</item>
@@ -2457,6 +2462,7 @@
     <string name="shortcut_starter">Starter shortcut</string>
     <string name="shortcut_learned">Learned from your picks</string>
     <string name="filter_remove">Remove “%1$s”</string>
+    <string name="filter_added_by_person">Added by %1$s</string>
     <string name="filter_remove_added_by">Remove “Added by %1$s”</string>
     <string name="filter_match_any">Match any %1$s, not all</string>
     <string name="filter_show_recipes">Show recipes</string>

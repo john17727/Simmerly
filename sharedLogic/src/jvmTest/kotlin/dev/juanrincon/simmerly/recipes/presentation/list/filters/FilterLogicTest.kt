@@ -17,6 +17,7 @@ import dev.juanrincon.simmerly.recipes.domain.query.RecipeSort
 import dev.juanrincon.simmerly.recipes.domain.query.RecipeSortKey
 import dev.juanrincon.simmerly.recipes.domain.query.ShortcutKeys
 import dev.juanrincon.simmerly.recipes.domain.query.atoms
+import dev.juanrincon.simmerly.recipes.domain.query.atomsWithout
 import dev.juanrincon.simmerly.recipes.domain.query.isOn
 import dev.juanrincon.simmerly.recipes.domain.query.toggle
 import dev.juanrincon.simmerly.recipes.domain.query.without
@@ -50,6 +51,32 @@ class FilterLogicTest {
         assertThat(filters.without(FilterAtom.Organizer(OrganizerGroup.Foods, "f2")).foods)
             .isEqualTo(OrganizerFilter(setOf("f1"), matchAll = false))
         assertThat(filters.without(FilterAtom.MatchAll(OrganizerGroup.Foods)).foods.matchAll).isFalse()
+    }
+
+    @Test
+    fun onlyFiltersNoShortcutShowsAreLeftForTheChips() {
+        val filters = RecipeFilters(
+            favoritesOnly = true,
+            readyIn = ReadyIn.Within60,
+            categories = OrganizerFilter(setOf("c1", "c2")),
+            foods = OrganizerFilter(setOf("f1", "f2"), matchAll = true),
+        )
+        val shortcuts = listOf(
+            RecipeShortcut(ShortcutKeys.FAVORITES),
+            // Off: its 30 minutes isn't the hour that's set, so the hour still needs a chip.
+            RecipeShortcut(ShortcutKeys.QUICK),
+            RecipeShortcut(ShortcutKeys.organizer(OrganizerGroup.Categories, "c1"), label = "Dinner"),
+        )
+        assertThat(filters.atomsWithout(shortcuts)).isEqualTo(
+            listOf(
+                FilterAtom.Time(ReadyIn.Within60),
+                FilterAtom.Organizer(OrganizerGroup.Categories, "c2"),
+                FilterAtom.Organizer(OrganizerGroup.Foods, "f1"),
+                FilterAtom.Organizer(OrganizerGroup.Foods, "f2"),
+            )
+        )
+        assertThat(FilterText.atom(FilterAtom.AddedBy("u2"), names).english()).isEqualTo("Added by Sam")
+        assertThat(FilterText.atom(FilterAtom.Organizer(OrganizerGroup.Tags, "gone"), names).english()).isEqualTo("Tags")
     }
 
     @Test

@@ -29,6 +29,15 @@ fun RecipeFilters.atoms(): List<FilterAtom> = buildList {
     addedBy.forEach { add(FilterAtom.AddedBy(it)) }
 }
 
+/**
+ * The set filters that none of [shortcuts] shows as on, for the removable chips above the list.
+ * "All of these" isn't one: it says how a group's picks combine, so it stays in the Filters pane.
+ */
+fun RecipeFilters.atomsWithout(shortcuts: List<RecipeShortcut>): List<FilterAtom> {
+    val rest = shortcuts.filter { it.isOn(this) }.fold(this) { filters, shortcut -> shortcut.toggle(filters) }
+    return rest.atoms().filterNot { it is FilterAtom.MatchAll }
+}
+
 /** These filters with [atom] given up. */
 fun RecipeFilters.without(atom: FilterAtom): RecipeFilters = when (atom) {
     FilterAtom.Favorites -> copy(favoritesOnly = false)

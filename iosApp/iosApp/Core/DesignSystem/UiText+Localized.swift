@@ -114,6 +114,7 @@ extension StringKey {
         case .ShortcutLearned: return "shortcut_learned"
         case .FilterRemove: return "filter_remove"
         case .FilterRemoveAddedBy: return "filter_remove_added_by"
+        case .FilterAddedByPerson: return "filter_added_by_person"
         case .FilterMatchAny: return "filter_match_any"
         case .FilterShowRecipes: return "filter_show_recipes"
         case .FilterNoRecipesMatch: return "filter_no_recipes_match"

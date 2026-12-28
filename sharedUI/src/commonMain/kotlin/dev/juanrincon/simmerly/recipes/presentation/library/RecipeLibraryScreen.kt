@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,9 +67,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -124,13 +121,14 @@ import dev.juanrincon.simmerly.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.simmerly.recipes.presentation.list.SelectableList
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FilterText
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.FiltersPane
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.ListCount
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.NoMatches
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.OfflineFiltersBanner
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.OrganizerPickerBody
-import dev.juanrincon.simmerly.recipes.presentation.list.filters.ResultLine
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.SaveCookbookDialog
 import dev.juanrincon.simmerly.recipes.presentation.list.filters.ShortcutsPane
-import dev.juanrincon.simmerly.recipes.presentation.list.filters.WideFilterRail
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.WideFilterBar
+import dev.juanrincon.simmerly.recipes.presentation.list.filters.WideFiltersButton
 import dev.juanrincon.simmerly.recipes.presentation.list.isRefreshingExistingItems
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListIntent
 import dev.juanrincon.simmerly.recipes.presentation.list.orbit.RecipeListState
@@ -142,16 +140,20 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import simmerly.shared.generated.resources.Res
 import simmerly.shared.generated.resources.common_cancel
-import simmerly.shared.generated.resources.common_clear
-import simmerly.shared.generated.resources.cookbooks_count_of_recipes
+import simmerly.shared.generated.resources.common_clear_all
+import simmerly.shared.generated.resources.filters_of_recipes
+import simmerly.shared.generated.resources.library_count_after_saving
+import simmerly.shared.generated.resources.library_count_after_saving_now
 import simmerly.shared.generated.resources.library_all_recipes
 import simmerly.shared.generated.resources.library_change_filters
+import simmerly.shared.generated.resources.library_clear_filters
 import simmerly.shared.generated.resources.library_counting
 import simmerly.shared.generated.resources.library_editing_filters
 import simmerly.shared.generated.resources.library_filters
 import simmerly.shared.generated.resources.library_from
 import simmerly.shared.generated.resources.library_ingredient_filtering_needs_your_server_try
 import simmerly.shared.generated.resources.library_more_for
+import simmerly.shared.generated.resources.library_of_in_this_cookbook
 import simmerly.shared.generated.resources.library_save_cookbook
 import simmerly.shared.generated.resources.library_saving_changes_for_everyone_in_your
 import simmerly.shared.generated.resources.library_search_recipes
@@ -458,7 +460,7 @@ internal fun RecipeLibraryScreen(
                         onEvent = onListEvent,
                         onClose = { library.back() },
                         closeIsBack = false,
-                        onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = true) },
+                        onOpenPicker = { library.pane = LibraryPane.Picker(it) },
                         onOpenShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = true) },
                         onIngredientsOffline = onIngredientsOffline,
                         note = when {
@@ -483,7 +485,7 @@ internal fun RecipeLibraryScreen(
                     )
                     is LibraryPane.Picker -> OrganizerPickerBody(
                         group = pane.group,
-                        back = pane.fromFilters,
+                        back = true,
                         state = listState,
                         onEvent = onListEvent,
                         onBack = { library.back() },
@@ -515,6 +517,16 @@ internal fun RecipeLibraryScreen(
                     },
                     desktop = desktop,
                     onSearch = onSearchClicked,
+                    filtersButton = {
+                        WideFiltersButton(
+                            count = listState.filters.activeCount,
+                            open = library.pane == LibraryPane.Filters,
+                            size = if (desktop) 44.dp else 48.dp,
+                            onToggle = {
+                                library.pane = if (library.pane == LibraryPane.Filters && editing == null) LibraryPane.Library else LibraryPane.Filters
+                            },
+                        )
+                    },
                     importButton = if (imports != null && cookbook == null) {
                         { ImportMenuButton(imports) }
                     } else null,
@@ -545,25 +557,18 @@ internal fun RecipeLibraryScreen(
                     } else null,
                 )
                 if (listState.offline) OfflineFiltersBanner()
-                WideFilterRail(
+                WideFilterBar(
                     state = listState,
+                    desktop = desktop,
+                    count = listCount(listState, cookbook, editing = editing != null, allRecipes = selection == null, desktop = desktop),
+                    showActive = editing == null,
                     onEvent = onListEvent,
-                    onToggleFilters = {
-                        library.pane = if (library.pane == LibraryPane.Filters && editing == null) LibraryPane.Library else LibraryPane.Filters
-                    },
-                    onOpenPicker = { library.pane = LibraryPane.Picker(it, fromFilters = false) },
                     onEditShortcuts = { library.pane = LibraryPane.Shortcuts(fromFilters = false) },
-                    onIngredientsOffline = onIngredientsOffline,
-                    chipHeight = if (desktop) 36.dp else 40.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                CountRow(
-                    state = listState,
-                    cookbook = cookbook,
-                    editing = editing != null,
-                    allRecipes = selection == null,
-                    onSave = { onDialogChange(LibraryDialog.Save) },
-                    onClear = { onListEvent(RecipeListIntent.OnClearFilters) },
+                    clearLabel = stringResource(if (selection == null) Res.string.common_clear_all else Res.string.library_clear_filters),
+                    onSave = if (selection == null) {
+                        { onDialogChange(LibraryDialog.Save) }
+                    } else null,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp),
                 )
                 if (imports != null && imports.state.jobs.haveCards) {
                     ImportJobCards(imports, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
@@ -618,7 +623,7 @@ internal fun RecipeLibraryScreen(
     }
 }
 
-/** The title (and a cookbook's household, description and filter), search, and the ⋮ menu. */
+/** The title (and a cookbook's household, description and filter), search, Filters, and the ⋮ menu. */
 @Composable
 private fun LibraryHeader(
     title: String,
@@ -627,12 +632,13 @@ private fun LibraryHeader(
     summary: String?,
     desktop: Boolean,
     onSearch: () -> Unit,
+    filtersButton: @Composable () -> Unit,
     importButton: (@Composable () -> Unit)?,
     more: (@Composable () -> Unit)?,
 ) = BoxWithConstraints {
-    // Beside the title there's only room for search on a fully open foldable.
-    val searchBelow = desktop || (importButton != null && maxWidth < 560.dp)
-    Column { HeaderRows(title, cookbook, editing, summary, desktop, searchBelow, onSearch, importButton, more) }
+    // Beside the title there's only room for search and Filters on a fully open foldable.
+    val searchBelow = desktop || maxWidth < if (importButton != null) 616.dp else 480.dp
+    Column { HeaderRows(title, cookbook, editing, summary, desktop, searchBelow, onSearch, filtersButton, importButton, more) }
 }
 
 @Composable
@@ -644,6 +650,7 @@ private fun HeaderRows(
     desktop: Boolean,
     searchBelow: Boolean,
     onSearch: () -> Unit,
+    filtersButton: @Composable () -> Unit,
     importButton: (@Composable () -> Unit)?,
     more: (@Composable () -> Unit)?,
 ) {
@@ -671,11 +678,23 @@ private fun HeaderRows(
                 }
             }
         }
-        if (!searchBelow) SearchPill(onSearch, showShortcut = false, modifier = Modifier.width(232.dp).padding(start = 12.dp))
+        if (!searchBelow) {
+            SearchPill(onSearch, showShortcut = false, modifier = Modifier.width(232.dp).padding(start = 12.dp))
+            Box(Modifier.padding(start = 8.dp)) { filtersButton() }
+        }
         importButton?.let { Box(Modifier.padding(horizontal = 8.dp)) { it() } }
         more?.invoke()
     }
-    if (searchBelow) SearchPill(onSearch, showShortcut = desktop, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+    if (searchBelow) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        ) {
+            SearchPill(onSearch, showShortcut = desktop, modifier = Modifier.weight(1f))
+            filtersButton()
+        }
+    }
 }
 
 @Composable
@@ -720,43 +739,43 @@ private fun SearchPill(onClick: () -> Unit, showShortcut: Boolean, modifier: Mod
     }
 }
 
-/** How many recipes there are, and while changing a cookbook's filters how many there would be. */
+/**
+ * How many recipes there are, and while changing a cookbook's filters how many there would be.
+ * Null when there's nothing to say yet, or on a foldable showing every recipe.
+ */
 @Composable
-private fun CountRow(
+private fun listCount(
     state: RecipeListState,
     cookbook: Cookbook?,
     editing: Boolean,
     allRecipes: Boolean,
-    onSave: () -> Unit,
-    onClear: () -> Unit,
-) {
+    desktop: Boolean,
+): ListCount? {
     val narrowed = !state.filters.isEmpty
-    when {
-        allRecipes && narrowed -> ResultLine(state.resultCount, state.libraryCount, onSave, onClear)
-        cookbook != null -> {
-            val base = state.libraryCount ?: cookbook.total
-            val text = when {
-                editing -> filterComparison(if (narrowed) state.resultCount else state.libraryCount, cookbook.name, cookbook.total)
-                !narrowed -> recipeCount(base)
-                state.resultCount == null -> stringResource(Res.string.library_counting)
-                base == null -> recipeCount(state.resultCount)
-                else -> stringResource(Res.string.cookbooks_count_of_recipes, state.resultCount.toString(), recipeCount(base))
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 16.dp, end = 8.dp),
-            ) {
-                Text(
-                    text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                if (narrowed && !editing) TextButton(onClick = onClear) { Text(stringResource(Res.string.common_clear)) }
-            }
-        }
-        else -> Spacer(Modifier.height(8.dp))
+    val count = if (narrowed) state.resultCount else state.libraryCount ?: cookbook?.total
+    if (!narrowed && !editing) return when {
+        allRecipes && !desktop -> null
+        else -> count?.let { recipeCount(it) }?.let { ListCount(it, lead = it) }
     }
+    if (count == null) return ListCount(stringResource(Res.string.library_counting), lead = "")
+    val lead = count.toString()
+    if (editing) {
+        val now = cookbook?.total
+        val text = when {
+            // The desktop detail pane names the cookbook and compares it with now.
+            !desktop -> filterComparison(count, cookbook?.name.orEmpty(), now)
+            now == null || now == count -> stringResource(Res.string.library_count_after_saving, recipeCount(count))
+            else -> stringResource(Res.string.library_count_after_saving_now, recipeCount(count), now.toString())
+        }
+        return ListCount(text, lead)
+    }
+    val base = state.libraryCount ?: cookbook?.total
+    val text = when {
+        base == null -> recipeCount(count)
+        allRecipes -> stringResource(Res.string.filters_of_recipes, lead, base.toString())
+        else -> stringResource(Res.string.library_of_in_this_cookbook, lead, recipeCount(base))
+    }
+    return ListCount(text, lead)
 }
 
 /** A list with the open recipe expanded on desktop, a grid on a foldable; or why it's empty. */
