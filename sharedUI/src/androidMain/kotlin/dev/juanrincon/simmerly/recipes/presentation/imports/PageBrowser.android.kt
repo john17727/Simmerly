@@ -67,7 +67,7 @@ internal actual fun PageBrowser(state: PageBrowserState, modifier: Modifier) {
     }
 }
 
-/** Android blocks plain http pages, and nearly every site answers on https too. */
+/** Nearly every site answers on https too, so a plain http link is opened securely. */
 private fun String.toSecure() = if (startsWith("http://", ignoreCase = true)) "https://" + substring(7) else this
 
 private class PageClient(private val state: PageBrowserState, private val onGone: () -> Unit) : WebViewClient() {

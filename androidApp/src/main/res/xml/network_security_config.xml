@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Many home Mealie servers only speak plain HTTP, at an address only their owner knows, so it can't
+     be allowed one domain at a time. An address typed without a scheme still means HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

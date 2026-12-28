@@ -673,6 +673,8 @@
     <string name="welcome_server_checking">Looking for Mealie…</string>
     <string name="welcome_server_found">Mealie %1$s found</string>
     <string name="welcome_server_unreachable">Can't reach Mealie at this address</string>
+    <string name="local_network_blocked">Android is keeping Simmerly off your home network. Allow access to nearby devices to connect.</string>
+    <string name="local_network_allow">Allow access</string>
     <string name="welcome_continue">Continue</string>
     <string name="welcome_checking">Checking…</string>
     <string name="welcome_continue_with">Continue with %1$s</string>

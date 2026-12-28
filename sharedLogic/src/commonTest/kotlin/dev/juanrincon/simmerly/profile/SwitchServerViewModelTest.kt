@@ -1,6 +1,7 @@
 package dev.juanrincon.simmerly.profile
 
 import arrow.core.left
+import arrow.core.right
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -131,6 +132,18 @@ class SwitchServerViewModelTest {
 
         val state = awaitStateMatching { it.phase == SwitchPhase.Unreachable }
         assertThat(state.canContinue).isFalse()
+    }
+
+    @Test
+    fun anUnreachableAddressCanBeCheckedAgain() = test {
+        auth.serverCheckResult = LoginError.UnresolvedAddress.left()
+        type("recipes.rincon.dev")
+        viewModel.onEvent(SwitchServerIntent.OnCheckNow)
+        awaitStateMatching { it.phase == SwitchPhase.Unreachable }
+
+        auth.serverCheckResult = aServerInfo("https://recipes.rincon.dev").right()
+        viewModel.onEvent(SwitchServerIntent.OnCheckNow)
+        awaitStateMatching { it.phase is SwitchPhase.Found }
     }
 
     @Test

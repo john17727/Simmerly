@@ -17,11 +17,14 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
+import dev.juanrincon.simmerly.auth.domain.SessionDataStore
 import dev.juanrincon.simmerly.core.data.ImageCaches
 import dev.juanrincon.simmerly.core.presentation.LocalKeepScreenOnEnabled
+import dev.juanrincon.simmerly.core.presentation.LocalNetworkGate
 import dev.juanrincon.simmerly.core.presentation.images.OfflineImageMapper
 import dev.juanrincon.simmerly.offline.data.OfflinePhotoStore
 import dev.juanrincon.simmerly.initialload.presentation.InitialLoadRoute
+import dev.juanrincon.simmerly.initialload.presentation.InitialLoadScreen
 import dev.juanrincon.simmerly.navigation.app.AppContent
 import dev.juanrincon.simmerly.navigation.auth.AuthDestinations
 import dev.juanrincon.simmerly.navigation.auth.AuthNavigationViewModel
@@ -85,6 +88,7 @@ fun SimmerlyRoot(
 fun SimmerlyApp(
     modifier: Modifier = Modifier,
     viewModel: AuthNavigationViewModel = koinViewModel(),
+    session: SessionDataStore = koinInject(),
 ) {
     val backStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {
@@ -164,20 +168,22 @@ fun SimmerlyApp(
 
                 is AuthDestinations.InitialLoad -> {
                     NavEntry(key) {
-                        InitialLoadRoute(
-                            onLoadComplete = {
-                                // The load reports done even when its requests fail, and those
-                                // failures can be what ended the session. By then the stack has
-                                // moved to Login (the screen is still composed while it animates
-                                // out), and going to App anyway would strand a signed-out user
-                                // there: the auth state wouldn't change again to correct it.
-                                val stillSignedIn = viewModel.isAuthenticated.value == AuthRoute.InitialLoad
-                                if (stillSignedIn && backStack.lastOrNull() == AuthDestinations.InitialLoad) {
-                                    backStack.clear()
-                                    backStack.add(AuthDestinations.App)
+                        LocalNetworkGate(address = session::getServerAddress, waiting = { InitialLoadScreen() }) {
+                            InitialLoadRoute(
+                                onLoadComplete = {
+                                    // The load reports done even when its requests fail, and those
+                                    // failures can be what ended the session. By then the stack has
+                                    // moved to Login (the screen is still composed while it animates
+                                    // out), and going to App anyway would strand a signed-out user
+                                    // there: the auth state wouldn't change again to correct it.
+                                    val stillSignedIn = viewModel.isAuthenticated.value == AuthRoute.InitialLoad
+                                    if (stillSignedIn && backStack.lastOrNull() == AuthDestinations.InitialLoad) {
+                                        backStack.clear()
+                                        backStack.add(AuthDestinations.App)
+                                    }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
 
