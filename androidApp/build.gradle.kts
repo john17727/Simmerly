@@ -29,12 +29,12 @@ android {
     }
     // The release key lives outside the repository (see "Signing Android releases" in README.md).
     // Without it, release builds still work but come out unsigned.
-    val keystoreFile = providers.gradleProperty("simmerlyKeystoreFile").orNull
+    val keystoreFile = providers.gradleProperty("openSimmerKeystoreFile").orNull
     if (keystoreFile != null) {
         signingConfigs.create("release") {
             storeFile = file(keystoreFile)
-            storePassword = providers.gradleProperty("simmerlyKeystorePassword").get()
-            keyAlias = providers.gradleProperty("simmerlyKeyAlias").get()
+            storePassword = providers.gradleProperty("openSimmerKeystorePassword").get()
+            keyAlias = providers.gradleProperty("openSimmerKeyAlias").get()
             // A PKCS12 keystore uses one password for the store and its keys.
             keyPassword = storePassword
         }

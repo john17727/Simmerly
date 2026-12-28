@@ -118,19 +118,19 @@ Then run `./gradlew :desktopApp:packageDmg :desktopApp:notarizeDmg`.
 Release builds are unsigned unless you provide a key. Create one once, outside the repository:
 
 ```bash
-keytool -genkeypair -keystore ~/.keystores/simmerly-release.p12 -storetype PKCS12 \
-  -alias simmerly -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -keystore ~/.keystores/opensimmer-release.p12 -storetype PKCS12 \
+  -alias opensimmer -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Then add it to `~/.gradle/gradle.properties`, never to the repository. The path has to be absolute:
 
 ```properties
-simmerlyKeystoreFile=/Users/you/.keystores/simmerly-release.p12
-simmerlyKeystorePassword=your-keystore-password
-simmerlyKeyAlias=simmerly
+openSimmerKeystoreFile=/Users/you/.keystores/opensimmer-release.p12
+openSimmerKeystorePassword=your-keystore-password
+openSimmerKeyAlias=opensimmer
 ```
 
-On CI, set the same values as `ORG_GRADLE_PROJECT_simmerlyKeystoreFile` and so on.
+On CI, set the same values as `ORG_GRADLE_PROJECT_openSimmerKeystoreFile` and so on.
 
 ```bash
 # Signed APK, in androidApp/build/outputs/apk/release
