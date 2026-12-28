@@ -78,7 +78,7 @@ extension AiSettings {
     func roles(of id: String) -> [AiRole] { kotlinEnums(roleOrdinalsOf(id: id)) }
 }
 
-extension Shared._ExportedKotlinPackages_dev_juanrincon_simmerly_server_presentation_orbit_RestoreFlow_Running {
+extension Shared._ExportedKotlinPackages_dev_juanrincon_opensimmer_server_presentation_orbit_RestoreFlow_Running {
     /// `steps`, which crashes when read.
     var stepList: [RestoreStep] { kotlinEnums(stepOrdinals) }
 }

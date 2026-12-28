@@ -20,7 +20,7 @@ struct LicenseDetailView: View {
                     .padding(.bottom, 32)
             }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle(project?.name ?? "")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -33,8 +33,8 @@ struct LicenseDetailView: View {
                     if index > 0 { RowDivider() }
                     FactRow(label: fact.label) {
                         Text(fact.value)
-                            .font(SimmerlyFont.bodyMedium.weight(.medium))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                     }
                 }
                 if !facts.isEmpty { RowDivider() }
@@ -53,17 +53,17 @@ struct LicenseDetailView: View {
             if let text {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("License text")
-                        .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                         .accessibilityAddTraits(.isHeader)
                     Text(text)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .textSelection(.enabled)
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                 }
             } else {
                 MissingLicenseText(onOpen: project.website.map { site in { open(site) } })
@@ -94,8 +94,8 @@ private struct FactRow<Value: View>: View {
     var body: some View {
         HStack(spacing: 16) {
             Text(label)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 72, alignment: .leading)
             value.frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -115,22 +115,22 @@ private struct ProjectPageRow: View {
             HStack(spacing: 16) {
                 Image(systemName: "globe")
                     .font(.system(size: 18))
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Project page")
-                        .font(SimmerlyFont.bodyMedium.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.primary)
                     Text(Self.display(site))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -156,27 +156,27 @@ private struct MissingLicenseText: View {
         VStack(spacing: 12) {
             Image(systemName: "doc.text.magnifyingglass")
                 .font(.system(size: 24))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 56, height: 56)
-                .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                .background(OpenSimmerColor.surfaceContainerHigh, in: Circle())
                 .accessibilityHidden(true)
             Text("License text not included")
-                .font(SimmerlyFont.titleLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             Text("This project didn’t publish its license text with the library, so it isn’t in the app. Its project page has the full license.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             if let onOpen {
                 Button(action: onOpen) {
                     HStack(spacing: 8) {
                         Text("Open project page")
                         Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold))
                     }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                     .padding(.horizontal, 24)
                     .frame(minHeight: 40)
-                    .background(SimmerlyColor.secondaryContainer, in: Capsule())
+                    .background(OpenSimmerColor.secondaryContainer, in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -186,7 +186,7 @@ private struct MissingLicenseText: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }

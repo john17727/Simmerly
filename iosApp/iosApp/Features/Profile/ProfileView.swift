@@ -24,7 +24,7 @@ struct ProfileView: View {
                         .transition(.opacity)
                 } else {
                     // Keeps the status bar legible over whatever is scrolling beneath it.
-                    (account == nil ? SimmerlyColor.background : SimmerlyColor.primaryContainer)
+                    (account == nil ? OpenSimmerColor.background : OpenSimmerColor.primaryContainer)
                         .frame(height: statusBar)
                         .opacity(min(max(scrollOffset / max(statusBar, 1), 0), 1))
                         .allowsHitTesting(false)
@@ -33,7 +33,7 @@ struct ProfileView: View {
             .animation(.easeInOut(duration: 0.2), value: collapsed)
             .ignoresSafeArea(edges: .top)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         // The title still names this screen on the back button of the screens pushed over it.
         .navigationTitle(state.account?.name ?? String(localized: "Profile"))
         .toolbarVisibility(.hidden, for: .navigationBar)
@@ -70,8 +70,8 @@ struct ProfileView: View {
                         }
                     }
                     Text(AppInfo.aboutLine)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.outline)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.outline)
                         .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, 16)

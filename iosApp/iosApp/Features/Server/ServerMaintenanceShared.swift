@@ -3,7 +3,7 @@ import Shared
 
 /// Bytes as Mealie shows them, in 1024s: "980 MB", "1.2 GB".
 func serverSize(_ bytes: Int64) -> String {
-    ExportedKotlinPackages.dev.juanrincon.simmerly.server.domain.formatServerSize(bytes: bytes)
+    ExportedKotlinPackages.dev.juanrincon.opensimmer.server.domain.formatServerSize(bytes: bytes)
 }
 
 /// Why a maintenance action failed, as a sentence. Mirrors actionErrorText in ServerStorageScreen.kt.
@@ -73,7 +73,7 @@ extension BackupFile {
 /// button.
 struct ServerConfirmSheet<Body: View>: View {
     let icon: String
-    var iconColor: Color = SimmerlyColor.error
+    var iconColor: Color = OpenSimmerColor.error
     let title: String
     var leading: (String, () -> Void)? = nil
     var cancel: String? = String(localized: "Cancel")
@@ -92,12 +92,12 @@ struct ServerConfirmSheet<Body: View>: View {
                     .foregroundStyle(iconColor)
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .multilineTextAlignment(.center)
                 VStack(alignment: .leading, spacing: 12) { content() }
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 8) {
                     if let leading {
@@ -113,22 +113,22 @@ struct ServerConfirmSheet<Body: View>: View {
                         HStack(spacing: 8) {
                             if busy {
                                 ProgressView().controlSize(.small)
-                                    .tint(destructive ? SimmerlyColor.onError : SimmerlyColor.onPrimary)
+                                    .tint(destructive ? OpenSimmerColor.onError : OpenSimmerColor.onPrimary)
                             }
                             Text(confirm)
                         }
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(destructive ? SimmerlyColor.error : SimmerlyColor.primary)
+                    .tint(destructive ? OpenSimmerColor.error : OpenSimmerColor.primary)
                     .allowsHitTesting(!busy)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(busy)

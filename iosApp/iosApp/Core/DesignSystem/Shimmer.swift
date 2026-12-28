@@ -7,10 +7,10 @@ struct ShimmerFill: View {
 
     var body: some View {
         GeometryReader { proxy in
-            SimmerlyColor.surfaceContainer
+            OpenSimmerColor.surfaceContainer
                 .overlay {
                     LinearGradient(
-                        colors: [.clear, SimmerlyColor.surfaceContainerHighest, .clear],
+                        colors: [.clear, OpenSimmerColor.surfaceContainerHighest, .clear],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

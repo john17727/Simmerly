@@ -15,7 +15,7 @@ struct IngredientsSection: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
                     Text("Ingredients")
-                        .font(SimmerlyFont.headlineSmall)
+                        .font(OpenSimmerFont.headlineSmall)
                     Spacer(minLength: 0)
                     StepperPill(
                         label: recipe.formattedServings.localized,
@@ -32,8 +32,8 @@ struct IngredientsSection: View {
                             // The darkest primary tone (lightest in dark mode), so headings stand
                             // apart from ingredient text.
                             Text(title)
-                                .font(SimmerlyFont.titleMedium)
-                                .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                                .font(OpenSimmerFont.titleMedium)
+                                .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                                 .accessibilityAddTraits(.isHeader)
                                 .padding(.top, index == 0 ? 0 : 20)
                                 .padding(.bottom, 4)
@@ -49,12 +49,12 @@ struct IngredientsSection: View {
 
                 if !recipe.tools.isEmpty {
                     Text("Tools")
-                        .font(SimmerlyFont.headlineSmall)
+                        .font(OpenSimmerFont.headlineSmall)
                         .padding(.top, 24)
                         .padding(.bottom, 8)
                     ForEach(recipe.tools, id: \.id) { tool in
                         Text(tool.name)
-                            .font(SimmerlyFont.bodyMedium)
+                            .font(OpenSimmerFont.bodyMedium)
                     }
                 }
 
@@ -63,12 +63,12 @@ struct IngredientsSection: View {
                         Image(systemName: "cart.badge.plus")
                             .font(.system(size: 17))
                         Text("Add to shopping list")
-                            .font(SimmerlyFont.titleSmall)
+                            .font(OpenSimmerFont.titleSmall)
                     }
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .frame(maxWidth: .infinity, minHeight: 40)
                     .overlay(
-                        Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1)
+                        Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1)
                     )
                 }
                 .buttonStyle(.plain)
@@ -97,7 +97,7 @@ struct StepperPill: View {
                 button("minus", decreaseLabel, enabled: canDecrease, action: onDecrease)
             }
             Text(label)
-                .font(SimmerlyFont.labelLarge.weight(.semibold))
+                .font(OpenSimmerFont.labelLarge.weight(.semibold))
                 .frame(minWidth: showButtons ? labelMinWidth : 0)
                 .padding(.horizontal, showButtons ? 0 : 12)
             if showButtons {
@@ -105,16 +105,16 @@ struct StepperPill: View {
             }
         }
         .padding(2)
-        .background(SimmerlyColor.surfaceContainer, in: Capsule())
+        .background(OpenSimmerColor.surfaceContainer, in: Capsule())
     }
 
     private func button(_ icon: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(SimmerlyColor.onSurface.opacity(enabled ? 1 : 0.38))
+                .foregroundStyle(OpenSimmerColor.onSurface.opacity(enabled ? 1 : 0.38))
                 .frame(width: 32, height: 32)
-                .background(SimmerlyColor.surface, in: Circle())
+                .background(OpenSimmerColor.surface, in: Circle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -159,25 +159,25 @@ private struct IngredientEntry: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if hasDivider { Divider().overlay(SimmerlyColor.surfaceContainer) }
+            if hasDivider { Divider().overlay(OpenSimmerColor.surfaceContainer) }
             HStack(alignment: .top, spacing: 10) {
                 Text(ingredient.formattedQuantity(format: AppSettings.shared.amountFormat) ?? "")
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.secondary)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.secondary)
                     .frame(width: Self.quantityWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     // A line Mealie couldn't parse shows as typed, markdown included.
                     MarkdownText(markdown: ingredient.formattedDisplay)
-                        .font(SimmerlyFont.recipeBodyMedium)
+                        .font(OpenSimmerFont.recipeBodyMedium)
                     if let note = ingredient.note, !note.isEmpty {
                         MarkdownText(markdown: note)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyPalette.neutral500)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerPalette.neutral500)
                     }
                     if let substitutions = ingredient.substitutionText?.localized {
                         Text(substitutions)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyPalette.neutral500)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerPalette.neutral500)
                     }
                 }
                 Spacer(minLength: 0)
@@ -202,17 +202,17 @@ struct InstructionsSection: View {
         SectionCard {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Instructions")
-                    .font(SimmerlyFont.headlineSmall)
+                    .font(OpenSimmerFont.headlineSmall)
 
                 ForEach(Array(instructions.enumerated()), id: \.element.id) { index, instruction in
                     // A step's title is the heading of the section it starts, the same way Mealie
                     // stores ingredient sections on their first ingredient.
                     let section = instruction.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
                     if !section.isEmpty {
-                        if index != 0 { Divider().overlay(SimmerlyColor.outlineVariant) }
+                        if index != 0 { Divider().overlay(OpenSimmerColor.outlineVariant) }
                         Text(section)
-                            .font(SimmerlyFont.titleMedium)
-                            .foregroundStyle(SimmerlyColor.secondary)
+                            .font(OpenSimmerFont.titleMedium)
+                            .foregroundStyle(OpenSimmerColor.secondary)
                             .accessibilityAddTraits(.isHeader)
                             .padding(.top, index == 0 ? 16 : 24)
                     }
@@ -245,21 +245,21 @@ private struct InstructionEntry: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if hasDivider { Divider().overlay(SimmerlyColor.outlineVariant) }
+            if hasDivider { Divider().overlay(OpenSimmerColor.outlineVariant) }
             HStack(alignment: .top, spacing: 20) {
                 Text("\(stepNumber)")
-                    .font(SimmerlyFont.titleSmall)
+                    .font(OpenSimmerFont.titleSmall)
                     .fontWeight(.bold)
-                    .foregroundStyle(SimmerlyColor.secondary)
+                    .foregroundStyle(OpenSimmerColor.secondary)
                     .frame(width: 36, height: 36)
-                    .background(SimmerlyColor.primaryContainer, in: Circle())
+                    .background(OpenSimmerColor.primaryContainer, in: Circle())
 
                 VStack(alignment: .leading, spacing: 16) {
                     // Skip the generated "Step N" heading — the badge to the left already says it.
                     if let summary = instruction.ownSummary, !summary.isEmpty {
                         Text(summary)
-                            .font(SimmerlyFont.titleLarge)
-                            .foregroundStyle(SimmerlyColor.secondary)
+                            .font(OpenSimmerFont.titleLarge)
+                            .foregroundStyle(OpenSimmerColor.secondary)
                     }
 
                     if !ingredients.isEmpty {
@@ -289,7 +289,7 @@ private struct InstructionEntry: View {
 
     private var stepText: some View {
         MarkdownBlocks(markdown: instruction.text)
-            .font(SimmerlyFont.recipeBodyLarge)
+            .font(OpenSimmerFont.recipeBodyLarge)
             .lineSpacing(3)
             .frame(maxWidth: 640, alignment: .leading)
     }
@@ -306,7 +306,7 @@ private struct InstructionEntry: View {
                                     .frame(height: Self.imageHeight)
                                     .overlay {
                                         RemoteImage(url: image) {
-                                            Rectangle().fill(SimmerlyColor.surfaceContainer)
+                                            Rectangle().fill(OpenSimmerColor.surfaceContainer)
                                         }
                                         .aspectRatio(contentMode: .fill)
                                     }
@@ -326,11 +326,11 @@ private struct IngredientChip: View {
             }
             Text(ingredient.chipLabel.localized)
         }
-        .font(SimmerlyFont.bodySmall)
-        .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+        .font(OpenSimmerFont.bodySmall)
+        .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         .padding(.vertical, 4)
         .padding(.horizontal, 8)
-        .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+        .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
     }
 }
 
@@ -342,7 +342,7 @@ struct NotesSection: View {
         SectionCard {
             VStack(alignment: .leading, spacing: 24) {
                 Text("Notes")
-                    .font(SimmerlyFont.headlineSmall)
+                    .font(OpenSimmerFont.headlineSmall)
 
                 let rows = stride(from: 0, to: notes.count, by: columns).map {
                     Array(notes[$0..<min($0 + columns, notes.count)])
@@ -353,11 +353,11 @@ struct NotesSection: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 if !note.title.isEmpty {
                                     Text(note.title)
-                                        .font(SimmerlyFont.titleLarge)
-                                        .foregroundStyle(SimmerlyColor.secondary)
+                                        .font(OpenSimmerFont.titleLarge)
+                                        .foregroundStyle(OpenSimmerColor.secondary)
                                 }
                                 MarkdownBlocks(markdown: note.text)
-                                    .font(SimmerlyFont.bodyMedium)
+                                    .font(OpenSimmerFont.bodyMedium)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -393,24 +393,24 @@ struct NutritionSection: View {
         SectionCard {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Nutrition")
-                    .font(SimmerlyFont.titleLarge)
+                    .font(OpenSimmerFont.titleLarge)
 
                 ForEach(Array(chunks(tiles, size: tileColumns).enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 12) {
                         ForEach(row, id: \.0) { short, value in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(short)
-                                    .font(SimmerlyFont.bodySmall)
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.bodySmall)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 Text(value)
-                                    .font(SimmerlyFont.headlineMedium)
+                                    .font(OpenSimmerFont.headlineMedium)
                                     .minimumScaleFactor(0.7)
                                     .lineLimit(1)
                             }
                             .padding(16)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                            .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                         }
                         ForEach(0..<(tileColumns - row.count), id: \.self) { _ in
                             Color.clear.frame(maxWidth: .infinity)
@@ -424,14 +424,14 @@ struct NutritionSection: View {
                     HStack(alignment: .top, spacing: 24) {
                         ForEach(row, id: \.fact) { entry in
                             VStack(alignment: .leading, spacing: 0) {
-                                Divider().overlay(SimmerlyColor.surfaceContainer)
+                                Divider().overlay(OpenSimmerColor.surfaceContainer)
                                 HStack {
                                     Text(entry.label.localized)
-                                        .font(SimmerlyFont.bodySmall)
+                                        .font(OpenSimmerFont.bodySmall)
                                     Spacer()
                                     Text(entry.value.localized)
-                                        .font(SimmerlyFont.bodySmall)
-                                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                        .font(OpenSimmerFont.bodySmall)
+                                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 }
                                 .padding(.vertical, 7)
                             }
@@ -459,7 +459,7 @@ struct RecipeSettingsSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Recipe Settings")
-                .font(SimmerlyFont.headlineSmall)
+                .font(OpenSimmerFont.headlineSmall)
 
             Toggle(
                 "Public Recipe",
@@ -529,6 +529,6 @@ struct RecipeSettingsSheet: View {
             Spacer()
         }
         .padding(16)
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 }

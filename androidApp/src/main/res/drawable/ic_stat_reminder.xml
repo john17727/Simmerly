@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Simmerly flame from simmerly_logo.xml as a status bar icon: only the two outer flame shapes
+<!-- The OpenSimmer flame from opensimmer_logo.xml as a status bar icon: only the two outer flame shapes
      (the other paths are shading inside them), in white, since the system uses just the alpha.
      The viewport is cropped around the flame so it fills the 24dp icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

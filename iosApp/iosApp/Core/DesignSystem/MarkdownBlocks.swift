@@ -21,26 +21,26 @@ struct MarkdownBlocks: View {
         case .paragraph(let text):
             MarkdownText(markdown: text)
         case .heading(let text):
-            MarkdownText(markdown: text).font(SimmerlyFont.titleMedium)
+            MarkdownText(markdown: text).font(OpenSimmerFont.titleMedium)
         case .item(let marker, let depth, let text):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(marker).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(marker).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 MarkdownText(markdown: text)
             }
             .padding(.leading, CGFloat(depth) * 16)
         case .quote(let text):
             MarkdownText(markdown: text)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.leading, 12)
                 .overlay(alignment: .leading) {
-                    Rectangle().fill(SimmerlyColor.outlineVariant).frame(width: 3)
+                    Rectangle().fill(OpenSimmerColor.outlineVariant).frame(width: 3)
                 }
         case .code(let text):
             Text(text)
                 .font(.system(.footnote, design: .monospaced))
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
         }
     }
 }
@@ -107,6 +107,6 @@ enum MarkdownBlock: Equatable {
 
 #Preview {
     MarkdownBlocks(markdown: "## Prep\nHeat the oven to **425°F**.\n\n- Line a pan\n  - with *parchment*\n\n1. Season\n2. Rest\n\n> Keep it dry")
-        .font(SimmerlyFont.bodyMedium)
+        .font(OpenSimmerFont.bodyMedium)
         .padding()
 }

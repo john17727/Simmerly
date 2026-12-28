@@ -16,20 +16,20 @@ struct DuplicateCard<Photo: View>: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("You already have this one").font(SimmerlyFont.bodyMedium.weight(.semibold))
-                    Text("\(recipe.name) was imported from the same link on \(day).").font(SimmerlyFont.bodyMedium)
+                    Text("You already have this one").font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                    Text("\(recipe.name) was imported from the same link on \(day).").font(OpenSimmerFont.bodyMedium)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             Button("Open that recipe", action: onOpen)
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
         }
-        .foregroundStyle(SimmerlyAmber.content)
-        .tint(SimmerlyAmber.content)
+        .foregroundStyle(OpenSimmerAmber.content)
+        .tint(OpenSimmerAmber.content)
         .padding(12)
-        .background(SimmerlyAmber.container, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerAmber.container, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private var day: String {

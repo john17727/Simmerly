@@ -12,15 +12,15 @@ struct SettingsCard<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) { content }
             .frame(maxWidth: .infinity)
-            .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+            .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
 struct RowDivider: View {
     var body: some View {
-        Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+        Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
     }
 }
 
@@ -116,28 +116,28 @@ struct LinkRow: View {
                 Image(systemName: icon)
                     .font(.system(size: 20))
                     .frame(width: 24)
-                    .foregroundStyle(danger ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(danger ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(danger ? SimmerlyColor.error : SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(danger ? OpenSimmerColor.error : OpenSimmerColor.onSurface)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let badge { UpdateBadge(text: badge) }
                 if let value {
                     Text(value)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if let trailing {
                     Image(systemName: trailing)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.outline)
+                        .foregroundStyle(OpenSimmerColor.outline)
                 }
             }
             .padding(.leading, 16)
@@ -165,20 +165,20 @@ struct SwitchRow: View {
                 Image(systemName: icon)
                     .font(.system(size: 20))
                     .frame(width: 24)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     if let subtitle, !subtitle.isEmpty {
                         Text(subtitle)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .frame(minHeight: 64)
@@ -193,12 +193,12 @@ struct UpdateBadge: View {
     var body: some View {
         HStack(spacing: 2) {
             Image(systemName: "arrow.up").font(.system(size: 11, weight: .bold))
-            Text(String(localized: "v\(text)")).font(SimmerlyFont.labelMedium.weight(.semibold))
+            Text(String(localized: "v\(text)")).font(OpenSimmerFont.labelMedium.weight(.semibold))
         }
         .padding(.horizontal, 8)
         .frame(height: 24)
-        .foregroundStyle(SimmerlyColor.onPrimaryContainer)
-        .background(SimmerlyColor.primaryContainer, in: Capsule())
+        .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
+        .background(OpenSimmerColor.primaryContainer, in: Capsule())
     }
 }
 
@@ -226,10 +226,10 @@ struct ProfileAvatar: View {
 
     private var initials: some View {
         ZStack {
-            SimmerlyColor.tertiaryContainer
+            OpenSimmerColor.tertiaryContainer
             Text(account.initials)
-                .font(size >= 96 ? SimmerlyFont.displayMedium : size >= 64 ? SimmerlyFont.headlineSmall : SimmerlyFont.titleMedium)
-                .foregroundStyle(SimmerlyColor.onTertiaryContainer)
+                .font(size >= 96 ? OpenSimmerFont.displayMedium : size >= 64 ? OpenSimmerFont.headlineSmall : OpenSimmerFont.titleMedium)
+                .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
         }
     }
 }
@@ -289,19 +289,19 @@ struct StatTiles: View {
 
     private func tile(_ icon: String, _ count: Int, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(SimmerlyColor.primary)
-            Text("\(count)").font(SimmerlyFont.titleMedium)
+            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(OpenSimmerColor.primary)
+            Text("\(count)").font(OpenSimmerFont.titleMedium)
             Text(label)
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .padding(.horizontal, 4)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }
 
@@ -315,13 +315,13 @@ struct OfflineBanner: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "icloud.slash")
                 .font(.system(size: 18))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text("You’re offline").font(SimmerlyFont.bodyMedium.weight(.semibold))
+                Text("You’re offline").font(OpenSimmerFont.bodyMedium.weight(.semibold))
                 Text(body(syncedAt))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button("Retry", action: onRetry).buttonStyle(.borderless)
@@ -329,8 +329,8 @@ struct OfflineBanner: View {
         .padding(.leading, 16)
         .padding(.vertical, 12)
         .padding(.trailing, 12)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 
     private func body(_ syncedAt: String?) -> String {
@@ -349,24 +349,24 @@ struct ProfileErrorCard: View {
         VStack(spacing: 12) {
             Image(systemName: "exclamationmark.circle.fill")
                 .font(.system(size: 30))
-                .foregroundStyle(SimmerlyColor.onErrorContainer)
+                .foregroundStyle(OpenSimmerColor.onErrorContainer)
                 .frame(width: 64, height: 64)
-                .background(SimmerlyColor.errorContainer, in: Circle())
-            Text("Couldn’t load your profile").font(SimmerlyFont.titleLarge)
+                .background(OpenSimmerColor.errorContainer, in: Circle())
+            Text("Couldn’t load your profile").font(OpenSimmerFont.titleLarge)
             Text("Your Mealie server didn’t respond. Device settings still work.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
             Button(action: onRetry) { Label("Try again", systemImage: "arrow.clockwise") }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
-            Text(detail).font(SimmerlyFont.labelMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text(detail).font(OpenSimmerFont.labelMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 }
 
@@ -381,16 +381,16 @@ struct UpdateBanner: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "arrow.up.circle")
                     .font(.system(size: 20))
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .frame(width: 40, height: 40)
-                    .background(SimmerlyColor.primaryContainer, in: Circle())
+                    .background(OpenSimmerColor.primaryContainer, in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Mealie v\(latest) is available")
-                        .font(SimmerlyFont.titleMedium)
-                        .foregroundStyle(SimmerlyColor.onPrimaryContainer)
-                    Text("Your server is on v\(current). Updates happen where you host Mealie, for example by pulling the new Docker image. Simmerly keeps working in the meantime.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.titleMedium)
+                        .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
+                    Text("Your server is on v\(current). Updates happen where you host Mealie, for example by pulling the new Docker image. OpenSimmer keeps working in the meantime.")
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -403,8 +403,8 @@ struct UpdateBanner: View {
             }
         }
         .padding(16)
-        .background(SimmerlyColor.primaryContainer.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }
 
@@ -482,26 +482,26 @@ struct SectionHeader: View {
             HStack(spacing: 16) {
                 Image(systemName: section.icon)
                     .font(.system(size: 22))
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .frame(width: 48, height: 48)
-                    .background(SimmerlyColor.primaryContainer, in: RoundedRectangle(cornerRadius: 14))
+                    .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 14))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(section.title).font(SimmerlyFont.headlineMedium)
+                    Text(section.title).font(OpenSimmerFont.headlineMedium)
                     Text(section.subtitle(state))
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Image(systemName: section.icon).font(.system(size: 14)).foregroundStyle(SimmerlyColor.primary)
-                    Text(section.title).font(SimmerlyFont.titleSmall)
+                    Image(systemName: section.icon).font(.system(size: 14)).foregroundStyle(OpenSimmerColor.primary)
+                    Text(section.title).font(OpenSimmerFont.titleSmall)
                 }
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(section.subtitle(state))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
     }
@@ -519,17 +519,17 @@ struct SectionListItem: View {
             HStack(spacing: 12) {
                 Image(systemName: section.icon)
                     .font(.system(size: 18))
-                    .foregroundStyle(selected ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(selected ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 40, height: 40)
                     .background(
-                        selected ? SimmerlyColor.primaryContainer : SimmerlyColor.surfaceContainer,
+                        selected ? OpenSimmerColor.primaryContainer : OpenSimmerColor.surfaceContainer,
                         in: RoundedRectangle(cornerRadius: 12)
                     )
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(section.title).font(SimmerlyFont.bodyLarge.weight(.semibold))
+                    Text(section.title).font(OpenSimmerFont.bodyLarge.weight(.semibold))
                     Text(section.summary(state))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -538,17 +538,17 @@ struct SectionListItem: View {
                 }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
-            .foregroundStyle(SimmerlyColor.onSurface)
+            .foregroundStyle(OpenSimmerColor.onSurface)
             .padding(.horizontal, 12)
             .frame(minHeight: 64)
             .background(
-                selected ? SimmerlyColor.primaryContainer.opacity(0.45) : Color.clear,
+                selected ? OpenSimmerColor.primaryContainer.opacity(0.45) : Color.clear,
                 in: RoundedRectangle(cornerRadius: 12)
             )
             .overlay {
-                if selected { RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1) }
+                if selected { RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1) }
             }
             .contentShape(Rectangle())
         }

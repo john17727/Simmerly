@@ -11,12 +11,12 @@ final class RemindersModel {
     private(set) var state: RemindersUiState
 
     init() {
-        vm = SimmerlyViewModels.shared.reminders()
+        vm = OpenSimmerViewModels.shared.reminders()
         state = vm.state.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

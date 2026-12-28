@@ -12,12 +12,12 @@ final class TimelineEditModel {
 
     init(recipeId: String, eventId: String, onFinished: @escaping () -> Void) {
         self.onFinished = onFinished
-        vm = SimmerlyViewModels.shared.timelineEdit(recipeId: recipeId, eventId: eventId)
+        vm = OpenSimmerViewModels.shared.timelineEdit(recipeId: recipeId, eventId: eventId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

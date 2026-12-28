@@ -11,10 +11,10 @@ struct SectionCard<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
-            .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+            .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12).strokeBorder(
-                    SimmerlyColor.outlineVariant,
+                    OpenSimmerColor.outlineVariant,
                     lineWidth: 1
                 )
             )

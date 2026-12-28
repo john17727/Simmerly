@@ -87,7 +87,7 @@ struct RecipeDetailsView: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button(action: onToggleFavorite) {
                     Image(systemName: recipe.favorite ? "heart.fill" : "heart")
-                        .foregroundStyle(recipe.favorite ? SimmerlyColor.secondary : Color.primary)
+                        .foregroundStyle(recipe.favorite ? OpenSimmerColor.secondary : Color.primary)
                 }
                 .disabled(isUnavailable)
                 .accessibilityLabel(recipe.favorite ? "Remove from favorites" : "Add to favorites")
@@ -173,7 +173,7 @@ struct RecipeDetailsView: View {
                     if state.isRefreshing {
                         ProgressView()
                             .progressViewStyle(.linear)
-                            .tint(SimmerlyColor.primary)
+                            .tint(OpenSimmerColor.primary)
                             .padding(.horizontal, 16)
                     }
 
@@ -242,7 +242,7 @@ struct RecipeDetailsView: View {
             .scrollPosition($scrollPosition)
             .refreshable { await onRefresh() }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 
     @ViewBuilder
@@ -314,7 +314,7 @@ struct RecipeDetailsView: View {
                 RatingInput(rating: recipe.rating) { onSetRating($0) }
                 if let description = recipe.descriptionText?.localized, !description.isEmpty {
                     Text(description)
-                        .font(SimmerlyFont.bodyLarge)
+                        .font(OpenSimmerFont.bodyLarge)
                 }
                 RecipeTimesBlock(totalTime: recipe.totalTime, prepTime: recipe.prepTime, cookTime: recipe.performTime)
                 CategoriesAndTagsRows(categories: recipe.categories, tags: recipe.tags, onOrganizerTapped: onOrganizerTapped)
@@ -373,7 +373,7 @@ struct RecipeDetailsView: View {
     private var heroImage: some View {
         GeometryReader { geometry in
             RemoteImage(url: recipe.image, targetSize: geometry.size) {
-                Rectangle().fill(SimmerlyColor.surfaceContainer)
+                Rectangle().fill(OpenSimmerColor.surfaceContainer)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -391,15 +391,15 @@ private struct ExpandableText: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
             Text(text)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .lineLimit(expanded ? nil : 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownHeight = $0 }
                 .background(alignment: .top) {
                     // Same text, unclamped and invisible, to learn whether four lines cut it off.
                     Text(text)
-                        .font(SimmerlyFont.bodyMedium)
+                        .font(OpenSimmerFont.bodyMedium)
                         .fixedSize(horizontal: false, vertical: true)
                         .hidden()
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
@@ -408,8 +408,8 @@ private struct ExpandableText: View {
                 Button(expanded ? "Show less" : "Read more") {
                     withAnimation(.snappy) { expanded.toggle() }
                 }
-                .font(SimmerlyFont.labelLarge.weight(.semibold))
-                .foregroundStyle(SimmerlyColor.secondary)
+                .font(OpenSimmerFont.labelLarge.weight(.semibold))
+                .foregroundStyle(OpenSimmerColor.secondary)
                 .frame(minHeight: 40)
             }
         }

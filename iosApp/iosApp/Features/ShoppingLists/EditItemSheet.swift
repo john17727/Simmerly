@@ -49,11 +49,11 @@ struct EditItemSheet: View {
                             onEvent(ShoppingListDetailIntent.OnEditorFoodSelected(food: food))
                         } label: {
                             HStack {
-                                Text(food.name.localized).foregroundStyle(SimmerlyColor.onSurface)
+                                Text(food.name.localized).foregroundStyle(OpenSimmerColor.onSurface)
                                 Spacer()
                                 Text(food.aisle?.localized ?? String(localized: "No aisle"))
-                                    .font(SimmerlyFont.bodySmall)
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.bodySmall)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             }
                         }
                     }

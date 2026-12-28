@@ -36,7 +36,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		B9DA97B12DC1472C00A4DA20 /* Simmerly.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Simmerly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B9DA97B12DC1472C00A4DA20 /* OpenSimmer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenSimmer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5A100022EFA100000A4DA20 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -60,8 +60,8 @@
 			membershipExceptions = (
 				Core/DesignSystem/AppSettings.swift,
 				Core/DesignSystem/AppSettingsObserver.swift,
-				Core/DesignSystem/SimmerlyColor.swift,
-				Core/DesignSystem/SimmerlyFont.swift,
+				Core/DesignSystem/OpenSimmerColor.swift,
+				Core/DesignSystem/OpenSimmerFont.swift,
 				"Core/DesignSystem/UiText+Localized.swift",
 				Core/Kotlin/KotlinEnumBridging.swift,
 				Core/Kotlin/KotlinTypes.swift,
@@ -148,7 +148,7 @@
 		B9DA97B22DC1472C00A4DA20 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				B9DA97B12DC1472C00A4DA20 /* Simmerly.app */,
+				B9DA97B12DC1472C00A4DA20 /* OpenSimmer.app */,
 				C5A100022EFA100000A4DA20 /* ShareExtension.appex */,
 			);
 			name = Products;
@@ -180,7 +180,7 @@
 				0E84A37305A679B8B12B8804 /* Kingfisher */,
 			);
 			productName = iosApp;
-			productReference = B9DA97B12DC1472C00A4DA20 /* Simmerly.app */;
+			productReference = B9DA97B12DC1472C00A4DA20 /* OpenSimmer.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C5A100012EFA100000A4DA20 /* ShareExtension */ = {
@@ -518,13 +518,13 @@
 				DEVELOPMENT_TEAM = 7J43239N86;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Simmerly;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenSimmer;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.juanrincon.simmerly.Share;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.juanrincon.opensimmer.Share;
 				PRODUCT_NAME = ShareExtension;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -545,13 +545,13 @@
 				DEVELOPMENT_TEAM = 7J43239N86;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ShareExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Simmerly;
+				INFOPLIST_KEY_CFBundleDisplayName = OpenSimmer;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = dev.juanrincon.simmerly.Share;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.juanrincon.opensimmer.Share;
 				PRODUCT_NAME = ShareExtension;
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;

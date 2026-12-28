@@ -9,12 +9,12 @@ final class ShareImportModel {
     private(set) var state: ShareImportState
 
     init(page: SharedPage) {
-        vm = SimmerlyViewModels.shared.shareImport(args: ShareImportArgs(text: page.text, title: page.title))
+        vm = OpenSimmerViewModels.shared.shareImport(args: ShareImportArgs(text: page.text, title: page.title))
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -87,9 +87,9 @@ struct ShareImportView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(SimmerlyColor.surface)
+            .background(OpenSimmerColor.surface)
             .safeAreaBar(edge: .bottom) { buttons.padding(.horizontal, 24).padding(.bottom, 12) }
-            .navigationTitle("Simmerly")
+            .navigationTitle("OpenSimmer")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -107,10 +107,10 @@ struct ShareImportView: View {
             switch state.step.sealedType() {
             case .confirm:
                 if state.signedIn == false {
-                    heading("Sign in to Simmerly first", String(localized: "Then this link is ready to import."))
+                    heading("Sign in to OpenSimmer first", String(localized: "Then this link is ready to import."))
                     pageCard(url)
                 } else {
-                    heading("Import to Simmerly", state.signedIn == nil ? " " : destination)
+                    heading("Import to OpenSimmer", state.signedIn == nil ? " " : destination)
                     pageCard(url)
                     if let existing = state.existing {
                         DuplicateCard(recipe: existing, onOpen: { onOpenApp(.Recipe, existing.id) }) {
@@ -121,7 +121,7 @@ struct ShareImportView: View {
                         get: { state.bringsOrganizers },
                         set: { _ in onEvent(ShareImportIntent.OrganizersToggled.shared) }
                     )) {
-                        Text("Bring the site’s tags and categories").font(SimmerlyFont.bodyLarge)
+                        Text("Bring the site’s tags and categories").font(OpenSimmerFont.bodyLarge)
                     }
                     .frame(minHeight: 48)
                 }
@@ -131,7 +131,7 @@ struct ShareImportView: View {
                 HStack(spacing: 16) {
                     ProgressView()
                     Text(ImportText.shared.progress(phase: box.value.phase).localized)
-                        .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                        .font(OpenSimmerFont.bodyLarge.weight(.semibold))
                 }
                 .frame(minHeight: 48)
                 .accessibilityElement(children: .combine)
@@ -142,26 +142,26 @@ struct ShareImportView: View {
                 HStack(spacing: 12) {
                     photo(recipe.image).frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 8))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(recipe.name).font(SimmerlyFont.bodyLarge.weight(.semibold))
+                        Text(recipe.name).font(OpenSimmerFont.bodyLarge.weight(.semibold))
                         Text(ImportSourceText(link: url).title)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 .accessibilityElement(children: .combine)
             case .savedForLater:
                 heading(
                     "Saved for later",
-                    String(localized: "Simmerly can’t reach your server right now. It imports this link the next time you open the app and you’re connected.")
+                    String(localized: "OpenSimmer can’t reach your server right now. It imports this link the next time you open the app and you’re connected.")
                 )
                 pageCard(url)
             case .failed(let box):
                 heading("No recipe came back", ImportText.shared.error(error: box.value.error, way: .Link).localized)
                 pageCard(url)
-                note(String(localized: "Simmerly has other ways to get it, like opening the page itself."))
+                note(String(localized: "OpenSimmer has other ways to get it, like opening the page itself."))
             }
         } else {
-            heading("No link to import", String(localized: "Simmerly couldn’t find a link in what you shared."))
+            heading("No link to import", String(localized: "OpenSimmer couldn’t find a link in what you shared."))
         }
     }
 
@@ -173,15 +173,15 @@ struct ShareImportView: View {
     private func heading(_ title: LocalizedStringKey, _ sub: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(SimmerlyFont.headlineSmall)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.headlineSmall)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .accessibilityAddTraits(.isHeader)
             if let sub { note(sub) }
         }
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        Text(text).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 
     private func pageCard(_ url: String) -> some View {
@@ -193,7 +193,7 @@ struct ShareImportView: View {
         AsyncImage(url: URL(string: url)) { image in
             image.resizable().scaledToFill()
         } placeholder: {
-            SimmerlyColor.surfaceContainerHigh
+            OpenSimmerColor.surfaceContainerHigh
         }
         .accessibilityHidden(true)
     }
@@ -206,7 +206,7 @@ struct ShareImportView: View {
             switch state.step.sealedType() {
             case .confirm:
                 if state.signedIn == false {
-                    main("Open Simmerly") { onOpenApp(.NewImport, url) }
+                    main("Open OpenSimmer") { onOpenApp(.NewImport, url) }
                 } else {
                     main(state.existing == nil ? "Import" : "Import again", action: onImport).disabled(state.signedIn == nil)
                 }
@@ -229,9 +229,9 @@ struct ShareImportView: View {
     }
 
     private func main(_ label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) { buttonLabel(label).foregroundStyle(SimmerlyColor.onPrimary) }
+        Button(action: action) { buttonLabel(label).foregroundStyle(OpenSimmerColor.onPrimary) }
             .buttonStyle(.glassProminent)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
     }
 
     private func quiet(_ label: LocalizedStringKey) -> some View {
@@ -239,6 +239,6 @@ struct ShareImportView: View {
     }
 
     private func buttonLabel(_ label: LocalizedStringKey) -> some View {
-        Text(label).font(SimmerlyFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
+        Text(label).font(OpenSimmerFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
     }
 }

@@ -44,7 +44,7 @@ struct MealPlanCartView: View {
         }
         .disabled(state.isSubmitting)
         .presentationDetents([.medium, .large], selection: $detent)
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 
     private var scopeSection: some View {
@@ -64,7 +64,7 @@ struct MealPlanCartView: View {
     private var recipesSection: some View {
         Section("Recipes") {
             if state.candidates.isEmpty && !state.isLoading {
-                Text("No recipes planned").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text("No recipes planned").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             ForEach(state.candidates, id: \.entry.id) { candidate in
                 Button {
@@ -72,13 +72,13 @@ struct MealPlanCartView: View {
                     onEvent(MealPlanCartIntent.ToggleEntry(entryId: candidate.entry.id))
                 } label: {
                     HStack(spacing: 12) {
-                        SimmerlyCheckbox(checked: candidate.included)
+                        OpenSimmerCheckbox(checked: candidate.included)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(candidate.entry.recipe?.name ?? candidate.entry.title)
-                                .foregroundStyle(SimmerlyColor.onSurface)
+                                .foregroundStyle(OpenSimmerColor.onSurface)
                             Text(subtitle(candidate))
-                                .font(SimmerlyFont.bodySmall)
-                                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                .font(OpenSimmerFont.bodySmall)
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                     }
                 }
@@ -86,7 +86,7 @@ struct MealPlanCartView: View {
             }
             ForEach(state.notes, id: \.id) { note in
                 Label(note.title, systemImage: "note.text")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
     }
@@ -114,11 +114,11 @@ struct MealPlanCartView: View {
                         onEvent(MealPlanCartIntent.ToggleRow(key: row.key))
                     } label: {
                         HStack(spacing: 12) {
-                            SimmerlyCheckbox(checked: row.selected)
+                            OpenSimmerCheckbox(checked: row.selected)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(rowText(row)).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurface)
+                                Text(rowText(row)).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurface)
                                 if let note = row.note?.localized {
-                                    Text(note).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    Text(note).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                                 }
                             }
                         }
@@ -134,7 +134,7 @@ struct MealPlanCartView: View {
     private func rowText(_ row: CartRow) -> String {
         var parts: [String] = []
         if let quantity = row.quantity, quantity > 0 {
-            parts.append(ExportedKotlinPackages.dev.juanrincon.simmerly.core.utils.formatAmount(
+            parts.append(ExportedKotlinPackages.dev.juanrincon.opensimmer.core.utils.formatAmount(
                 quantity: quantity, unit: row.unit, format: AppSettings.shared.amountFormat, scaled: row.scaled
             ))
         }
@@ -156,9 +156,9 @@ struct MealPlanCartView: View {
                 onEvent(MealPlanCartIntent.SelectNewList.shared)
             } label: {
                 HStack {
-                    Label("New list", systemImage: "plus").foregroundStyle(SimmerlyColor.onSurface)
+                    Label("New list", systemImage: "plus").foregroundStyle(OpenSimmerColor.onSurface)
                     Spacer()
-                    if state.creatingNew { Image(systemName: "checkmark").foregroundStyle(SimmerlyColor.primary) }
+                    if state.creatingNew { Image(systemName: "checkmark").foregroundStyle(OpenSimmerColor.primary) }
                 }
             }
             if state.creatingNew {
@@ -174,13 +174,13 @@ struct MealPlanCartView: View {
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(list.name).foregroundStyle(SimmerlyColor.onSurface)
+                                Text(list.name).foregroundStyle(OpenSimmerColor.onSurface)
                                 Text(list.alreadyHasRecipe ? "Already has a recipe from this plan" : (list.itemCount == 1 ? "1 item" : "\(list.itemCount) items"))
-                                    .font(SimmerlyFont.bodySmall)
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.bodySmall)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             }
                             Spacer()
-                            if isTarget(list) { Image(systemName: "checkmark").foregroundStyle(SimmerlyColor.primary) }
+                            if isTarget(list) { Image(systemName: "checkmark").foregroundStyle(OpenSimmerColor.primary) }
                         }
                     }
                     .accessibilityAddTraits(isTarget(list) ? .isSelected : [])

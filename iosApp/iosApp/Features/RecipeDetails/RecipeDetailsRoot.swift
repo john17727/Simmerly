@@ -20,12 +20,12 @@ final class RecipeDetailsModel {
         self.onOpenCopy = onOpenCopy
         self.onNavigateToShoppingList = onNavigateToShoppingList
         self.onDeleted = onDeleted
-        vm = SimmerlyViewModels.shared.recipeDetails(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.recipeDetails(recipeId: recipeId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

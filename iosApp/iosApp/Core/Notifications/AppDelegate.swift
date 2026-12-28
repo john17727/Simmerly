@@ -4,7 +4,7 @@ import SwiftUI
 import UserNotifications
 
 /// Where a tapped reminder or the share extension asked to go, picked up by the tab shell
-/// (`MainView`) once it's showing. The iOS side of Android's `simmerly://reminder/…` links and
+/// (`MainView`) once it's showing. The iOS side of Android's `opensimmer://reminder/…` links and
 /// `ExternalNavRequests`.
 enum NotificationRoute: Equatable {
     case mealPlan(day: Int, openCart: Bool)
@@ -30,7 +30,7 @@ final class NotificationRoutes {
 }
 
 /// Starts the background services, routes notification taps and runs the background tasks for
-/// reminders and offline recipes. The counterpart of Android's `Simmerly` application and `ReminderReceiver`.
+/// reminders and offline recipes. The counterpart of Android's `OpenSimmer` application and `ReminderReceiver`.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     private typealias Names = IosReminderNotifications
 

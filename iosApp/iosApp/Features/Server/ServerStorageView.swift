@@ -38,7 +38,7 @@ struct ServerStorageView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Storage and cleanup")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: Binding(
@@ -67,21 +67,21 @@ private struct BackupsLinkLabel: View {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 20))
                 .frame(width: 24)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Backups")
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 if let subtitle {
                     Text(subtitle)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(SimmerlyColor.outline)
+                .foregroundStyle(OpenSimmerColor.outline)
         }
         .padding(.leading, 16)
         .padding(.trailing, 14)
@@ -110,11 +110,11 @@ private struct UsageCard: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Mealie data folder on \(host)")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(serverSize(usage.total))
-                    .font(SimmerlyFont.displaySmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.displaySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
             }
             // One bar, a segment per part, in proportion to its size.
             GeometryReader { proxy in
@@ -127,7 +127,7 @@ private struct UsageCard: View {
                 }
             }
             .frame(height: 12)
-            .background(SimmerlyColor.background)
+            .background(OpenSimmerColor.background)
             .clipShape(Capsule())
             .accessibilityElement()
             .accessibilityLabel(parts.map { "\($0.label) \(serverSize($0.bytes))" }.joined(separator: ", "))
@@ -144,16 +144,16 @@ private struct UsageCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 20))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private var parts: [Part] {
         [
-            Part(label: String(localized: "Recipes"), bytes: usage.recipes ?? 0, color: SimmerlyColor.primary),
+            Part(label: String(localized: "Recipes"), bytes: usage.recipes ?? 0, color: OpenSimmerColor.primary),
             Part(label: String(localized: "Backups"), bytes: usage.backups ?? 0, color: SignInColor.sage),
-            Part(label: String(localized: "Groups"), bytes: usage.groups ?? 0, color: SimmerlyColor.outline),
-            Part(label: String(localized: "Temporary"), bytes: usage.temp ?? 0, color: SimmerlyColor.outlineVariant),
-            Part(label: String(localized: "Users"), bytes: usage.users ?? 0, color: SimmerlyColor.inverseSurface),
+            Part(label: String(localized: "Groups"), bytes: usage.groups ?? 0, color: OpenSimmerColor.outline),
+            Part(label: String(localized: "Temporary"), bytes: usage.temp ?? 0, color: OpenSimmerColor.outlineVariant),
+            Part(label: String(localized: "Users"), bytes: usage.users ?? 0, color: OpenSimmerColor.inverseSurface),
         ]
     }
 
@@ -161,12 +161,12 @@ private struct UsageCard: View {
         HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 3).fill(part.color).frame(width: 10, height: 10)
             Text(part.label)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(serverSize(part.bytes))
-                .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                .foregroundStyle(OpenSimmerColor.onSurface)
         }
     }
 }
@@ -206,15 +206,15 @@ private struct CleanupRow: View {
             Image(systemName: nothing ? "checkmark.circle.fill" : icon)
                 .font(.system(size: 20))
                 .frame(width: 24)
-                .foregroundStyle(nothing ? SignInColor.sage : SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(nothing ? SignInColor.sage : OpenSimmerColor.onSurfaceVariant)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text(subtitle(amount: amount, nothing: nothing))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -226,8 +226,8 @@ private struct CleanupRow: View {
                 Button("Clean") { onEvent(ServerStorageIntent.CleanClicked(target: target)) }
                     .buttonStyle(.bordered)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.onSurface)
-                    .font(SimmerlyFont.labelLarge)
+                    .tint(OpenSimmerColor.onSurface)
+                    .font(OpenSimmerFont.labelLarge)
                     .disabled(state.cleaning != nil)
             }
         }

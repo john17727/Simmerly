@@ -67,15 +67,15 @@ struct HouseholdSettingsView: View {
                 }
 
                 Text("Changes save right away and apply to everyone in \(householdName), on every device and on the web.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Household settings")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: Binding(
@@ -129,27 +129,27 @@ private struct HouseholdHero: View {
         HStack(spacing: 16) {
             Image(systemName: "house.fill")
                 .font(.system(size: 26))
-                .foregroundStyle(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .frame(width: 56, height: 56)
-                .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 16))
+                .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 16))
                 .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.name)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 Text(subtitle)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if state.isAdmin {
                 Button(action: onRename) {
                     Image(systemName: "pencil")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 40, height: 40)
-                        .background(SimmerlyColor.surface.opacity(0.7), in: Circle())
+                        .background(OpenSimmerColor.surface.opacity(0.7), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!state.canRename)
@@ -160,7 +160,7 @@ private struct HouseholdHero: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 20)
         .background {
-            CSSLinearGradient(angle: 160, from: SimmerlyColor.primaryContainer, to: SimmerlyColor.surface, endStop: 1)
+            CSSLinearGradient(angle: 160, from: OpenSimmerColor.primaryContainer, to: OpenSimmerColor.surface, endStop: 1)
         }
         .clipShape(RoundedRectangle(cornerRadius: 24))
     }
@@ -253,13 +253,13 @@ private struct WeekStartSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Week starts on")
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 4)
                 Text("For everyone in \(householdName). This device’s calendar isn’t changed.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 12)
                 ForEach(Self.days, id: \.self) { day in
@@ -271,8 +271,8 @@ private struct WeekStartSheet: View {
                         HStack(spacing: 16) {
                             RadioIndicator(selected: isSelected)
                             Text(RemindersIos.shared.dayName(day: day))
-                                .font(SimmerlyFont.bodyLarge)
-                                .foregroundStyle(SimmerlyColor.onSurface)
+                                .font(OpenSimmerFont.bodyLarge)
+                                .foregroundStyle(OpenSimmerColor.onSurface)
                             Spacer()
                         }
                         .padding(.horizontal, 24)
@@ -286,7 +286,7 @@ private struct WeekStartSheet: View {
                     HStack {
                         Spacer()
                         Button("Cancel") { onEvent(HouseholdSettingsIntent.WeekPickerDismissed.shared) }
-                            .font(SimmerlyFont.labelLarge)
+                            .font(OpenSimmerFont.labelLarge)
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
@@ -295,7 +295,7 @@ private struct WeekStartSheet: View {
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         // Tall enough for all seven days on a phone without dragging.
         .presentationDetents([.height(620), .large])
         .presentationDragIndicator(.visible)

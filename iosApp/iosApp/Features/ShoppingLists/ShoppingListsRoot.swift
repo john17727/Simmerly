@@ -12,12 +12,12 @@ final class ShoppingListsModel {
     var listToOpen: String?
 
     init() {
-        vm = SimmerlyViewModels.shared.shoppingLists()
+        vm = OpenSimmerViewModels.shared.shoppingLists()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

@@ -9,12 +9,12 @@ final class RecipeCommentsModel {
     var snackbar: SnackbarMessage?
 
     init(recipeId: String) {
-        vm = SimmerlyViewModels.shared.recipeComments(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.recipeComments(recipeId: recipeId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

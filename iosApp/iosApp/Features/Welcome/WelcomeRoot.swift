@@ -18,12 +18,12 @@ final class WelcomeModel {
     private(set) var authorization: AuthorizationRequest?
 
     init() {
-        vm = SimmerlyViewModels.shared.welcome()
+        vm = OpenSimmerViewModels.shared.welcome()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -69,7 +69,7 @@ struct WelcomeRoot: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     /// The scheme of AppSchemeRedirectReceiver.REDIRECT_URI.
-    private static let callbackScheme = "simmerly"
+    private static let callbackScheme = "opensimmer"
 
     var body: some View {
         WelcomeView(

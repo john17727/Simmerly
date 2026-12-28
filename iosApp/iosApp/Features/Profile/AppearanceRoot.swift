@@ -9,12 +9,12 @@ final class AppearanceModel {
     private(set) var settings: DeviceSettings
 
     init() {
-        vm = SimmerlyViewModels.shared.appearance()
+        vm = OpenSimmerViewModels.shared.appearance()
         settings = vm.settings.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

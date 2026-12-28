@@ -20,12 +20,12 @@ struct WelcomeCollage: View {
 
     private var rows: [[Cell]] {
         var rows: [[Cell]] = [
-            [.square("recipe_1"), .block(SimmerlyColor.secondaryContainer), .square("recipe_5"), .square("recipe_7"), .square("recipe_10")],
-            [.square("recipe_2"), .logo, .block(SimmerlyColor.primary), .circle("recipe_8"), .square("recipe_11")],
-            [.block(SimmerlyColor.tertiary), .circle("recipe_3"), .square("recipe_6"), .square("recipe_9"), .block(SimmerlyColor.tertiaryContainer)],
+            [.square("recipe_1"), .block(OpenSimmerColor.secondaryContainer), .square("recipe_5"), .square("recipe_7"), .square("recipe_10")],
+            [.square("recipe_2"), .logo, .block(OpenSimmerColor.primary), .circle("recipe_8"), .square("recipe_11")],
+            [.block(OpenSimmerColor.tertiary), .circle("recipe_3"), .square("recipe_6"), .square("recipe_9"), .block(OpenSimmerColor.tertiaryContainer)],
         ]
         if style == .expanded {
-            rows.append([.square("recipe_12"), .dot(SimmerlyColor.secondaryContainer), .circle("recipe_13"), .block(SimmerlyColor.tertiary), .square("recipe_14")])
+            rows.append([.square("recipe_12"), .dot(OpenSimmerColor.secondaryContainer), .circle("recipe_13"), .block(OpenSimmerColor.tertiary), .square("recipe_14")])
         }
         return rows
     }
@@ -74,7 +74,7 @@ struct WelcomeCollage: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: cellSize * 0.56, height: cellSize * 0.56)
-                .foregroundStyle(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.primary)
         }
     }
 

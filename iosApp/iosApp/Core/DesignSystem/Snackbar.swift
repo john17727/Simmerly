@@ -39,16 +39,16 @@ private struct SnackbarView: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(message.text)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.inverseOnSurface)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.inverseOnSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let label = message.actionLabel, let action = message.action {
                 Button(label) {
                     action()
                     onDismiss()
                 }
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.inversePrimary)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.inversePrimary)
                 .frame(minHeight: 40)
             }
         }
@@ -58,7 +58,7 @@ private struct SnackbarView: View {
         .frame(minHeight: 48)
         .background {
             RoundedRectangle(cornerRadius: 8)
-                .fill(SimmerlyColor.inverseSurface)
+                .fill(OpenSimmerColor.inverseSurface)
                 .shadow(color: .black.opacity(0.18), radius: 6, y: 4)
         }
         .accessibilityElement(children: .combine)

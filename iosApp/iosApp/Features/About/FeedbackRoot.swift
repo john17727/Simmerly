@@ -11,12 +11,12 @@ final class FeedbackModel {
     var snackbar: SnackbarMessage?
 
     init() {
-        vm = SimmerlyViewModels.shared.feedback()
+        vm = OpenSimmerViewModels.shared.feedback()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -43,7 +43,7 @@ final class FeedbackModel {
             mealieVersion: state.mealieVersion,
             language: DeviceInfo.language,
             // iOS has no dynamic color, so the accent is always the one in use.
-            theme: ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.feedbackThemeLine(
+            theme: ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.feedbackThemeLine(
                 settings: state.settings,
                 dynamicColorOffered: false
             )
@@ -54,7 +54,7 @@ final class FeedbackModel {
 
     /// The GitHub new-issue link, prefilled with the message (and the details when included).
     var issueURL: URL? {
-        URL(string: ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.githubIssueUrl(
+        URL(string: ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.githubIssueUrl(
             kind: state.kind,
             text: state.text,
             details: includedDetails
@@ -63,7 +63,7 @@ final class FeedbackModel {
 
     func copy() {
         guard state.canSend else { return }
-        UIPasteboard.general.string = ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.feedbackCopyText(
+        UIPasteboard.general.string = ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.feedbackCopyText(
             kind: state.kind,
             text: state.text,
             details: includedDetails
@@ -118,7 +118,7 @@ struct FeedbackRoot: View {
                         }
                 }
                 .presentationDetents([.large])
-                .presentationBackground(SimmerlyColor.background)
+                .presentationBackground(OpenSimmerColor.background)
             } else {
                 view(pinned: false)
             }

@@ -10,12 +10,12 @@ final class RecipeShareModel {
     private var opened = false
 
     init(recipeId: String) {
-        vm = SimmerlyViewModels.shared.recipeShare(recipeId: recipeId)
+        vm = OpenSimmerViewModels.shared.recipeShare(recipeId: recipeId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -50,6 +50,6 @@ struct RecipeShareRoot: View {
             .onDisappear { model.send(RecipeShareIntent.Closed.shared) }
             .presentationDetents([.large])
             .presentationSizing(.form)
-            .presentationBackground(SimmerlyColor.surface)
+            .presentationBackground(OpenSimmerColor.surface)
     }
 }

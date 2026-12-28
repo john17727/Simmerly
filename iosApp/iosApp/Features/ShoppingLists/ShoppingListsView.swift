@@ -182,19 +182,19 @@ struct FilterChipButton: View {
                 if isSelected {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .semibold))
                 }
-                Text(title).font(SimmerlyFont.labelLarge)
+                Text(title).font(OpenSimmerFont.labelLarge)
             }
             .padding(.leading, isSelected ? 8 : 16)
             .padding(.trailing, 16)
             .frame(minHeight: 32)
-            .foregroundStyle(isSelected ? SimmerlyColor.onPrimaryContainer : SimmerlyColor.onSurfaceVariant)
+            .foregroundStyle(isSelected ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
             .background(
-                isSelected ? SimmerlyColor.primaryContainer : SimmerlyColor.surface,
+                isSelected ? OpenSimmerColor.primaryContainer : OpenSimmerColor.surface,
                 in: RoundedRectangle(cornerRadius: 8)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(isSelected ? Color.clear : SimmerlyColor.outline, lineWidth: 1)
+                    .strokeBorder(isSelected ? Color.clear : OpenSimmerColor.outline, lineWidth: 1)
             )
             .contentShape(Rectangle())
             .frame(minHeight: 44)

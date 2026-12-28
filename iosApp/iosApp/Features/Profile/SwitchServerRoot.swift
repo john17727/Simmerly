@@ -11,12 +11,12 @@ final class SwitchServerModel {
     var closeRequested = false
 
     init() {
-        vm = SimmerlyViewModels.shared.switchServer()
+        vm = OpenSimmerViewModels.shared.switchServer()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

@@ -58,7 +58,7 @@ struct AmountsView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Amounts")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -97,7 +97,7 @@ private struct AmountsPreview: View {
         ) {
             HStack {
                 Text("Ingredients")
-                    .font(SimmerlyFont.headlineSmall)
+                    .font(OpenSimmerFont.headlineSmall)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 StepperPill(
                     label: servings == 1 ? String(localized: "1 serving") : String(localized: "\(servings) servings"),
@@ -117,17 +117,17 @@ private struct AmountsPreview: View {
                 if index > 0 { RowDivider() }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let quantity = line.quantity {
-                        Text(ExportedKotlinPackages.dev.juanrincon.simmerly.core.utils.formatAmount(
+                        Text(ExportedKotlinPackages.dev.juanrincon.opensimmer.core.utils.formatAmount(
                             quantity: quantity * scale,
                             unit: line.unit,
                             format: format,
                             scaled: servings != previewServings
                         ))
-                        .font(SimmerlyFont.bodyLarge.weight(.semibold))
+                        .font(OpenSimmerFont.bodyLarge.weight(.semibold))
                         .lineLimit(1)
                         .fixedSize()
                     }
-                    Text(line.food).font(SimmerlyFont.bodyLarge)
+                    Text(line.food).font(OpenSimmerFont.bodyLarge)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 8)

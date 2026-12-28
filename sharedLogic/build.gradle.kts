@@ -14,7 +14,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "dev.juanrincon.simmerly.logic"
+        namespace = "dev.juanrincon.opensimmer.logic"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -37,7 +37,7 @@ kotlin {
         @OptIn(ExperimentalSwiftExportDsl::class)
         swift {
             moduleName = "Shared"
-            rootPackage = "dev.juanrincon.simmerly"
+            rootPackage = "dev.juanrincon.opensimmer"
             xcodeIntegration {
                 // Library types stay behind sharedLogic's own API. Exporting them in full
                 // breaks the beta translator (Arrow's `operator fun of`, Paging's `import builtin`).
@@ -59,7 +59,7 @@ kotlin {
     jvm()
 
     compilerOptions {
-        // Room's generated SimmerlyDatabaseConstructor is an `expect object` with per-target
+        // Room's generated OpenSimmerDatabaseConstructor is an `expect object` with per-target
         // `actual`s, and expect/actual classes are still Beta (KT-61573).
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }

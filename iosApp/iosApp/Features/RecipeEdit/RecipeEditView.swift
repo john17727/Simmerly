@@ -80,12 +80,12 @@ struct RecipeEditView: View {
         NavigationStack {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(SimmerlyColor.background)
+                .background(OpenSimmerColor.background)
                 .navigationTitle("Edit recipe")
                 .navigationSubtitle(layout.isWide && !state.isLoading ? recipeName : "")
                 .navigationBarTitleDisplayMode(.inline)
                 // One color across: side-by-side lists would each tint their own part of the bar.
-                .toolbarBackground(SimmerlyColor.background, for: .navigationBar)
+                .toolbarBackground(OpenSimmerColor.background, for: .navigationBar)
                 .toolbarBackgroundVisibility(.visible, for: .navigationBar)
                 .toolbar { toolbar }
                 // While a sheet is up it shows the messages, so they aren't hidden behind it.
@@ -159,8 +159,8 @@ struct RecipeEditView: View {
         if layout.isWide && state.isDirty {
             ToolbarItem(placement: .topBarTrailing) {
                 Text(state.isOffline ? "Saved on this device" : "Unsaved changes")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .fixedSize()
             }
             .sharedBackgroundVisibility(.hidden)
@@ -171,7 +171,7 @@ struct RecipeEditView: View {
             } else {
                 Button("Save") { onEvent(RecipeEditIntent.Save.shared) }
                     .keyboardShortcut("s", modifiers: .command)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
                     .disabled(!state.canSave)
             }
         }
@@ -272,14 +272,14 @@ struct RecipeEditView: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "icloud.slash")
             Text("You’re offline. Keep editing: your changes stay on this device, and you can save when you’re back online.")
-                .font(SimmerlyFont.bodyMedium)
+                .font(OpenSimmerFont.bodyMedium)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+        .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         // Not up behind the bar, which would take the banner's color.
-        .background(SimmerlyColor.secondaryContainer, ignoresSafeAreaEdges: .horizontal)
+        .background(OpenSimmerColor.secondaryContainer, ignoresSafeAreaEdges: .horizontal)
         .accessibilityElement(children: .combine)
     }
 
@@ -363,7 +363,7 @@ private struct EditTabBar: View {
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .frame(height: RecipeSectionTabBar.height)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1).allowsHitTesting(false)
+            Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1).allowsHitTesting(false)
         }
     }
 
@@ -372,22 +372,22 @@ private struct EditTabBar: View {
         let badge = badge(tab)
         return Button { selection = tab } label: {
             HStack(spacing: 6) {
-                Text(tab.label(wide: wide)).font(SimmerlyFont.titleSmall)
+                Text(tab.label(wide: wide)).font(OpenSimmerFont.titleSmall)
                 if let badge {
                     Text(badge.text)
-                        .font(SimmerlyFont.labelSmall)
-                        .foregroundStyle(SimmerlyColor.onError)
+                        .font(OpenSimmerFont.labelSmall)
+                        .foregroundStyle(OpenSimmerColor.onError)
                         .padding(.horizontal, 4)
                         .frame(minWidth: 16, minHeight: 16)
-                        .background(SimmerlyColor.error, in: Capsule())
+                        .background(OpenSimmerColor.error, in: Capsule())
                         .accessibilityLabel(badge.accessibility)
                 }
             }
-            .foregroundStyle(SimmerlyColor.primary.opacity(selected ? 1 : 0.6))
+            .foregroundStyle(OpenSimmerColor.primary.opacity(selected ? 1 : 0.6))
             .padding(.horizontal, 14)
             .frame(maxHeight: .infinity)
             .overlay(alignment: .bottom) {
-                Capsule().fill(SimmerlyColor.primary).frame(height: 3).opacity(selected ? 1 : 0)
+                Capsule().fill(OpenSimmerColor.primary).frame(height: 3).opacity(selected ? 1 : 0)
             }
             .contentShape(Rectangle())
         }
@@ -407,7 +407,7 @@ struct EditSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(SimmerlyFont.titleLarge).accessibilityAddTraits(.isHeader)
+                Text(title).font(OpenSimmerFont.titleLarge).accessibilityAddTraits(.isHeader)
                 if let subtitle { EditHint(subtitle) }
             }
             content
@@ -423,8 +423,8 @@ struct EditHint: View {
 
     var body: some View {
         Text(text)
-            .font(SimmerlyFont.bodySmall)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodySmall)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 }
 
@@ -457,7 +457,7 @@ struct DragGrip: View {
     var body: some View {
         Image(systemName: "line.3.horizontal")
             .font(.system(size: 14))
-            .foregroundStyle(SimmerlyColor.outline)
+            .foregroundStyle(OpenSimmerColor.outline)
             .frame(width: 24)
             .accessibilityHidden(true)
     }
@@ -472,14 +472,14 @@ struct EditSectionHeading: View {
     var body: some View {
         HStack(spacing: 4) {
             TextField("Section name", text: title)
-                .font(SimmerlyFont.titleMedium)
+                .font(OpenSimmerFont.titleMedium)
                 .submitLabel(.done)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 8))
+                .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 8))
             Button(action: onRemove) {
                 Image(systemName: "xmark")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

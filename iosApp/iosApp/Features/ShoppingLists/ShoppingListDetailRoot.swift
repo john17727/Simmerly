@@ -12,12 +12,12 @@ final class ShoppingListDetailModel {
     private(set) var didNavigateBack = false
 
     init(listId: String) {
-        vm = SimmerlyViewModels.shared.shoppingListDetail(listId: listId)
+        vm = OpenSimmerViewModels.shared.shoppingListDetail(listId: listId)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

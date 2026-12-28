@@ -15,8 +15,8 @@ struct AllCookbooksView: View {
             Section {
                 if state.mine.isEmpty && state.loaded {
                     Text("None yet. Pick filters on Recipes, then tap Save to make one.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 ForEach(state.mine, id: \.id) { cookbook in
                     Button { onOpen(cookbook.id) } label: { CookbookRow(cookbook: cookbook) }
@@ -31,7 +31,7 @@ struct AllCookbooksView: View {
                 }
                 if !state.isReordering {
                     Button("New cookbook", systemImage: "plus", action: onNewCookbook)
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .foregroundStyle(OpenSimmerColor.primary)
                 }
             } header: {
                 Text("Your household")

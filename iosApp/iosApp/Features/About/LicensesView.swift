@@ -15,7 +15,7 @@ struct LicensesView: View {
                 if state.loading {
                     ProgressView()
                         .progressViewStyle(.linear)
-                        .tint(SimmerlyColor.primary)
+                        .tint(OpenSimmerColor.primary)
                 } else {
                     content(state: state, pane: pane)
                 }
@@ -25,7 +25,7 @@ struct LicensesView: View {
             .padding(.bottom, 32)
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Open-source licenses")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -65,7 +65,7 @@ struct LicensesView: View {
     }
 }
 
-/// Simmerly itself: its version and license, View license and Source code.
+/// OpenSimmer itself: its version and license, View license and Source code.
 private struct AppLicenseCard<Detail: View>: View {
     let app: OpenSourceProject
     @ViewBuilder let detail: () -> Detail
@@ -76,36 +76,36 @@ private struct AppLicenseCard<Detail: View>: View {
             HStack(spacing: 16) {
                 Image(systemName: "frying.pan.fill")
                     .font(.system(size: 28))
-                    .foregroundStyle(SimmerlyColor.onPrimary)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
                     .frame(width: 56, height: 56)
-                    .background(SimmerlyColor.primary, in: RoundedRectangle(cornerRadius: 16))
+                    .background(OpenSimmerColor.primary, in: RoundedRectangle(cornerRadius: 16))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Simmerly \(app.version ?? "")".trimmingCharacters(in: .whitespaces))
-                        .font(SimmerlyFont.headlineSmall)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                    Text("OpenSimmer \(app.version ?? "")".trimmingCharacters(in: .whitespaces))
+                        .font(OpenSimmerFont.headlineSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .accessibilityAddTraits(.isHeader)
                     Text(app.license?.name ?? "")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
-            Text("Simmerly is open source, and it’s built on the open-source projects below. Thank you to everyone who makes them.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text("OpenSimmer is open source, and it’s built on the open-source projects below. Thank you to everyone who makes them.")
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             HStack(spacing: 8) {
                 NavigationLink(destination: detail) {
                     Label("View license", systemImage: "doc.text")
-                        .font(SimmerlyFont.labelLarge)
+                        .font(OpenSimmerFont.labelLarge)
                         .lineLimit(1)
-                        .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                        .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                         .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(SimmerlyColor.secondaryContainer, in: Capsule())
+                        .background(OpenSimmerColor.secondaryContainer, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 Button {
-                    if let url = URL(string: ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.SIMMERLY_REPO_URL) {
+                    if let url = URL(string: ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.OPENSIMMER_REPO_URL) {
                         openURL(url)
                     }
                 } label: {
@@ -113,10 +113,10 @@ private struct AppLicenseCard<Detail: View>: View {
                         Text("Source code").lineLimit(1)
                         Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .semibold))
                     }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .frame(maxWidth: .infinity, minHeight: 40)
-                    .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -125,8 +125,8 @@ private struct AppLicenseCard<Detail: View>: View {
         .padding(.horizontal, 16)
         .padding(.top, 20)
         .padding(.bottom, 16)
-        .background(SimmerlyColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 20))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }
 
@@ -138,11 +138,11 @@ private struct SearchField: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .accessibilityHidden(true)
             TextField(String(localized: "Search \(total) projects"), text: $query)
-                .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
@@ -150,7 +150,7 @@ private struct SearchField: View {
             if !query.isEmpty {
                 Button(action: onClear) {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
@@ -160,7 +160,7 @@ private struct SearchField: View {
         .padding(.leading, 16)
         .padding(.trailing, query.isEmpty ? 16 : 4)
         .frame(height: 56)
-        .background(SimmerlyColor.surfaceContainerHigh, in: Capsule())
+        .background(OpenSimmerColor.surfaceContainerHigh, in: Capsule())
     }
 }
 
@@ -209,20 +209,20 @@ private struct ProjectSection: View {
                 HStack(spacing: 8) {
                     Image(systemName: icon)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .foregroundStyle(OpenSimmerColor.primary)
                     Text(title)
-                        .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Text("\(projects.count)")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant.opacity(0.8))
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant.opacity(0.8))
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .padding(.horizontal, 4)
@@ -248,12 +248,12 @@ private struct ProjectRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(project.name)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 Text(project.byline)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -262,7 +262,7 @@ private struct ProjectRow: View {
             }
             Image(systemName: "chevron.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(SimmerlyColor.outline)
+                .foregroundStyle(OpenSimmerColor.outline)
         }
         .padding(.leading, 16)
         .padding(.trailing, 14)
@@ -281,7 +281,7 @@ struct LicenseTag: View {
     var body: some View {
         let (bg, fg) = colors
         Text(label ?? short)
-            .font(SimmerlyFont.labelMedium)
+            .font(OpenSimmerFont.labelMedium)
             .foregroundStyle(fg)
             .lineLimit(1)
             .padding(.horizontal, 8)
@@ -300,7 +300,7 @@ struct LicenseTag: View {
         if short.hasPrefix("OFL") {
             return dark ? (Color(hex: 0x3D3016), Color(hex: 0xF2D9A0)) : (Color(hex: 0xFFF3D6), Color(hex: 0x5C3D00))
         }
-        return (SimmerlyColor.surfaceContainerHighest, SimmerlyColor.onSurfaceVariant)
+        return (OpenSimmerColor.surfaceContainerHighest, OpenSimmerColor.onSurfaceVariant)
     }
 }
 
@@ -312,22 +312,22 @@ private struct LicensesEmpty: View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 28))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 64, height: 64)
-                .background(SimmerlyColor.surfaceContainerHigh, in: Circle())
+                .background(OpenSimmerColor.surfaceContainerHigh, in: Circle())
                 .accessibilityHidden(true)
             Text("No projects match “\(query.trimmingCharacters(in: .whitespaces))”")
-                .font(SimmerlyFont.titleLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             Text("Search by project or author name, like Ktor or JetBrains.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             Button("Clear search", action: onClear)
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                 .padding(.horizontal, 24)
                 .frame(minHeight: 40)
-                .background(SimmerlyColor.secondaryContainer, in: Capsule())
+                .background(OpenSimmerColor.secondaryContainer, in: Capsule())
                 .buttonStyle(.plain)
         }
         .multilineTextAlignment(.center)

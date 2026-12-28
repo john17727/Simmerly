@@ -41,8 +41,8 @@ struct MonthGridView: View {
         VStack(spacing: 8) {
             HStack {
                 Text(PlanDay.monthYear(anchor))
-                    .font(SimmerlyFont.titleMedium)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.titleMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button {
@@ -58,13 +58,13 @@ struct MonthGridView: View {
                 }
                 .accessibilityLabel("Next month")
             }
-            .tint(SimmerlyColor.onSurfaceVariant)
+            .tint(OpenSimmerColor.onSurfaceVariant)
 
             HStack(spacing: 0) {
                 ForEach(weekdayLetters, id: \.offset) { _, letter in
                     Text(letter)
-                        .font(SimmerlyFont.labelMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -103,7 +103,7 @@ struct MonthGridView: View {
         } label: {
             ZStack {
                 if inBand {
-                    SimmerlyColor.primaryContainer
+                    OpenSimmerColor.primaryContainer
                         .clipShape(
                             UnevenRoundedRectangle(
                                 topLeadingRadius: column == 0 || day == selectedWeek.lowerBound ? 20 : 0,
@@ -115,20 +115,20 @@ struct MonthGridView: View {
                         .padding(.vertical, 2)
                 }
                 if isSelected {
-                    Circle().fill(SimmerlyColor.primary).frame(width: 38, height: 38)
+                    Circle().fill(OpenSimmerColor.primary).frame(width: 38, height: 38)
                 } else if isToday {
-                    Circle().strokeBorder(SimmerlyColor.primary, lineWidth: 2).frame(width: 38, height: 38)
+                    Circle().strokeBorder(OpenSimmerColor.primary, lineWidth: 2).frame(width: 38, height: 38)
                 }
                 Text("\(PlanDay.dayOfMonth(day))")
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
                     .fontWeight(isSelected || isToday || inBand ? .semibold : .regular)
                     .foregroundStyle(
-                        isSelected ? SimmerlyColor.onPrimary
-                            : inBand ? SimmerlyColor.onPrimaryContainer
-                            : inMonth ? SimmerlyColor.onSurface : SimmerlyColor.outlineVariant
+                        isSelected ? OpenSimmerColor.onPrimary
+                            : inBand ? OpenSimmerColor.onPrimaryContainer
+                            : inMonth ? OpenSimmerColor.onSurface : OpenSimmerColor.outlineVariant
                     )
                 Circle()
-                    .fill(planned && inMonth ? (isSelected ? SimmerlyColor.onPrimary : SimmerlyColor.primary) : .clear)
+                    .fill(planned && inMonth ? (isSelected ? OpenSimmerColor.onPrimary : OpenSimmerColor.primary) : .clear)
                     .frame(width: 4, height: 4)
                     .offset(y: 13)
             }

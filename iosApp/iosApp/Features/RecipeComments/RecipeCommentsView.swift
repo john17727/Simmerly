@@ -26,7 +26,7 @@ struct RecipeCommentsView: View {
                     .lineLimit(1...4)
                 Button(action: onSend) {
                     Image(systemName: "paperplane.fill")
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .foregroundStyle(OpenSimmerColor.primary)
                 }
                 .disabled(!state.canSend)
             }
@@ -34,7 +34,7 @@ struct RecipeCommentsView: View {
         }
         .navigationTitle("Comments")
         .navigationBarTitleDisplayMode(.inline)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
     }
 }
 
@@ -49,7 +49,7 @@ private struct CommentRow: View {
             ) {
                 Image(systemName: "person.circle.fill")
                     .resizable()
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(width: 24, height: 24)
             .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -57,14 +57,14 @@ private struct CommentRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Text(comment.author)
-                        .font(SimmerlyFont.bodyLarge)
+                        .font(OpenSimmerFont.bodyLarge)
                     Text(comment.date.localized)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Text(comment.text)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

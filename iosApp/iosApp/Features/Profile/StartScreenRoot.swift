@@ -11,13 +11,13 @@ final class StartScreenModel {
     private(set) var recentListName: String?
 
     init() {
-        vm = SimmerlyViewModels.shared.startScreen()
+        vm = OpenSimmerViewModels.shared.startScreen()
         settings = vm.settings.value
         recentListName = vm.recentListName.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     /// Each flow in its own `.task`, both for as long as the screen is up.

@@ -40,7 +40,7 @@ struct ImportBrowserView: View {
                     ImportFootnote(icon: "info.circle", text: hint)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 10)
-                        .background(SimmerlyColor.surfaceContainer)
+                        .background(OpenSimmerColor.surfaceContainer)
                 }
                 WebView(page)
                     .webViewBackForwardNavigationGestures(.enabled)
@@ -60,7 +60,7 @@ struct ImportBrowserView: View {
                         action: capture
                     )
                     .padding(.top, 12)
-                    .background(SimmerlyColor.surface)
+                    .background(OpenSimmerColor.surface)
                 }
             }
             .navigationTitle(ImportSourceText(link: address).title)
@@ -90,7 +90,7 @@ struct ImportBrowserView: View {
             }
             .snackbar($snackbar)
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
         .onAppear { if page.url == nil { load() } }
     }
 

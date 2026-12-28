@@ -125,12 +125,12 @@ struct ShowRecipesButton: View {
         let none = count == 0
         Button(action: action) {
             Text(FilterText.shared.showRecipes(count: count).localized)
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .frame(maxWidth: .infinity, minHeight: 36)
         }
         .buttonStyle(.glassProminent)
-        .tint(none ? SimmerlyColor.surfaceContainerHighest : SimmerlyColor.primary)
-        .foregroundStyle(none ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onPrimary)
+        .tint(none ? OpenSimmerColor.surfaceContainerHighest : OpenSimmerColor.primary)
+        .foregroundStyle(none ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onPrimary)
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
     }
@@ -159,8 +159,8 @@ struct FiltersBody: View {
             if let note {
                 Section {
                     Text(note)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             Section {
@@ -203,10 +203,10 @@ struct FiltersBody: View {
                     HStack {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Shortcuts").foregroundStyle(SimmerlyColor.onSurface)
+                                Text("Shortcuts").foregroundStyle(OpenSimmerColor.onSurface)
                                 Text(shortcutsSummary)
-                                    .font(SimmerlyFont.bodyMedium)
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.bodyMedium)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             }
                         } icon: {
                             Image(systemName: "bolt")
@@ -255,8 +255,8 @@ struct FiltersBody: View {
         Section {
             if disabled {
                 Text("Needs your server. Reconnect to filter by ingredient.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             FlowLayout(spacing: 8) {
                 ForEach(state.pickedIn(group: group), id: \.id) { organizer in
@@ -264,13 +264,13 @@ struct FiltersBody: View {
                         onEvent(RecipeListIntent.OnOrganizerToggled(group: group, organizer: organizer, fromSheet: false))
                     } label: {
                         HStack(spacing: 4) {
-                            Text(organizer.name).font(SimmerlyFont.labelLarge)
+                            Text(organizer.name).font(OpenSimmerFont.labelLarge)
                             Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
                         }
-                        .foregroundStyle(SimmerlyColor.onSecondaryContainer)
+                        .foregroundStyle(OpenSimmerColor.onSecondaryContainer)
                         .padding(.horizontal, 10)
                         .frame(height: 32)
-                        .background(SimmerlyColor.secondaryContainer, in: RoundedRectangle(cornerRadius: 8))
+                        .background(OpenSimmerColor.secondaryContainer, in: RoundedRectangle(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove \(organizer.name)")
@@ -299,7 +299,7 @@ struct FiltersBody: View {
                         Label(filter.matchAll ? "Has all of these" : "Has any of these", systemImage: "arrow.left.arrow.right")
                             .labelStyle(.titleAndIcon)
                     }
-                    .font(SimmerlyFont.labelMedium)
+                    .font(OpenSimmerFont.labelMedium)
                     .textCase(nil)
                 }
             }
@@ -350,8 +350,8 @@ struct OrganizerPicker: View {
                         onEvent(RecipeListIntent.OnOrganizerToggled(group: group, organizer: organizer, fromSheet: recordUse))
                     } label: {
                         HStack(spacing: 12) {
-                            SimmerlyCheckbox(checked: on)
-                            Text(organizer.name).foregroundStyle(SimmerlyColor.onSurface)
+                            OpenSimmerCheckbox(checked: on)
+                            Text(organizer.name).foregroundStyle(OpenSimmerColor.onSurface)
                             Spacer()
                         }
                         .contentShape(Rectangle())
@@ -361,8 +361,8 @@ struct OrganizerPicker: View {
                 }
                 if rows.isEmpty && !(isFoods && state.foodSearch.isLoading) {
                     Text(emptyText)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
         }
@@ -420,7 +420,7 @@ struct SaveCookbookSheet: View {
                 }
                 Section {
                     Text(state.summary().localized)
-                        .font(SimmerlyFont.bodyLarge)
+                        .font(OpenSimmerFont.bodyLarge)
                 } header: {
                     Text("Shows")
                 } footer: {

@@ -9,7 +9,7 @@ scroll, faster cold start, especially on older devices). The profile is written 
 The generator doesn't contain credentials, so sign in once by hand first:
 
 1. Connect one device (API 28+, a physical device gives the best profile).
-2. `./gradlew :androidApp:installBenchmarkRelease` — installs `dev.juanrincon.simmerly.benchmark`
+2. `./gradlew :androidApp:installBenchmarkRelease` — installs `dev.juanrincon.opensimmer.benchmark`
    next to the normal app, so it doesn't touch the debug build's data.
 3. Open that app and log in to your server. Leave it on the recipe list.
 4. `./gradlew :androidApp:generateBaselineProfile`

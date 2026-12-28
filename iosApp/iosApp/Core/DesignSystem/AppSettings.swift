@@ -1,10 +1,10 @@
 import SwiftUI
 import Shared
 
-/// Device-only settings the whole UI reads. Mirrors the SimmerlyTheme parameters in theme/Theme.kt
+/// Device-only settings the whole UI reads. Mirrors the OpenSimmerTheme parameters in theme/Theme.kt
 /// and DeviceSettings: theme mode, accent, pure black and recipe text size.
 ///
-/// It is `@Observable` and `SimmerlyColor` reads it, so any view that uses a themed color
+/// It is `@Observable` and `OpenSimmerColor` reads it, so any view that uses a themed color
 /// re-renders when the user changes the accent or pure black — no view has to pass it down.
 @MainActor
 @Observable
@@ -55,7 +55,7 @@ struct AccentPalette {
 extension AccentColor {
     var palette: AccentPalette {
         switch self {
-        case .Coral: return AccentPalette(primary: SimmerlyPalette.coral400, container: SimmerlyPalette.coral100, onContainer: SimmerlyPalette.coral900)
+        case .Coral: return AccentPalette(primary: OpenSimmerPalette.coral400, container: OpenSimmerPalette.coral100, onContainer: OpenSimmerPalette.coral900)
         case .Sage: return AccentPalette(primary: Color(hex: 0x5E9E74), container: Color(hex: 0xD4E8DA), onContainer: Color(hex: 0x1C3D2A))
         case .Ocean: return AccentPalette(primary: Color(hex: 0x3D7EA6), container: Color(hex: 0xCFE4F2), onContainer: Color(hex: 0x0B3550))
         case .Plum: return AccentPalette(primary: Color(hex: 0x9B5C8F), container: Color(hex: 0xF1D9EC), onContainer: Color(hex: 0x4A1D43))

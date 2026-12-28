@@ -2,7 +2,7 @@ import SwiftUI
 import Shared
 
 enum SignInColor {
-    static let sage = Color(light: SimmerlyPalette.herbSageDark, dark: SimmerlyPalette.herbSageLight)
+    static let sage = Color(light: OpenSimmerPalette.herbSageDark, dark: OpenSimmerPalette.herbSageLight)
 }
 
 /// Everything under the header: the server's address first, then whichever ways of signing in that
@@ -85,7 +85,7 @@ struct SignInForm: View {
             .disabled(state.isLoading || state.isSigningIn || !state.isAddressEditable)
 
             serverStatus
-                .font(SimmerlyFont.bodySmall)
+                .font(OpenSimmerFont.bodySmall)
                 .padding(.horizontal, 16)
         }
     }
@@ -95,13 +95,13 @@ struct SignInForm: View {
         switch state.server.sealedType() {
         case .unchecked:
             Text("Your Mealie address, like recipes.example.com")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         case .checking:
             Text("Looking for Mealie…")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         case .unreachable:
             Label("Can't reach Mealie at this address", systemImage: "exclamationmark.circle.fill")
-                .foregroundStyle(SimmerlyColor.error)
+                .foregroundStyle(OpenSimmerColor.error)
         case .found(let foundBox):
             let found = foundBox.value
             Label("Mealie \(found.info.version) found", systemImage: "checkmark.circle.fill")
@@ -128,7 +128,7 @@ struct SignInForm: View {
             } label: {
                 HStack(spacing: 8) {
                     if state.isSigningIn {
-                        ProgressView().tint(SimmerlyColor.onPrimary)
+                        ProgressView().tint(OpenSimmerColor.onPrimary)
                         Text("Signing in…")
                     } else {
                         Image(systemName: "person.badge.key.fill")
@@ -151,8 +151,8 @@ struct SignInForm: View {
                     HStack(spacing: 12) {
                         divider
                         Text("or")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         divider
                     }
                     .padding(.horizontal, 8)
@@ -165,8 +165,8 @@ struct SignInForm: View {
                             Text(state.passwordLoginAllowed ? "Use a password or API token" : "Use an API token instead")
                             Image(systemName: state.otherWaysExpanded ? "chevron.up" : "chevron.down")
                         }
-                        .font(SimmerlyFont.titleSmall)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                     }
@@ -177,13 +177,13 @@ struct SignInForm: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(SimmerlyColor.outlineVariant).frame(height: 1)
+        Rectangle().fill(OpenSimmerColor.outlineVariant).frame(height: 1)
     }
 
     private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
-            .font(SimmerlyFont.bodyMedium)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.bodyMedium)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
     }
@@ -224,7 +224,7 @@ struct SignInForm: View {
                 send(WelcomeIntent.OnLoginClicked.shared)
             } label: {
                 if state.isLoading {
-                    ProgressView().tint(SimmerlyColor.onPrimary)
+                    ProgressView().tint(OpenSimmerColor.onPrimary)
                 } else {
                     Text("Login")
                 }
@@ -245,11 +245,11 @@ struct SignInForm: View {
             send(WelcomeIntent.OnCredentialTypeChanged(credentialType: type))
         } label: {
             Label(title, systemImage: systemImage)
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(selected ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(selected ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface)
                 .frame(maxWidth: .infinity, minHeight: 40)
                 .background(
-                    selected ? SimmerlyColor.primary : SimmerlyColor.surfaceContainer,
+                    selected ? OpenSimmerColor.primary : OpenSimmerColor.surfaceContainer,
                     in: UnevenRoundedRectangle(
                         topLeadingRadius: leading ? outer : inner,
                         bottomLeadingRadius: leading ? outer : inner,
@@ -266,16 +266,16 @@ struct SignInForm: View {
     private var tokenOnlyNote: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "info.circle")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             Text("Password sign-in is turned off on this server. Sign in with an API token from your Mealie profile.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(SimmerlyColor.outlineVariant))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(OpenSimmerColor.outlineVariant))
     }
 
     private var secretField: some View {
@@ -299,7 +299,7 @@ struct SignInForm: View {
                 secretVisible.toggle()
             } label: {
                 Image(systemName: secretVisible ? "eye" : "eye.slash")
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel(secretVisible ? "Hide" : "Show")
@@ -319,29 +319,29 @@ struct SignInField<Content: View, Trailing: View>: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             content()
-                .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             trailing()
         }
         .padding(.leading, 12)
         .padding(.trailing, 8)
         .frame(height: 56)
-        .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 4))
+        .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 4))
         .overlay(
             RoundedRectangle(cornerRadius: 4)
-                .stroke(isError ? SimmerlyColor.error : SimmerlyColor.outline, lineWidth: isError ? 2 : 1)
+                .stroke(isError ? OpenSimmerColor.error : OpenSimmerColor.outline, lineWidth: isError ? 2 : 1)
         )
         .overlay(alignment: .topLeading) {
             if !isEmpty {
                 Text(label)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(isError ? SimmerlyColor.error : SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(isError ? OpenSimmerColor.error : OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
-                    .background(SimmerlyColor.surface)
+                    .background(OpenSimmerColor.surface)
                     .padding(.leading, 12)
                     .offset(y: -8)
                     .accessibilityHidden(true)
@@ -385,7 +385,7 @@ struct SignInButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(SimmerlyFont.titleMedium)
+                .font(OpenSimmerFont.titleMedium)
                 .foregroundStyle(foreground)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(background, in: Capsule())
@@ -393,13 +393,13 @@ struct SignInButtonStyle: ButtonStyle {
         }
 
         private var foreground: Color {
-            guard lit else { return SimmerlyColor.onSurface.opacity(0.38) }
-            return kind == .filled ? SimmerlyColor.onPrimary : SimmerlyColor.onPrimaryContainer
+            guard lit else { return OpenSimmerColor.onSurface.opacity(0.38) }
+            return kind == .filled ? OpenSimmerColor.onPrimary : OpenSimmerColor.onPrimaryContainer
         }
 
         private var background: Color {
-            guard lit else { return SimmerlyColor.onSurface.opacity(0.1) }
-            return kind == .filled ? SimmerlyColor.primary : SimmerlyColor.primaryContainer
+            guard lit else { return OpenSimmerColor.onSurface.opacity(0.1) }
+            return kind == .filled ? OpenSimmerColor.primary : OpenSimmerColor.primaryContainer
         }
     }
 }

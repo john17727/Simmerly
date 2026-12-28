@@ -37,15 +37,15 @@ struct ServerDetailsView: View {
                     SettingsNotice(icon: "person.badge.shield.checkmark", body: String(localized: "Server health, storage and backups are for admins."))
                 }
                 Text("Email, sign-in methods and the base URL are set where you host Mealie, not in the app.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Server")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: Binding(
@@ -62,7 +62,7 @@ struct ServerDetailsView: View {
         guard let synced = state.detailsSyncedAt else {
             return String(localized: "Maintenance and backups need a connection.")
         }
-        return String(localized: "Showing what Simmerly knew at \(ProfileTime.clock(synced.date)). Maintenance and backups need a connection.")
+        return String(localized: "Showing what OpenSimmer knew at \(ProfileTime.clock(synced.date)). Maintenance and backups need a connection.")
     }
 }
 
@@ -150,13 +150,13 @@ private struct ServerHero: View {
                     .font(.system(size: 26))
                     .foregroundStyle(accent)
                     .frame(width: 56, height: 56)
-                    .background(SimmerlyColor.background, in: RoundedRectangle(cornerRadius: 16))
+                    .background(OpenSimmerColor.background, in: RoundedRectangle(cornerRadius: 16))
                     .shadow(color: .black.opacity(0.08), radius: 2, y: 1)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(state.host)
-                        .font(SimmerlyFont.headlineSmall)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.headlineSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     StatusChip(state: state, color: accent)
@@ -164,15 +164,15 @@ private struct ServerHero: View {
             }
             if state.isUnreachable {
                 Text("Mealie didn’t answer at \(state.address). Check that the server is running, and that this device is on the right network or VPN.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 HStack(spacing: 8) {
                     Button {
                         onEvent(ServerDetailsIntent.RetryClicked.shared)
                     } label: {
                         HStack(spacing: 8) {
                             if state.retrying {
-                                ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary)
+                                ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary)
                             } else {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -181,14 +181,14 @@ private struct ServerHero: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
                     .disabled(state.retrying)
                     Button("Switch server", action: onSwitchServer)
                         .buttonStyle(.bordered)
                         .buttonBorderShape(.capsule)
-                        .tint(SimmerlyColor.primary)
+                        .tint(OpenSimmerColor.primary)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
         }
         .padding(.horizontal, 16)
@@ -199,19 +199,19 @@ private struct ServerHero: View {
 
     private var accentColor: Color {
         switch state.connection.sealedType() {
-        case .unreachable: SimmerlyColor.error
-        case .offline, .checking: SimmerlyColor.onSurfaceVariant
+        case .unreachable: OpenSimmerColor.error
+        case .offline, .checking: OpenSimmerColor.onSurfaceVariant
         case .connected: SignInColor.sage
         }
     }
 
     private var background: AnyShapeStyle {
         switch state.connection.sealedType() {
-        case .unreachable: AnyShapeStyle(SimmerlyColor.errorContainer)
-        case .offline, .checking: AnyShapeStyle(SimmerlyColor.surfaceContainerHigh)
+        case .unreachable: AnyShapeStyle(OpenSimmerColor.errorContainer)
+        case .offline, .checking: AnyShapeStyle(OpenSimmerColor.surfaceContainerHigh)
         case .connected:
             AnyShapeStyle(LinearGradient(
-                colors: [SimmerlyColor.tertiaryContainer.opacity(0.55), SimmerlyColor.tertiaryContainer.opacity(0.2), SimmerlyColor.surface],
+                colors: [OpenSimmerColor.tertiaryContainer.opacity(0.55), OpenSimmerColor.tertiaryContainer.opacity(0.2), OpenSimmerColor.surface],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ))
@@ -227,13 +227,13 @@ private struct StatusChip: View {
         let (icon, text) = content
         HStack(spacing: 4) {
             Image(systemName: icon).font(.system(size: 13, weight: .semibold))
-            Text(text).font(SimmerlyFont.labelMedium.weight(.semibold))
+            Text(text).font(OpenSimmerFont.labelMedium.weight(.semibold))
         }
         .foregroundStyle(color)
         .padding(.leading, 6)
         .padding(.trailing, 10)
         .frame(height: 24)
-        .background(SimmerlyColor.background, in: Capsule())
+        .background(OpenSimmerColor.background, in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -282,16 +282,16 @@ private struct ServerUpdateBanner: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "arrow.down.app")
                     .font(.system(size: 20))
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Mealie v\(latest) is out")
-                        .font(SimmerlyFont.titleMedium)
-                        .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                        .font(OpenSimmerFont.titleMedium)
+                        .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                         .accessibilityAddTraits(.isHeader)
-                    Text("You’re on v\(trimV(current)). Updates happen where you host Mealie, for example by pulling the new Docker image. Simmerly keeps working in the meantime.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text("You’re on v\(trimV(current)). Updates happen where you host Mealie, for example by pulling the new Docker image. OpenSimmer keeps working in the meantime.")
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -299,18 +299,18 @@ private struct ServerUpdateBanner: View {
                 Spacer()
                 Button("Not now", action: onDismiss)
                     .buttonStyle(.borderless)
-                    .foregroundStyle(SimmerlyColor.error)
+                    .foregroundStyle(OpenSimmerColor.error)
                 Button(action: onWhatsNew) { Label("What’s new", systemImage: "arrow.up.right.square") }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.primaryContainer)
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .tint(OpenSimmerColor.primaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
             }
-            .font(SimmerlyFont.labelLarge)
+            .font(OpenSimmerFont.labelLarge)
         }
         .padding(16)
-        .background(SimmerlyColor.primaryContainer.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
     }
 }
 
@@ -330,7 +330,7 @@ private struct ConnectionSection: View {
                     } label: {
                         Image(systemName: "doc.on.doc")
                             .font(.system(size: 17))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(String(localized: "Copy Address"))
@@ -387,7 +387,7 @@ private struct AboutSection: View {
                     note: admin.map { $0.updateAvailable
                         ? String(localized: "v\(trimV($0.latestVersion ?? "")) is available")
                         : String(localized: "Up to date") },
-                    noteColor: admin.map { $0.updateAvailable ? SimmerlyColor.error : SignInColor.sage }
+                    noteColor: admin.map { $0.updateAvailable ? OpenSimmerColor.error : SignInColor.sage }
                 )
                 RowDivider()
                 DetailRow(icon: "person.badge.key", label: String(localized: "Ways to sign in"), value: signInWays)
@@ -408,7 +408,7 @@ private struct AboutSection: View {
                         value: hours == 1 ? String(localized: "1 hour") : String(localized: "\(Int(hours)) hours"),
                         note: state.loginMethod == .ApiToken
                             ? String(localized: "API tokens don’t expire this way")
-                            : String(localized: "Simmerly renews it while you use the app")
+                            : String(localized: "OpenSimmer renews it while you use the app")
                     )
                 }
             }
@@ -455,8 +455,8 @@ private struct HealthSection: View {
                         Button("Send test") { onEvent(ServerDetailsIntent.SendTestClicked.shared) }
                             .buttonStyle(.bordered)
                             .buttonBorderShape(.capsule)
-                            .tint(SimmerlyColor.onSurface)
-                            .font(SimmerlyFont.labelLarge)
+                            .tint(OpenSimmerColor.onSurface)
+                            .font(OpenSimmerFont.labelLarge)
                             .disabled(!state.canSendTestEmail)
                             .padding(.trailing, 8)
                     }
@@ -601,21 +601,21 @@ private struct ServerPageLink: View {
                 Image(systemName: icon)
                     .font(.system(size: 20))
                     .frame(width: 24)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     if let subtitle {
                         Text(subtitle)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(SimmerlyColor.outline)
+                    .foregroundStyle(OpenSimmerColor.outline)
             }
             .padding(.leading, 16)
             .padding(.trailing, 14)
@@ -650,7 +650,7 @@ private struct DetailRow<Trailing: View>: View {
     let label: String
     let value: String
     var note: String? = nil
-    var iconTint: Color = SimmerlyColor.onSurfaceVariant
+    var iconTint: Color = OpenSimmerColor.onSurfaceVariant
     var noteColor: Color? = nil
     @ViewBuilder var trailing: () -> Trailing
 
@@ -663,15 +663,15 @@ private struct DetailRow<Trailing: View>: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(label)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(value)
-                    .font(SimmerlyFont.bodyLarge.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 if let note {
                     Text(note)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(noteColor ?? SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(noteColor ?? OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -686,7 +686,7 @@ private struct DetailRow<Trailing: View>: View {
 }
 
 extension DetailRow where Trailing == EmptyView {
-    init(icon: String, label: String, value: String, note: String? = nil, iconTint: Color = SimmerlyColor.onSurfaceVariant, noteColor: Color? = nil) {
+    init(icon: String, label: String, value: String, note: String? = nil, iconTint: Color = OpenSimmerColor.onSurfaceVariant, noteColor: Color? = nil) {
         self.init(icon: icon, label: label, value: value, note: note, iconTint: iconTint, noteColor: noteColor, trailing: { EmptyView() })
     }
 }
@@ -705,7 +705,7 @@ private struct HealthRow<Trailing: View>: View {
             label: label,
             value: value,
             note: note,
-            iconTint: ok ? SignInColor.sage : SimmerlyColor.error,
+            iconTint: ok ? SignInColor.sage : OpenSimmerColor.error,
             trailing: trailing
         )
     }
@@ -729,16 +729,16 @@ private struct EmailTestSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Send a test email")
-                        .font(SimmerlyFont.titleLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.titleLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Text("Mealie sends it with the email settings on the server, the same way it sends invites and password resets.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Send to")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(focused ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(focused ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
                     TextField(
                         String(localized: "Send to"),
@@ -756,7 +756,7 @@ private struct EmailTestSheet: View {
                     .frame(minHeight: 56)
                     .overlay(
                         RoundedRectangle(cornerRadius: 4)
-                            .strokeBorder(focused ? SimmerlyColor.primary : SimmerlyColor.outline, lineWidth: focused ? 2 : 1)
+                            .strokeBorder(focused ? OpenSimmerColor.primary : OpenSimmerColor.outline, lineWidth: focused ? 2 : 1)
                     )
                 }
                 if let failure = test.failure {
@@ -770,22 +770,22 @@ private struct EmailTestSheet: View {
                         onEvent(ServerDetailsIntent.EmailSendClicked.shared)
                     } label: {
                         HStack(spacing: 8) {
-                            if test.sending { ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary) }
+                            if test.sending { ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary) }
                             Text(sendLabel)
                         }
                     }
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
                     .disabled(test.sending || test.to.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
             }
             .padding(24)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(test.sending)
@@ -805,31 +805,31 @@ private struct EmailFailure: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "exclamationmark.circle.fill")
                 .font(.system(size: 18))
-                .foregroundStyle(SimmerlyColor.error)
+                .foregroundStyle(OpenSimmerColor.error)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 switch failure.sealedType() {
                 case .rejected(let box):
                     Text("Mealie couldn’t send it")
-                        .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                        .foregroundStyle(SimmerlyColor.error)
+                        .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                        .foregroundStyle(OpenSimmerColor.error)
                     if let message = box.value.message {
-                        Text(message).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.error)
+                        Text(message).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.error)
                     }
                     Text("Check the SMTP settings where you host Mealie, then try again.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 case .network:
-                    Text("Simmerly couldn’t reach Mealie. Check your connection, then try again.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.error)
+                    Text("OpenSimmer couldn’t reach Mealie. Check your connection, then try again.")
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.error)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(SimmerlyColor.errorContainer.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.errorContainer.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
     }
 }

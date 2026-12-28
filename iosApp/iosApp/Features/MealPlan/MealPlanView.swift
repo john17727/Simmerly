@@ -35,14 +35,14 @@ struct MealPlanView: View {
                     onStepWeek: { onEvent(MealPlanIntent.StepWeeks(weeks: Int32($0))) }
                 )
                 if state.isLoading || state.isRefreshing {
-                    ProgressView().progressViewStyle(.linear).tint(SimmerlyColor.primary)
+                    ProgressView().progressViewStyle(.linear).tint(OpenSimmerColor.primary)
                         .accessibilityLabel("Loading meal plan")
                 } else {
                     Divider()
                 }
             }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle(String(localized: "meal_plan"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -56,13 +56,13 @@ struct MealPlanView: View {
     private var header: some View {
         HStack(spacing: 12) {
             Text(PlanDay.weekRange(weekDays.first ?? selected, weekDays.last ?? selected))
-                .font(SimmerlyFont.titleMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             Spacer()
             Button("Today") { onEvent(MealPlanIntent.GoToToday.shared) }
                 .buttonStyle(.bordered)
                 .controlSize(.regular)
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
             HStack(spacing: 0) {
                 Button("Previous week", systemImage: "chevron.left") {
                     onEvent(MealPlanIntent.StepWeeks(weeks: -1))
@@ -78,7 +78,7 @@ struct MealPlanView: View {
                 .contentShape(Rectangle())
             }
         }
-        .tint(SimmerlyColor.onSurfaceVariant)
+        .tint(OpenSimmerColor.onSurfaceVariant)
         .padding(.horizontal, 16)
         .padding(.top, 4)
     }
@@ -95,7 +95,7 @@ struct MealPlanView: View {
             } actions: {
                 Button("Try again", systemImage: "arrow.clockwise") { onEvent(MealPlanIntent.Refresh.shared) }
                     .buttonStyle(.borderedProminent)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
             }
         } else {
             ScrollView {
@@ -117,7 +117,7 @@ struct MealPlanView: View {
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
-                            .tint(SimmerlyColor.primary)
+                            .tint(OpenSimmerColor.primary)
                             .controlSize(.large)
                         }
                     }
@@ -136,19 +136,19 @@ struct MealPlanView: View {
 
     private var offlineBanner: some View {
         HStack(spacing: 12) {
-            Image(systemName: "icloud.slash").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Image(systemName: "icloud.slash").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             VStack(alignment: .leading, spacing: 2) {
-                Text("You're offline").font(SimmerlyFont.titleSmall)
+                Text("You're offline").font(OpenSimmerFont.titleSmall)
                 Text("Showing the plan saved on this phone. Changes are paused until you reconnect.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Spacer(minLength: 0)
             Button("Retry") { onEvent(MealPlanIntent.Refresh.shared) }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
         }
         .padding(12)
-        .background(SimmerlyColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 16))
+        .background(OpenSimmerColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 16))
         .accessibilityElement(children: .contain)
     }
 
@@ -163,7 +163,7 @@ struct MealPlanView: View {
             if state.canEdit {
                 Button("Plan a meal", systemImage: "plus") { onAdd(selected, .Dinner) }
                     .buttonStyle(.borderedProminent)
-                    .tint(SimmerlyColor.primary)
+                    .tint(OpenSimmerColor.primary)
             }
             if !weekDays.contains(today) {
                 Button("Back to this week") { onEvent(MealPlanIntent.GoToToday.shared) }
@@ -180,10 +180,10 @@ struct MealPlanView: View {
         if !entries.isEmpty {
             HStack {
                 Label("This week", systemImage: "calendar.day.timeline.left")
-                    .font(SimmerlyFont.titleMedium)
+                    .font(OpenSimmerFont.titleMedium)
                 Text(PlanDay.weekRange(weekDays.first ?? selected, weekDays.last ?? selected))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Spacer()
                 if state.canEdit && !state.weekRecipeEntries.isEmpty {
                     Button("Add this week's recipes to a shopping list", systemImage: "cart.badge.plus") {
@@ -213,16 +213,16 @@ struct MealPlanView: View {
     private var dayHeader: some View {
         HStack(spacing: 8) {
             Text(PlanDay.dayTitle(selected))
-                .font(SimmerlyFont.titleLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             if isToday {
                 Text("Today")
-                    .font(SimmerlyFont.labelMedium)
+                    .font(OpenSimmerFont.labelMedium)
                     .fontWeight(.medium)
                     .padding(.horizontal, 8).padding(.vertical, 2)
-                    .foregroundStyle(SimmerlyColor.onTertiaryContainer)
-                    .background(SimmerlyColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.tertiary, lineWidth: 1))
+                    .foregroundStyle(OpenSimmerColor.onTertiaryContainer)
+                    .background(OpenSimmerColor.tertiaryContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.tertiary, lineWidth: 1))
             }
             Spacer()
             if state.canEdit && !state.dayRecipeEntries.isEmpty {
@@ -240,8 +240,8 @@ struct MealPlanView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label(section.type.label, systemImage: section.type.systemImage)
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Spacer()
                 if state.canEdit && !section.entries.isEmpty {
                     Button("Add to \(section.type.label)", systemImage: "plus") {
@@ -271,11 +271,11 @@ struct MealPlanView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
-                    .tint(SimmerlyColor.onSurfaceVariant)
+                    .tint(OpenSimmerColor.onSurfaceVariant)
                 } else {
                     Text("Nothing planned")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
         }
@@ -307,11 +307,11 @@ private struct EntryCard: View {
                         HStack(spacing: 4) {
                             Image(systemName: entry.type.systemImage)
                                 .font(.system(size: 13))
-                                .foregroundStyle(SimmerlyColor.primary)
+                                .foregroundStyle(OpenSimmerColor.primary)
                             Text("\(entry.type.label) · any day")
                         }
-                        .font(SimmerlyFont.labelMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     titleView
                     if entry.isNote, !entry.text.isEmpty {
@@ -330,8 +330,8 @@ private struct EntryCard: View {
         .padding(.leading, 8)
         .padding(.trailing, 4)
         .padding(.vertical, 8)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 
     private var anyDayActions: some View {
@@ -341,12 +341,12 @@ private struct EntryCard: View {
                     onEvent(MealPlanIntent.CookOnSelectedDay(entryId: entry.id))
                 } label: {
                     Label(cookLabel, systemImage: "frying.pan")
-                        .font(SimmerlyFont.labelLarge)
+                        .font(OpenSimmerFont.labelLarge)
                         .padding(.leading, 12)
                         .padding(.trailing, 16)
                         .frame(height: 36)
-                        .foregroundStyle(SimmerlyColor.onPrimary)
-                        .background(SimmerlyColor.primary, in: Capsule())
+                        .foregroundStyle(OpenSimmerColor.onPrimary)
+                        .background(OpenSimmerColor.primary, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -360,11 +360,11 @@ private struct EntryCard: View {
 
     private func metaLine(icon: String, text: String) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 12)).foregroundStyle(SimmerlyColor.primary)
+            Image(systemName: icon).font(.system(size: 12)).foregroundStyle(OpenSimmerColor.primary)
             Text(text).lineLimit(1)
         }
-        .font(SimmerlyFont.labelMedium)
-        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        .font(OpenSimmerFont.labelMedium)
+        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 
     @ViewBuilder
@@ -373,8 +373,8 @@ private struct EntryCard: View {
             RemoteImage(
                 url: recipe.image,
                 targetSize: CGSize(width: 64, height: 64),
-                placeholder: { SimmerlyColor.surfaceContainer },
-                failure: { SimmerlyColor.surfaceContainer }
+                placeholder: { OpenSimmerColor.surfaceContainer },
+                failure: { OpenSimmerColor.surfaceContainer }
             )
             .frame(width: 64, height: 64)
             .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -382,9 +382,9 @@ private struct EntryCard: View {
         } else {
             Image(systemName: "note.text")
                 .font(.system(size: 24))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 64, height: 64)
-                .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityHidden(true)
         }
     }
@@ -397,16 +397,16 @@ private struct EntryCard: View {
                 onOpenRecipe(recipe.id)
             } label: {
                 Text(recipe.name)
-                    .font(SimmerlyFont.titleMedium)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.titleMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
         } else {
             Text(entry.title)
-                .font(SimmerlyFont.titleMedium)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.titleMedium)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .lineLimit(1)
         }
     }
@@ -425,7 +425,7 @@ private struct EntryCard: View {
             Image(systemName: "ellipsis")
                 .rotationEffect(.degrees(90))
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 40, height: 40)
                 .contentShape(Circle())
         }
@@ -438,10 +438,10 @@ private struct EntryCard: View {
                 onEvent(MealPlanIntent.ChangeServings(entryId: entry.id, delta: -1))
             }
             Text(servingsLabel(servings))
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .fontWeight(.semibold)
                 .monospacedDigit()
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .frame(minWidth: 76)
                 .accessibilityLabel("Servings for \(name)")
                 .accessibilityValue(servingsLabel(servings))
@@ -450,16 +450,16 @@ private struct EntryCard: View {
             }
         }
         .padding(2)
-        .background(SimmerlyColor.surfaceContainer, in: Capsule())
+        .background(OpenSimmerColor.surfaceContainer, in: Capsule())
     }
 
     private func stepButton(_ icon: String, label: LocalizedStringKey, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(enabled ? SimmerlyColor.onSurface : SimmerlyColor.outline)
+                .foregroundStyle(enabled ? OpenSimmerColor.onSurface : OpenSimmerColor.outline)
                 .frame(width: 32, height: 32)
-                .background(SimmerlyColor.surface, in: Circle())
+                .background(OpenSimmerColor.surface, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -493,6 +493,6 @@ struct MealPlanCalendarSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Today", action: onToday) }
             }
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 }

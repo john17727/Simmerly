@@ -190,7 +190,7 @@ enum AppInfo {
     }
 
     static var aboutLine: String {
-        String(localized: "Simmerly \(version) · Made for Mealie")
+        String(localized: "OpenSimmer \(version) · Made for Mealie")
     }
 }
 

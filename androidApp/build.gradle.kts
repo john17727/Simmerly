@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.juanrincon.simmerly"
+    namespace = "dev.juanrincon.opensimmer"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.juanrincon.simmerly"
+        applicationId = "dev.juanrincon.opensimmer"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -61,7 +61,7 @@ android {
 androidComponents {
     onVariants { variant ->
         if (variant.buildType in setOf("benchmarkRelease", "nonMinifiedRelease")) {
-            variant.applicationId.set("dev.juanrincon.simmerly.benchmark")
+            variant.applicationId.set("dev.juanrincon.opensimmer.benchmark")
         }
     }
 }

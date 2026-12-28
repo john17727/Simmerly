@@ -10,7 +10,7 @@ struct StatusLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Image(systemName: icon).font(.system(size: 13))
-            Text(text).font(SimmerlyFont.bodySmall)
+            Text(text).font(OpenSimmerFont.bodySmall)
         }
         .foregroundStyle(color)
     }

@@ -2,19 +2,19 @@ import SwiftUI
 import Shared
 
 /// Feeds the shared `DeviceSettings` into `AppSettings` for the whole app, and applies the theme
-/// mode and accent at the root. Mirrors how App.kt wraps the app in SimmerlyTheme.
+/// mode and accent at the root. Mirrors how App.kt wraps the app in OpenSimmerTheme.
 @MainActor
 @Observable
 final class AppSettingsModel {
     private let vm: AppearanceViewModel
 
     init() {
-        vm = SimmerlyViewModels.shared.appearance()
+        vm = OpenSimmerViewModels.shared.appearance()
         AppSettings.shared.apply(vm.settings.value)
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -28,7 +28,7 @@ struct ThemedRoot<Content: View>: View {
 
     var body: some View {
         content
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .preferredColorScheme(AppSettings.shared.colorScheme)
             .task { await model.activate() }
     }

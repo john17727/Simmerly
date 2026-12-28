@@ -30,12 +30,12 @@ struct ProviderEditorSheet: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
-            Divider().overlay(SimmerlyColor.outlineVariant)
+            Divider().overlay(OpenSimmerColor.outlineVariant)
             EditorActions(editor: editor, onEvent: onEvent)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
         }
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationSizing(.form)
@@ -59,11 +59,11 @@ struct ProviderEditorSheet: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(editor.isAdd ? String(localized: "Add a provider") : String(localized: "Edit \(editor.savedName)"))
-                .font(SimmerlyFont.headlineSmall)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.headlineSmall)
+                .foregroundStyle(OpenSimmerColor.onSurface)
             Text("Any OpenAI-compatible service works, including Ollama on your own server.")
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
@@ -128,7 +128,7 @@ private struct EditorFields: View {
             error: errors.contains(.Name) ? String(localized: "Required") : nil,
             help: String(localized: "Shown in Mealie and in this app"),
             autocapitalize: true,
-            fill: SimmerlyColor.surfaceContainerLow
+            fill: OpenSimmerColor.surfaceContainerLow
         )
     }
 
@@ -143,7 +143,7 @@ private struct EditorFields: View {
             contentType: .URL,
             keyboard: .URL,
             autocapitalize: false,
-            fill: SimmerlyColor.surfaceContainerLow
+            fill: OpenSimmerColor.surfaceContainerLow
         )
     }
 
@@ -160,7 +160,7 @@ private struct EditorFields: View {
                     ? String(localized: "Required, since the base URL changed.")
                     : String(localized: "Leave blank to keep the saved key."),
             autocapitalize: false,
-            fill: SimmerlyColor.surfaceContainerLow
+            fill: OpenSimmerColor.surfaceContainerLow
         )
     }
 
@@ -172,7 +172,7 @@ private struct EditorFields: View {
             error: errors.contains(.Model) ? String(localized: "Required") : nil,
             help: String(localized: "The model name your provider uses"),
             autocapitalize: false,
-            fill: SimmerlyColor.surfaceContainerLow
+            fill: OpenSimmerColor.surfaceContainerLow
         )
     }
 }
@@ -188,20 +188,20 @@ private struct EditorAdvanced: View {
             Button { onEvent(GroupSettingsIntent.AdvancedToggled.shared) } label: {
                 HStack(spacing: 16) {
                     Image(systemName: "slider.horizontal.3")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 0) {
                         Text("Advanced")
-                            .font(SimmerlyFont.bodyLarge.weight(.medium))
-                            .foregroundStyle(SimmerlyColor.onSurface)
+                            .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                            .foregroundStyle(OpenSimmerColor.onSurface)
                         Text("Timeout \(editor.timeout.isEmpty ? "–" : editor.timeout) s · \(extras)")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: editor.advancedOpen ? "chevron.up" : "chevron.down")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.leading, 24)
                 .padding(.trailing, 20)
@@ -226,15 +226,15 @@ private struct EditorAdvanced: View {
                         help: String(localized: "How long Mealie waits for an answer. Slow local models may need more."),
                         keyboard: .numberPad,
                         autocapitalize: false,
-                        fill: SimmerlyColor.surfaceContainerLow
+                        fill: OpenSimmerColor.surfaceContainerLow
                     )
                     .frame(maxWidth: 276)
                     .disabled(editor.saving)
                     KeyValueGroup(editor: editor, kind: .Header, onEvent: onEvent)
                     KeyValueGroup(editor: editor, kind: .Param, onEvent: onEvent)
                     Text("Values stay hidden once saved, since they often hold keys. If you change the base URL, enter each one again.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 4)
@@ -263,8 +263,8 @@ private struct KeyValueGroup: View {
         let rows = editor.rows(kind: kind)
         VStack(alignment: .leading, spacing: 8) {
             Text(kind == .Header ? "Request headers" : "Request parameters")
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 let at = Int32(index)
@@ -288,8 +288,8 @@ private struct KeyValueGroup: View {
             }
             Button { onEvent(GroupSettingsIntent.RowAdded(kind: kind)) } label: {
                 Label(kind == .Header ? "Add header" : "Add parameter", systemImage: "plus")
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .frame(minHeight: 40)
             }
             .buttonStyle(.plain)
@@ -307,13 +307,13 @@ private struct SavedValueRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(row.key)
-                    .font(SimmerlyFont.bodyMedium.weight(.medium))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyMedium.weight(.medium))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 Label("Value saved, hidden", systemImage: "lock.fill")
                     .labelStyle(SmallIconLabel())
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             iconButton("pencil", label: String(localized: "Change \(row.key) value"), action: onChange)
@@ -323,7 +323,7 @@ private struct SavedValueRow: View {
         .padding(.trailing, 4)
         .padding(.vertical, 4)
         .frame(minHeight: 56)
-        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -343,14 +343,14 @@ private struct NewValueRow: View {
                     enabled: !row.saved,
                     isError: needsValue && row.key.trimmingCharacters(in: .whitespaces).isEmpty,
                     autocapitalize: false,
-                    fill: SimmerlyColor.surfaceContainerLow
+                    fill: OpenSimmerColor.surfaceContainerLow
                 )
                 OutlinedInput(
                     label: String(localized: "Value"),
                     text: Binding(get: { row.value }, set: { onChange(row.key, $0) }),
                     isError: needsValue && row.value.isEmpty,
                     autocapitalize: false,
-                    fill: SimmerlyColor.surfaceContainerLow
+                    fill: OpenSimmerColor.surfaceContainerLow
                 )
                 iconButton(
                     "xmark",
@@ -360,8 +360,8 @@ private struct NewValueRow: View {
             }
             if row.saved && needsValue {
                 Text("Enter it again: the base URL changed")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.error)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .padding(.leading, 16)
                     .padding(.top, 4)
             }
@@ -373,7 +373,7 @@ private func iconButton(_ systemName: String, label: String, action: @escaping (
     Button(action: action) {
         Image(systemName: systemName)
             .font(.system(size: 16, weight: .medium))
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
     }
@@ -405,9 +405,9 @@ private struct EditorStatus: View {
                     message: connected.supportsImages
                         ? String(localized: "\(connected.model) answered and can read photos, so it can be your Photos provider.")
                         : String(localized: "\(connected.model) answered."),
-                    container: SimmerlyColor.tertiaryContainer,
-                    content: SimmerlyColor.onTertiaryContainer,
-                    iconTint: SimmerlyColor.tertiary
+                    container: OpenSimmerColor.tertiaryContainer,
+                    content: OpenSimmerColor.onTertiaryContainer,
+                    iconTint: OpenSimmerColor.tertiary
                 )
             } else if let failed = editor.test as? ProviderTest.Failed {
                 StatusCard(
@@ -417,9 +417,9 @@ private struct EditorStatus: View {
                         let sentence = message.trimmingCharacters(in: CharacterSet(charactersIn: ".")) + "."
                         return String(localized: "\(sentence) Check the base URL and that Mealie can reach it. You can still save.")
                     } ?? String(localized: "Couldn’t reach your Mealie server to run the test."),
-                    container: SimmerlyColor.errorContainer,
-                    content: SimmerlyColor.onErrorContainer,
-                    iconTint: SimmerlyColor.error
+                    container: OpenSimmerColor.errorContainer,
+                    content: OpenSimmerColor.onErrorContainer,
+                    iconTint: OpenSimmerColor.error
                 )
             }
             if editor.saveFailed {
@@ -427,9 +427,9 @@ private struct EditorStatus: View {
                     icon: "exclamationmark.circle.fill",
                     title: nil,
                     message: String(localized: "Couldn’t save the provider. Check the fields and try again."),
-                    container: SimmerlyColor.errorContainer,
-                    content: SimmerlyColor.onErrorContainer,
-                    iconTint: SimmerlyColor.error
+                    container: OpenSimmerColor.errorContainer,
+                    content: OpenSimmerColor.onErrorContainer,
+                    iconTint: OpenSimmerColor.error
                 )
             }
         }
@@ -451,9 +451,9 @@ private struct StatusCard: View {
                 .foregroundStyle(iconTint)
             VStack(alignment: .leading, spacing: 2) {
                 if let title {
-                    Text(title).font(SimmerlyFont.bodyMedium.weight(.semibold))
+                    Text(title).font(OpenSimmerFont.bodyMedium.weight(.semibold))
                 }
-                Text(message).font(SimmerlyFont.bodySmall)
+                Text(message).font(OpenSimmerFont.bodySmall)
             }
             .foregroundStyle(content)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -480,8 +480,8 @@ private struct EditorActions: View {
         HStack(spacing: 8) {
             if !editor.isAdd {
                 Button("Delete") { onEvent(GroupSettingsIntent.DeleteClicked.shared) }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.error)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.error)
                     .disabled(busy)
             }
             Spacer()
@@ -489,31 +489,31 @@ private struct EditorActions: View {
                 onEvent(GroupSettingsIntent.TestClicked.shared)
             } label: {
                 Text(testing ? "Testing…" : editor.test != nil ? "Test again" : "Test")
-                    .font(SimmerlyFont.labelLarge)
+                    .font(OpenSimmerFont.labelLarge)
                     .padding(.horizontal, 8)
                     .frame(minHeight: 32)
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .disabled(busy || testing)
             Button {
                 onEvent(GroupSettingsIntent.SaveClicked.shared)
             } label: {
                 Group {
                     if editor.saving {
-                        ProgressView().controlSize(.small).tint(SimmerlyColor.onPrimary)
+                        ProgressView().controlSize(.small).tint(OpenSimmerColor.onPrimary)
                     } else {
                         Text("Save")
                     }
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 32)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .disabled(busy)
         }
     }

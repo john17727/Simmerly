@@ -10,15 +10,15 @@ struct SettingsSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(heading)
-                .font(SimmerlyFont.titleSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
             content
             if let footnote {
                 Text(footnote)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
         }
@@ -70,15 +70,15 @@ private struct RadioRow<Value: Hashable>: View {
                     Image(systemName: icon)
                         .font(.system(size: 20))
                         .frame(width: 24)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(option.label)
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Text(option.sub)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 RadioIndicator(selected: selected)
@@ -99,9 +99,9 @@ struct RadioIndicator: View {
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(selected ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant, lineWidth: 2)
+            Circle().strokeBorder(selected ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant, lineWidth: 2)
             if selected {
-                Circle().fill(SimmerlyColor.primary).padding(5)
+                Circle().fill(OpenSimmerColor.primary).padding(5)
             }
         }
         .frame(width: 20, height: 20)

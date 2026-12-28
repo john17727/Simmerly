@@ -22,12 +22,12 @@ final class GroupSettingsModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.groupSettings()
+        vm = OpenSimmerViewModels.shared.groupSettings()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

@@ -36,25 +36,25 @@ struct FeedbackView: View {
                         .padding(.top, 12)
                         .padding(.bottom, 8)
                 }
-                .background(SimmerlyColor.background)
+                .background(OpenSimmerColor.background)
             }
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Send feedback")
         .navigationBarTitleDisplayMode(pinnedButtons ? .inline : .large)
     }
 
     @ViewBuilder
     private var form: some View {
-        Text("Simmerly is built by one developer, who reads every message. Bugs, ideas and small annoyances are all welcome.")
-            .font(SimmerlyFont.bodyMedium)
-            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        Text("OpenSimmer is built by one developer, who reads every message. Bugs, ideas and small annoyances are all welcome.")
+            .font(OpenSimmerFont.bodyMedium)
+            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             .padding(.horizontal, 4)
 
         VStack(alignment: .leading, spacing: 8) {
             Text("What’s it about?")
-                .font(SimmerlyFont.bodyMedium.weight(.semibold))
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium.weight(.semibold))
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 4)
             Picker(
                 "What’s it about?",
@@ -105,8 +105,8 @@ private struct MessageField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             TextField(kind.placeholder, text: $text, axis: .vertical)
-                .font(SimmerlyFont.bodyLarge)
-                .foregroundStyle(SimmerlyColor.onSurface)
+                .font(OpenSimmerFont.bodyLarge)
+                .foregroundStyle(OpenSimmerColor.onSurface)
                 .lineLimit(6...12)
                 .focused($focused)
                 .padding(.horizontal, 16)
@@ -116,20 +116,20 @@ private struct MessageField: View {
                 .onTapGesture { focused = true }
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
-                        .strokeBorder(focused ? SimmerlyColor.primary : SimmerlyColor.outline, lineWidth: focused ? 2 : 1)
+                        .strokeBorder(focused ? OpenSimmerColor.primary : OpenSimmerColor.outline, lineWidth: focused ? 2 : 1)
                 )
                 .overlay(alignment: .topLeading) {
                     Text(kind.fieldLabel)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(focused ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(focused ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                         .padding(.horizontal, 4)
-                        .background(SimmerlyColor.background)
+                        .background(OpenSimmerColor.background)
                         .padding(.leading, 12)
                         .offset(y: -8)
                 }
             Text(kind.help)
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 16)
         }
         .padding(.top, 8)
@@ -147,12 +147,12 @@ private struct DetailsPreview: View {
             Button(action: onToggle) {
                 HStack {
                     Text("See what’s included")
-                        .font(SimmerlyFont.bodyMedium.weight(.medium))
+                        .font(OpenSimmerFont.bodyMedium.weight(.medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: open ? "chevron.up" : "chevron.down")
                         .font(.system(size: 14, weight: .semibold))
                 }
-                .foregroundStyle(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .padding(.leading, 56)
                 .padding(.trailing, 16)
                 .frame(minHeight: 48)
@@ -162,17 +162,17 @@ private struct DetailsPreview: View {
             .accessibilityValue(open ? String(localized: "Expanded") : String(localized: "Collapsed"))
             if open {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(ExportedKotlinPackages.dev.juanrincon.simmerly.about.domain.format(details))
+                    Text(ExportedKotlinPackages.dev.juanrincon.opensimmer.about.domain.format(details))
                         .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .textSelection(.enabled)
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                        .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                     Text("Never your server address, account or recipes.")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .padding(.leading, 56)
                 .padding(.trailing, 16)
@@ -196,11 +196,11 @@ private struct FeedbackButtons: View {
                 if pane { Spacer(minLength: 0) }
                 Button(action: onCopy) {
                     Label("Copy", systemImage: "doc.on.doc")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.primary)
                         .padding(.horizontal, 20)
                         .frame(height: 48)
-                        .overlay(Capsule().strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                        .overlay(Capsule().strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -210,12 +210,12 @@ private struct FeedbackButtons: View {
                         Text("Open GitHub issue")
                         Image(systemName: "arrow.up.right")
                     }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(enabled ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface.opacity(0.38))
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(enabled ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface.opacity(0.38))
                     .padding(.horizontal, 24)
                     .frame(maxWidth: pane ? nil : .infinity)
                     .frame(height: 48)
-                    .background(enabled ? SimmerlyColor.primary : SimmerlyColor.onSurface.opacity(0.1), in: Capsule())
+                    .background(enabled ? OpenSimmerColor.primary : OpenSimmerColor.onSurface.opacity(0.1), in: Capsule())
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -223,8 +223,8 @@ private struct FeedbackButtons: View {
             }
             .disabled(!enabled)
             Text("Issues are public and need a GitHub account. No account? Copy your message instead.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(pane ? .trailing : .center)
                 .frame(maxWidth: .infinity, alignment: pane ? .trailing : .center)
         }
@@ -251,7 +251,7 @@ extension FeedbackKind {
     var placeholder: String {
         switch self {
         case .Problem: return String(localized: "What you did, what you expected, and what happened instead")
-        case .Idea: return String(localized: "What you’d like Simmerly to do, and when you’d use it")
+        case .Idea: return String(localized: "What you’d like OpenSimmer to do, and when you’d use it")
         default: return String(localized: "Anything on your mind")
         }
     }

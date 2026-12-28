@@ -10,12 +10,12 @@ final class EditProfileModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.editProfile()
+        vm = OpenSimmerViewModels.shared.editProfile()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

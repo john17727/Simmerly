@@ -65,15 +65,15 @@ struct GroupSettingsView: View {
                 }
 
                 Text("Changes save right away and apply to every household in \(state.displayName), on every device and on the web.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .navigationTitle("Group settings")
         .navigationBarTitleDisplayMode(.large)
         .sheet(isPresented: Binding(
@@ -149,19 +149,19 @@ private struct GroupHero: View {
         HStack(spacing: 16) {
             Image(systemName: "person.3.fill")
                 .font(.system(size: 22))
-                .foregroundStyle(SimmerlyColor.primary)
+                .foregroundStyle(OpenSimmerColor.primary)
                 .frame(width: 56, height: 56)
-                .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 16))
+                .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 16))
                 .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.name)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .lineLimit(1)
                 if let counts {
                     Text(counts)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,9 +169,9 @@ private struct GroupHero: View {
                 Button(action: onRename) {
                     Image(systemName: "pencil")
                         .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 40, height: 40)
-                        .background(SimmerlyColor.surface.opacity(0.7), in: Circle())
+                        .background(OpenSimmerColor.surface.opacity(0.7), in: Circle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!state.canRename)
@@ -182,7 +182,7 @@ private struct GroupHero: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 20)
         .background {
-            CSSLinearGradient(angle: 160, from: SimmerlyColor.primaryContainer, to: SimmerlyColor.surface, endStop: 1)
+            CSSLinearGradient(angle: 160, from: OpenSimmerColor.primaryContainer, to: OpenSimmerColor.surface, endStop: 1)
         }
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
@@ -262,8 +262,8 @@ private struct AiSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text("AI features")
-                    .font(SimmerlyFont.titleSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.titleSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 StatusChip(on: state.aiEnabled)
             }
             .padding(.horizontal, 4)
@@ -295,8 +295,8 @@ private struct AiSection: View {
                 AiEmptyState(onAdd: { onEvent(GroupSettingsIntent.AddProviderClicked.shared) })
             } else {
                 Text("AI features are off. Someone who can manage the group can turn them on.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 4)
             }
         }
@@ -308,11 +308,11 @@ private struct StatusChip: View {
 
     var body: some View {
         Text(on ? "On" : "Off")
-            .font(SimmerlyFont.labelMedium)
-            .foregroundStyle(on ? SimmerlyColor.onTertiaryContainer : SimmerlyColor.onSurfaceVariant)
+            .font(OpenSimmerFont.labelMedium)
+            .foregroundStyle(on ? OpenSimmerColor.onTertiaryContainer : OpenSimmerColor.onSurfaceVariant)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(on ? SimmerlyColor.tertiaryContainer : SimmerlyColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 6))
+            .background(on ? OpenSimmerColor.tertiaryContainer : OpenSimmerColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 
@@ -328,26 +328,26 @@ private struct RoleRow: View {
             HStack(spacing: 16) {
                 Image(systemName: role.icon)
                     .font(.system(size: 20))
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(width: 24)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(role.title)
-                        .font(SimmerlyFont.bodyLarge.weight(.medium))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge.weight(.medium))
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Text(role.subtitle)
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(picked ?? role.noneValue)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .lineLimit(1)
                     .frame(maxWidth: 112, alignment: .trailing)
                 if state.canEdit {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(SimmerlyColor.outline)
+                        .foregroundStyle(OpenSimmerColor.outline)
                 }
             }
             .padding(.leading, 16)
@@ -371,25 +371,25 @@ private struct AiEmptyState: View {
             VStack(spacing: 8) {
                 Image(systemName: "sparkles")
                     .font(.system(size: 20))
-                    .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     .frame(width: 48, height: 48)
-                    .background(SimmerlyColor.primaryContainer, in: Circle())
+                    .background(OpenSimmerColor.primaryContainer, in: Circle())
                 Text("AI features are off")
-                    .font(SimmerlyFont.bodyLarge.weight(.semibold))
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.bodyLarge.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                 Text("Connect OpenAI, or a self-hosted service like Ollama, to parse ingredients and create recipes from photos and videos.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .multilineTextAlignment(.center)
                 Button(action: onAdd) {
                     Label("Add a provider", systemImage: "plus")
-                        .font(SimmerlyFont.labelLarge)
+                        .font(OpenSimmerFont.labelLarge)
                         .padding(.horizontal, 8)
                         .frame(minHeight: 32)
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
-                .tint(SimmerlyColor.primary)
+                .tint(OpenSimmerColor.primary)
                 .padding(.top, 8)
             }
             .frame(maxWidth: .infinity)
@@ -427,10 +427,10 @@ private struct ProvidersSection: View {
                             .font(.system(size: 18, weight: .medium))
                             .frame(width: 24)
                         Text("Add a provider")
-                            .font(SimmerlyFont.bodyLarge.weight(.medium))
+                            .font(OpenSimmerFont.bodyLarge.weight(.medium))
                         Spacer()
                     }
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .foregroundStyle(OpenSimmerColor.primary)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 56)
                     .contentShape(Rectangle())
@@ -454,13 +454,13 @@ private struct RolePickerSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(role.title)
-                    .font(SimmerlyFont.headlineSmall)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.headlineSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 4)
                 Text(role.pickBody)
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 24)
                     .padding(.bottom, 12)
                 option(id: nil, label: role.noneOption, sub: nil, current: current)
@@ -472,15 +472,15 @@ private struct RolePickerSheet: View {
                     option(id: provider.id, label: provider.name, sub: sub, current: current)
                 }
                 Text("Add or change providers under Providers.")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .padding(.horizontal, 24)
                     .padding(.top, 12)
                 if horizontalSizeClass == .regular {
                     HStack {
                         Spacer()
                         Button("Cancel") { onEvent(GroupSettingsIntent.PickerDismissed.shared) }
-                            .font(SimmerlyFont.labelLarge)
+                            .font(OpenSimmerFont.labelLarge)
                     }
                     .padding(.horizontal, 24)
                     .padding(.top, 8)
@@ -489,7 +489,7 @@ private struct RolePickerSheet: View {
             .padding(.vertical, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SimmerlyColor.surfaceContainerLow)
+        .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationSizing(.form)
@@ -505,12 +505,12 @@ private struct RolePickerSheet: View {
                 RadioIndicator(selected: isSelected)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(label)
-                        .font(SimmerlyFont.bodyLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     if let sub {
                         Text(sub)
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
                 Spacer()

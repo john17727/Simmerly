@@ -12,12 +12,12 @@ final class HouseholdSettingsModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.householdSettings()
+        vm = OpenSimmerViewModels.shared.householdSettings()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

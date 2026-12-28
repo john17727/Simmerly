@@ -45,7 +45,7 @@ private struct LinkForm: View {
                 Section {
                     ImportBanner(
                         icon: "icloud.slash",
-                        text: String(localized: "Simmerly can’t reach your server right now. Save the link and it imports the next time you’re connected."),
+                        text: String(localized: "OpenSimmer can’t reach your server right now. Save the link and it imports the next time you’re connected."),
                         container: .formCard
                     )
                     .bareFormRow()
@@ -72,7 +72,7 @@ private struct LinkForm: View {
                         }
                     } else {
                         Button { onEvent(RecipeImportIntent.UrlChanged(text: "")) } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Clear link")
@@ -87,7 +87,7 @@ private struct LinkForm: View {
                 Section {
                     DuplicateCard(recipe: duplicate, onOpen: { onOpenRecipe(duplicate.id) }) {
                         RemoteImage(url: duplicate.image, targetSize: CGSize(width: 64, height: 64)) {
-                            SimmerlyColor.surfaceContainerHigh
+                            OpenSimmerColor.surfaceContainerHigh
                         }
                     }
                     .bareFormRow()
@@ -164,7 +164,7 @@ private struct PhotosForm: View {
                 .bareFormRow(margin: 8)
             } header: {
                 Text("Add every page of one recipe. They’re read together, and the first photo becomes the cover.")
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
                     .textCase(nil)
             }
             ImportNoteSection(
@@ -235,7 +235,7 @@ private struct ImportPhotoTile: View {
     @State private var image: UIImage?
 
     var body: some View {
-        SimmerlyColor.surfaceContainerHigh
+        OpenSimmerColor.surfaceContainerHigh
             .frame(height: 150)
             .overlay {
                 if let image { Image(uiImage: image).resizable().scaledToFill() }
@@ -245,11 +245,11 @@ private struct ImportPhotoTile: View {
             .accessibilityLabel("Photo \(number)")
             .overlay(alignment: .bottomLeading) {
                 Text(number == 1 ? "1 · Cover" : "\(number)")
-                    .font(SimmerlyFont.labelMedium)
-                    .foregroundStyle(SimmerlyColor.onSurface)
+                    .font(OpenSimmerFont.labelMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurface)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(SimmerlyColor.surface, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.surface, in: RoundedRectangle(cornerRadius: 8))
                     .padding(8)
                     .accessibilityHidden(true)
             }
@@ -257,9 +257,9 @@ private struct ImportPhotoTile: View {
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .frame(width: 28, height: 28)
-                        .background(SimmerlyColor.surface, in: Circle())
+                        .background(OpenSimmerColor.surface, in: Circle())
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -287,14 +287,14 @@ private struct ImportAddTile: View {
                 if busy {
                     ProgressView()
                 } else {
-                    Image(systemName: icon).foregroundStyle(SimmerlyColor.onSurfaceVariant).accessibilityHidden(true)
+                    Image(systemName: icon).foregroundStyle(OpenSimmerColor.onSurfaceVariant).accessibilityHidden(true)
                 }
-                Text(label).font(SimmerlyFont.labelLarge).foregroundStyle(SimmerlyColor.onSurface)
+                Text(label).font(OpenSimmerFont.labelLarge).foregroundStyle(OpenSimmerColor.onSurface)
             }
             .frame(maxWidth: .infinity, minHeight: 72)
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(SimmerlyColor.outline, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    .strokeBorder(OpenSimmerColor.outline, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
             }
             .contentShape(Rectangle())
         }
@@ -368,7 +368,7 @@ private struct FileForm: View {
                 Group {
                     if let file = state.file {
                         ImportSourceCard(source: ImportSourceText(file: file), container: .formCard) {
-                            Button("Change") { isPicking = true }.font(SimmerlyFont.labelLarge).buttonStyle(.borderless)
+                            Button("Change") { isPicking = true }.font(OpenSimmerFont.labelLarge).buttonStyle(.borderless)
                         }
                     } else {
                         ImportAddTile(icon: "doc.badge.plus", label: "Choose a file") { isPicking = true }.padding(8)
@@ -400,8 +400,8 @@ private struct FileForm: View {
                         Text("A page you saved as HTML, or its recipe as JSON.")
                     }
                 }
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .safeAreaBar(edge: .bottom) {
@@ -472,7 +472,7 @@ private struct SeveralForm: View {
                     text: Binding(get: { state.links }, set: { onEvent(RecipeImportIntent.LinksChanged(text: $0)) }),
                     axis: .vertical
                 )
-                .font(SimmerlyFont.bodyMedium)
+                .font(OpenSimmerFont.bodyMedium)
                 .lineLimit(8...12)
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
@@ -486,8 +486,8 @@ private struct SeveralForm: View {
                             ImportBanner(
                                 icon: "doc.on.doc",
                                 text: String(localized: "You already have \(duplicate.recipe.name) from one of these links."),
-                                container: SimmerlyAmber.container,
-                                content: SimmerlyAmber.content,
+                                container: OpenSimmerAmber.container,
+                                content: OpenSimmerAmber.content,
                                 action: (String(localized: "Leave it out"), { onEvent(RecipeImportIntent.LinkRemoved(url: duplicate.url)) })
                             )
                         }
@@ -506,7 +506,7 @@ private struct SeveralForm: View {
                     add("Tag") { picking = .tags }.accessibilityLabel("Add tag")
                     add("Category") { picking = .categories }.accessibilityLabel("Add category")
                 }
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
             } header: {
@@ -518,7 +518,7 @@ private struct SeveralForm: View {
         .safeAreaBar(edge: .bottom) {
             ImportFooter(
                 noteIcon: "checkmark.icloud",
-                note: String(localized: "Your server works through the list. You can close Simmerly."),
+                note: String(localized: "Your server works through the list. You can close OpenSimmer."),
                 label: links == 0 ? String(localized: "Add a link first") : String(localized: "Import \(linkCount(links))"),
                 enabled: state.canImport,
                 busy: state.isSending
@@ -558,7 +558,7 @@ private struct SeveralForm: View {
             }
         }
         .accessibilityLabel("Remove \(organizer.name)")
-        .tint(SimmerlyColor.secondary)
+        .tint(OpenSimmerColor.secondary)
     }
 }
 
@@ -583,9 +583,9 @@ private struct ImportOrganizerPicker: View {
                 let isChosen = chosen.contains { $0.id == option.id }
                 Button { onToggle(option) } label: {
                     HStack {
-                        Text(option.name).foregroundStyle(SimmerlyColor.onSurface)
+                        Text(option.name).foregroundStyle(OpenSimmerColor.onSurface)
                         Spacer()
-                        if isChosen { Image(systemName: "checkmark").foregroundStyle(SimmerlyColor.primary) }
+                        if isChosen { Image(systemName: "checkmark").foregroundStyle(OpenSimmerColor.primary) }
                     }
                 }
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
@@ -593,7 +593,7 @@ private struct ImportOrganizerPicker: View {
             .overlay {
                 if shown.isEmpty {
                     Text(options.isEmpty ? "There are none on your server yet." : "Nothing matches.")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(prompt))
@@ -619,7 +619,7 @@ private struct ImportFormStatus: View {
             Section {
                 ImportBanner(
                     icon: "icloud.slash",
-                    text: String(localized: "Simmerly can’t reach your server right now. You can import this once you’re connected."),
+                    text: String(localized: "OpenSimmer can’t reach your server right now. You can import this once you’re connected."),
                     container: .formCard
                 )
                 .bareFormRow()
@@ -630,8 +630,8 @@ private struct ImportFormStatus: View {
                 ImportBanner(
                     icon: "exclamationmark.circle",
                     text: ImportText.shared.error(error: error, way: state.way).localized,
-                    container: SimmerlyColor.errorContainer,
-                    content: SimmerlyColor.onErrorContainer
+                    container: OpenSimmerColor.errorContainer,
+                    content: OpenSimmerColor.onErrorContainer
                 )
                 .bareFormRow()
             }
@@ -694,8 +694,8 @@ private struct ImportSwitchRow: View {
     var body: some View {
         Toggle(isOn: Binding(get: { isOn }, set: { if $0 != isOn { onToggle() } }).toggleHaptic()) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(SimmerlyFont.bodyLarge)
-                if let note { Text(note).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant) }
+                Text(label).font(OpenSimmerFont.bodyLarge)
+                if let note { Text(note).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant) }
             }
         }
     }

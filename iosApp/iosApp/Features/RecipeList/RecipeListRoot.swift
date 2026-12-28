@@ -23,8 +23,8 @@ final class RecipeListModel {
 
     /// `cookbookId` scopes the list to one cookbook; `showsRecipes` false loads no recipes.
     init(cookbookId: String? = nil, showsRecipes: Bool = true) {
-        vm = cookbookId.map { SimmerlyViewModels.shared.cookbookRecipeList(cookbookId: $0) }
-            ?? SimmerlyViewModels.shared.recipeList()
+        vm = cookbookId.map { OpenSimmerViewModels.shared.cookbookRecipeList(cookbookId: $0) }
+            ?? OpenSimmerViewModels.shared.recipeList()
         pages = showsRecipes ? RecipePages(viewModel: vm) : nil
         state = vm.stateFlow.value
         recipes = pages?.items.value ?? []
@@ -32,7 +32,7 @@ final class RecipeListModel {
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

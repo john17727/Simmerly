@@ -12,10 +12,10 @@ struct CategoriesAndTagsSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Categories and tags")
-                    .font(SimmerlyFont.titleLarge)
+                    .font(OpenSimmerFont.titleLarge)
                 Text("Tap one to see every recipe that has it.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .padding(.horizontal, 24)
             .padding(.top, 24)
@@ -39,12 +39,12 @@ struct CategoriesAndTagsSheet: View {
             .padding(.horizontal, 24)
             .padding(.top, 16)
 
-            Divider().overlay(SimmerlyColor.outlineVariant).padding(.top, 20)
+            Divider().overlay(OpenSimmerColor.outlineVariant).padding(.top, 20)
             HStack {
                 Spacer()
                 Button("Close") { dismiss() }
-                    .font(SimmerlyFont.labelLarge)
-                    .foregroundStyle(SimmerlyColor.secondary)
+                    .font(OpenSimmerFont.labelLarge)
+                    .foregroundStyle(OpenSimmerColor.secondary)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -56,8 +56,8 @@ struct CategoriesAndTagsSheet: View {
     private func group<Chips: View>(_ title: LocalizedStringKey, @ViewBuilder chips: () -> Chips) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             FlowLayout(spacing: 8) { chips() }
         }
     }

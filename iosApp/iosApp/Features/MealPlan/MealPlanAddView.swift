@@ -40,7 +40,7 @@ struct MealPlanAddView: View {
             .navigationDestination(isPresented: $showDate) { dateScreen }
             .navigationDestination(isPresented: $showType) { typeScreen }
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 
     private var title: LocalizedStringKey {
@@ -96,10 +96,10 @@ struct MealPlanAddView: View {
 
     private func row(_ title: LocalizedStringKey, value: String, systemImage: String) -> some View {
         HStack {
-            Label(title, systemImage: systemImage).foregroundStyle(SimmerlyColor.onSurface)
+            Label(title, systemImage: systemImage).foregroundStyle(OpenSimmerColor.onSurface)
             Spacer()
-            Text(value).foregroundStyle(SimmerlyColor.onSurfaceVariant)
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+            Text(value).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 
@@ -109,7 +109,7 @@ struct MealPlanAddView: View {
     private var recipeSections: some View {
         Section {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Image(systemName: "magnifyingglass").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 TextField("Search recipes", text: Binding(
                     get: { state.query }, set: { onEvent(MealPlanAddIntent.SetQuery(query: $0)) }
                 ))
@@ -118,7 +118,7 @@ struct MealPlanAddView: View {
                     Button {
                         onEvent(MealPlanAddIntent.SetQuery(query: ""))
                     } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
@@ -136,11 +136,11 @@ struct MealPlanAddView: View {
                             onEvent(MealPlanAddIntent.ToggleFilter(id: filter.id))
                         } label: {
                             Label(filter.name, systemImage: on ? "checkmark" : (filter.isTag ? "tag" : "square.grid.2x2"))
-                                .font(SimmerlyFont.labelLarge)
+                                .font(OpenSimmerFont.labelLarge)
                                 .labelStyle(.titleAndIcon)
                         }
                         .buttonStyle(.bordered)
-                        .tint(on ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                        .tint(on ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                         .controlSize(.small)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -153,14 +153,14 @@ struct MealPlanAddView: View {
         if state.isDuplicate {
             Section {
                 Label("This recipe is already planned for \(state.type.label.lowercased()) here.", systemImage: "exclamationmark.triangle")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.error)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.error)
             }
         }
         Section {
             if state.recipes.isEmpty {
                 VStack(spacing: 8) {
-                    Label("No recipes match", systemImage: "magnifyingglass").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Label("No recipes match", systemImage: "magnifyingglass").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Button("Add it as a note instead") {
                         onEvent(MealPlanAddIntent.SetNoteTitle(title: state.query))
                         onEvent(MealPlanAddIntent.SetTab(tab: .Note))
@@ -182,10 +182,10 @@ struct MealPlanAddView: View {
             onEvent(MealPlanAddIntent.SetRulesEnabled(enabled: !state.rulesEnabled))
         } label: {
             Label("Planner rules", systemImage: state.rulesEnabled ? "checkmark" : "slider.horizontal.3")
-                .font(SimmerlyFont.labelLarge)
+                .font(OpenSimmerFont.labelLarge)
         }
         .buttonStyle(.bordered)
-        .tint(state.rulesEnabled ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+        .tint(state.rulesEnabled ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
         .controlSize(.small)
         .disabled(!state.rulesAvailable)
         .accessibilityAddTraits(state.rulesEnabled ? .isSelected : [])
@@ -200,23 +200,23 @@ struct MealPlanAddView: View {
                 RemoteImage(
                     url: item.recipe.image,
                     targetSize: CGSize(width: 48, height: 48),
-                    placeholder: { SimmerlyColor.surfaceContainerHigh },
-                    failure: { SimmerlyColor.surfaceContainerHigh }
+                    placeholder: { OpenSimmerColor.surfaceContainerHigh },
+                    failure: { OpenSimmerColor.surfaceContainerHigh }
                 )
                 .frame(width: 48, height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.recipe.name)
-                        .font(SimmerlyFont.bodyLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .lineLimit(2)
                     Text(metaText(item))
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Spacer()
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(selected ? SimmerlyColor.primary : SimmerlyColor.outline)
+                    .foregroundStyle(selected ? OpenSimmerColor.primary : OpenSimmerColor.outline)
             }
         }
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -244,8 +244,8 @@ struct MealPlanAddView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Servings")
                 Text(servingsLabel(servings))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
     }
@@ -284,7 +284,7 @@ struct MealPlanAddView: View {
                 ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
-                        Text(dateText).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text(dateText).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
@@ -297,10 +297,10 @@ struct MealPlanAddView: View {
                                 onEvent(MealPlanAddIntent.SetType(type: type))
                             } label: {
                                 Label(type.label, systemImage: on ? "checkmark" : type.systemImage)
-                                    .font(SimmerlyFont.labelLarge)
+                                    .font(OpenSimmerFont.labelLarge)
                             }
                             .buttonStyle(.bordered)
-                            .tint(on ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                            .tint(on ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                             .controlSize(.small)
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -311,15 +311,15 @@ struct MealPlanAddView: View {
             .listRowInsets(EdgeInsets())
                 if state.isDuplicate {
                     Label("This recipe is already planned for \(state.type.label.lowercased()) here.", systemImage: "exclamationmark.triangle")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.error)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.error)
                 }
             }
             if let servings = state.servings {
                 Section { servingsStepper(servings) }
             }
             Section {
-                Text(summary).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(summary).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
     }
@@ -346,7 +346,7 @@ struct MealPlanAddView: View {
                 ).toggleHaptic()) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Any day this week")
-                        Text(dateText).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text(dateText).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
@@ -362,9 +362,9 @@ struct MealPlanAddView: View {
                 showType = false
             } label: {
                 HStack {
-                    Label(type.label, systemImage: type.systemImage).foregroundStyle(SimmerlyColor.onSurface)
+                    Label(type.label, systemImage: type.systemImage).foregroundStyle(OpenSimmerColor.onSurface)
                     Spacer()
-                    if type == state.type { Image(systemName: "checkmark").foregroundStyle(SimmerlyColor.primary) }
+                    if type == state.type { Image(systemName: "checkmark").foregroundStyle(OpenSimmerColor.primary) }
                 }
             }
             .accessibilityAddTraits(type == state.type ? .isSelected : [])

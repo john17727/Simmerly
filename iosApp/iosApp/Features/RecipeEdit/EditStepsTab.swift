@@ -19,7 +19,7 @@ struct EditStepsList: View {
         List {
             if let selection {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Steps").font(SimmerlyFont.titleLarge).accessibilityAddTraits(.isHeader)
+                    Text("Steps").font(OpenSimmerFont.titleLarge).accessibilityAddTraits(.isHeader)
                     if let index = steps.firstIndex(where: { $0.key == selection.wrappedValue }) {
                         EditHint("Step \(index + 1) selected")
                     } else {
@@ -29,12 +29,12 @@ struct EditStepsList: View {
                 .editRow(top: 16)
             }
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "bold").font(.system(size: 13)).foregroundStyle(SimmerlyColor.outline)
+                Image(systemName: "bold").font(.system(size: 13)).foregroundStyle(OpenSimmerColor.outline)
                 Text(verbatim: selection == nil
                     ? String(localized: "Steps support markdown, like **bold**, *italic*, lists and links. Tap Preview to see how a step will look. A step title is optional and shows above the step on the recipe.")
                     : String(localized: "Steps support markdown, like **bold**, *italic*, lists and links. Use Preview to see how a step will look. A step title is optional and shows above the step on the recipe."))
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             .editRow(top: 12, bottom: 6)
             ForEach(Array(steps.enumerated()), id: \.element.key) { index, step in
@@ -83,32 +83,32 @@ struct EditStepsList: View {
                     if !step.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         MarkdownBlocks(markdown: step.text)
                     } else if !hasTitle {
-                        Text("Nothing written yet.").italic().foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text("Nothing written yet.").italic().foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
-                .font(SimmerlyFont.bodyMedium)
+                .font(OpenSimmerFont.bodyMedium)
                 .padding(.vertical, 4)
             } else {
                 TextField("Step title (optional)", text: Binding(
                     get: { step.summary },
                     set: { onEvent(RecipeEditIntent.StepSummaryChanged(key: step.key, summary: $0)) }
                 ))
-                .font(SimmerlyFont.bodyMedium.weight(.semibold))
+                .font(OpenSimmerFont.bodyMedium.weight(.semibold))
                 .submitLabel(.next)
                 .onSubmit { writing = step.key }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                 .accessibilityLabel("Step \(index + 1) title, optional")
                 TextField("What to do in this step", text: Binding(
                     get: { step.text },
                     set: { onEvent(RecipeEditIntent.StepTextChanged(key: step.key, text: $0)) }
                 ), axis: .vertical)
                 .focused($writing, equals: step.key)
-                .font(SimmerlyFont.bodyMedium)
+                .font(OpenSimmerFont.bodyMedium)
                 .lineLimit(3...)
                 .padding(12)
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outline, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outline, lineWidth: 1))
                 .accessibilityLabel("Step \(index + 1)")
             }
             if selected {
@@ -119,10 +119,10 @@ struct EditStepsList: View {
             }
         }
         .padding(12)
-        .background(SimmerlyColor.background, in: RoundedRectangle(cornerRadius: 12))
+        .background(OpenSimmerColor.background, in: RoundedRectangle(cornerRadius: 12))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(selected ? SimmerlyColor.primary : SimmerlyColor.outlineVariant, lineWidth: selected ? 2 : 1)
+                .strokeBorder(selected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant, lineWidth: selected ? 2 : 1)
         )
     }
 
@@ -130,19 +130,19 @@ struct EditStepsList: View {
         HStack(spacing: 8) {
             DragGrip()
             Text("\(index + 1)")
-                .font(SimmerlyFont.labelLarge.weight(.semibold))
-                .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                .font(OpenSimmerFont.labelLarge.weight(.semibold))
+                .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                 .frame(width: 28, height: 28)
-                .background(SimmerlyColor.primaryContainer, in: Circle())
+                .background(OpenSimmerColor.primaryContainer, in: Circle())
                 .accessibilityLabel("Step \(index + 1)")
             if step.timerMinutes > 0 {
                 Button { openOptions(step) } label: {
                     IconLabel(verbatim: timerText(Int(step.timerMinutes)), systemImage: "timer")
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .padding(.horizontal, 8)
                         .frame(height: 32)
-                        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
                 }
                 .accessibilityLabel("Timer, \(timerText(Int(step.timerMinutes)))")
             }
@@ -152,16 +152,16 @@ struct EditStepsList: View {
             } label: {
                 IconLabel(preview ? "Write" : "Preview", systemImage: preview ? "pencil" : "eye")
             }
-            .font(SimmerlyFont.labelLarge)
+            .font(OpenSimmerFont.labelLarge)
             .frame(minHeight: 44)
             if selected {
                 Button { selection?.wrappedValue = nil } label: { IconLabel("Done", systemImage: "checkmark") }
-                    .font(SimmerlyFont.labelLarge)
+                    .font(OpenSimmerFont.labelLarge)
                     .frame(minHeight: 44)
             } else {
                 Button { openOptions(step) } label: {
                     Image(systemName: selection == nil ? "ellipsis" : "slider.horizontal.3")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -170,7 +170,7 @@ struct EditStepsList: View {
         }
         // Several buttons share the row, so each must answer only its own taps.
         .buttonStyle(.borderless)
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
     }
 
     private func linked(_ step: EditStep, links: [String: String]) -> some View {
@@ -178,20 +178,20 @@ struct EditStepsList: View {
         return FlowLayout(spacing: 8) {
             ForEach(Array(names.enumerated()), id: \.offset) { _, name in
                 Text(name)
-                    .font(SimmerlyFont.labelMedium)
+                    .font(OpenSimmerFont.labelMedium)
                     .lineLimit(1)
                     .padding(.horizontal, 8)
                     .frame(height: 28)
-                    .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                    .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
             }
             Button { openOptions(step, links: true) } label: {
                 IconLabel(names.isEmpty ? "Link ingredients" : "Edit ingredients", systemImage: names.isEmpty ? "link" : "pencil")
-                    .font(SimmerlyFont.labelMedium)
+                    .font(OpenSimmerFont.labelMedium)
                     .frame(height: 28)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
         }
     }
 
@@ -227,7 +227,7 @@ private struct StepTimerChips: View {
         let current = Int(step.timerMinutes)
         let choices = Set([0, 5, 10, 15, 20, 30, 45, 60, current]).sorted()
         VStack(alignment: .leading, spacing: 8) {
-            Text("Timer in cook mode").font(SimmerlyFont.labelLarge)
+            Text("Timer in cook mode").font(OpenSimmerFont.labelLarge)
             FlowLayout(spacing: 8) {
                 ForEach(choices, id: \.self) { minutes in
                     Button {
@@ -269,13 +269,13 @@ private struct StepActions: View {
             }
             .disabled(index >= count - 1)
         }
-        .foregroundStyle(SimmerlyColor.onSurface)
+        .foregroundStyle(OpenSimmerColor.onSurface)
         .frame(minHeight: 32)
         Button("Delete step", systemImage: "trash", role: .destructive) {
             onDeleted()
             onEvent(RecipeEditIntent.DeleteStep(key: step.key))
         }
-        .foregroundStyle(SimmerlyColor.error)
+        .foregroundStyle(OpenSimmerColor.error)
         .frame(minHeight: 32)
     }
 }
@@ -314,17 +314,17 @@ struct StepSheet: View {
             Section {
                 Button { showLinks = true } label: {
                     HStack {
-                        Label("Ingredients used", systemImage: "link").foregroundStyle(SimmerlyColor.onSurface)
+                        Label("Ingredients used", systemImage: "link").foregroundStyle(OpenSimmerColor.onSurface)
                         Spacer()
                         if !step.linkedKeys.isEmpty {
-                            Text("\(step.linkedKeys.count)").foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            Text("\(step.linkedKeys.count)").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                         Image(systemName: "chevron.right")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(SimmerlyColor.outline)
+                            .foregroundStyle(OpenSimmerColor.outline)
                     }
                 }
-                .tint(SimmerlyColor.onSurface)
+                .tint(OpenSimmerColor.onSurface)
                 StepActions(step: step, index: index, count: count, onEvent: onEvent) { dismiss() }
             }
         }
@@ -361,11 +361,11 @@ struct StepIngredientsPanel: View {
         List {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Ingredients in step \(index + 1)").font(SimmerlyFont.titleLarge).accessibilityAddTraits(.isHeader)
+                    Text("Ingredients in step \(index + 1)").font(OpenSimmerFont.titleLarge).accessibilityAddTraits(.isHeader)
                     EditHint("Tick what this step uses. Cook mode shows them with the step.")
                 }
                 Spacer()
-                Button("Done", action: onDone).buttonStyle(.borderless).tint(SimmerlyColor.primary)
+                Button("Done", action: onDone).buttonStyle(.borderless).tint(OpenSimmerColor.primary)
             }
             .editRow(top: 16, bottom: 8)
             StepLinkChecklist(state: state, step: state.draft.steps[index], onEvent: onEvent)

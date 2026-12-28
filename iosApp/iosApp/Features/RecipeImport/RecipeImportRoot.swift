@@ -10,12 +10,12 @@ final class RecipeImportModel {
     var snackbar: SnackbarMessage?
 
     init(args: RecipeImportArgs) {
-        vm = SimmerlyViewModels.shared.recipeImport(args: args)
+        vm = OpenSimmerViewModels.shared.recipeImport(args: args)
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate(onImported: @escaping (String) -> Void, onClose: @escaping () -> Void) async {
@@ -95,7 +95,7 @@ struct RecipeImportRoot: View {
             .navigationBarTitleDisplayMode(.inline)
             .snackbar($model.snackbar)
         }
-        .tint(SimmerlyColor.primary)
+        .tint(OpenSimmerColor.primary)
         .interactiveDismissDisabled(model.hasInput || state.isSending)
         .fullScreenCover(isPresented: $isBrowsing) {
             if let url = model.state.parsedUrl {

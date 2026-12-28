@@ -22,10 +22,10 @@ struct TimerRail: View {
                 HStack(spacing: 8) {
                     Image(systemName: "timer")
                         .font(.system(size: 14))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Text("No timers running")
-                        .font(SimmerlyFont.bodySmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
@@ -48,11 +48,11 @@ private struct AddTimerButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "plus")
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 40, height: 40)
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(SimmerlyColor.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                        .strokeBorder(OpenSimmerColor.outline, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 )
         }
         .accessibilityLabel("Add timer")
@@ -65,10 +65,10 @@ private struct TimerChip: View {
     let onClick: () -> Void
 
     private var isDetected: Bool { timer.origin == .DETECTED }
-    private var ringColor: Color { isDetected ? SimmerlyColor.primary : SimmerlyColor.tertiary }
-    private var borderColor: Color { isDetected ? SimmerlyColor.primaryContainer : SimmerlyColor.outlineVariant }
+    private var ringColor: Color { isDetected ? OpenSimmerColor.primary : OpenSimmerColor.tertiary }
+    private var borderColor: Color { isDetected ? OpenSimmerColor.primaryContainer : OpenSimmerColor.outlineVariant }
     private var containerColor: Color {
-        isDetected ? SimmerlyColor.primary.opacity(0.08) : SimmerlyColor.surfaceContainer
+        isDetected ? OpenSimmerColor.primary.opacity(0.08) : OpenSimmerColor.surfaceContainer
     }
 
     var body: some View {
@@ -78,11 +78,11 @@ private struct TimerChip: View {
                     .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(formatTimer(millis: timer.remainingMillis(nowMillis: nowMillis)))
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                     Text(timer.label.localized)
-                        .font(SimmerlyFont.labelSmall)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelSmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .lineLimit(1)
                 }
             }
@@ -123,8 +123,8 @@ struct TimerListSheet: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if timers.isEmpty {
                         Text("No timers yet.")
-                            .font(SimmerlyFont.bodyMedium)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodyMedium)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .padding(.vertical, 16)
                     } else {
                         ForEach(ordered, id: \.id) { timer in
@@ -140,10 +140,10 @@ struct TimerListSheet: View {
                     HStack(spacing: 8) {
                         Image(systemName: "bell.badge")
                             .font(.system(size: 14))
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         Text("Timers keep running if you leave cook mode.")
-                            .font(SimmerlyFont.bodySmall)
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .font(OpenSimmerFont.bodySmall)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     .padding(.top, 8)
                 }
@@ -169,17 +169,17 @@ private struct TimerListEntry: View {
     let onCancel: () -> Void
 
     private var finished: Bool { timer.isFinished(nowMillis: nowMillis) }
-    private var ringColor: Color { timer.origin == .DETECTED ? SimmerlyColor.primary : SimmerlyColor.tertiary }
+    private var ringColor: Color { timer.origin == .DETECTED ? OpenSimmerColor.primary : OpenSimmerColor.tertiary }
     // The design system has no inverse-surface role, unlike Compose's Material 3 scheme — primary/
     // onPrimary stands in for the finished row's high-contrast flip.
     private var containerColor: Color {
-        if finished { return SimmerlyColor.primary }
-        if timer.origin == .DETECTED && !timer.isPaused { return SimmerlyColor.primary.opacity(0.08) }
-        return SimmerlyColor.surfaceContainer
+        if finished { return OpenSimmerColor.primary }
+        if timer.origin == .DETECTED && !timer.isPaused { return OpenSimmerColor.primary.opacity(0.08) }
+        return OpenSimmerColor.surfaceContainer
     }
-    private var contentColor: Color { finished ? SimmerlyColor.onPrimary : SimmerlyColor.onSurface }
+    private var contentColor: Color { finished ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface }
     private var subtitleColor: Color {
-        finished ? SimmerlyColor.onPrimary.opacity(0.8) : SimmerlyColor.onSurfaceVariant
+        finished ? OpenSimmerColor.onPrimary.opacity(0.8) : OpenSimmerColor.onSurfaceVariant
     }
     private var subtitle: String {
         if finished { return String(localized: "\(timer.label.localized) · finished") }
@@ -192,14 +192,14 @@ private struct TimerListEntry: View {
             if finished {
                 Image(systemName: "bell.badge.fill")
                     .font(.system(size: 22))
-                    .foregroundStyle(SimmerlyColor.onPrimary)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
                     .frame(width: 28, height: 28)
             } else {
                 ZStack {
                     TimerRing(
                         progress: timer.progress(nowMillis: nowMillis),
                         color: ringColor,
-                        trackColor: SimmerlyColor.outlineVariant,
+                        trackColor: OpenSimmerColor.outlineVariant,
                         lineWidth: 3
                     )
                     Image(systemName: timer.isPaused ? "pause.fill" : "timer")
@@ -210,25 +210,25 @@ private struct TimerListEntry: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(formatTimer(millis: timer.remainingMillis(nowMillis: nowMillis)))
-                    .font(SimmerlyFont.headlineSmall)
+                    .font(OpenSimmerFont.headlineSmall)
                     .foregroundStyle(contentColor)
                 Text(subtitle)
-                    .font(SimmerlyFont.bodySmall)
+                    .font(OpenSimmerFont.bodySmall)
                     .foregroundStyle(subtitleColor)
             }
             Spacer()
             if finished {
                 Button("Stop", action: onCancel)
-                    .foregroundStyle(SimmerlyColor.primary)
+                    .foregroundStyle(OpenSimmerColor.primary)
             } else {
                 HStack(spacing: 4) {
                     Button(action: timer.isPaused ? onResume : onPause) {
                         Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                     Button(action: onCancel) {
                         Image(systemName: "xmark")
-                            .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
@@ -250,7 +250,7 @@ struct NewTimerSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("New timer")
-                .font(SimmerlyFont.headlineSmall)
+                .font(OpenSimmerFont.headlineSmall)
                 .padding(.top, 16)
 
             DurationWheelRow(
@@ -276,8 +276,8 @@ struct NewTimerSheet: View {
 
             if !presets.isEmpty {
                 Text("FROM THIS RECIPE")
-                    .font(SimmerlyFont.labelSmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelSmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
 
                 PresetChipRow(presets: presets) { preset in
                     let totalSeconds = preset.durationMillis / 1000
@@ -323,12 +323,12 @@ private struct PresetChipRow: View {
             ForEach(Array(presets.enumerated()), id: \.offset) { _, preset in
                 Button(action: { onSelect(preset) }) {
                     Text(preset.label.localized)
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurface)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(SimmerlyColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+                        .background(OpenSimmerColor.surfaceContainer, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -353,8 +353,8 @@ private struct DurationWheelRow: View {
             .frame(maxWidth: .infinity)
 
             Text("min")
-                .font(SimmerlyFont.labelSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
 
             Picker("Seconds", selection: $seconds) {
                 ForEach(0..<60) { value in
@@ -365,8 +365,8 @@ private struct DurationWheelRow: View {
             .frame(maxWidth: .infinity)
 
             Text("sec")
-                .font(SimmerlyFont.labelSmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 }

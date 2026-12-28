@@ -8,12 +8,12 @@ final class RecipeSearchModel {
     private(set) var state: RecipeSearchState
 
     init() {
-        vm = SimmerlyViewModels.shared.recipeSearch()
+        vm = OpenSimmerViewModels.shared.recipeSearch()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {

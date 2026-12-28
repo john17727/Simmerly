@@ -10,12 +10,12 @@ final class InviteModel {
     private var opened = false
 
     init() {
-        vm = SimmerlyViewModels.shared.invite()
+        vm = OpenSimmerViewModels.shared.invite()
         state = vm.stateFlow.value
     }
 
     isolated deinit {
-        SimmerlyViewModels.shared.dispose(viewModel: vm)
+        OpenSimmerViewModels.shared.dispose(viewModel: vm)
     }
 
     func activate() async {
@@ -42,6 +42,6 @@ struct InviteRoot: View {
             .task { await model.activate() }
             .presentationDetents([.large])
             .presentationSizing(.form)
-            .presentationBackground(SimmerlyColor.surface)
+            .presentationBackground(OpenSimmerColor.surface)
     }
 }

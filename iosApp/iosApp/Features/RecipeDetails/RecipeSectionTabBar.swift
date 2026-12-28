@@ -32,10 +32,10 @@ struct RecipeSectionTabBar: View {
             }
         }
         .frame(height: Self.height)
-        .background(SimmerlyColor.background)
+        .background(OpenSimmerColor.background)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(SimmerlyColor.outlineVariant)
+                .fill(OpenSimmerColor.outlineVariant)
                 .frame(height: 1)
                 .allowsHitTesting(false)
         }
@@ -46,13 +46,13 @@ struct RecipeSectionTabBar: View {
             onSelect(tab)
         } label: {
             Text(tab.label)
-                .font(SimmerlyFont.titleMedium)
-                .foregroundStyle(SimmerlyColor.primary.opacity(tab == selection ? 1 : 0.6))
+                .font(OpenSimmerFont.titleMedium)
+                .foregroundStyle(OpenSimmerColor.primary.opacity(tab == selection ? 1 : 0.6))
                 .padding(.horizontal, 16)
                 .frame(maxHeight: .infinity)
                 .overlay(alignment: .bottom) {
                     Capsule()
-                        .fill(SimmerlyColor.primary)
+                        .fill(OpenSimmerColor.primary)
                         .frame(height: 3)
                         .opacity(tab == selection ? 1 : 0)
                 }

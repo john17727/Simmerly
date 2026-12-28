@@ -48,8 +48,8 @@ struct SearchEditingBar: View {
                 onSubmit: { focused.wrappedValue = false }
             )
             Button("Done") { focused.wrappedValue = false }
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                 .padding(.horizontal, 12)
                 .frame(maxHeight: .infinity)
         }
@@ -65,7 +65,7 @@ private struct KeyboardEditingBar<Content: View>: View {
             .frame(height: 48)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(SimmerlyColor.background)
+            .background(OpenSimmerColor.background)
     }
 }
 
@@ -81,10 +81,10 @@ private struct EditingField: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: systemImage)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .accessibilityHidden(true)
             TextField(placeholder, text: $text)
-                .font(SimmerlyFont.bodyLarge)
+                .font(OpenSimmerFont.bodyLarge)
                 .textInputAutocapitalization(.sentences)
                 .submitLabel(submitLabel)
                 .focused(focused)
@@ -94,7 +94,7 @@ private struct EditingField: View {
                     text = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.plain)
@@ -104,9 +104,9 @@ private struct EditingField: View {
         .padding(.leading, 16)
         .padding(.trailing, 4)
         .frame(maxHeight: .infinity)
-        .background(SimmerlyColor.surfaceContainer, in: Capsule())
+        .background(OpenSimmerColor.surfaceContainer, in: Capsule())
         .overlay(
-            Capsule().strokeBorder(focused.wrappedValue ? SimmerlyColor.primary : Color.clear, lineWidth: 2)
+            Capsule().strokeBorder(focused.wrappedValue ? OpenSimmerColor.primary : Color.clear, lineWidth: 2)
         )
     }
 }
@@ -125,8 +125,8 @@ struct AddItemSuggestions: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(suggestions.count == 1 ? "1 matching ingredient" : "\(suggestions.count) matching ingredients")
-                .font(SimmerlyFont.labelMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.labelMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
                 .padding(.bottom, 4)
@@ -138,16 +138,16 @@ struct AddItemSuggestions: View {
                         } label: {
                             HStack(spacing: 12) {
                                 highlightMatch(food.name.localized)
-                                    .font(SimmerlyFont.bodyLarge)
-                                    .foregroundStyle(SimmerlyColor.onSurface)
+                                    .font(OpenSimmerFont.bodyLarge)
+                                    .foregroundStyle(OpenSimmerColor.onSurface)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 Text(food.aisle?.localized ?? String(localized: "No aisle"))
-                                    .font(SimmerlyFont.bodySmall)
-                                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                                    .font(OpenSimmerFont.bodySmall)
+                                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             }
                             .padding(.horizontal, 16)
                             .frame(minHeight: rowHeight)
-                            .background(food.id == highlightedId ? SimmerlyColor.surfaceContainer : Color.clear)
+                            .background(food.id == highlightedId ? OpenSimmerColor.surfaceContainer : Color.clear)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -161,10 +161,10 @@ struct AddItemSuggestions: View {
         // The shadow sits on the card's shape only, so the rows inside don't each cast one.
         .background {
             RoundedRectangle(cornerRadius: 12)
-                .fill(SimmerlyColor.surface)
+                .fill(OpenSimmerColor.surface)
                 .shadow(color: .black.opacity(0.10), radius: 6, y: 4)
         }
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
     }
 
     /// `name` with the first occurrence of `query` in bold, as the design marks the match.

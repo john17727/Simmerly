@@ -68,7 +68,7 @@ struct RemindersView: View {
                 ) {
                     TimeRow(label: String(localized: "Time"), time: r.meal.time, onPick: actions.setMealTime)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("About").font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text("About").font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         MealChips(selected: r.meal.meal, onSelect: actions.selectMeal)
                     }
                     NudgeRow(isOn: r.meal.nudgeWhenEmpty, onChange: actions.setNudge)
@@ -105,7 +105,7 @@ struct RemindersView: View {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "info.circle")
                         .font(.system(size: 14))
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Caption(text: String(localized: "Reminders are scheduled on this device from your synced meal plan, so they still arrive when you’re offline. They’re not sent by your Mealie server."))
                 }
                 .padding(.horizontal, 4)
@@ -118,7 +118,7 @@ struct RemindersView: View {
             .animation(.snappy, value: r.plan.enabled)
             .animation(.snappy, value: state.blocked)
         }
-        .background(SimmerlyColor.surface)
+        .background(OpenSimmerColor.surface)
         .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.large)
     }
@@ -127,7 +127,7 @@ struct RemindersView: View {
         guard let tonight = state.cookTonight else {
             return String(localized: "Recipes without a total time don’t get this reminder.")
         }
-        let takes = ExportedKotlinPackages.dev.juanrincon.simmerly.reminders.domain.formatMinutes(minutes: tonight.minutes).localized
+        let takes = ExportedKotlinPackages.dev.juanrincon.opensimmer.reminders.domain.formatMinutes(minutes: tonight.minutes).localized
         return String(localized: "Tonight that’s a nudge at \(clock(tonight.at)). \(tonight.recipeName) takes \(takes). Recipes without a total time don’t get this reminder.")
     }
 }
@@ -144,14 +144,14 @@ private struct BlockedBanner: View {
             HStack(alignment: .top, spacing: 12) {
                 IconCircle(icon: "bell.slash", on: true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Notifications are off for Simmerly")
-                        .font(SimmerlyFont.bodyLarge.weight(.semibold))
-                        .foregroundStyle(SimmerlyColor.onPrimaryContainer)
+                    Text("Notifications are off for OpenSimmer")
+                        .font(OpenSimmerFont.bodyLarge.weight(.semibold))
+                        .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
                     Text(notAsked
                         ? "Your reminders are saved, but they can’t show up until you allow notifications."
                         : "Your reminders are saved, but they can’t show up until you allow notifications in Settings.")
-                        .font(SimmerlyFont.bodyMedium)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyMedium)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -160,17 +160,17 @@ private struct BlockedBanner: View {
                     Text(notAsked ? "Allow notifications" : "Open Settings")
                     if !notAsked { Image(systemName: "arrow.up.forward.app").font(.system(size: 14, weight: .semibold)) }
                 }
-                .font(SimmerlyFont.labelLarge)
-                .foregroundStyle(SimmerlyColor.onPrimary)
+                .font(OpenSimmerFont.labelLarge)
+                .foregroundStyle(OpenSimmerColor.onPrimary)
                 .padding(.horizontal, 20)
                 .frame(minHeight: 40)
-                .background(SimmerlyColor.primary, in: Capsule())
+                .background(OpenSimmerColor.primary, in: Capsule())
             }
             .buttonStyle(.plain)
         }
         .padding(16)
-        .background(SimmerlyColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.primaryContainer, lineWidth: 1))
+        .background(OpenSimmerColor.primaryContainer.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }
@@ -192,28 +192,28 @@ private struct NotificationPreview: View {
             HStack(spacing: 8) {
                 Image(systemName: "frying.pan.fill")
                     .font(.system(size: 11))
-                    .foregroundStyle(SimmerlyColor.onPrimary)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
                     .frame(width: 20, height: 20)
-                    .background(SimmerlyColor.primary, in: RoundedRectangle(cornerRadius: 6))
-                Text("Simmerly")
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .background(OpenSimmerColor.primary, in: RoundedRectangle(cornerRadius: 6))
+                Text("OpenSimmer")
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(clock(reminder.time)).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                Text(clock(reminder.time)).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(SimmerlyFont.bodyMedium.weight(.semibold)).foregroundStyle(SimmerlyColor.onSurface)
-                    Text(body).font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    Text(title).font(OpenSimmerFont.bodyMedium.weight(.semibold)).foregroundStyle(OpenSimmerColor.onSurface)
+                    Text(body).font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if preview == nil {
                     Image("recipe_3").resizable().scaledToFill().frame(width: 44, height: 44).clipShape(RoundedRectangle(cornerRadius: 8))
                 } else if let url = preview?.imageUrl {
                     RemoteImage(url: url, targetSize: CGSize(width: 44, height: 44)) {
-                        SimmerlyColor.surfaceContainerHigh
+                        OpenSimmerColor.surfaceContainerHigh
                     } failure: {
-                        SimmerlyColor.surfaceContainerHigh
+                        OpenSimmerColor.surfaceContainerHigh
                     }
                     .frame(width: 44, height: 44)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -250,7 +250,7 @@ private struct ActionLabel: View {
     let text: String
 
     var body: some View {
-        Text(text).font(SimmerlyFont.labelLarge.weight(.semibold)).foregroundStyle(SimmerlyColor.primary)
+        Text(text).font(OpenSimmerFont.labelLarge.weight(.semibold)).foregroundStyle(OpenSimmerColor.primary)
     }
 }
 
@@ -272,12 +272,12 @@ private struct ReminderCard<Options: View>: View {
                 HStack(spacing: 16) {
                     IconCircle(icon: icon, on: isOn)
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(title).font(SimmerlyFont.bodyLarge.weight(.medium)).foregroundStyle(SimmerlyColor.onSurface)
-                        Text(subtitle).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        Text(title).font(OpenSimmerFont.bodyLarge.weight(.medium)).foregroundStyle(OpenSimmerColor.onSurface)
+                        Text(subtitle).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             }
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(minHeight: 72)
@@ -288,8 +288,8 @@ private struct ReminderCard<Options: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(SimmerlyColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(SimmerlyColor.outlineVariant, lineWidth: 1))
+        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
@@ -301,9 +301,9 @@ private struct IconCircle: View {
     var body: some View {
         Image(systemName: icon)
             .font(.system(size: 18))
-            .foregroundStyle(on ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+            .foregroundStyle(on ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
             .frame(width: 40, height: 40)
-            .background(on ? SimmerlyColor.primaryContainer : SimmerlyColor.surfaceContainerHighest, in: Circle())
+            .background(on ? OpenSimmerColor.primaryContainer : OpenSimmerColor.surfaceContainerHighest, in: Circle())
     }
 }
 
@@ -316,8 +316,8 @@ private struct TimeRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(label)
-                .font(SimmerlyFont.bodyMedium)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodyMedium)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .frame(maxWidth: .infinity, alignment: .leading)
             DatePicker(
                 label,
@@ -332,7 +332,7 @@ private struct TimeRow: View {
             )
             .labelsHidden()
             .datePickerStyle(.compact)
-            .tint(SimmerlyColor.primary)
+            .tint(OpenSimmerColor.primary)
         }
     }
 }
@@ -376,9 +376,9 @@ private struct NudgeRow: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: isOn ? "checkmark.square.fill" : "square")
                     .font(.system(size: 20))
-                    .foregroundStyle(isOn ? SimmerlyColor.primary : SimmerlyColor.onSurfaceVariant)
+                    .foregroundStyle(isOn ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Nudge me when nothing’s planned").font(SimmerlyFont.bodyMedium).foregroundStyle(SimmerlyColor.onSurface)
+                    Text("Nudge me when nothing’s planned").font(OpenSimmerFont.bodyMedium).foregroundStyle(OpenSimmerColor.onSurface)
                     Caption(text: String(localized: "Otherwise days without a plan stay quiet"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -408,11 +408,11 @@ private struct WeekdayRow: View {
                     onSelect(day)
                 } label: {
                     Text(RemindersIos.shared.dayLetter(day: day))
-                        .font(SimmerlyFont.labelLarge.weight(.semibold))
-                        .foregroundStyle(on ? SimmerlyColor.onPrimary : SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.labelLarge.weight(.semibold))
+                        .foregroundStyle(on ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurfaceVariant)
                         .frame(width: 36, height: 36)
-                        .background(on ? SimmerlyColor.primary : Color.clear, in: Circle())
-                        .overlay(Circle().strokeBorder(on ? Color.clear : SimmerlyColor.outline, lineWidth: 1))
+                        .background(on ? OpenSimmerColor.primary : Color.clear, in: Circle())
+                        .overlay(Circle().strokeBorder(on ? Color.clear : OpenSimmerColor.outline, lineWidth: 1))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -427,7 +427,7 @@ private struct Caption: View {
     let text: String
 
     var body: some View {
-        Text(text).font(SimmerlyFont.bodySmall).foregroundStyle(SimmerlyColor.onSurfaceVariant)
+        Text(text).font(OpenSimmerFont.bodySmall).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
     }
 }
 

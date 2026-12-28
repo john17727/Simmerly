@@ -392,7 +392,7 @@ struct PrintText {
 }
 
 extension CTFont {
-    static func title(_ size: CGFloat) -> CTFont { CTFontCreateWithName(SimmerlyFont.displayFamily as CFString, size, nil) }
+    static func title(_ size: CGFloat) -> CTFont { CTFontCreateWithName(OpenSimmerFont.displayFamily as CFString, size, nil) }
 
     /// DM Sans is one variable font, so its weight is a number on the `wght` axis.
     static func body(_ size: CGFloat, weight: Int = 400) -> CTFont {

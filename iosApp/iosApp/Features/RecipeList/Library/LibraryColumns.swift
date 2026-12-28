@@ -140,13 +140,13 @@ struct LibraryRecipesColumn: View {
         if let cookbook {
             HStack {
                 Text(cookbookCountText(cookbook: cookbook, state: state, editing: editing))
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Spacer()
                 if narrowed && !editing {
                     Button("Clear", action: onClear)
-                        .font(SimmerlyFont.labelLarge)
-                        .foregroundStyle(SimmerlyColor.primary)
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(OpenSimmerColor.primary)
                 }
             }
             .frame(minHeight: 36)
@@ -225,28 +225,28 @@ private struct CoverPane: View {
             CookbookCover(cookbook: cookbook).frame(width: 200, height: 200)
             VStack(alignment: .leading, spacing: 8) {
                 Text(meta.uppercased())
-                    .font(SimmerlyFont.labelMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text(cookbook.name)
-                    .font(SimmerlyFont.displaySmall)
+                    .font(OpenSimmerFont.displaySmall)
                     .accessibilityAddTraits(.isHeader)
                 if !cookbook.descriptionText.isEmpty {
                     Text(cookbook.descriptionText)
-                        .font(SimmerlyFont.bodyLarge)
-                        .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                        .font(OpenSimmerFont.bodyLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Label(summary, systemImage: "line.3.horizontal.decrease")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             if let note {
                 Text(note)
-                    .font(SimmerlyFont.bodySmall)
-                    .foregroundStyle(cookbook.isMine ? SimmerlyColor.onSurfaceVariant : SimmerlyColor.onTertiaryContainer)
+                    .font(OpenSimmerFont.bodySmall)
+                    .foregroundStyle(cookbook.isMine ? OpenSimmerColor.onSurfaceVariant : OpenSimmerColor.onTertiaryContainer)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
                     .background(
-                        cookbook.isMine ? SimmerlyColor.surfaceContainer : SimmerlyColor.tertiaryContainer,
+                        cookbook.isMine ? OpenSimmerColor.surfaceContainer : OpenSimmerColor.tertiaryContainer,
                         in: RoundedRectangle(cornerRadius: 12)
                     )
             }
@@ -265,8 +265,8 @@ private struct CoverPane: View {
                 if cookbook.public { secondary("Copy public link", "link", onCopyLink) }
             }
             Text("Open a recipe from the list to see it here.")
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 
@@ -283,7 +283,7 @@ private struct CoverPane: View {
         if !cookbook.isMine { return CookbookText.shared.otherHouseholdNote(cookbook: cookbook).localized }
         if offline { return String(localized: "You’re offline. Changing a cookbook needs your server.") }
         if cookbook.isAdvanced {
-            return String(localized: "Built in Mealie with an “or” between different kinds of filter. Simmerly can show it but can’t change it yet.")
+            return String(localized: "Built in Mealie with an “or” between different kinds of filter. OpenSimmer can show it but can’t change it yet.")
         }
         return nil
     }
@@ -310,22 +310,22 @@ private struct PreviewPane: View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("PREVIEW")
-                    .font(SimmerlyFont.labelMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.labelMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Text("What changes in \(name)")
-                    .font(SimmerlyFont.headlineLarge)
+                    .font(OpenSimmerFont.headlineLarge)
                     .accessibilityAddTraits(.isHeader)
                 Text("The list beside this shows the recipes it would hold. Nothing changes for your household until you save.")
-                    .font(SimmerlyFont.bodyMedium)
-                    .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             HStack(alignment: .top, spacing: 12) {
-                card("NOW", before, beforeCount, SimmerlyColor.surfaceContainerLow)
-                card("AFTER SAVING", after, afterCount, SimmerlyColor.primaryContainer.opacity(0.45))
+                card("NOW", before, beforeCount, OpenSimmerColor.surfaceContainerLow)
+                card("AFTER SAVING", after, afterCount, OpenSimmerColor.primaryContainer.opacity(0.45))
             }
             if let delta {
                 Text(delta)
-                    .font(SimmerlyFont.bodyMedium)
+                    .font(OpenSimmerFont.bodyMedium)
                     .accessibilityAddTraits(.updatesFrequently)
             }
         }
@@ -333,11 +333,11 @@ private struct PreviewPane: View {
 
     private func card(_ label: LocalizedStringKey, _ summary: String, _ count: Int?, _ background: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(SimmerlyFont.labelMedium).foregroundStyle(SimmerlyColor.onSurfaceVariant)
-            Text(summary).font(SimmerlyFont.bodyMedium)
+            Text(label).font(OpenSimmerFont.labelMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            Text(summary).font(OpenSimmerFont.bodyMedium)
             Text(count.map { CookbookText.shared.recipeCount(count: Int32($0)).localized } ?? String(localized: "Counting…"))
-                .font(SimmerlyFont.bodySmall)
-                .foregroundStyle(SimmerlyColor.onSurfaceVariant)
+                .font(OpenSimmerFont.bodySmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
