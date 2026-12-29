@@ -8,8 +8,6 @@ import dev.juanrincon.opensimmer.recipes.imports.presentation.RecipeImportViewMo
 import dev.juanrincon.opensimmer.recipes.imports.presentation.ShareImportViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeViewModel
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookTimerAlerts
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.defaultCookTimerAlerts
 import dev.juanrincon.opensimmer.recipes.presentation.details.RecipeDetailsViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.search.RecipeSearchViewModel
@@ -44,6 +42,5 @@ val recipePresentationModule = module {
     viewModel { [reportId: String] -> ImportReportViewModel(reportId, get()) }
     viewModelOf(::ImportHubViewModel)
     viewModelOf(::RecipeSearchViewModel)
-
-    single<CookTimerAlerts> { defaultCookTimerAlerts() }
+    // CookTimerAlerts comes from the platform.
 }

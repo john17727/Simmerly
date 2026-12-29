@@ -3,24 +3,28 @@ package dev.juanrincon.opensimmer.recipes.presentation.cookmode
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
 
 /**
- * Seam for alerting the cook when a timer finishes while Cook Mode isn't in the foreground.
+ * Tells the cook a timer is done, with a notification and a sound, wherever they are: in Cook
+ * Mode, elsewhere in the app, or with the phone locked. Timers outlive the Cook Mode screen, so
+ * implementations hold their own alarms rather than relying on [CookModeViewModel].
  *
- * Today this is a no-op — timers are purely deadline-based in-memory state, so nothing fires
- * once the app is backgrounded or killed. A real implementation (Android foreground service +
- * notification channel, say) can be dropped in behind this interface without [CookModeViewModel]
- * or any Cook Mode composable knowing alerting exists.
+ * Each platform binds its own: `AndroidCookTimerAlerts` in androidApp, `IosCookTimerAlerts`, and
+ * `InProcessCookTimerAlerts` on desktop.
  */
 interface CookTimerAlerts {
+    /** Arms the alert for [timer]'s deadline, replacing any earlier one for the same timer. */
     fun schedule(timer: CookTimerUi)
+
+    /** Disarms the alert, and takes it down and quiets it if it already went off. */
     fun cancel(timerId: String)
+
+    /**
+     * Cook Mode saw [timer] reach its deadline. Only matters where the system's own alarm can be
+     * late (Android without the exact alarm permission); must not alert twice for one finish.
+     */
+    fun finished(timer: CookTimerUi) = Unit
 }
 
 object NoOpCookTimerAlerts : CookTimerAlerts {
     override fun schedule(timer: CookTimerUi) = Unit
     override fun cancel(timerId: String) = Unit
 }
-
-/** The [CookTimerAlerts] a platform actually wants wired up by default. Android and desktop stay
- * on [NoOpCookTimerAlerts] — this seam was designed but never implemented there. iOS provides a
- * real `UNUserNotificationCenter`-backed implementation, since that's this port's whole point. */
-expect fun defaultCookTimerAlerts(): CookTimerAlerts

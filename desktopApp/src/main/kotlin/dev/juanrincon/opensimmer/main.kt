@@ -13,6 +13,8 @@ import dev.juanrincon.opensimmer.di.initKoin
 import dev.juanrincon.opensimmer.di.openSimmerKoin
 import dev.juanrincon.opensimmer.offline.domain.OfflineRecipes
 import dev.juanrincon.opensimmer.recipes.imports.domain.RecipeImporter
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookTimerAlerts
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.InProcessCookTimerAlerts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,13 +23,20 @@ import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import io.github.sudarshanmhasrup.splashify.SplashifyApp
 import io.github.sudarshanmhasrup.splashify.ui.config.SplashScreenSize
 import io.github.sudarshanmhasrup.splashify.ui.splashscreen.SimpleSplashScreen
+import org.koin.dsl.module
 import java.util.prefs.Preferences
 import javax.imageio.ImageIO
 
 fun main() {
-    initKoin()
-    // Offline copies sync in-process on desktop, for as long as the app runs.
+    // Offline copies sync and cook timers ring in-process on desktop, for as long as the app runs.
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    initKoin {
+        modules(
+            module {
+                single<CookTimerAlerts> { InProcessCookTimerAlerts(appScope, DesktopTimerRinger(appScope)) }
+            }
+        )
+    }
     openSimmerKoin.koin.get<OfflineRecipes>().start(appScope)
     openSimmerKoin.koin.get<RecipeImporter>().start(appScope)
     application {

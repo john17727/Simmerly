@@ -1,6 +1,8 @@
 package dev.juanrincon.opensimmer
 
 import android.app.Application
+import dev.juanrincon.opensimmer.cooktimers.AndroidCookTimerAlerts
+import dev.juanrincon.opensimmer.cooktimers.androidCookTimersModule
 //import com.skydoves.compose.stability.runtime.ComposeStabilityAnalyzer
 import dev.juanrincon.opensimmer.di.initKoin
 import dev.juanrincon.opensimmer.offline.domain.OfflineRecipes
@@ -22,9 +24,10 @@ class OpenSimmer: Application() {
         super.onCreate()
         initKoin {
             androidContext(this@OpenSimmer)
-            modules(androidRemindersModule)
+            modules(androidRemindersModule, androidCookTimersModule)
         }
         get<ReminderNotifier>().createChannel()
+        get<AndroidCookTimerAlerts>().start()
         get<Reminders>().start(appScope)
         get<OfflineRecipes>().start(appScope)
         get<RecipeImporter>().start(appScope)

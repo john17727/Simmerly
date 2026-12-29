@@ -22,6 +22,8 @@ import dev.juanrincon.opensimmer.offline.data.OfflinePhotoStore
 import dev.juanrincon.opensimmer.offline.domain.NoOpOfflineSyncScheduler
 import dev.juanrincon.opensimmer.offline.domain.OfflineSyncScheduler
 import dev.juanrincon.opensimmer.recipes.domain.RecipeRepository
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookTimerAlerts
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.NoOpCookTimerAlerts
 import dev.juanrincon.opensimmer.shoppinglists.domain.ShoppingListRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -68,6 +70,7 @@ class KoinGraphTest {
         single { HttpLogging(enabled = false) }
         single<ReminderAlarms> { NoOpReminderAlarms }
         single<NotificationAccess> { FixedNotificationAccess() }
+        single<CookTimerAlerts> { NoOpCookTimerAlerts }
         single { OfflinePhotoStore(tempDir.resolve("offline").absolutePath) }
         single { dev.juanrincon.opensimmer.recipes.edit.data.DraftPhotoStore(tempDir.resolve("drafts").absolutePath) }
         single<OfflineSyncScheduler> { NoOpOfflineSyncScheduler }

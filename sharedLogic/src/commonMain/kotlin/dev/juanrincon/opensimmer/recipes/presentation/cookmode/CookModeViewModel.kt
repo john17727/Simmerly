@@ -167,7 +167,10 @@ class CookModeViewModel(
                             notifiedFinishedTimerIds = state.notifiedFinishedTimerIds + newlyFinished.map { it.id }
                         )
                     }
-                    newlyFinished.forEach { postSideEffect(CookModeSideEffect.TimerFinished(it.id)) }
+                    newlyFinished.forEach {
+                        alerts.finished(it)
+                        postSideEffect(CookModeSideEffect.TimerFinished(it.id))
+                    }
                 }
                 delay(TICK_INTERVAL)
             } else {

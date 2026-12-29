@@ -62,15 +62,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     // thread, and an async delegate method hands it back from a background thread, which crashed
     // the app on every tap.
 
-    /// Reminders show as banners in the foreground too. Cook timers stay quiet there: cook mode
-    /// already buzzes and shows the finish.
+    /// Reminders and cook timers show as banners, with their sound, in the foreground too. A timer
+    /// keeps running after cook mode is closed, so the banner may be the only sign of it.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        let reminder = Names.shared.isReminder(identifier: notification.request.identifier)
-        completionHandler(reminder ? [.banner, .list, .sound] : [])
+        completionHandler([.banner, .list, .sound])
     }
 
     nonisolated func userNotificationCenter(

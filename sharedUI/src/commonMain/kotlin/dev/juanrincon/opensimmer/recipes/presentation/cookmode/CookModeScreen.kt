@@ -52,12 +52,13 @@ fun CookModeRoute(
         when (effect) {
             CookModeSideEffect.Exit -> onExit()
             is CookModeSideEffect.ShowMessage -> scope.launch { snackbar.showSnackbar(effect.message.asStringSuspend()) }
-            // The rail/sheet already show it; the buzz is for a cook who isn't looking.
+            // The sound and notification come from CookTimerAlerts; this is the buzz on top.
             is CookModeSideEffect.TimerFinished -> haptics.confirm()
         }
     }
 
     KeepScreenOnWhileCooking()
+    TimerAlertAccess(hasRunningTimer = state.timers.any { !it.isPaused })
 
     // Haptics are added here, once, so buttons, swipes and the desktop arrow keys all feel the same.
     val onEvent: (CookModeIntent) -> Unit = remember(viewModel, haptics) {
