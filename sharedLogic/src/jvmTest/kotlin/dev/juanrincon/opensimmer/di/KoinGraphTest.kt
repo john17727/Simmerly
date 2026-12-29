@@ -15,6 +15,7 @@ import dev.juanrincon.opensimmer.auth.domain.AuthRepository
 import dev.juanrincon.opensimmer.auth.domain.SessionDataStore
 import dev.juanrincon.opensimmer.core.aRecipeEntity
 import dev.juanrincon.opensimmer.core.data.local.OpenSimmerDatabase
+import dev.juanrincon.opensimmer.core.data.remote.HttpLogging
 import dev.juanrincon.opensimmer.core.domain.LocalDataCleaner
 import dev.juanrincon.opensimmer.core.domain.ResettableCache
 import dev.juanrincon.opensimmer.offline.data.OfflinePhotoStore
@@ -64,6 +65,7 @@ class KoinGraphTest {
             PreferenceDataStoreFactory.create(produceFile = { tempDir.resolve("session.preferences_pb") })
         }
         single<RoomDatabase.Builder<OpenSimmerDatabase>> { Room.inMemoryDatabaseBuilder<OpenSimmerDatabase>() }
+        single { HttpLogging(enabled = false) }
         single<ReminderAlarms> { NoOpReminderAlarms }
         single<NotificationAccess> { FixedNotificationAccess() }
         single { OfflinePhotoStore(tempDir.resolve("offline").absolutePath) }

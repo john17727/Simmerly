@@ -1,5 +1,6 @@
 package dev.juanrincon.opensimmer.core.di
 
+import dev.juanrincon.opensimmer.core.data.remote.HttpLogging
 import dev.juanrincon.opensimmer.core.data.remote.createAuthenticatedHttpClient
 import dev.juanrincon.opensimmer.core.data.remote.createUnauthenticatedHttpClient
 import dev.juanrincon.opensimmer.core.data.remote.getPlatformEngine
@@ -16,12 +17,13 @@ val remoteModule = module {
         createAuthenticatedHttpClient(
             engine = getPlatformEngine(),
             sessionDatastore = get(),
+            logTraffic = get<HttpLogging>().enabled,
             // Resolved on use: the cleaner depends on repositories that depend on this client.
             onSessionExpired = { get<LocalDataCleaner>().clearAll() },
         )
     }
 
     single<HttpClient>(qualifier = PublicClient) {
-        createUnauthenticatedHttpClient(getPlatformEngine())
+        createUnauthenticatedHttpClient(getPlatformEngine(), logTraffic = get<HttpLogging>().enabled)
     }
 }

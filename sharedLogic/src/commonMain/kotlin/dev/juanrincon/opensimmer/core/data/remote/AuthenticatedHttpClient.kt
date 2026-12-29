@@ -25,6 +25,8 @@ import kotlinx.serialization.json.Json
 internal fun createAuthenticatedHttpClient(
     engine: HttpClientEngine,
     sessionDatastore: SessionDataStore,
+    /** Debug builds only: writes every request and reply, tokens and passwords included, to the log. */
+    logTraffic: Boolean = false,
     /** Runs after the session is cleared because the server rejected the token refresh. */
     onSessionExpired: suspend () -> Unit = {},
 ): HttpClient {
@@ -42,14 +44,16 @@ internal fun createAuthenticatedHttpClient(
             requestTimeoutMillis = 10000
             connectTimeoutMillis = 5000
         }
-        install(Logging) {
-            logger = Logger.SIMPLE
-            level = LogLevel.ALL
-            // Backup files run to tens of megabytes: logging them would hold each in memory.
-            // Imports carry photos and whole pages, and answer with a stream that logging holds back.
-            filter { request ->
-                val path = request.url.encodedPath
-                UNLOGGED_PATHS.none { path.endsWith(it) } && IMPORT_PATH !in path
+        if (logTraffic) {
+            install(Logging) {
+                logger = Logger.SIMPLE
+                level = LogLevel.ALL
+                // Backup files run to tens of megabytes: logging them would hold each in memory.
+                // Imports carry photos and whole pages, and answer with a stream that logging holds back.
+                filter { request ->
+                    val path = request.url.encodedPath
+                    UNLOGGED_PATHS.none { path.endsWith(it) } && IMPORT_PATH !in path
+                }
             }
         }
         install(ContentNegotiation) {
