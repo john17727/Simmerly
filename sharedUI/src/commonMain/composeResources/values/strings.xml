@@ -192,6 +192,7 @@
     <string name="profile_row_source_code">Source code</string>
     <string name="profile_row_source_code_sub">GitHub</string>
     <string name="profile_row_send_feedback">Send feedback</string>
+    <string name="profile_row_privacy_policy">Privacy policy</string>
     <string name="profile_row_licenses">Open-source licenses</string>
     <string name="profile_appearance_summary">%1$s · %2$s</string>
     <string name="profile_theme_system">System theme</string>

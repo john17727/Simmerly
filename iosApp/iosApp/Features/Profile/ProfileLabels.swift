@@ -84,6 +84,7 @@ extension ProfileRow {
         case .SignOut: return "rectangle.portrait.and.arrow.right"
         case .SourceCode: return "chevron.left.forwardslash.chevron.right"
         case .SendFeedback: return "bubble.left"
+        case .PrivacyPolicy: return "hand.raised"
         case .Licenses: return "doc.text"
         case .EditProfile: return "pencil"
         case .Invite: return "person.badge.plus"
@@ -114,6 +115,7 @@ extension ProfileRow {
         case .SignOut: return String(localized: "Sign out")
         case .SourceCode: return String(localized: "Source code")
         case .SendFeedback: return String(localized: "Send feedback")
+        case .PrivacyPolicy: return String(localized: "Privacy policy")
         case .Licenses: return String(localized: "Open-source licenses")
         case .EditProfile: return String(localized: "Edit profile")
         case .Invite: return String(localized: "Invite someone")

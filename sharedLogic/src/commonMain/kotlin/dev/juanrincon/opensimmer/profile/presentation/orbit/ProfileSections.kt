@@ -38,6 +38,7 @@ enum class ProfileRow(
 
     SourceCode(ProfileSection.About, ProfileRowKind.Web, "https://github.com/john17727/OpenSimmer"),
     SendFeedback(ProfileSection.About, ProfileRowKind.Link),
+    PrivacyPolicy(ProfileSection.About, ProfileRowKind.Web, "https://john17727.github.io/OpenSimmer/privacy"),
     Licenses(ProfileSection.About, ProfileRowKind.Link),
 
     // Buttons on the account header; not listed in a section.
