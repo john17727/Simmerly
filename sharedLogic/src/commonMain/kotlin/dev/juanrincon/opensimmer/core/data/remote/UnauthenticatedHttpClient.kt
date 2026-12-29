@@ -15,16 +15,20 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 internal fun createUnauthenticatedHttpClient(
-    engine: HttpClientEngine
+    engine: HttpClientEngine,
+    /** Debug builds only: writes the address and outcome of every request to the log. */
+    logTraffic: Boolean = false,
 ) = HttpClient(engine) {
     install(HttpTimeout) {
         requestTimeoutMillis = 10000
         connectTimeoutMillis = 5000
     }
-    install(Logging) {
-        logger = Logger.SIMPLE
-        // Not bodies or headers: this client carries passwords, authorization codes and tokens.
-        level = LogLevel.INFO
+    if (logTraffic) {
+        install(Logging) {
+            logger = Logger.SIMPLE
+            // Not bodies or headers: this client carries passwords, authorization codes and tokens.
+            level = LogLevel.INFO
+        }
     }
     install(ContentNegotiation) {
         json(
