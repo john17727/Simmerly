@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.MoveDown
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Storage
@@ -69,6 +70,7 @@ fun ProfileRow.icon(): ImageVector = when (this) {
     ProfileRow.SignOut -> Icons.AutoMirrored.Rounded.Logout
     ProfileRow.SourceCode -> Icons.Rounded.Code
     ProfileRow.SendFeedback -> Icons.Rounded.ChatBubble
+    ProfileRow.PrivacyPolicy -> Icons.Rounded.PrivacyTip
     ProfileRow.Licenses -> Icons.Rounded.Description
     ProfileRow.EditProfile -> Icons.Rounded.Edit
     ProfileRow.Invite -> Icons.Rounded.PersonAdd
@@ -141,6 +143,7 @@ fun ProfileRow.title(state: ProfileState): String = when (this) {
             ProfileRow.SignOut -> Res.string.profile_row_sign_out
             ProfileRow.SourceCode -> Res.string.profile_row_source_code
             ProfileRow.SendFeedback -> Res.string.profile_row_send_feedback
+            ProfileRow.PrivacyPolicy -> Res.string.profile_row_privacy_policy
             ProfileRow.Licenses -> Res.string.profile_row_licenses
             ProfileRow.EditProfile -> Res.string.profile_edit_profile
             ProfileRow.Invite -> Res.string.profile_invite_someone
