@@ -1,8 +1,8 @@
 package dev.juanrincon.opensimmer
 
 import dev.juanrincon.opensimmer.core.presentation.StringKey
+import dev.juanrincon.opensimmer.core.presentation.UiText
 import dev.juanrincon.opensimmer.core.presentation.asStringSuspend
-import dev.juanrincon.opensimmer.core.presentation.uiText
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookTimerRinger
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +30,7 @@ class DesktopTimerRinger(private val scope: CoroutineScope) : CookTimerRinger {
     private val trayIcons = ConcurrentHashMap<String, TrayIcon>()
 
     override suspend fun ring(timer: CookTimerUi) {
-        val title = uiText(StringKey.TimerFinishedTitle).asStringSuspend()
+        val title = UiText.Resource(StringKey.TimerFinishedTitle).asStringSuspend()
         val label = timer.label.asStringSuspend()
         withContext(Dispatchers.IO) {
             runCatching { play(timer.id) }
