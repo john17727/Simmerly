@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenSimmer privacy policy</title>
+<meta name="description" content="What the OpenSimmer app does with your data.">
+<style>
+  :root { color-scheme: light dark; --text: #1d1b1a; --muted: #655f5c; --bg: #fff; --link: #b3392a; }
+  @media (prefers-color-scheme: dark) { :root { --text: #ece7e5; --muted: #aaa29e; --bg: #121314; --link: #ff9587; } }
+  body { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; background: var(--bg); color: var(--text);
+         font: 1.0625rem/1.65 system-ui, sans-serif; }
+  .logo { height: 5.5rem; margin: -1.5rem 0 -1.5rem -1.1rem; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 1.5rem 0 .25rem; }
+  h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.5rem 0 .5rem; }
+  .date { color: var(--muted); margin-top: 0; }
+  ul { padding-left: 1.25rem; }
+  li { margin: .5rem 0; }
+  a { color: var(--link); overflow-wrap: anywhere; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<picture>
+  <source srcset="media/logo/opensimmer_logo_text_white.png" media="(prefers-color-scheme: dark)">
+  <img class="logo" src="media/logo/opensimmer_logo_text_black.png" alt="OpenSimmer">
+</picture>
+<main>
+<h1>OpenSimmer privacy policy</h1>
+<p class="date">Last updated: <time datetime="2026-12-29">December 29, 2026</time></p>
+<p>OpenSimmer is a free, open-source app for Android, iPhone, iPad and desktop computers. It connects to a <a href="https://mealie.io">Mealie</a> recipe server that you or someone you know runs. Juan Rincon develops OpenSimmer independently, and it isn’t affiliated with the Mealie project.</p>
+<p><strong>The short version:</strong> your account and recipes go between your device and the Mealie server you choose. The developer has no server that receives them, and can’t see them. OpenSimmer has no ads, analytics or tracking, and your data is never sold.</p>
+<h2>What the app sends to your Mealie server</h2>
+<p>OpenSimmer sends your server what it needs to do what you ask:</p>
+<ul>
+  <li><strong>Sign-in details:</strong> your username and password, an API token, or the result of single sign-on. OpenSimmer doesn’t save your password. It keeps the token your server returns.</li>
+  <li><strong>Account details:</strong> your name, email address, profile photo and settings, when you view or change them. Invitations also send the email address you enter.</li>
+  <li><strong>Your content:</strong> recipes, comments, ratings, favorites, cooking history, meal plans, shopping lists, and the photos, files, links and text you add. Photos can include details saved by your camera, such as when and where they were taken.</li>
+</ul>
+<p>Whoever runs the server controls this information, including who can see it, how long it’s kept and how it’s protected. Other people on your server may see what you add. If you don’t run the server yourself, ask the person who does about their practices.</p>
+<h2>What the app keeps on your device</h2>
+<ul>
+  <li>Your server’s address, your sign-in token and your app settings.</li>
+  <li>Copies of your account details, recipes, photos, meal plans and shopping lists, so the app is faster and works offline.</li>
+  <li>Recent searches, recently viewed recipes, unsaved recipe edits and unfinished imports.</li>
+  <li>Reminders, which are scheduled on the device and can show recipe names in notifications.</li>
+  <li>Cookies and site data from recipe websites you open inside the app on Android, iPhone or iPad.</li>
+</ul>
+<p>If you use Android backup or iCloud Backup, your device may include the app’s data, including the sign-in token, in a backup to your Google or Apple account. You can turn backups off in your device settings.</p>
+<h2>Other services</h2>
+<p>Some features involve services that neither the developer nor your Mealie server controls. Their own privacy policies apply.</p>
+<ul>
+  <li><strong>Recipe websites:</strong> when you import a link, your Mealie server visits the page. If you open the page yourself, or a recipe includes pictures hosted on another website, your device contacts that site directly. The site can see your IP address, as with any web visit. If you import a page opened in the app, its content is sent to your Mealie server.</li>
+  <li><strong>Single sign-on:</strong> if your server offers it, sign-in opens in your browser with the provider your server uses.</li>
+  <li><strong>AI features:</strong> these are optional and run through your Mealie server. If your group turns them on, your server can send recipe text, web pages, photos and other import content to the AI provider your group chose. OpenSimmer doesn’t choose a provider or contact it directly.</li>
+  <li><strong>Sharing:</strong> a recipe link you create can be opened by anyone who has it, without signing in, until it expires or you turn it off. Text you share goes to the app you pick.</li>
+  <li><strong>Send feedback:</strong> this opens a GitHub form filled in with your message. If you leave device details on, it also includes your app version, device model, operating system, Mealie version, language and theme. It doesn’t add your server address, account or recipes. GitHub receives the text when the form opens. If you submit it, it’s posted publicly under your GitHub account. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</li>
+  <li><strong>App stores:</strong> Google and Apple may give the developer installation numbers and crash reports, depending on your device settings. OpenSimmer adds no crash reporting of its own.</li>
+</ul>
+<h2>Permissions</h2>
+<ul>
+  <li><strong>Local network:</strong> to reach a Mealie server on your home network.</li>
+  <li><strong>Notifications:</strong> for meal reminders and, on iPhone and iPad, cooking timers.</li>
+  <li><strong>Camera:</strong> on iPhone and iPad, to take a photo you want to add. On Android, your camera app takes the photo.</li>
+  <li><strong>Start after reboot:</strong> on Android, to set your reminders again.</li>
+</ul>
+<p>You can refuse or withdraw the local network, notification and camera permissions in your device settings. OpenSimmer doesn’t ask for your location or contacts, and it reads a copied link only when you use an import or paste feature.</p>
+<h2>Security</h2>
+<p>OpenSimmer uses an encrypted HTTPS connection unless you enter a server address that starts with <code>http://</code>. An <code>http://</code> connection isn’t encrypted, so others on the network could read what you send, including your password. Use HTTPS whenever your server supports it, especially away from home.</p>
+<p>The app’s data is kept in its private storage on Android, iPhone and iPad. On a computer, it’s in a folder called <code>.opensimmer</code> in your home folder.</p>
+<h2>Keeping and deleting your data</h2>
+<p>The developer has no copy of your app data to keep or delete. You control it in these places:</p>
+<ul>
+  <li><strong>On your device:</strong> signing out removes your sign-in token, saved recipes and other account data from the app. Your server’s address, app settings, website data and photos from unsaved recipe edits can remain. On Android, iPhone and iPad, deleting the app removes its stored data, though iOS may keep a small sign-in record in its keychain that OpenSimmer no longer uses. On a computer, also delete the <code>.opensimmer</code> folder.</li>
+  <li><strong>In backups:</strong> manage or delete these through your Google or Apple account.</li>
+  <li><strong>On your Mealie server:</strong> delete content in OpenSimmer or Mealie. To delete your account, ask the person who runs the server.</li>
+  <li><strong>On GitHub:</strong> you can edit or close feedback you posted. To have it deleted, contact the developer.</li>
+</ul>
+<h2>Children</h2>
+<p>OpenSimmer isn’t directed at children, and the developer doesn’t knowingly collect information from them.</p>
+<h2>Changes to this policy</h2>
+<p>If OpenSimmer’s handling of data changes, this page will be updated along with the date at the top. Earlier versions are available in the <a href="https://github.com/john17727/OpenSimmer">project’s public history</a>.</p>
+<h2>Contact</h2>
+<p>For privacy questions or requests, email Juan Rincon at <a href="mailto:justanotherone17727@gmail.com">justanotherone17727@gmail.com</a>. If you email, your address and message are used only to reply and are deleted when no longer needed.</p>
+</main>
+</body>
+</html>
