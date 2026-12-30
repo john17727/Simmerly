@@ -28,10 +28,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -74,7 +75,8 @@ import opensimmer.shared.generated.resources.Res
 import opensimmer.shared.generated.resources.common_back
 import opensimmer.shared.generated.resources.cook_elapsed
 import opensimmer.shared.generated.resources.cook_finish_cooking
-import opensimmer.shared.generated.resources.cook_leave_cook_mode
+import opensimmer.shared.generated.resources.cook_end
+import opensimmer.shared.generated.resources.cook_keep_cooking_in_bar
 import opensimmer.shared.generated.resources.cook_move_between_steps
 import opensimmer.shared.generated.resources.cook_new_timer
 import opensimmer.shared.generated.resources.cook_next_step
@@ -110,6 +112,7 @@ internal fun CookModeDesktopConsole(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // CookModeState.steps re-parses every instruction's markdown for durations on each access, and
@@ -141,7 +144,7 @@ internal fun CookModeDesktopConsole(
                 true
             }
     ) {
-        DesktopCookTopBar(state = state, stepCount = steps.size, onExit = onExit)
+        DesktopCookTopBar(state = state, stepCount = steps.size, onExit = onExit, onEnd = onEnd)
         Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
             DesktopStepRail(
                 state = state,
@@ -173,6 +176,7 @@ private fun DesktopCookTopBar(
     state: CookModeState,
     stepCount: Int,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
@@ -182,7 +186,7 @@ private fun DesktopCookTopBar(
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             IconButton(onClick = onExit) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.cook_leave_cook_mode))
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(Res.string.cook_keep_cooking_in_bar))
             }
             Column(modifier = Modifier.widthIn(min = 176.dp)) {
                 Eyebrow(stringResource(Res.string.cook_step_of, state.stepIndex + 1, stepCount))
@@ -233,6 +237,7 @@ private fun DesktopCookTopBar(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            FilledTonalButton(onClick = onEnd) { Text(stringResource(Res.string.cook_end)) }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -328,7 +333,7 @@ private fun DesktopStepRail(
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     ShortcutRow("← →", stringResource(Res.string.cook_move_between_steps))
                     ShortcutRow("T", stringResource(Res.string.cook_new_timer))
-                    ShortcutRow("Esc", stringResource(Res.string.cook_leave_cook_mode))
+                    ShortcutRow("Esc", stringResource(Res.string.cook_keep_cooking_in_bar))
                 }
             }
         }

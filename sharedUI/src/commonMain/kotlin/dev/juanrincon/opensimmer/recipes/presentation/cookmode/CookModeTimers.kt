@@ -840,7 +840,7 @@ internal fun formatPresetLength(duration: Duration): String {
 
 /** What's left on the timer, or "Done". */
 @Composable
-private fun timerReadout(timer: CookTimerUi, nowMillis: Long): String =
+internal fun timerReadout(timer: CookTimerUi, nowMillis: Long): String =
     if (timer.isFinished(nowMillis)) stringResource(Res.string.cook_timer_done) else formatTimer(timer.remaining(nowMillis))
 
 /** "2 min ago", "paused" or "until 6:31 PM". */

@@ -39,7 +39,7 @@ import dev.juanrincon.opensimmer.server.presentation.ServerStorageViewModel
 import dev.juanrincon.opensimmer.settings.presentation.AmountsViewModel
 import dev.juanrincon.opensimmer.settings.presentation.AppStartViewModel
 import dev.juanrincon.opensimmer.settings.presentation.StartScreenViewModel
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeViewModel
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookSession
 import dev.juanrincon.opensimmer.recipes.presentation.details.RecipeDetailsViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.list.RecipeListViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.search.RecipeSearchViewModel
@@ -107,8 +107,8 @@ object OpenSimmerViewModels {
     fun recipeComments(recipeId: String): RecipeCommentsViewModel =
         track(openSimmerKoin.koin.get { parametersOf(recipeId) })
 
-    fun cookMode(recipeId: String): CookModeViewModel =
-        track(openSimmerKoin.koin.get { parametersOf(recipeId) })
+    /** Owns its own ViewModel, so nothing of it goes through [dispose]. */
+    fun cookSession(): CookSession = openSimmerKoin.koin.get()
 
     fun recipeSearch(): RecipeSearchViewModel = track(openSimmerKoin.koin.get())
 

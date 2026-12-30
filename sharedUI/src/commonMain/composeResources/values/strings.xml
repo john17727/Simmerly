@@ -1438,7 +1438,22 @@
     <string name="cook_back_to_the_recipe">Back to the recipe</string>
     <string name="cook_plated">Plated.</string>
     <string name="cook_leave_a_note_for_next_time">Leave a note for next time</string>
-    <string name="cook_leave_cook_mode">Leave cook mode</string>
+    <string name="cook_keep_cooking_in_bar">Keep cooking in the bar</string>
+    <string name="cook_end">End</string>
+    <string name="cook_open">Open</string>
+    <string name="cook_back_to_cooking">Back to cooking</string>
+    <string name="cook_back_to_cooking_recipe">Back to cooking %1$s</string>
+    <string name="cook_timer_is_done">%1$s is done</string>
+    <plurals name="cook_timers_count">
+        <item quantity="one">%1$d timer</item>
+        <item quantity="other">%1$d timers</item>
+    </plurals>
+    <string name="cook_all_steps_done">All steps done</string>
+    <string name="cook_stop_cooking_title">Stop cooking %1$s?</string>
+    <string name="cook_stop_cooking_step_text">You’re on step %1$s of %2$s. Starting another recipe ends it and clears its timers.</string>
+    <string name="cook_stop_cooking_text">Starting another recipe ends it and clears its timers.</string>
+    <string name="cook_stop_and_start">Stop and start</string>
+    <string name="cook_keep_cooking">Keep cooking</string>
     <string name="cook_step_of">Step %1$s of %2$s</string>
     <string name="cook_screen_stays_awake">Screen stays awake</string>
     <string name="cook_the_dish">The dish</string>

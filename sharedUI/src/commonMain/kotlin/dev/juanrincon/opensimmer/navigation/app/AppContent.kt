@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookingHost
 import dev.juanrincon.opensimmer.recipes.presentation.imports.ImportDropArea
 import dev.juanrincon.opensimmer.settings.domain.AppTab
 import dev.juanrincon.opensimmer.settings.domain.StartDestination
@@ -158,50 +159,53 @@ private fun AppShell(
                 }
             }
         ) {
-            // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
-            // from the composition tree when switching tabs. Without SaveableStateProvider, all
-            // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
-            // and lost when switching away. SaveableStateProvider snapshots and restores that state
-            // per destination, so each tab picks up exactly where it left off.
-            saveableStateHolder.SaveableStateProvider(currentDestination) {
-                when (currentDestination) {
-                    AppDestinations.RECIPES -> RecipesContent(
-                        onAtRootChanged = { isAtRecipesRoot = it },
-                        onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
-                        onNavigate = { request ->
-                            pendingRequest = request
-                            currentDestination = request.destination()
-                        },
-                        onEditingChanged = { isEditingRecipe = it },
-                        request = pendingRequest?.takeIf { it.destination() == AppDestinations.RECIPES },
-                        onRequestHandled = { pendingRequest = null },
-                        modifier = Modifier.fillMaxSize()
-                    )
+            CookingHost(Modifier.fillMaxSize()) { startCooking ->
+                // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
+                // from the composition tree when switching tabs. Without SaveableStateProvider, all
+                // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
+                // and lost when switching away. SaveableStateProvider snapshots and restores that state
+                // per destination, so each tab picks up exactly where it left off.
+                saveableStateHolder.SaveableStateProvider(currentDestination) {
+                    when (currentDestination) {
+                        AppDestinations.RECIPES -> RecipesContent(
+                            onAtRootChanged = { isAtRecipesRoot = it },
+                            onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
+                            onNavigate = { request ->
+                                pendingRequest = request
+                                currentDestination = request.destination()
+                            },
+                            onStartCooking = startCooking,
+                            onEditingChanged = { isEditingRecipe = it },
+                            request = pendingRequest?.takeIf { it.destination() == AppDestinations.RECIPES },
+                            onRequestHandled = { pendingRequest = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
 
-                    AppDestinations.MEAL_PLAN -> MealPlanTab(
-                        request = pendingRequest as? AppNavRequest.OpenMealPlan,
-                        onRequestHandled = { pendingRequest = null },
-                        onNavigate = { request ->
-                            pendingRequest = request
-                            currentDestination = request.destination()
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                        AppDestinations.MEAL_PLAN -> MealPlanTab(
+                            request = pendingRequest as? AppNavRequest.OpenMealPlan,
+                            onRequestHandled = { pendingRequest = null },
+                            onNavigate = { request ->
+                                pendingRequest = request
+                                currentDestination = request.destination()
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
 
-                    AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
-                        onAtRootChanged = { isAtShoppingListsRoot = it },
-                        onOpenListChanged = appStartViewModel::onOpenListChanged,
-                        request = pendingRequest as? AppNavRequest.OpenShoppingList,
-                        onRequestHandled = { pendingRequest = null },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                        AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
+                            onAtRootChanged = { isAtShoppingListsRoot = it },
+                            onOpenListChanged = appStartViewModel::onOpenListChanged,
+                            request = pendingRequest as? AppNavRequest.OpenShoppingList,
+                            onRequestHandled = { pendingRequest = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
 
-                    AppDestinations.PROFILE -> ProfileContent(
-                        onAtRootChanged = { isAtProfileRoot = it },
-                        request = pendingRequest as? AppNavRequest.OpenGroupSettings,
-                        onRequestHandled = { pendingRequest = null },
-                        modifier = Modifier.fillMaxSize()
-                    )
+                        AppDestinations.PROFILE -> ProfileContent(
+                            onAtRootChanged = { isAtProfileRoot = it },
+                            request = pendingRequest as? AppNavRequest.OpenGroupSettings,
+                            onRequestHandled = { pendingRequest = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }

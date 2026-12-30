@@ -32,7 +32,6 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.juanrincon.opensimmer.core.presentation.BackHandler
 import dev.juanrincon.opensimmer.core.presentation.navigation.AppNavRequest
-import dev.juanrincon.opensimmer.core.presentation.navigation.BottomSheetSceneStrategy
 import dev.juanrincon.opensimmer.core.presentation.navigation.PaneWidths
 import dev.juanrincon.opensimmer.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.opensimmer.recipes.imports.domain.ImportDrop
@@ -51,7 +50,6 @@ import dev.juanrincon.opensimmer.recipes.imports.presentation.ImportHubViewModel
 import dev.juanrincon.opensimmer.recipes.imports.presentation.orbit.ImportHubIntent
 import dev.juanrincon.opensimmer.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.opensimmer.recipes.presentation.comments.RecipeCommentsPanel
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeRoute
 import dev.juanrincon.opensimmer.recipes.presentation.details.RecipeDetailsRoute
 import dev.juanrincon.opensimmer.recipes.presentation.list.RecipeListRoute
 import dev.juanrincon.opensimmer.recipes.presentation.list.ShowOnly
@@ -80,6 +78,7 @@ fun RecipesContent(
     /** The recipe open in the detail pane, or null; remembered for "Where I left off". */
     onOpenRecipeChanged: (String?) -> Unit = {},
     onNavigate: (AppNavRequest) -> Unit = {},
+    onStartCooking: (recipeId: String) -> Unit = {},
     /** While a recipe is being edited, which takes dropped pictures itself. */
     onEditingChanged: (Boolean) -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card, or an import to start. */
@@ -255,9 +254,8 @@ fun RecipesContent(
         NavDisplay(
             backStack = shownBackStack,
             onBack = { backStack.removeLastOrNull() },
-            // BottomSheetSceneStrategy is an overlay strategy and must run before any non-overlay
-            // one (ListDetailSceneStrategy here) — see its KDoc.
-            sceneStrategies = listOf(BottomSheetSceneStrategy(), rememberImportSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
+            // The import sheet is an overlay, which must come before any strategy that isn't.
+            sceneStrategies = listOf(rememberImportSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
             modifier = modifier.fillMaxSize(),
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -380,7 +378,7 @@ fun RecipesContent(
                                 backStack.add(RecipeDestinations.Comments(id))
                             }
                         },
-                        onStartCooking = { backStack.add(RecipeDestinations.CookMode(it)) },
+                        onStartCooking = onStartCooking,
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
                         onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
                         onOrganizerClick = onOrganizerClick,
@@ -435,15 +433,6 @@ fun RecipesContent(
                         recipeId = key.recipeId,
                         eventId = key.eventId,
                         onClose = { backStack.removeLastOrNull() },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                entry<RecipeDestinations.CookMode>(
-                    metadata = BottomSheetSceneStrategy.bottomSheet()
-                ) { key ->
-                    CookModeRoute(
-                        recipeId = key.recipeId,
-                        onExit = { backStack.removeLastOrNull() },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

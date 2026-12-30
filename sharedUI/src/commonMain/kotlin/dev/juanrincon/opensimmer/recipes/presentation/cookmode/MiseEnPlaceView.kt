@@ -22,7 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.ShoppingBasket
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
@@ -62,7 +62,8 @@ import dev.juanrincon.opensimmer.theme.LocalAmountFormat
 import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
-import opensimmer.shared.generated.resources.common_close
+import opensimmer.shared.generated.resources.cook_end
+import opensimmer.shared.generated.resources.cook_keep_cooking_in_bar
 import opensimmer.shared.generated.resources.cook_add_missing
 import opensimmer.shared.generated.resources.cook_add_serving
 import opensimmer.shared.generated.resources.cook_mise_en_place
@@ -83,6 +84,7 @@ internal fun MiseEnPlaceView(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val recipe = state.recipe
@@ -95,7 +97,7 @@ internal fun MiseEnPlaceView(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         // The sheet hosting this screen draws edge-to-edge with its own insets zeroed out (see
-        // BottomSheetSceneStrategy), so topBar/bottomBar below pad themselves against the status
+        // CookModeSheet), so topBar/bottomBar below pad themselves against the status
         // and navigation bars directly instead of relying on Scaffold's automatic accounting.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -105,13 +107,14 @@ internal fun MiseEnPlaceView(
                     modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp)
                 ) {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(Res.string.cook_keep_cooking_in_bar))
                     }
                     Text(
                         stringResource(Res.string.cook_mise_en_place),
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.weight(1f)
                     )
+                    TextButton(onClick = onEnd) { Text(stringResource(Res.string.cook_end)) }
                     TextButton(onClick = { onEvent(CookModeIntent.SkipMiseEnPlace) }) {
                         Text(stringResource(Res.string.cook_skip))
                     }
@@ -454,7 +457,7 @@ private val previewMiseEnPlaceState = CookModeState(
 @Composable
 private fun MiseEnPlaceLightPreview() {
     OpenSimmerTheme {
-        MiseEnPlaceView(state = previewMiseEnPlaceState, onEvent = {}, onExit = {})
+        MiseEnPlaceView(state = previewMiseEnPlaceState, onEvent = {}, onExit = {}, onEnd = {})
     }
 }
 
@@ -462,7 +465,7 @@ private fun MiseEnPlaceLightPreview() {
 @Composable
 private fun MiseEnPlaceDarkPreview() {
     OpenSimmerTheme(darkTheme = true) {
-        MiseEnPlaceView(state = previewMiseEnPlaceState, onEvent = {}, onExit = {})
+        MiseEnPlaceView(state = previewMiseEnPlaceState, onEvent = {}, onExit = {}, onEnd = {})
     }
 }
 

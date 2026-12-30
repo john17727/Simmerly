@@ -12,6 +12,7 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookingBarAboveFooter
 import dev.juanrincon.opensimmer.core.presentation.EmptyMessage
 import dev.juanrincon.opensimmer.core.presentation.ErrorMessage
 import dev.juanrincon.opensimmer.core.presentation.OutlinedSurface
@@ -225,13 +226,16 @@ private fun ShoppingListDetailCompact(
             )
         },
         bottomBar = {
-            AddItemBar(
-                text = state.addText,
-                isAdding = state.isAdding,
-                onTextChanged = { onEvent(ShoppingListDetailIntent.OnAddTextChanged(it)) },
-                onSubmit = { onEvent(ShoppingListDetailIntent.OnAddItemSubmitted) },
-                onFocusChanged = { addFieldFocused = it },
-            )
+            Column {
+                CookingBarAboveFooter()
+                AddItemBar(
+                    text = state.addText,
+                    isAdding = state.isAdding,
+                    onTextChanged = { onEvent(ShoppingListDetailIntent.OnAddTextChanged(it)) },
+                    onSubmit = { onEvent(ShoppingListDetailIntent.OnAddItemSubmitted) },
+                    onFocusChanged = { addFieldFocused = it },
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->

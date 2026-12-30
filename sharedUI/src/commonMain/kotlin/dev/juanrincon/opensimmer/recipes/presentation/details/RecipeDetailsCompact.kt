@@ -123,6 +123,8 @@ import dev.juanrincon.opensimmer.recipes.presentation.shared.RecipeMetaRow
 import dev.juanrincon.opensimmer.recipes.presentation.shared.RecipeTimes
 import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import kotlinx.coroutines.launch
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookingBarAboveFooter
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.LocalCookingRecipeId
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
 import opensimmer.shared.generated.resources.common_back
@@ -402,6 +404,9 @@ internal fun CompactRecipeDetails(
     // "LookaheadDelegate has not been measured yet" on desktop. Not root-caused; keeping the
     // actions in the top bar avoids that path.
     val medium = wideWindow && !narrow
+    // While it's being cooked, the cooking bar leads back to it.
+    val canStartCooking = !state.loading && state.recipe.instructions.isNotEmpty() &&
+        state.recipe.id != LocalCookingRecipeId.current
     val uriHandler = LocalUriHandler.current
     val recipeActions = recipeActions(
         state, onEvent, onToggleComments, uriHandler::openUri, commentsOpen,
@@ -465,13 +470,14 @@ internal fun CompactRecipeDetails(
             }
         },
         bottomBar = {
-            if (!wideWindow) {
+            if (!wideWindow) Column {
+                CookingBarAboveFooter()
                 BottomAppBar(
                     actions = { AppBarRow(content = recipeActions) },
                     floatingActionButton = {
                         // No steps to cook means nothing for Cook Mode to show — keep the FAB hidden
                         // rather than opening an empty stepper.
-                        AnimatedVisibility(visible = !state.loading && state.recipe.instructions.isNotEmpty()) {
+                        AnimatedVisibility(visible = canStartCooking) {
                             FloatingActionButton(
                                 onClick = { onStartCooking(state.recipe.id) },
                             ) {
@@ -487,7 +493,7 @@ internal fun CompactRecipeDetails(
                 // Medium and foldable widths drop the bottom bar: the actions move to the top bar
                 // and Start cooking floats on its own, as the design draws it.
                 StartCookingFab(
-                    visible = !state.loading && state.recipe.instructions.isNotEmpty(),
+                    visible = canStartCooking,
                     onClick = { onStartCooking(state.recipe.id) },
                 )
             }

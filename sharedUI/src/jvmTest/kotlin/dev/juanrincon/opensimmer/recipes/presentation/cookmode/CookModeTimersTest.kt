@@ -73,6 +73,7 @@ class CookModeTimersTest {
                         if (it is CookModeIntent.UpdateTimerDraft) state = state.copy(newTimerDraft = it.draft)
                     },
                     onExit = {},
+                    onEnd = {},
                 )
             }
         }

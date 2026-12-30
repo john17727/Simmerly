@@ -5,6 +5,7 @@ import dev.juanrincon.opensimmer.recipes.domain.suggestedTimerOptions
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.StepTimerUi
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerPreset
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.inDisplayOrder
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.toCookSteps
 import dev.juanrincon.opensimmer.recipes.presentation.details.models.RecipeDetailUi
 import kotlin.time.Duration
@@ -90,6 +91,10 @@ data class CookModeState(
                 )
             }
         }
+
+    /** The timers for the cooking bar: the one to show first, then the rest. */
+    val barTimers: List<CookTimerUi>
+        get() = timers.filterNot { it.isRemoved }.inDisplayOrder(nowMillis)
 
     val readyIngredientCount get() = recipe.ingredients.count { it.referenceId in checkedIngredientIds }
 

@@ -2,8 +2,16 @@ package dev.juanrincon.opensimmer.recipes.presentation.cookmode
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -25,21 +33,60 @@ import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeInt
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeSideEffect
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookPhase
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import org.orbitmvi.orbit.compose.collectAsState
 import org.orbitmvi.orbit.compose.collectSideEffect
 
 /**
- * Entry point for the full-screen cooking flow, presented as a bottom sheet by
- * [dev.juanrincon.opensimmer.core.presentation.navigation.BottomSheetSceneStrategy] rather than
- * pushed like a normal destination — see that file for why.
+ * Cook mode as a full-height sheet over the whole app, whichever tab it was opened from.
+ *
+ * It has no drag handle and can't be swiped away: a hand brushing the screen shouldn't close it. Back,
+ * Escape and the arrow keep cooking in the bar ([onKeepCooking]); only End ([onEnd]) stops it. On an
+ * expanded window it fills the window, since its layout there is made for the whole width.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CookModeRoute(
-    recipeId: String,
+internal fun CookModeSheet(
+    viewModel: CookModeViewModel,
+    onKeepCooking: () -> Unit,
+    onEnd: () -> Unit,
+    onSaved: () -> Unit,
+) {
+    // Without PartiallyExpanded: it draws its own full-height chrome, so there's no half-open state.
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
+    val scope = rememberCoroutineScope()
+    val hideThen: (() -> Unit) -> Unit = { after ->
+        scope.launch { sheetState.hide() }.invokeOnCompletion { after() }
+    }
+    val fillsWindow = isTwoPaneWidth()
+    ModalBottomSheet(
+        onDismissRequest = onKeepCooking,
+        sheetState = sheetState,
+        // Unspecified spans the window; the default stops at 640dp.
+        sheetMaxWidth = if (fillsWindow) Dp.Unspecified else BottomSheetDefaults.SheetMaxWidth,
+        shape = if (fillsWindow) RectangleShape else BottomSheetDefaults.ExpandedShape,
+        dragHandle = null,
+        sheetGesturesEnabled = false,
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    ) {
+        CookModeRoute(
+            viewModel = viewModel,
+            onExit = { hideThen(onKeepCooking) },
+            onEnd = { hideThen(onEnd) },
+            onSaved = { hideThen(onSaved) },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@Composable
+private fun CookModeRoute(
+    viewModel: CookModeViewModel,
     onExit: () -> Unit,
-    viewModel: CookModeViewModel = koinViewModel { parametersOf(recipeId) },
+    onEnd: () -> Unit,
+    onSaved: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.collectAsState()
@@ -49,7 +96,7 @@ fun CookModeRoute(
 
     viewModel.collectSideEffect { effect ->
         when (effect) {
-            CookModeSideEffect.Exit -> onExit()
+            CookModeSideEffect.Exit -> onSaved()
             is CookModeSideEffect.ShowMessage -> scope.launch { snackbar.showSnackbar(effect.message.asStringSuspend()) }
             // The sound and notification come from CookTimerAlerts; this is the buzz on top.
             is CookModeSideEffect.TimerFinished -> haptics.confirm()
@@ -72,14 +119,16 @@ fun CookModeRoute(
         }
     }
 
-    CookModeScreen(state = state, onEvent = onEvent, onExit = onExit, modifier = modifier, snackbar = snackbar)
+    CookModeScreen(state = state, onEvent = onEvent, onExit = onExit, onEnd = onEnd, modifier = modifier, snackbar = snackbar)
 }
 
+/** [onExit] keeps cooking in the bar, [onEnd] stops. */
 @Composable
 internal fun CookModeScreen(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -103,13 +152,14 @@ internal fun CookModeScreen(
                         state = state,
                         onEvent = onEvent,
                         onExit = onExit,
+                        onEnd = onEnd,
                         modifier = Modifier.phoneWidthOnDesktop(isExpanded)
                     )
 
                     CookPhase.STEPS -> if (isExpanded) {
-                        CookModeDesktopConsole(state = state, onEvent = onEvent, onExit = onExit)
+                        CookModeDesktopConsole(state = state, onEvent = onEvent, onExit = onExit, onEnd = onEnd)
                     } else {
-                        CookStepView(state = state, onEvent = onEvent, onExit = onExit)
+                        CookStepView(state = state, onEvent = onEvent, onExit = onExit, onEnd = onEnd)
                     }
 
                     CookPhase.DONE -> CookDoneView(
@@ -117,6 +167,7 @@ internal fun CookModeScreen(
                         state = state,
                         onEvent = onEvent,
                         onExit = onExit,
+                        onEnd = onEnd,
                         modifier = Modifier.phoneWidthOnDesktop(isExpanded)
                     )
                 }

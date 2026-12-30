@@ -31,12 +31,11 @@ import androidx.navigation3.scene.SceneStrategyScope
 
 /**
  * Shows an entry marked [sheetOrDialog] as a modal bottom sheet on a phone and as a centred
- * dialog from Medium width up, where a sheet would stretch across the window. Like
- * [BottomSheetSceneStrategy] it is an overlay strategy, so it must come before any non-overlay one
- * in `sceneStrategies`.
+ * dialog from Medium width up, where a sheet would stretch across the window. It is an
+ * overlay strategy, so it must come before any non-overlay one in `sceneStrategies`.
  *
  * The entry stays a normal back-stack entry, with its own ViewModel store and predictive back;
- * only its presentation changes. Unlike [BottomSheetSceneStrategy]'s full-height sheet, this one
+ * only its presentation changes. Unlike cook mode's full-height sheet, this one
  * keeps the drag handle and swipe-to-dismiss, for short forms such as "Add to shopping list".
  */
 class SheetOrDialogSceneStrategy<T : Any>(private val dialog: Boolean) : SceneStrategy<T> {

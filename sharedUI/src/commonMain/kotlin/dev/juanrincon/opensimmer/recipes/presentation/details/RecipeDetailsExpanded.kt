@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.LocalCookingRecipeId
 import dev.juanrincon.opensimmer.core.presentation.asString
 import dev.juanrincon.opensimmer.recipes.presentation.imports.QuickLook
 import dev.juanrincon.opensimmer.recipes.presentation.imports.QuickLookCard
@@ -239,7 +240,7 @@ internal fun ExpandedView(
             }
         }
         StartCookingFab(
-            visible = !state.loading && recipe.instructions.isNotEmpty(),
+            visible = !state.loading && recipe.instructions.isNotEmpty() && recipe.id != LocalCookingRecipeId.current,
             onClick = { onStartCooking(recipe.id) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp)
         )
