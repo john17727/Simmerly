@@ -131,6 +131,36 @@ class ShoppingListDetailViewModelTest {
     }
 
     @Test
+    fun showingAnItemOpensItsSectionAndMarksItForAMoment() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            val loaded = awaitStateMatching { it.sections.isNotEmpty() }
+            val aisle = loaded.sections.first { section -> section.items.any { it.id == "onion" } }.key
+            viewModel.onEvent(ShoppingListDetailIntent.OnSectionToggled(aisle))
+            awaitStateMatching { aisle in it.collapsedSections }
+
+            viewModel.onEvent(ShoppingListDetailIntent.OnShowItem("onion"))
+            assertThat(awaitStateMatching { it.highlightedItemId == "onion" }.collapsedSections).isEmpty()
+            awaitStateMatching { it.highlightedItemId == null }
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun showingACheckedItemOpensTheCheckedCard() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            awaitStateMatching { it.checkedItems.isNotEmpty() }
+            viewModel.onEvent(ShoppingListDetailIntent.OnCheckedExpandedToggled)
+            awaitStateMatching { !it.checkedExpanded }
+
+            viewModel.onEvent(ShoppingListDetailIntent.OnShowItem("cumin"))
+            assertThat(awaitStateMatching { it.highlightedItemId == "cumin" }.checkedExpanded).isEqualTo(true)
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
     fun toggleAllCollapsesEverySectionThenExpandsThemAgain() = runTest(testDispatcher) {
         viewModel.testWithInternalState(this) {
             runOnCreate()

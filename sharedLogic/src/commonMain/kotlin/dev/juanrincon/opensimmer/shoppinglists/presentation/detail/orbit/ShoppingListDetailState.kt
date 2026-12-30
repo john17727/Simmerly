@@ -46,6 +46,8 @@ data class ShoppingListDetailState(
     val units: List<UnitOptionUi> = emptyList(),
     val foodSuggestions: List<FoodOptionUi> = emptyList(),
     val dialog: DetailDialog = DetailDialog.None,
+    /** The item someone was sent here for, to scroll to and mark; `null` again after a moment. */
+    val highlightedItemId: String? = null,
 ) {
     /** Whether any section of the current grouping is open — "Collapse all" when it is,
      * "Expand all" once every one is collapsed. */

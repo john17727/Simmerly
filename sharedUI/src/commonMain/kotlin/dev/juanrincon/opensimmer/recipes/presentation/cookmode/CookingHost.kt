@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
@@ -70,10 +71,13 @@ private val LocalCookingBar = compositionLocalOf<CookingBarContent?> { null }
 fun CookingHost(
     modifier: Modifier = Modifier,
     session: CookSession = koinInject(),
+    /** Cook mode came up over everything, or left again. */
+    onCookModeChanged: (Boolean) -> Unit = {},
     content: @Composable (startCooking: (recipeId: String) -> Unit) -> Unit,
 ) {
     val cook by session.current.collectAsState()
     var isOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isOpen && cook != null) { onCookModeChanged(isOpen && cook != null) }
     // Asked for while another recipe is being cooked.
     var nextRecipeId by remember { mutableStateOf<String?>(null) }
     val start: (String) -> Unit = { recipeId ->

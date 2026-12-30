@@ -15,6 +15,8 @@ import dev.juanrincon.opensimmer.offline.domain.OfflineRecipes
 import dev.juanrincon.opensimmer.recipes.imports.domain.RecipeImporter
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookTimerAlerts
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.InProcessCookTimerAlerts
+import dev.juanrincon.opensimmer.search.presentation.SearchShortcut
+import dev.juanrincon.opensimmer.search.presentation.isSearchShortcut
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -84,6 +86,11 @@ fun main() {
                 state = windowState,
                 title = "OpenSimmer",
                 icon = appIcon,
+                // Search opens from anywhere, whatever has the focus.
+                onPreviewKeyEvent = { event ->
+                    if (event.isSearchShortcut()) SearchShortcut.press()
+                    event.isSearchShortcut()
+                },
             ) {
                 App()
             }

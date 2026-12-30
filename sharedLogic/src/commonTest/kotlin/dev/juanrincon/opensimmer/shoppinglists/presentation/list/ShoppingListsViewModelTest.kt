@@ -70,19 +70,6 @@ class ShoppingListsViewModelTest {
     }
 
     @Test
-    fun searchFiltersListsByName() = runTest(testDispatcher) {
-        repo.lists.value = listOf(aShoppingList(id = "a", name = "Costco run"), aShoppingList(id = "b", name = "Brunch"))
-        viewModel.testWithInternalState(this) {
-            runOnCreate()
-            awaitStateMatching { it.allLists != null }
-            viewModel.onEvent(ShoppingListsIntent.OnQueryChanged("cost"))
-            val state = awaitStateMatching { it.query == "cost" }
-            assertThat(state.lists.map { it.id }).containsExactly("a")
-            cancelAndIgnoreRemainingItems()
-        }
-    }
-
-    @Test
     fun failedLoadExposesAnError() = runTest(testDispatcher) {
         repo.refreshListsResult = ShoppingListError.FetchError.left()
         viewModel.testWithInternalState(this) {

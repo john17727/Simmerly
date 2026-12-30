@@ -1,5 +1,6 @@
 package dev.juanrincon.opensimmer.shoppinglists.presentation.detail
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
 import dev.juanrincon.opensimmer.core.presentation.EmptyMessage
@@ -233,7 +234,12 @@ private fun DetailColumn(
     onAddFieldFocusChanged: (Boolean) -> Unit,
 ) {
     val itemModifier = Modifier.widthIn(max = CONTENT_MAX_WIDTH).fillMaxWidth()
+    val listState = rememberLazyListState()
+    val highlight = rememberItemHighlight(state, itemsBeforeSections = if (state.linkedRecipes.isEmpty()) 3 else 4) {
+        listState.scrollToItem(it)
+    }
     LazyColumn(
+        state = listState,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp),
         contentPadding = PaddingValues(start = 40.dp, end = 40.dp, top = 24.dp, bottom = 96.dp),
@@ -287,6 +293,7 @@ private fun DetailColumn(
             SectionCard(
                 section = section,
                 collapsed = section.key in state.collapsedSections,
+                highlight = highlight,
                 onEvent = onEvent,
                 modifier = itemModifier.animateItem(),
             )
@@ -296,6 +303,7 @@ private fun DetailColumn(
                 CheckedCard(
                     items = state.checkedItems,
                     expanded = state.checkedExpanded,
+                    highlight = highlight,
                     onEvent = onEvent,
                     modifier = itemModifier,
                 )
@@ -762,6 +770,7 @@ private fun LinkedRecipeCard(
 private fun SectionCard(
     section: ItemSectionUi,
     collapsed: Boolean,
+    highlight: ItemHighlight,
     onEvent: (ShoppingListDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -811,6 +820,7 @@ private fun SectionCard(
                         item = item,
                         onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
                         onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
+                        modifier = Modifier.highlighted(item.id, highlight),
                     )
                 }
             }
@@ -824,12 +834,13 @@ private fun DesktopItemRow(
     item: ShoppingItemUi,
     onCheckedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val haptics = rememberAppHaptics()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             // On the whole row, before its padding, so the hover reaches the card's edges.
             .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {

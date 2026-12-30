@@ -56,9 +56,9 @@ import dev.juanrincon.opensimmer.recipes.presentation.list.ShowOnly
 import dev.juanrincon.opensimmer.recipes.presentation.navigation.RecipeDestinations
 import dev.juanrincon.opensimmer.recipes.presentation.navigation.RecipeTrailStop
 import dev.juanrincon.opensimmer.recipes.presentation.shared.OnOrganizerClick
+import dev.juanrincon.opensimmer.search.presentation.LocalOpenSearch
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.juanrincon.opensimmer.recipes.presentation.search.RecipeSearchRoute
 import dev.juanrincon.opensimmer.timeline.presentation.TimelineEditRoute
 import dev.juanrincon.opensimmer.recipes.presentation.edit.RecipeEditRoute
 import dev.juanrincon.opensimmer.recipes.presentation.imports.ImportReportRoute
@@ -81,6 +81,8 @@ fun RecipesContent(
     onStartCooking: (recipeId: String) -> Unit = {},
     /** While a recipe is being edited, which takes dropped pictures itself. */
     onEditingChanged: (Boolean) -> Unit = {},
+    /** A category or tag was tapped on a recipe, which goes back to the list to show it. */
+    onBrowse: () -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card, or an import to start. */
     request: AppNavRequest? = null,
     onRequestHandled: () -> Unit = {},
@@ -186,6 +188,7 @@ fun RecipesContent(
         trail = trail + stop
         lastStop = stop
         library.select(null)
+        onBrowse()
         backStack.removeAll { it !is RecipeDestinations.List }
         showOnly = ShowOnly(group, organizer, cookbookId)
     }
@@ -274,7 +277,7 @@ fun RecipesContent(
                             library = library,
                             selectedRecipeId = selectedRecipeId,
                             onRecipeSelected = openRecipe,
-                            onSearchClicked = { backStack.add(RecipeDestinations.Search) },
+                            onSearchClicked = LocalOpenSearch.current,
                             deletedCookbook = deletedCookbook,
                             onDeletedCookbookShown = { deletedCookbook = null },
                             imports = imports,
@@ -296,7 +299,7 @@ fun RecipesContent(
                         selectedRecipeId = selectedRecipeId,
                         modifier = Modifier.fillMaxSize(),
                         sharedTransitionScope = this@SharedTransitionLayout,
-                        onSearchClicked = { backStack.add(RecipeDestinations.Search) },
+                        onSearchClicked = LocalOpenSearch.current,
                         onRecipeSelected = openRecipe,
                         onOpenCookbook = openCookbook,
                         onSeeAllCookbooks = { backStack.add(RecipeDestinations.Cookbooks()) },
@@ -351,14 +354,6 @@ fun RecipesContent(
                     CookbookFiltersRoute(
                         cookbookId = key.cookbookId,
                         onClose = { backStack.remove(key) },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                entry<RecipeDestinations.Search> {
-                    RecipeSearchRoute(
-                        onRecipeSelected = openRecipe,
-                        onNavigateBack = { backStack.removeLastOrNull() },
-                        sharedTransitionScope = this@SharedTransitionLayout,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

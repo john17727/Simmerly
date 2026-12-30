@@ -31,6 +31,7 @@ import dev.juanrincon.opensimmer.recipes.data.mappers.toDomain
 import dev.juanrincon.opensimmer.recipes.data.mappers.toDto
 import dev.juanrincon.opensimmer.recipes.data.mappers.toEntity
 import dev.juanrincon.opensimmer.recipes.data.mappers.toEntityWithRelations
+import dev.juanrincon.opensimmer.recipes.data.query.RecipeQueryParams
 import dev.juanrincon.opensimmer.recipes.data.remote.RecipeNetworkClient
 import dev.juanrincon.opensimmer.recipes.data.remote.dto.RecipeDetailDto
 import dev.juanrincon.opensimmer.recipes.data.remote.dto.RecipeSummaryDto
@@ -151,6 +152,19 @@ internal class OpenSimmerRecipeRepository(
 
     override suspend fun refreshRecipeList(): Either<RecipesError, Boolean> =
         recipeListSyncer.sync(cursor = null)
+
+    override suspend fun searchRecipes(query: String): Either<RecipesError, List<String>> = either {
+        val params = RecipeQueryParams(
+            orderBy = null, orderDirection = null, paginationSeed = null, queryFilter = null, cookbook = null,
+            search = query,
+        )
+        val found = networkClient.getRecipePage(params, page = 1, perPage = SEARCH_RESULTS)
+            .mapLeft { RecipesError.FetchError }.bind().items
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction { database.writeRecipeSummaries(found) }
+        }
+        found.map { it.id }
+    }
 
     override fun comments(recipeId: String): Flow<List<Comment>> =
         sessionDataStore.observeServerAddress()
@@ -474,6 +488,9 @@ internal class OpenSimmerRecipeRepository(
         )
     }
 }
+
+/** How many recipes a search asks for; more than anyone scrolls through while typing. */
+private const val SEARCH_RESULTS = 50
 
 /** Encodes recipe details only to measure them, compactly, as the server sends them. */
 private val sizeJson = kotlinx.serialization.json.Json { encodeDefaults = false }

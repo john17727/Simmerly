@@ -8,12 +8,10 @@ data class ShoppingListsState(
     val allLists: List<ShoppingListCardUi>? = null,
     val currentUserId: String? = null,
     val filter: ListFilter = ListFilter.Mine,
-    val isSearching: Boolean = false,
-    val query: String = "",
     val isLoading: Boolean = false,
     val error: UiText? = null,
     val dialog: ListDialog = ListDialog.None,
-    /** [allLists] narrowed to the current filter and search. */
+    /** [allLists] narrowed to the current filter. */
     val lists: List<ShoppingListCardUi> = emptyList(),
 )
 

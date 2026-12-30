@@ -196,6 +196,7 @@ internal fun GroupingToggle(
 internal fun CheckedCard(
     items: List<ShoppingItemUi>,
     expanded: Boolean,
+    highlight: ItemHighlight,
     onEvent: (ShoppingListDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -250,6 +251,7 @@ internal fun CheckedCard(
                         CheckedItemRow(
                             item = item,
                             onUncheck = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, false)) },
+                            modifier = Modifier.highlighted(item.id, highlight),
                         )
                     }
                 }
@@ -259,11 +261,11 @@ internal fun CheckedCard(
 }
 
 @Composable
-internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit) {
+internal fun CheckedItemRow(item: ShoppingItemUi, onUncheck: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberAppHaptics()
     Row(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .toggleable(value = true, role = Role.Checkbox, onValueChange = {
                 haptics.toggle(false)

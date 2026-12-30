@@ -48,14 +48,6 @@ class ShoppingListsViewModel(
                 reduce { state.copy(filter = event.filter).withVisibleLists() }
             }
 
-            ShoppingListsIntent.OnSearchToggled -> intent {
-                reduce { state.copy(isSearching = !state.isSearching, query = "").withVisibleLists() }
-            }
-
-            is ShoppingListsIntent.OnQueryChanged -> intent {
-                reduce { state.copy(query = event.query).withVisibleLists() }
-            }
-
             is ShoppingListsIntent.OnListClicked -> intent {
                 postSideEffect(ShoppingListsSideEffect.OpenList(event.listId))
             }
@@ -154,7 +146,6 @@ class ShoppingListsViewModel(
     private fun ShoppingListsState.withVisibleLists(): ShoppingListsState {
         val visible = rawLists
             .filter { filter == ListFilter.Household || currentUserId == null || it.userId == currentUserId }
-            .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) }
             .map { it.id }
             .toSet()
         return copy(lists = allLists.orEmpty().filter { it.id in visible })

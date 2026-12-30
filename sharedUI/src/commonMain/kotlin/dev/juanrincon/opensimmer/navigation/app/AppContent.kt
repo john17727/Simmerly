@@ -3,12 +3,20 @@ package dev.juanrincon.opensimmer.navigation.app
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.juanrincon.opensimmer.core.presentation.BackHandler
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookingHost
 import dev.juanrincon.opensimmer.recipes.presentation.imports.ImportDropArea
+import dev.juanrincon.opensimmer.search.presentation.LocalOpenSearch
+import dev.juanrincon.opensimmer.search.presentation.SearchRoute
+import dev.juanrincon.opensimmer.search.presentation.SearchShortcut
+import dev.juanrincon.opensimmer.search.presentation.isSearchShortcut
 import dev.juanrincon.opensimmer.settings.domain.AppTab
 import dev.juanrincon.opensimmer.settings.domain.StartDestination
 import dev.juanrincon.opensimmer.settings.presentation.AppStartViewModel
@@ -80,13 +88,37 @@ private fun AppShell(
     // A request from one tab for another to handle; that tab consumes it once it is showing.
     var pendingRequest by remember { mutableStateOf(if (startApplied) null else start.request()) }
     SideEffect { startApplied = true }
+    // Search goes over the tabs, which stay as they are underneath.
+    var isSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var isSearchNew by rememberSaveable { mutableStateOf(false) }
+    // On a phone a result fills the window, and leaving it goes back to the other results.
+    var returnsToSearch by rememberSaveable { mutableStateOf(false) }
+    var searchOrigin by rememberSaveable { mutableStateOf(currentDestination) }
+    val openSearch = {
+        // Already open: the shortcut again shouldn't throw away what was typed.
+        if (!isSearchOpen) {
+            searchOrigin = currentDestination
+            isSearchNew = true
+            isSearchOpen = true
+            returnsToSearch = false
+        }
+    }
+    val goTo: (AppNavRequest) -> Unit = { request ->
+        isSearchOpen = false
+        returnsToSearch = false
+        pendingRequest = request
+        currentDestination = request.destination()
+    }
+    val returnToSearch = {
+        returnsToSearch = false
+        isSearchOpen = true
+    }
     LaunchedEffect(currentDestination) { appStartViewModel.onTabChanged(currentDestination.tab()) }
     // A tapped reminder wins over the start screen.
     LaunchedEffect(Unit) {
         ExternalNavRequests.requests.collect { request ->
             if (request != null) {
-                pendingRequest = request
-                currentDestination = request.destination()
+                goTo(request)
                 ExternalNavRequests.consumed(request)
             }
         }
@@ -105,17 +137,21 @@ private fun AppShell(
         else -> true
     }
     val effectiveNavSuiteType =
-        if (!isAtTabRoot && !isRail) NavigationSuiteType.None else baseNavSuiteType
+        if ((!isAtTabRoot || isSearchOpen) && !isRail) NavigationSuiteType.None else baseNavSuiteType
     val saveableStateHolder = rememberSaveableStateHolder()
     // The recipe editor takes dropped pictures itself, and a drop that misses its photo shouldn't leave it.
     var isEditingRecipe by remember { mutableStateOf(false) }
+    var isCookModeOpen by remember { mutableStateOf(false) }
+    // From the desktop window, which hears it whatever has the focus.
+    LaunchedEffect(Unit) { SearchShortcut.presses.collect { if (!isCookModeOpen) openSearch() } }
     ImportDropArea(
         enabled = currentDestination != AppDestinations.RECIPES || !isEditingRecipe,
-        onDrop = { drop ->
-            pendingRequest = AppNavRequest.StartImport(drop)
-            currentDestination = AppDestinations.RECIPES
+        onDrop = { drop -> goTo(AppNavRequest.StartImport(drop)) },
+        modifier = modifier.onPreviewKeyEvent { event ->
+            val searches = event.isSearchShortcut() && !isCookModeOpen
+            if (searches) openSearch()
+            searches
         },
-        modifier = modifier,
     ) {
         NavigationSuiteScaffold(
             navigationSuiteType = effectiveNavSuiteType,
@@ -154,58 +190,88 @@ private fun AppShell(
                             )
                         },
                         selected = destination == currentDestination,
-                        onClick = { currentDestination = destination },
+                        onClick = {
+                            isSearchOpen = false
+                            returnsToSearch = false
+                            currentDestination = destination
+                        },
                     )
                 }
             }
         ) {
-            CookingHost(Modifier.fillMaxSize()) { startCooking ->
+            CookingHost(Modifier.fillMaxSize(), onCookModeChanged = { isCookModeOpen = it }) { startCooking ->
                 // NavigationSuiteScaffold uses a plain `when` block, which fully removes a destination
                 // from the composition tree when switching tabs. Without SaveableStateProvider, all
                 // rememberSaveable state (e.g. nested nav back stacks, scroll positions) is destroyed
                 // and lost when switching away. SaveableStateProvider snapshots and restores that state
                 // per destination, so each tab picks up exactly where it left off.
-                saveableStateHolder.SaveableStateProvider(currentDestination) {
-                    when (currentDestination) {
-                        AppDestinations.RECIPES -> RecipesContent(
-                            onAtRootChanged = { isAtRecipesRoot = it },
-                            onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
-                            onNavigate = { request ->
-                                pendingRequest = request
-                                currentDestination = request.destination()
-                            },
-                            onStartCooking = startCooking,
-                            onEditingChanged = { isEditingRecipe = it },
-                            request = pendingRequest?.takeIf { it.destination() == AppDestinations.RECIPES },
-                            onRequestHandled = { pendingRequest = null },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                Box(
+                    // Covered by search, so not there for a screen reader either.
+                    if (isSearchOpen) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()
+                ) {
+                    CompositionLocalProvider(LocalOpenSearch provides openSearch) {
+                        saveableStateHolder.SaveableStateProvider(currentDestination) {
+                            when (currentDestination) {
+                                AppDestinations.RECIPES -> RecipesContent(
+                                    onAtRootChanged = { atRoot ->
+                                        if (atRoot && !isAtRecipesRoot && returnsToSearch) returnToSearch()
+                                        isAtRecipesRoot = atRoot
+                                    },
+                                    onBrowse = { returnsToSearch = false },
+                                    onOpenRecipeChanged = appStartViewModel::onOpenRecipeChanged,
+                                    onNavigate = goTo,
+                                    onStartCooking = startCooking,
+                                    onEditingChanged = { isEditingRecipe = it },
+                                    request = pendingRequest?.takeIf { it.destination() == AppDestinations.RECIPES },
+                                    onRequestHandled = { pendingRequest = null },
+                                    modifier = Modifier.fillMaxSize()
+                                )
 
-                        AppDestinations.MEAL_PLAN -> MealPlanTab(
-                            request = pendingRequest as? AppNavRequest.OpenMealPlan,
-                            onRequestHandled = { pendingRequest = null },
-                            onNavigate = { request ->
-                                pendingRequest = request
-                                currentDestination = request.destination()
-                            },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                                AppDestinations.MEAL_PLAN -> MealPlanTab(
+                                    request = pendingRequest as? AppNavRequest.OpenMealPlan,
+                                    onRequestHandled = { pendingRequest = null },
+                                    onNavigate = goTo,
+                                    modifier = Modifier.fillMaxSize()
+                                )
 
-                        AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
-                            onAtRootChanged = { isAtShoppingListsRoot = it },
-                            onOpenListChanged = appStartViewModel::onOpenListChanged,
-                            request = pendingRequest as? AppNavRequest.OpenShoppingList,
-                            onRequestHandled = { pendingRequest = null },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                                AppDestinations.SHOPPING_LIST -> ShoppingListsContent(
+                                    onAtRootChanged = { atRoot ->
+                                        if (atRoot && !isAtShoppingListsRoot && returnsToSearch) returnToSearch()
+                                        isAtShoppingListsRoot = atRoot
+                                    },
+                                    onOpenListChanged = appStartViewModel::onOpenListChanged,
+                                    request = pendingRequest as? AppNavRequest.OpenShoppingList,
+                                    onRequestHandled = { pendingRequest = null },
+                                    modifier = Modifier.fillMaxSize()
+                                )
 
-                        AppDestinations.PROFILE -> ProfileContent(
-                            onAtRootChanged = { isAtProfileRoot = it },
-                            request = pendingRequest as? AppNavRequest.OpenGroupSettings,
-                            onRequestHandled = { pendingRequest = null },
-                            modifier = Modifier.fillMaxSize()
-                        )
+                                AppDestinations.PROFILE -> ProfileContent(
+                                    onAtRootChanged = { isAtProfileRoot = it },
+                                    request = pendingRequest as? AppNavRequest.OpenGroupSettings,
+                                    onRequestHandled = { pendingRequest = null },
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
                     }
+                }
+                // The plan has nothing to go back from itself, so its Back is the one that returns.
+                BackHandler(enabled = returnsToSearch && currentDestination == AppDestinations.MEAL_PLAN, onBack = returnToSearch)
+                if (isSearchOpen) {
+                    SearchRoute(
+                        isNew = isSearchNew,
+                        onStarted = { isSearchNew = false },
+                        onOpen = { request ->
+                            goTo(request)
+                            returnsToSearch = !isRail
+                        },
+                        onDismiss = {
+                            isSearchOpen = false
+                            // A result may have been looked at in another tab.
+                            currentDestination = searchOrigin
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
         }

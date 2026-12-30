@@ -25,6 +25,13 @@ interface RecipeRepository {
     /** Clears cached recipes and reloads the first page. Returns whether more pages remain. */
     suspend fun refreshRecipeList(): Either<RecipesError, Boolean>
 
+    /**
+     * Asks the server for recipes matching [query] and returns their ids, best match first. The
+     * recipes are saved, so [observeAllRecipes] has them too. The server also looks at
+     * descriptions and ingredients, and forgives typos.
+     */
+    suspend fun searchRecipes(query: String): Either<RecipesError, List<String>>
+
     fun comments(recipeId: String): Flow<List<Comment>>
 
     fun recipeDetails(id: String): Flow<Either<RecipesError, LoadingResult<RecipeDetail>>>
@@ -80,6 +87,7 @@ interface RecipeRepository {
      */
     suspend fun duplicateRecipe(recipeId: String, name: String): Either<RecipesError, String>
 
+    /** The recipes last opened, newest first. */
     fun observeRecentlyViewed(): Flow<List<RecipeSummary>>
 
     suspend fun recordRecipeView(recipeId: String)

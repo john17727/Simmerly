@@ -93,6 +93,8 @@ import dev.juanrincon.opensimmer.mealplan.domain.MealPlanEntry
 import dev.juanrincon.opensimmer.mealplan.domain.MealType
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanState
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
+import opensimmer.shared.generated.resources.recipes_search
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
@@ -178,6 +180,7 @@ private fun DesktopHeader(state: MealPlanState, actions: PlanActions) {
     Column(Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.meal_plan_meal_plan), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            HoverTip(stringResource(Res.string.recipes_search)) { SearchButton() }
             if (state.canEdit && state.weekRecipeEntries.isNotEmpty()) {
                 Box {
                     SplitButtonLayout(

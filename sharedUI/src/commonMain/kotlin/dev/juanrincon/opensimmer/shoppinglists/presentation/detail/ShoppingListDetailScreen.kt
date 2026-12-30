@@ -1,5 +1,6 @@
 package dev.juanrincon.opensimmer.shoppinglists.presentation.detail
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
@@ -140,10 +141,19 @@ fun ShoppingListDetailRoute(
     listId: String,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** An item to scroll to and mark for a moment. */
+    showItemId: String? = null,
+    onItemShown: () -> Unit = {},
     viewModel: ShoppingListDetailViewModel = koinViewModel { parametersOf(listId) },
 ) {
     val state by viewModel.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(showItemId) {
+        if (showItemId != null) {
+            viewModel.onEvent(ShoppingListDetailIntent.OnShowItem(showItemId))
+            onItemShown()
+        }
+    }
 
     viewModel.collectSideEffect { sideEffect ->
         when (sideEffect) {
@@ -413,6 +423,9 @@ private fun ListBody(
     listState: LazyStaggeredGridState,
     contentPadding: PaddingValues,
 ) {
+    val highlight = rememberItemHighlight(state, itemsBeforeSections = if (state.linkedRecipes.isEmpty()) 3 else 4) {
+        listState.scrollToItem(it)
+    }
     // Items flow into columns as the window widens (an unfolded foldable) while everything else
     // spans the full width. The count is worked out here rather than with GridCells.Adaptive
     // because the item dividers need to know it.
@@ -489,6 +502,7 @@ private fun ListBody(
                 section(
                     section = section,
                     collapsed = section.key in state.collapsedSections,
+                    highlight = highlight,
                     onEvent = onEvent,
                 )
             }
@@ -498,6 +512,7 @@ private fun ListBody(
                     CheckedCard(
                         items = state.checkedItems,
                         expanded = state.checkedExpanded,
+                        highlight = highlight,
                         onEvent = onEvent,
                         modifier = Modifier.padding(top = 8.dp),
                     )
@@ -511,6 +526,7 @@ private fun ListBody(
 private fun LazyStaggeredGridScope.section(
     section: ItemSectionUi,
     collapsed: Boolean,
+    highlight: ItemHighlight,
     onEvent: (ShoppingListDetailIntent) -> Unit,
 ) {
     item(key = "section-${section.key}") {
@@ -568,6 +584,7 @@ private fun LazyStaggeredGridScope.section(
                                 item = item,
                                 onCheckedChange = { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(item.id, it)) },
                                 onEdit = { onEvent(ShoppingListDetailIntent.OnEditItemClicked(item.id)) },
+                                modifier = Modifier.highlighted(item.id, highlight),
                             )
                         }
                     }
@@ -582,12 +599,13 @@ private fun ItemRow(
     item: ShoppingItemUi,
     onCheckedChange: (Boolean) -> Unit,
     onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val haptics = rememberAppHaptics()
     Row(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             // On the whole row, before its padding, so the press reaches the card's edges.
             .toggleable(value = item.checked, role = Role.Checkbox, onValueChange = {

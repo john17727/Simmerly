@@ -57,9 +57,6 @@ sealed interface RecipeDestinations : NavKey {
     data class ImportReport(val reportId: String) : RecipeDestinations
 
     @Serializable
-    data object Search : RecipeDestinations
-
-    @Serializable
     data class Cookbook(val cookbookId: String) : RecipeDestinations
 
     /** All cookbooks; [reorder] opens it in reorder mode, from a cookbook's menu. */

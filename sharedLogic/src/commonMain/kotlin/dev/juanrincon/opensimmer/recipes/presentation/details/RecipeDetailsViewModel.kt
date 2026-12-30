@@ -51,6 +51,7 @@ class RecipeDetailsViewModel(
     override val container: OrbitContainer<RecipeDetailsState, RecipeDetailsState, RecipeDetailsSideEffect> =
         orbitContainer(initialState = RecipeDetailsState()) {
             observeRecipe()
+            rememberAsViewed()
         }
 
     /** The lists as last observed, before the sheet's Mine/Household filter. */
@@ -108,6 +109,9 @@ class RecipeDetailsViewModel(
             else -> onAddToListEvent(event)
         }
     }
+
+    /** For search's "Recently viewed", however the recipe was opened. */
+    private fun rememberAsViewed() = intent { repository.recordRecipeView(recipeId) }
 
     private fun observeRecipe() = intent {
         repository.recipeDetails(recipeId)

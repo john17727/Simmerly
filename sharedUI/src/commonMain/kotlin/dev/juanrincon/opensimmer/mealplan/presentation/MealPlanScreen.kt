@@ -48,6 +48,7 @@ import dev.juanrincon.opensimmer.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.opensimmer.core.presentation.weekRangeLabel
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.CartScope
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanAddArgs
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import kotlinx.coroutines.launch
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanIntent
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanSideEffect
@@ -213,6 +214,7 @@ internal fun MealPlanPhone(
             LargeFlexibleTopAppBar(
                 title = { Text(stringResource(Res.string.meal_plan_meal_plan)) },
                 actions = {
+                    SearchButton()
                     IconButton(onClick = onOpenCalendar) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = stringResource(Res.string.meal_plan_jump_to_a_date))
                     }

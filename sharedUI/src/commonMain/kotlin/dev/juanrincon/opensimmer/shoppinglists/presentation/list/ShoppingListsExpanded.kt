@@ -18,38 +18,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import dev.juanrincon.opensimmer.core.presentation.SyncedTextField
 import dev.juanrincon.opensimmer.core.presentation.UiText
 import dev.juanrincon.opensimmer.core.presentation.asString
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.ListCardFooterUi
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.RecipeThumbUi
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.ShoppingListCardUi
@@ -63,13 +55,11 @@ import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
 import opensimmer.shared.generated.resources.common_recipes
 import opensimmer.shared.generated.resources.shopping_added_by_hand
-import opensimmer.shared.generated.resources.shopping_close_search
 import opensimmer.shared.generated.resources.shopping_extras
 import opensimmer.shared.generated.resources.shopping_new_list
 import opensimmer.shared.generated.resources.shopping_no_items_yet
 import opensimmer.shared.generated.resources.shopping_of
 import opensimmer.shared.generated.resources.shopping_recipes_and_extras
-import opensimmer.shared.generated.resources.shopping_search_lists
 import opensimmer.shared.generated.resources.shopping_shopping_lists
 
 /**
@@ -90,7 +80,7 @@ internal fun ShoppingListsExpanded(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp),
         ) {
-            PaneHeader(isSearching = state.isSearching, query = state.query, onEvent = onEvent)
+            PaneHeader()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -140,50 +130,18 @@ internal fun ShoppingListsExpanded(
 }
 
 @Composable
-private fun PaneHeader(
-    isSearching: Boolean,
-    query: String,
-    onEvent: (ShoppingListsIntent) -> Unit,
-) {
+private fun PaneHeader() {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
     ) {
-        if (isSearching) {
-            val focusRequester = remember { FocusRequester() }
-            LaunchedEffect(Unit) { focusRequester.requestFocus() }
-            SyncedTextField(
-                value = query,
-                onValueChange = { onEvent(ShoppingListsIntent.OnQueryChanged(it)) },
-                placeholder = { Text(stringResource(Res.string.shopping_search_lists)) },
-                singleLine = true,
-                shape = CircleShape,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ),
-                modifier = Modifier.weight(1f).focusRequester(focusRequester),
-            )
-            IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.shopping_close_search))
-            }
-        } else {
-            Text(
-                text = stringResource(Res.string.shopping_shopping_lists),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                Icon(
-                    Icons.Rounded.Search,
-                    contentDescription = stringResource(Res.string.shopping_search_lists),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        Text(
+            text = stringResource(Res.string.shopping_shopping_lists),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.weight(1f),
+        )
+        SearchButton()
     }
 }
 

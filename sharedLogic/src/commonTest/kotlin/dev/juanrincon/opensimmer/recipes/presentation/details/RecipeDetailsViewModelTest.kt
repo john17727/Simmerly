@@ -70,6 +70,15 @@ class RecipeDetailsViewModelTest {
     private fun loadedState() =
         RecipeDetailsState(loading = false, recipe = aRecipeDetailUi(id = "test-recipe"))
 
+    @Test
+    fun openingARecipeRemembersItAsViewed() = runTest(testDispatcher) {
+        viewModel.testWithInternalState(this) {
+            runOnCreate()
+            cancelAndIgnoreRemainingItems()
+        }
+        assertThat(repo.recordedRecipeViews).containsExactly("test-recipe")
+    }
+
     // region Initial state
 
     @Test
