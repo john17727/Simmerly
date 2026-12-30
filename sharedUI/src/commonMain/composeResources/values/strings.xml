@@ -2527,6 +2527,10 @@
     <string name="duration_minutes_seconds">%1$s min %2$s sec</string>
     <string name="timer_default_name">Timer</string>
     <string name="timer_finished_title">Timer finished</string>
+    <string name="timer_exact_title">Let timers ring on time</string>
+    <string name="timer_exact_body">Android can hold a timer back for several minutes or more while OpenSimmer is in the background. Allow alarms for OpenSimmer, so your timers ring the moment they’re done.</string>
+    <string name="timer_exact_open_settings">Open settings</string>
+    <string name="timer_exact_not_now">Not now</string>
     <string name="meal_breakfast_inline">breakfast</string>
     <string name="meal_lunch_inline">lunch</string>
     <string name="meal_dinner_inline">dinner</string>

@@ -27,6 +27,7 @@ actual val platformModule: Module = module {
     // Reminders are Android-only for now.
     single<ReminderAlarms> { NoOpReminderAlarms }
     single<NotificationAccess> { FixedNotificationAccess() }
+    // CookTimerAlerts is bound in desktopApp, which owns the window, the sound and the notifications.
     single { OfflinePhotoStore(desktopDataDirectory().resolve("offline/photos").absolutePath) }
     single { DraftPhotoStore(desktopDataDirectory().resolve("drafts/photos").absolutePath) }
     single<OfflineSyncScheduler> { DesktopOfflineSyncScheduler(get()) }

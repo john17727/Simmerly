@@ -11,14 +11,11 @@ import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.time.Clock
 
-actual fun defaultCookTimerAlerts(): CookTimerAlerts = IosCookTimerAlerts()
-
 /**
  * Schedules a local notification for the moment a timer's deadline passes, so a cook who has
  * backgrounded the app (or locked the phone) while something is on the stove still gets alerted.
- * Foreground finishes are covered separately by haptics in the SwiftUI layer — see
- * `CookModeRoot.swift` — so this deliberately does not need a
- * `UNUserNotificationCenterDelegate` to suppress the banner while active.
+ * `AppDelegate` shows the same notification, with its sound, while the app is open. A cook who
+ * turned notifications down gets the sound from `CookTimerSound` in Cook Mode instead.
  *
  * The request identifier is always the timer's own id, so re-scheduling (e.g. on resume after a
  * pause) replaces any pending request for that timer rather than stacking a second one.
@@ -36,7 +33,7 @@ class IosCookTimerAlerts : CookTimerAlerts {
         val content = UNMutableNotificationContent().apply {
             setTitle(uiText(StringKey.TimerFinishedTitle).localized())
             setBody(timer.label.localized())
-            setSound(UNNotificationSound.defaultSound)
+            setSound(UNNotificationSound.soundNamed(SOUND_FILE))
         }
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
             timeInterval = remainingSeconds,
@@ -53,5 +50,10 @@ class IosCookTimerAlerts : CookTimerAlerts {
     override fun cancel(timerId: String) {
         center.removePendingNotificationRequestsWithIdentifiers(listOf(timerId))
         center.removeDeliveredNotificationsWithIdentifiers(listOf(timerId))
+    }
+
+    private companion object {
+        /** In the app bundle, from iosApp/Resources. */
+        const val SOUND_FILE = "cook_timer.wav"
     }
 }

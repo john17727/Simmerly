@@ -207,8 +207,7 @@ private fun DesktopTimerCard(
     val finished = timer.isFinished(nowMillis)
     val fromStep = timer.origin == TimerOrigin.DETECTED
 
-    // A finished timer inverts to the dark card, which is the only alert desktop gets — there is
-    // no CookTimerAlerts implementation on the JVM target.
+    // A finished timer inverts to the dark card, alongside the sound and notification.
     val container = when {
         finished -> MaterialTheme.colorScheme.inverseSurface
         fromStep -> MaterialTheme.colorScheme.surfaceContainerLow

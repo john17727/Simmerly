@@ -19,7 +19,8 @@ actual val platformModule: Module = module {
     single<DataStore<Preferences>> { createAndroidDataStore(get()) }
     single<RoomDatabase.Builder<OpenSimmerDatabase>> { getDatabaseBuilder(get()) }
     single { HttpLogging(enabled = androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) }
-    // The offline sync scheduler is bound in androidApp, next to its WorkManager worker.
+    // The offline sync scheduler is bound in androidApp, next to its WorkManager worker, and so are
+    // the cook timer alerts, next to their alarm receiver.
     single { OfflinePhotoStore(File(androidContext().filesDir, "offline/photos").absolutePath) }
     single { DraftPhotoStore(File(androidContext().filesDir, "drafts/photos").absolutePath) }
 }

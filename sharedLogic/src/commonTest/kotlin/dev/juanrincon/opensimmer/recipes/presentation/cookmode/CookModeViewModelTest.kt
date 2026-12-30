@@ -50,6 +50,7 @@ private class FakeClock(var nowMillis: Long = 0L) : Clock {
 private class RecordingCookTimerAlerts : CookTimerAlerts {
     val scheduled = mutableListOf<CookTimerUi>()
     val cancelled = mutableListOf<String>()
+    val finished = mutableListOf<String>()
 
     override fun schedule(timer: CookTimerUi) {
         scheduled += timer
@@ -57,6 +58,10 @@ private class RecordingCookTimerAlerts : CookTimerAlerts {
 
     override fun cancel(timerId: String) {
         cancelled += timerId
+    }
+
+    override fun finished(timer: CookTimerUi) {
+        finished += timer.id
     }
 }
 
@@ -497,6 +502,34 @@ class CookModeViewModelTest {
 
             assertThat(awaitSideEffect()).isEqualTo(CookModeSideEffect.TimerFinished(timer.id))
 
+            cancelAndIgnoreRemainingItems()
+        }
+    }
+
+    @Test
+    fun aTimerCookModeSeesFinishIsReportedToTheAlertsOnce() = runTest(testDispatcher) {
+        // Android's system alarm can be late without the exact alarm permission, so it relies on this.
+        val alerts = RecordingCookTimerAlerts()
+        val viewModelWithAlerts = CookModeViewModel(
+            recipeId = "test-recipe",
+            repository = repo,
+            alerts = alerts,
+            clock = fakeClock
+        )
+        val loadedState = CookModeState(loading = false, recipe = threeStepRecipe, phase = CookPhase.STEPS)
+        viewModelWithAlerts.testWithInternalState(this, initialState = loadedState) {
+            runOnCreate() // starts the ticker
+            viewModelWithAlerts.onEvent(
+                CookModeIntent.StartDetectedTimer(ParsedDuration(1.milliseconds, "1ms"), UiText.Dynamic("Step 1"))
+            )
+            val timer = awaitInternalState().timers.single()
+
+            fakeClock.nowMillis = 1_000L
+            awaitInternalState() // the tick
+            awaitInternalState() // marked as notified
+            awaitSideEffect()
+
+            assertThat(alerts.finished).isEqualTo(listOf(timer.id))
             cancelAndIgnoreRemainingItems()
         }
     }

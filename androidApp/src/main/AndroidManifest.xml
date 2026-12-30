@@ -5,6 +5,9 @@
     <!-- Reaching a Mealie server on the home network, from Android 17 on. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Cook timers ring on the second. Only the user can grant this one on Android 14 and later.
+         USE_EXACT_ALARM is granted at install, but Google Play keeps it for alarm and calendar apps. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Reminder alarms are set again after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
@@ -59,6 +62,11 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- A cook timer's alarm going off. -->
+        <receiver
+            android:name=".cooktimers.CookTimerReceiver"
+            android:exported="false" />
 
         <!-- Reminder alarms, and setting them again after a reboot, update or clock change. -->
         <receiver

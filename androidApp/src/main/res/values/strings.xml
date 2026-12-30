@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">OpenSimmer</string>
+    <string name="cook_timers_finished">Timer finished</string>
+    <string name="cook_timers_channel_name">Cooking timers</string>
+    <string name="cook_timers_channel_description">Rings when a timer you started in cook mode is done</string>
     <string name="reminders_channel_name">Reminders</string>
     <string name="reminders_channel_description">What’s for dinner, when to start cooking and planning next week</string>
     <string name="reminders_action_view_recipe">View recipe</string>

@@ -41,9 +41,10 @@ final class CookModeModel {
                 case .showMessage(let box):
                     self?.snackbar = SnackbarMessage(text: box.value.message.localized)
                 case .timerFinished:
-                    // The rail/sheet already show it; the buzz is for a cook who isn't looking.
-                    // Backgrounded alerting is handled separately by IosCookTimerAlerts.
+                    // IosCookTimerAlerts' notification brings the sound; this is the buzz on top,
+                    // and the sound for a cook who didn't allow notifications.
                     AppHaptics.confirm()
+                    CookTimerSound.playIfNotificationsAreOff()
                 }
             }
         )
@@ -56,6 +57,9 @@ final class CookModeModel {
             || intent is CookModeIntent.AddServing || intent is CookModeIntent.RemoveServing
             || intent is CookModeIntent.ToggleIngredient {
             AppHaptics.tick()
+        }
+        if intent is CookModeIntent.CancelTimer || intent is CookModeIntent.DismissFinishedTimer {
+            CookTimerSound.stop()
         }
         vm.onEvent(event: intent)
     }
@@ -95,8 +99,8 @@ struct CookModeRoot: View {
         .keepsScreenAwake()
         .task { await model.activate() }
         .task {
-            // Fire-and-forget: a cook who declines still gets the in-app rail and the foreground
-            // haptic above, just not a notification while backgrounded.
+            // Fire-and-forget: a cook who declines still gets the in-app rail, and the haptic and
+            // sound above, just not a notification while backgrounded.
             _ = try? await UNUserNotificationCenter.current()
                 .requestAuthorization(options: [.alert, .badge, .sound])
         }
