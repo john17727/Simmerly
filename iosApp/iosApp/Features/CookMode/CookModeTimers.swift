@@ -216,21 +216,29 @@ private struct TimerListEntry: View {
                     .font(OpenSimmerFont.bodySmall)
                     .foregroundStyle(subtitleColor)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             if finished {
                 Button("Stop", action: onCancel)
-                    .foregroundStyle(OpenSimmerColor.primary)
+                    .foregroundStyle(OpenSimmerColor.onPrimary)
             } else {
-                HStack(spacing: 4) {
+                HStack(spacing: 0) {
                     Button(action: timer.isPaused ? onResume : onPause) {
                         Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
                             .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     Button(action: onCancel) {
                         Image(systemName: "xmark")
                             .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                 }
+                // The 44pt tap targets carry their own space around the icons; pull them out so the
+                // icons still line up with the card's padding and the label keeps its width.
+                .padding(.leading, -8)
+                .padding(.trailing, -12)
             }
         }
         .padding(16)
