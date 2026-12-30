@@ -102,6 +102,7 @@ struct RecipeDetailsRoot: View {
     let justImported: Bool
     let onQuickLookDismissed: () -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(CookingModel.self) private var cooking
 
     private enum EditStart: Identifiable {
         case plain, matching
@@ -156,6 +157,7 @@ struct RecipeDetailsRoot: View {
             onSetRating: { model.send(RecipeDetailsIntent.SetRating(rating: $0.map { $0 })) },
             onOrganizerTapped: onOrganizerTapped,
             onRefresh: { await model.refresh() },
+            onStartCooking: startCooking,
             quickLook: quickLook
         )
         .snackbar($model.snackbar)
@@ -298,6 +300,14 @@ struct RecipeDetailsRoot: View {
         } else {
             editing = start
         }
+    }
+
+    /// Nil while this recipe is being cooked (the strip above the tab bar leads back to it), and for
+    /// one without steps to follow.
+    private var startCooking: (() -> Void)? {
+        let recipe = model.state.recipe
+        guard !recipe.id.isEmpty, !recipe.instructions.isEmpty, cooking.cook?.recipeId != recipe.id else { return nil }
+        return { cooking.start(recipe.id) }
     }
 
     private var quickLook: QuickLook? {

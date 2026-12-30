@@ -54,9 +54,7 @@ struct ShoppingListsRoot: View {
     var selectedListId: String?
     let onListSelected: (String) -> Void
 
-    @Environment(TabAccessoryModel.self) private var accessory
     @State private var model = ShoppingListsModel()
-    @FocusState private var searchFocused: Bool
 
     var body: some View {
         ShoppingListsView(
@@ -67,43 +65,10 @@ struct ShoppingListsRoot: View {
         )
             .snackbar($model.snackbar)
             .task { await model.activate() }
-            // Search and New list sit in the tab view's bottom accessory, which only the TabView can
-            // render — so publish them there while this screen is on top, and withdraw on the way out.
-            .onAppear(perform: publishAccessory)
-            .onChange(of: model.state.query) { publishAccessory() }
-            .onDisappear {
-                accessory.shoppingLists = nil
-                accessory.isEditingSearch = false
-            }
-            // The accessory's search field is only a stand-in, since the keyboard covers it:
-            // the real one shows here, riding just above the keyboard, until it loses focus.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if accessory.isEditingSearch {
-                    SearchEditingBar(
-                        query: Binding(
-                            get: { model.state.query },
-                            set: { model.send(ShoppingListsIntent.OnQueryChanged(query: $0)) }
-                        ),
-                        focused: $searchFocused
-                    )
-                    .onAppear { searchFocused = true }
-                }
-            }
-            .onChange(of: searchFocused) { _, isFocused in
-                if !isFocused { accessory.isEditingSearch = false }
-            }
             .onChange(of: model.listToOpen) { _, listId in
                 guard let listId else { return }
                 model.listToOpen = nil
                 onListSelected(listId)
             }
-    }
-
-    private func publishAccessory() {
-        accessory.shoppingLists = ShoppingListsAccessoryContent(
-            query: model.state.query,
-            onQueryChanged: { [model] in model.send(ShoppingListsIntent.OnQueryChanged(query: $0)) },
-            onNewList: { [model] in model.send(ShoppingListsIntent.OnNewListClicked.shared) }
-        )
     }
 }

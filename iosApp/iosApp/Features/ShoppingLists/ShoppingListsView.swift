@@ -3,7 +3,7 @@ import Shared
 
 /// Mirrors shoppinglists/presentation/list/ShoppingListsScreen.kt: the large "Shopping lists"
 /// title (which collapses into the bar on scroll natively), Mine / Household chips and list cards.
-/// Search and "New list" live in the tab view's bottom accessory (`ShoppingListsAccessory`).
+/// Lists are searched from the Search tab, along with everything else.
 struct ShoppingListsView: View {
     let state: ShoppingListsState
     /// The list open beside this one, on iPad.
@@ -18,6 +18,11 @@ struct ShoppingListsView: View {
     var body: some View {
         content
             .navigationTitle("Shopping lists")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("New list", systemImage: "plus") { onEvent(ShoppingListsIntent.OnNewListClicked.shared) }
+                }
+            }
             .alert(dialogTitle, isPresented: nameDialogPresented) {
                 TextField("List name", text: $nameDraft)
                     .textInputAutocapitalization(.sentences)
@@ -55,7 +60,7 @@ struct ShoppingListsView: View {
                     ContentUnavailableView {
                         EmptyStateLabel(Text(emptyTitle), systemImage: "cart")
                     } description: {
-                        emptyDescription?.foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                        emptyDescription.foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                         .padding(.top, 48)
                 } else {
@@ -98,16 +103,13 @@ struct ShoppingListsView: View {
     // MARK: - Empty state
 
     private var emptyTitle: String {
-        if !state.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            return String(localized: "No lists match “\(state.query.trimmingCharacters(in: .whitespaces))”")
-        }
-        return state.filter == .Mine
+        state.filter == .Mine
             ? String(localized: "You have no shopping lists yet")
             : String(localized: "Your household has no shopping lists yet")
     }
 
-    private var emptyDescription: Text? {
-        state.query.isEmpty ? Text("Start one with New list, then add items by hand.") : nil
+    private var emptyDescription: Text {
+        Text("Start one with New list, then add items by hand.")
     }
 
     // MARK: - Dialogs
@@ -252,8 +254,6 @@ private func previewState(lists: [ShoppingListCardUi]?) -> ShoppingListsState {
         allLists: lists,
         currentUserId: "u",
         filter: .Mine,
-        isSearching: false,
-        query: "",
         isLoading: false,
         error: nil,
         dialog: ListDialog.None.shared,

@@ -3,11 +3,10 @@ import Shared
 
 /// Mirrors shoppinglists/presentation/detail/ShoppingListDetailScreen.kt: the list name as a large
 /// title, the progress summary, linked recipes, collapsible aisle or recipe sections and the
-/// checked card. The add-item field lives in the tab view's bottom accessory (`AddItemAccessory`);
-/// this screen only shows its matching-ingredients card.
+/// checked card. `ShoppingListDetailRoot` pins the add-item field above it.
 struct ShoppingListDetailView: View {
     let state: ShoppingListDetailState
-    /// Whether the add-item field is open above the keyboard.
+    /// Whether the add-item field is being typed into.
     let addFieldFocused: Bool
     @Binding var snackbar: SnackbarMessage?
     let onEvent: (ShoppingListDetailIntent) -> Void
@@ -84,6 +83,26 @@ struct ShoppingListDetailView: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
+            scrollingList
+                .onChange(of: state.highlightedItemId, initial: true) { _, id in
+                    if let id { show(id, using: proxy) }
+                }
+        }
+    }
+
+    /// The stack is lazy, so the item's section has to come up before the item can be scrolled to.
+    private func show(_ itemId: String, using proxy: ScrollViewProxy) {
+        let section = state.sections.first { $0.items.contains { $0.id == itemId } }?.key ?? CheckedCard.scrollId
+        Task {
+            try? await Task.sleep(for: .milliseconds(100))
+            proxy.scrollTo(section, anchor: .top)
+            try? await Task.sleep(for: .milliseconds(100))
+            withAnimation { proxy.scrollTo(ItemRow.scrollId(itemId), anchor: .center) }
+        }
+    }
+
+    private var scrollingList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 summary
@@ -92,7 +111,7 @@ struct ShoppingListDetailView: View {
                         .padding(.horizontal, 16)
                 }
                 if state.sections.isEmpty && state.checkedItems.isEmpty {
-                    Text("Nothing on this list yet. Add your first item below.")
+                    Text("Nothing on this list yet. Add your first item above.")
                         .font(OpenSimmerFont.bodyMedium)
                         .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         .multilineTextAlignment(.center)
@@ -114,13 +133,18 @@ struct ShoppingListDetailView: View {
                         ItemSection(
                             section: section,
                             collapsed: state.collapsedSections.contains(section.key),
+                            highlightedItemId: state.highlightedItemId,
                             onEvent: onEvent
                         )
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
                     }
                     if !state.checkedItems.isEmpty {
-                        CheckedCard(items: state.checkedItems, expanded: state.checkedExpanded, onEvent: onEvent)
+                        CheckedCard(
+                            items: state.checkedItems, expanded: state.checkedExpanded,
+                            highlightedItemId: state.highlightedItemId, onEvent: onEvent
+                        )
+                            .id(CheckedCard.scrollId)
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
                     }
@@ -365,6 +389,7 @@ private struct CompactLabelStyle: LabelStyle {
 private struct ItemSection: View {
     let section: ItemSectionUi
     let collapsed: Bool
+    let highlightedItemId: String?
     let onEvent: (ShoppingListDetailIntent) -> Void
 
     var body: some View {
@@ -400,6 +425,8 @@ private struct ItemSection: View {
                         onToggle: { onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: true)) },
                         onEdit: { onEvent(ShoppingListDetailIntent.OnEditItemClicked(itemId: item.id)) }
                     )
+                    .id(ItemRow.scrollId(item.id))
+                    .itemHighlight(item.id == highlightedItemId)
                 }
             }
         }
@@ -418,6 +445,9 @@ private struct ItemSection: View {
 }
 
 private struct ItemRow: View {
+    /// Prefixed, so it can't clash with a section's key.
+    static func scrollId(_ itemId: String) -> String { "item-\(itemId)" }
+
     let item: ShoppingItemUi
     let onToggle: () -> Void
     let onEdit: () -> Void
@@ -463,6 +493,14 @@ private struct ItemRow: View {
     }
 }
 
+private extension View {
+    /// Marks the row a search led to, fading out once the view model lets go of it.
+    func itemHighlight(_ on: Bool) -> some View {
+        background(on ? OpenSimmerColor.primaryContainer : Color.clear)
+            .animation(.easeInOut(duration: 0.4), value: on)
+    }
+}
+
 /// "qty **food**" for food items, plain text for note-only ones.
 private func itemText(_ item: ShoppingItemUi) -> Text {
     let quantity = item.quantityText.localized
@@ -494,8 +532,11 @@ private struct AttributionLabelStyle: LabelStyle {
 // MARK: - Checked items
 
 private struct CheckedCard: View {
+    static let scrollId = "checked-items"
+
     let items: [ShoppingItemUi]
     let expanded: Bool
+    let highlightedItemId: String?
     let onEvent: (ShoppingListDetailIntent) -> Void
 
     var body: some View {
@@ -560,6 +601,8 @@ private struct CheckedCard: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityValue("Checked")
+                        .id(ItemRow.scrollId(item.id))
+                        .itemHighlight(item.id == highlightedItemId)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -643,7 +686,8 @@ private func previewState(collapsed: Set<String> = [], empty: Bool = false) -> S
         editor: nil,
         units: [],
         foodSuggestions: [],
-        dialog: DetailDialog.None.shared
+        dialog: DetailDialog.None.shared,
+        highlightedItemId: nil
     )
 }
 

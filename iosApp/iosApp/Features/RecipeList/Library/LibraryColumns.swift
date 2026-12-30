@@ -9,7 +9,6 @@ struct LibraryRecipesColumn: View {
     let imports: ImportHubModel
     let onSetUpAi: () -> Void
     let onRecipeTapped: (RecipeSummary) -> Void
-    let onSearch: () -> Void
     let onReorder: () -> Void
     /// Pulled to refresh: the sidebar's cookbooks refresh along with the recipes.
     let onRefreshed: () -> Void
@@ -108,10 +107,6 @@ struct LibraryRecipesColumn: View {
         .toolbar {
             if cookbook == nil {
                 ToolbarItem(placement: .primaryAction) { ImportMenuButton(hub: imports, onSetUpAi: onSetUpAi) }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button("Search recipes", systemImage: "magnifyingglass", action: onSearch)
-                    .keyboardShortcut("k", modifiers: .command)
             }
             if let cookbook, !editing, let book = library.book {
                 ToolbarItem(placement: .primaryAction) {

@@ -30,6 +30,8 @@ struct RecipeDetailsView: View {
     let onOrganizerTapped: (OrganizerGroup, Organizer) -> Void
     /// Pull-to-refresh; SwiftUI keeps its spinner up until this returns.
     let onRefresh: () async -> Void
+    /// Nil hides the button.
+    var onStartCooking: (() -> Void)?
     /// The card on a recipe that was just imported.
     var quickLook: QuickLook?
 
@@ -294,6 +296,8 @@ struct RecipeDetailsView: View {
                     RecipeTimesInline(totalTime: recipe.totalTime, prepTime: recipe.prepTime, cookTime: recipe.performTime)
                         .frame(minHeight: 44)
                 }
+                startCookingButton
+                    .padding(.vertical, 8)
                 if let description = recipe.descriptionText?.localized, !description.isEmpty {
                     ExpandableText(text: description)
                 }
@@ -301,6 +305,19 @@ struct RecipeDetailsView: View {
             .padding(.horizontal, 24)
         }
         .padding(.bottom, 8)
+    }
+
+    /// In the page rather than in a bar: it scrolls away with the photo and the times it belongs to.
+    @ViewBuilder
+    private var startCookingButton: some View {
+        if let onStartCooking {
+            Button(action: onStartCooking) {
+                Label("Start cooking", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .filledButton()
+            .controlSize(.large)
+        }
     }
 
     /// iPad: hero on the left, the summary (inline rating, full description, times block,
@@ -318,6 +335,7 @@ struct RecipeDetailsView: View {
                         .font(OpenSimmerFont.bodyLarge)
                 }
                 RecipeTimesBlock(totalTime: recipe.totalTime, prepTime: recipe.prepTime, cookTime: recipe.performTime)
+                startCookingButton
                 CategoriesAndTagsRows(categories: recipe.categories, tags: recipe.tags, onOrganizerTapped: onOrganizerTapped)
             }
             .padding(.top, 4)

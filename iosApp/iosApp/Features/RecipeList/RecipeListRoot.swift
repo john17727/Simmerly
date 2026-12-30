@@ -165,7 +165,8 @@ struct RecipeListRoot: View {
     var onOpenCookbook: (String) -> Void = { _ in }
     var onSeeAllCookbooks: () -> Void = {}
     let onRecipeTapped: (RecipeSummary) -> Void
-    let onSearchTapped: () -> Void
+    /// Nil leaves out the + in the toolbar, on a list that isn't the whole library.
+    var onImportTapped: (() -> Void)? = nil
 
     var body: some View {
         RecipeListView(
@@ -182,7 +183,7 @@ struct RecipeListRoot: View {
             onIngredientsOffline: model.ingredientsOffline,
             onRecipeTapped: onRecipeTapped,
             onRecipeAppeared: model.loadAround,
-            onSearchTapped: onSearchTapped,
+            onImportTapped: onImportTapped,
             onRefresh: {
                 cookbooks?.send(CookbooksIntent.OnRefresh.shared)
                 await model.refresh()
