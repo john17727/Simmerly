@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.opensimmer.core.presentation.KeepScreenOnWhileCooking
-import dev.juanrincon.opensimmer.core.presentation.asString
 import dev.juanrincon.opensimmer.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.opensimmer.core.presentation.rememberAppHaptics
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.toTimerPresets
@@ -58,7 +57,7 @@ fun CookModeRoute(
     }
 
     KeepScreenOnWhileCooking()
-    TimerAlertAccess(hasRunningTimer = state.timers.any { !it.isPaused })
+    TimerAlertAccess(hasRunningTimer = state.timers.any { !it.isPaused && !it.isRemoved })
 
     // Haptics are added here, once, so buttons, swipes and the desktop arrow keys all feel the same.
     val onEvent: (CookModeIntent) -> Unit = remember(viewModel, haptics) {
@@ -148,15 +147,12 @@ internal fun CookModeScreen(
     }
 
     if (state.showTimerList) {
-        val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
         TimerListSheet(
             timers = state.timers,
             nowMillis = state.nowMillis,
             onDismiss = { onEvent(CookModeIntent.DismissTimerList) },
-            onAddTimer = { onEvent(CookModeIntent.ShowNewTimerSheet(stepName)) },
-            onPauseTimer = { onEvent(CookModeIntent.PauseTimer(it)) },
-            onResumeTimer = { onEvent(CookModeIntent.ResumeTimer(it)) },
-            onCancelTimer = { onEvent(CookModeIntent.CancelTimer(it)) }
+            onAddTimer = { onEvent(CookModeIntent.ShowNewTimerSheet) },
+            onEvent = onEvent
         )
     }
 }

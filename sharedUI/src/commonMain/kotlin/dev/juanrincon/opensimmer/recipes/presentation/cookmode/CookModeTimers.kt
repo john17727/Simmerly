@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -69,7 +70,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.juanrincon.opensimmer.core.presentation.asString
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerPreset
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.NewTimerDraft
 import kotlinx.coroutines.launch
@@ -88,21 +88,54 @@ import opensimmer.shared.generated.resources.cook_no_timers_running_text
 import opensimmer.shared.generated.resources.cook_no_timers_yet
 import opensimmer.shared.generated.resources.cook_pause
 import opensimmer.shared.generated.resources.cook_resume
-import opensimmer.shared.generated.resources.cook_start_minute_timer
-import opensimmer.shared.generated.resources.cook_start_second_timer
 import opensimmer.shared.generated.resources.cook_start_text
-import opensimmer.shared.generated.resources.cook_stop
-import opensimmer.shared.generated.resources.cook_timer_finished
 import opensimmer.shared.generated.resources.cook_timer_paused
 import opensimmer.shared.generated.resources.cook_timers
 import opensimmer.shared.generated.resources.cook_timers_keep_running_if_you_leave
 import kotlin.math.roundToInt
 import kotlin.time.Duration
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.key
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import dev.juanrincon.opensimmer.core.presentation.clockLabel
+import dev.juanrincon.opensimmer.core.presentation.rememberIs24HourClock
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.inDisplayOrder
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeIntent
+import dev.juanrincon.opensimmer.theme.OpenSimmer
+import dev.juanrincon.opensimmer.theme.dmSerifDisplayFontFamily
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
+import opensimmer.shared.generated.resources.common_hours_unit
+import opensimmer.shared.generated.resources.common_undo
+import opensimmer.shared.generated.resources.cook_add_minute
+import opensimmer.shared.generated.resources.cook_add_minute_to
+import opensimmer.shared.generated.resources.cook_dismiss_timer
+import opensimmer.shared.generated.resources.cook_remove_timer
+import opensimmer.shared.generated.resources.cook_timer_done
+import opensimmer.shared.generated.resources.cook_timer_just_now
+import opensimmer.shared.generated.resources.cook_timer_minutes_ago
+import opensimmer.shared.generated.resources.cook_timer_name_hint
+import opensimmer.shared.generated.resources.cook_timer_removed
+import opensimmer.shared.generated.resources.cook_timer_until
+import opensimmer.shared.generated.resources.cook_unnamed_timer_removed
+import opensimmer.shared.generated.resources.duration_minutes_seconds
 
 // region Rail
 
-/** The row of running-timer chips pinned above every step, plus the "add timer" affordance. Shows
- * a "No timers running" line instead of an empty rail. */
+/** The row of timer chips pinned above every step, plus the "add timer" affordance. Shows a "No
+ * timers running" line instead of an empty rail. A finished timer comes to the front. */
 @Composable
 fun TimerRail(
     timers: List<CookTimerUi>,
@@ -111,12 +144,18 @@ fun TimerRail(
     onAddTimerClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shown = timers.filterNot { it.isRemoved }.inDisplayOrder(nowMillis)
+    val listState = rememberLazyListState()
+    val finishedIds = shown.filter { it.isFinished(nowMillis) }.map { it.id }
+    // The row holds its place by key, which would leave a timer that moves to the front out of sight.
+    LaunchedEffect(finishedIds) { if (finishedIds.isNotEmpty()) listState.animateScrollToItem(0) }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
     ) {
-        if (timers.isEmpty()) {
+        if (shown.isEmpty()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -136,10 +175,11 @@ fun TimerRail(
             }
         } else {
             LazyRow(
+                state = listState,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                items(timers, key = { it.id }) { timer ->
+                items(shown, key = { it.id }) { timer ->
                     TimerChip(timer = timer, nowMillis = nowMillis, onClick = { onTimerClick(timer.id) })
                 }
             }
@@ -172,44 +212,55 @@ private fun TimerChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDetected = timer.origin == TimerOrigin.DETECTED
-    val ringColor = if (isDetected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
-    val borderColor =
-        if (isDetected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant
-    val containerColor = if (isDetected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
+    val finished = timer.isFinished(nowMillis)
+    val colors = timerColors(timer, finished)
+    val shape = MaterialTheme.shapes.small
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
-            .background(containerColor)
-            .border(1.dp, borderColor, MaterialTheme.shapes.small)
+            .clip(shape)
+            .background(colors.container)
+            .border(1.dp, if (finished) colors.container else colors.track, shape)
             .clickable(onClick = onClick)
             .padding(start = 10.dp, top = 8.dp, end = 12.dp, bottom = 8.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(24.dp)) {
-            TimerRing(
-                progress = timer.progress(nowMillis),
-                color = ringColor,
-                trackColor = borderColor,
-                modifier = Modifier.size(24.dp)
-            )
+            if (finished) {
+                Icon(
+                    Icons.Default.NotificationsActive,
+                    contentDescription = null,
+                    tint = colors.accent,
+                    modifier = Modifier.size(22.dp)
+                )
+            } else {
+                TimerRing(
+                    fraction = timer.remainingFraction(nowMillis),
+                    color = colors.accent,
+                    trackColor = colors.track,
+                    modifier = Modifier.size(24.dp)
+                )
+                if (timer.isPaused) {
+                    Icon(
+                        Icons.Default.Pause,
+                        contentDescription = stringResource(Res.string.cook_timer_paused),
+                        tint = colors.supporting,
+                        modifier = Modifier.size(12.dp)
+                    )
+                }
+            }
         }
-        Column {
+        Column(modifier = Modifier.widthIn(max = 200.dp)) {
             Text(
-                formatTimer(timer.remaining(nowMillis)),
+                timerReadout(timer, nowMillis),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = colors.content
             )
             Text(
                 timer.label.asString(),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = colors.supporting,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -228,9 +279,7 @@ fun TimerListSheet(
     nowMillis: Long,
     onDismiss: () -> Unit,
     onAddTimer: () -> Unit,
-    onPauseTimer: (String) -> Unit,
-    onResumeTimer: (String) -> Unit,
-    onCancelTimer: (String) -> Unit,
+    onEvent: (CookModeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
@@ -253,25 +302,16 @@ fun TimerListSheet(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp)
                 )
             } else {
-                val ordered = remember(timers, nowMillis) {
-                    timers.sortedWith(
-                        compareBy(
-                            { !it.isFinished(nowMillis) },
-                            { it.isPaused },
-                            { it.remaining(nowMillis) }
+                timers.inDisplayOrder(nowMillis).forEach { timer ->
+                    key(timer.id) {
+                        TimerRow(
+                            timer = timer,
+                            nowMillis = nowMillis,
+                            onEvent = onEvent,
+                            modifier = Modifier.fillMaxWidth()
                         )
-                    )
-                }
-                ordered.forEach { timer ->
-                    TimerListEntry(
-                        timer = timer,
-                        nowMillis = nowMillis,
-                        onPause = { onPauseTimer(timer.id) },
-                        onResume = { onResumeTimer(timer.id) },
-                        onCancel = { onCancelTimer(timer.id) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(12.dp))
+                    }
                 }
             }
 
@@ -296,87 +336,174 @@ fun TimerListSheet(
     }
 }
 
+/**
+ * A timer with everything that can be done to it, for the Timers sheet and the desktop sidebar.
+ * [compact] is the sidebar's: smaller, with the status under the name instead of beside it.
+ *
+ * Its color says what it is doing: coral runs, gray is paused, dark is done.
+ */
 @Composable
-private fun TimerListEntry(
+internal fun TimerRow(
     timer: CookTimerUi,
     nowMillis: Long,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    onEvent: (CookModeIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val finished = timer.isFinished(nowMillis)
-    val ringColor = if (timer.origin == TimerOrigin.DETECTED) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.tertiary
-    }
-    val containerColor = when {
-        finished -> MaterialTheme.colorScheme.inverseSurface
-        timer.origin == TimerOrigin.DETECTED && !timer.isPaused -> MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-    val contentColor = if (finished) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (finished) {
-        MaterialTheme.colorScheme.inverseOnSurface
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val subtitle = timerSubtitle(timer, finished)
-
+    val colors = timerColors(timer, finished)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
-            .background(containerColor)
-            .padding(16.dp)
+            .background(colors.container)
+            .padding(
+                start = 12.dp,
+                end = if (compact) 6.dp else 8.dp,
+                top = if (compact) 10.dp else 12.dp,
+                bottom = if (compact) 10.dp else 12.dp,
+            )
+            // The same height with Undo in it as with the timer.
+            .heightIn(min = if (compact) 44.dp else 48.dp)
     ) {
-        if (finished) {
+        if (timer.isRemoved) {
+            RemovedTimer(
+                timer = timer,
+                undoColor = if (compact) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                onUndo = { onEvent(CookModeIntent.UndoRemoveTimer(timer.id)) },
+            )
+        } else {
+            val name = timer.label.asString()
+            TimerToggle(timer, finished, nowMillis, colors, size = if (compact) 44.dp else 48.dp, onEvent = onEvent)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    timerReadout(timer, nowMillis),
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFamily = dmSerifDisplayFontFamily(),
+                        lineHeight = 30.sp,
+                    ),
+                    color = if (timer.isPaused) colors.supporting else colors.content,
+                    maxLines = 1,
+                )
+                TimerCaption(name, timerStatus(timer, finished, nowMillis), colors.supporting, stacked = compact)
+            }
+            val addDescription = stringResource(Res.string.cook_add_minute_to, name)
+            OutlinedButton(
+                onClick = { onEvent(CookModeIntent.AddMinute(timer.id)) },
+                border = BorderStroke(1.dp, colors.outline),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.content),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier.height(36.dp).semantics { contentDescription = addDescription }
+            ) {
+                Text(stringResource(Res.string.cook_add_minute), maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
+            }
+            IconButton(
+                onClick = { onEvent(CookModeIntent.RemoveTimer(timer.id)) },
+                modifier = Modifier.size(40.dp)
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = if (finished) {
+                        stringResource(Res.string.cook_dismiss_timer, name)
+                    } else {
+                        stringResource(Res.string.cook_remove_timer, name)
+                    },
+                    tint = colors.supporting
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.RemovedTimer(timer: CookTimerUi, undoColor: Color, onUndo: () -> Unit) {
+    Text(
+        if (timer.isUnnamed) {
+            stringResource(Res.string.cook_unnamed_timer_removed)
+        } else {
+            stringResource(Res.string.cook_timer_removed, timer.label.asString())
+        },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
+    )
+    TextButton(onClick = onUndo, colors = ButtonDefaults.textButtonColors(contentColor = undoColor)) {
+        Text(stringResource(Res.string.common_undo), fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** The ring is the pause button. A finished timer has nothing to pause, so it shows a bell. */
+@Composable
+private fun TimerToggle(
+    timer: CookTimerUi,
+    finished: Boolean,
+    nowMillis: Long,
+    colors: TimerColors,
+    size: Dp,
+    onEvent: (CookModeIntent) -> Unit,
+) {
+    if (finished) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(size)) {
             Icon(
                 Icons.Default.NotificationsActive,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.inversePrimary,
+                tint = colors.accent,
                 modifier = Modifier.size(28.dp)
             )
-        } else {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp)) {
-                TimerRing(
-                    progress = timer.progress(nowMillis),
-                    color = ringColor,
-                    trackColor = MaterialTheme.colorScheme.outlineVariant,
-                    modifier = Modifier.size(44.dp),
-                    strokeWidth = 3.dp
-                )
-                Icon(
-                    if (timer.isPaused) Icons.Default.Pause else Icons.Default.Timer,
-                    contentDescription = null,
-                    tint = ringColor,
-                    modifier = Modifier.size(18.dp)
+        }
+        return
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .clickable(role = Role.Button) {
+                onEvent(
+                    if (timer.isPaused) CookModeIntent.ResumeTimer(timer.id) else CookModeIntent.PauseTimer(timer.id)
                 )
             }
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(formatTimer(timer.remaining(nowMillis)), style = MaterialTheme.typography.headlineSmall, color = contentColor)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = subtitleColor)
-        }
-        if (finished) {
-            TextButton(onClick = onCancel) {
-                Text(stringResource(Res.string.cook_stop), color = MaterialTheme.colorScheme.primary)
-            }
-        } else {
-            Row {
-                IconButton(onClick = if (timer.isPaused) onResume else onPause) {
-                    Icon(
-                        if (timer.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
-                        contentDescription = if (timer.isPaused) stringResource(Res.string.cook_resume) else stringResource(Res.string.cook_pause),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onCancel) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_cancel), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+    ) {
+        TimerRing(
+            fraction = timer.remainingFraction(nowMillis),
+            color = colors.accent,
+            trackColor = colors.track,
+            modifier = Modifier.size(size)
+        )
+        Icon(
+            if (timer.isPaused) Icons.Default.PlayArrow else Icons.Default.Pause,
+            contentDescription = if (timer.isPaused) {
+                stringResource(Res.string.cook_resume, timer.label.asString())
+            } else {
+                stringResource(Res.string.cook_pause, timer.label.asString())
+            },
+            tint = colors.accent,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
+
+/** The timer's name and what it's up to. Only the name gives way when there's no room for both. */
+@Composable
+private fun TimerCaption(name: String, status: String, color: Color, stacked: Boolean) {
+    val style = MaterialTheme.typography.bodySmall
+    if (stacked) {
+        Text(name, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(status, style = style, color = color, maxLines = 1)
+    } else {
+        Row {
+            Text(
+                name,
+                style = style,
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Text(" · $status", style = style, color = color, maxLines = 1)
         }
     }
 }
@@ -422,8 +549,10 @@ fun NewTimerSheet(
             Text(stringResource(Res.string.cook_new_timer), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 16.dp))
 
             DurationWheelRow(
+                hours = draft.hours,
                 minutes = draft.minutes,
                 seconds = draft.seconds,
+                onHoursChange = { onDraftChange(draft.copy(hours = it)) },
                 onMinutesChange = { onDraftChange(draft.copy(minutes = it)) },
                 onSecondsChange = { onDraftChange(draft.copy(seconds = it)) },
                 modifier = Modifier.fillMaxWidth().height(188.dp)
@@ -433,6 +562,9 @@ fun NewTimerSheet(
                 value = draft.label,
                 onValueChange = { onDraftChange(draft.copy(label = it)) },
                 label = { Text(stringResource(Res.string.cook_name)) },
+                placeholder = { Text(stringResource(Res.string.cook_timer_name_hint)) },
+                // Leaves room for the hint while the field is empty.
+                labelPosition = TextFieldLabelPosition.Cutout(isAlwaysMinimized = true),
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -448,14 +580,7 @@ fun NewTimerSheet(
                 Spacer(Modifier.height(10.dp))
                 PresetChipRow(
                     presets = presets,
-                    onPresetSelected = { preset ->
-                        onDraftChange(
-                            draft.copy(
-                                minutes = preset.duration.inWholeMinutes.toInt(),
-                                seconds = (preset.duration.inWholeSeconds % 60).toInt()
-                            )
-                        )
-                    }
+                    onPresetSelected = { preset, name, names -> onDraftChange(draft.withPreset(preset, name, names)) }
                 )
             }
 
@@ -466,7 +591,7 @@ fun NewTimerSheet(
                 }
                 Button(
                     onClick = { dismissAnimated(onConfirm) },
-                    enabled = draft.minutes > 0 || draft.seconds > 0,
+                    enabled = draft.total > Duration.ZERO,
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -481,19 +606,20 @@ fun NewTimerSheet(
 @Composable
 private fun PresetChipRow(
     presets: List<TimerPreset>,
-    onPresetSelected: (TimerPreset) -> Unit,
+    onPresetSelected: (preset: TimerPreset, name: String, presetNames: List<String>) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val names = presets.map { it.name?.asString().orEmpty() }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
     ) {
-        presets.forEach { preset ->
+        presets.forEachIndexed { index, preset ->
             SelectableChip(
                 label = preset.label.asString(),
                 selected = false,
-                onClick = { onPresetSelected(preset) },
+                onClick = { onPresetSelected(preset, names[index], names) },
                 role = Role.Button,
             )
         }
@@ -502,8 +628,10 @@ private fun PresetChipRow(
 
 @Composable
 private fun DurationWheelRow(
+    hours: Int,
     minutes: Int,
     seconds: Int,
+    onHoursChange: (Int) -> Unit,
     onMinutesChange: (Int) -> Unit,
     onSecondsChange: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -521,6 +649,19 @@ private fun DurationWheelRow(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSizeCompat()
         ) {
+            WheelColumn(
+                range = 0..23,
+                value = hours,
+                itemHeight = itemHeight,
+                onValueChange = onHoursChange,
+                modifier = Modifier.width(56.dp).fillMaxHeight()
+            )
+            Text(
+                stringResource(Res.string.common_hours_unit),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
             WheelColumn(
                 range = 0..59,
                 value = minutes,
@@ -552,7 +693,7 @@ private fun DurationWheelRow(
 }
 
 /** Number of times the value range repeats in the backing list, so the wheel can scroll through
- * a boundary (e.g. seconds 59 -> 00) without running out of neighbors. Minutes/seconds are
+ * a boundary (e.g. seconds 59 -> 00) without running out of neighbors. Hours/minutes/seconds are
  * modular quantities, so looping is the correct behavior here, not just a visual patch: at 2000
  * loops a user would have to spin through roughly a thousand full wraps in either direction to
  * reach a true edge, which never happens in practice. */
@@ -582,9 +723,25 @@ private fun WheelColumn(
         }
     }
 
+    // What the wheel sent out that hasn't come back as the value yet, oldest first.
+    val sent = remember { ArrayDeque<Int>() }
     LaunchedEffect(centerIndex) {
         val centeredValue = values[centerIndex.mod(values.size)]
-        if (centeredValue != value) onValueChange(centeredValue)
+        if (centeredValue != (sent.lastOrNull() ?: value)) {
+            sent.addLast(centeredValue)
+            onValueChange(centeredValue)
+        }
+    }
+    // Turns the wheel when a preset changes the value from outside.
+    LaunchedEffect(value) {
+        val echo = sent.indexOf(value)
+        if (echo >= 0) {
+            repeat(echo + 1) { sent.removeFirst() }
+        } else {
+            sent.clear()
+            val offset = values.indexOf(value) - centerIndex.mod(values.size)
+            if (value in range && offset != 0) listState.scrollToItem(centerIndex + offset)
+        }
     }
 
     BoxWithConstraints(modifier = modifier) {
@@ -625,7 +782,7 @@ private fun WheelColumn(
 
 @Composable
 internal fun TimerRing(
-    progress: Float,
+    fraction: Float,
     color: Color,
     trackColor: Color,
     modifier: Modifier = Modifier,
@@ -637,7 +794,7 @@ internal fun TimerRing(
         drawArc(
             color = color,
             startAngle = -90f,
-            sweepAngle = 360f * progress.coerceIn(0f, 1f),
+            sweepAngle = 360f * fraction.coerceIn(0f, 1f),
             useCenter = false,
             style = stroke
         )
@@ -659,35 +816,90 @@ private fun Modifier.dashedBorder(color: Color, cornerRadius: Dp): Modifier = dr
 
 private fun Modifier.fillMaxSizeCompat(): Modifier = this.then(Modifier.fillMaxWidth().fillMaxHeight())
 
+/** "3:07", or "1:04:30" from an hour up. Part of a second counts as a whole one, so a running
+ * timer never reads 0:00. */
 internal fun formatTimer(duration: Duration): String {
-    val totalSeconds = duration.inWholeSeconds.coerceAtLeast(0)
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "$minutes:${seconds.toString().padStart(2, '0')}"
+    val total = duration.inWholeMilliseconds.coerceAtLeast(0).let { (it + 999) / 1000 }
+    val seconds = (total % 60).toString().padStart(2, '0')
+    val minutes = total / 60 % 60
+    val hours = total / 3600
+    return if (hours > 0) "$hours:${minutes.toString().padStart(2, '0')}:$seconds" else "$minutes:$seconds"
 }
 
-/** "8 min" / "45 sec" — a coarse, human duration label. Used for the timer-list subtitle here
- * and for the detected-duration card's headline in [CookStepView]. */
+/** "8 min", "45 sec" or "1 min 30 sec". */
 @Composable
 internal fun formatPresetLength(duration: Duration): String {
     val minutes = duration.inWholeMinutes
-    return if (minutes > 0) stringResource(Res.string.common_minutes_short, minutes) else stringResource(Res.string.common_seconds_short, duration.inWholeSeconds)
+    val seconds = duration.inWholeSeconds % 60
+    return when {
+        minutes == 0L -> stringResource(Res.string.common_seconds_short, seconds)
+        seconds == 0L -> stringResource(Res.string.common_minutes_short, minutes)
+        else -> stringResource(Res.string.duration_minutes_seconds, minutes, seconds)
+    }
 }
 
-/** "Pasta · finished", "Pasta · paused" or "Pasta · 8 min". */
+/** What's left on the timer, or "Done". */
 @Composable
-internal fun timerSubtitle(timer: CookTimerUi, finished: Boolean): String = when {
-    finished -> stringResource(Res.string.cook_timer_finished, timer.label.asString())
-    timer.isPaused -> stringResource(Res.string.cook_timer_paused, timer.label.asString())
-    else -> "${timer.label.asString()} · ${formatPresetLength(timer.total)}"
+private fun timerReadout(timer: CookTimerUi, nowMillis: Long): String =
+    if (timer.isFinished(nowMillis)) stringResource(Res.string.cook_timer_done) else formatTimer(timer.remaining(nowMillis))
+
+/** "2 min ago", "paused" or "until 6:31 PM". */
+@Composable
+private fun timerStatus(timer: CookTimerUi, finished: Boolean, nowMillis: Long): String {
+    val deadline = timer.deadlineEpochMillis ?: return stringResource(Res.string.cook_timer_paused)
+    if (finished) {
+        val minutes = timer.minutesSinceFinished(nowMillis)
+        return if (minutes == 0) {
+            stringResource(Res.string.cook_timer_just_now)
+        } else {
+            stringResource(Res.string.cook_timer_minutes_ago, minutes)
+        }
+    }
+    val is24Hour = rememberIs24HourClock()
+    val time = remember(deadline, is24Hour) {
+        Instant.fromEpochMilliseconds(deadline).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).time.clockLabel(is24Hour)
+    }
+    return stringResource(Res.string.cook_timer_until, time)
 }
 
-/** "Start 15 minute timer" / "Start 45 second timer", spelled out where the abbreviated
- * [formatPresetLength] would read as clipped. */
+private class TimerColors(
+    val container: Color,
+    val content: Color,
+    val supporting: Color,
+    val accent: Color,
+    val track: Color,
+    val outline: Color,
+)
+
 @Composable
-internal fun startTimerLabel(duration: Duration): String {
-    val minutes = duration.inWholeMinutes
-    return if (minutes > 0) stringResource(Res.string.cook_start_minute_timer, minutes) else stringResource(Res.string.cook_start_second_timer, duration.inWholeSeconds)
+private fun timerColors(timer: CookTimerUi, finished: Boolean): TimerColors {
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        timer.isRemoved || timer.isPaused -> TimerColors(
+            container = scheme.surfaceContainer,
+            content = scheme.onSurface,
+            supporting = scheme.onSurfaceVariant,
+            accent = OpenSimmer.Neutral500,
+            track = scheme.outlineVariant,
+            outline = scheme.outline,
+        )
+        finished -> TimerColors(
+            container = scheme.inverseSurface,
+            content = scheme.inverseOnSurface,
+            supporting = scheme.inverseOnSurface.copy(alpha = 0.85f),
+            accent = scheme.inversePrimary,
+            track = scheme.inverseSurface,
+            outline = OpenSimmer.Neutral500,
+        )
+        else -> TimerColors(
+            container = scheme.primary.copy(alpha = 0.08f),
+            content = scheme.onSurface,
+            supporting = scheme.onSurfaceVariant,
+            accent = scheme.primary,
+            track = scheme.primaryContainer,
+            outline = scheme.outline,
+        )
+    }
 }
 
 // endregion

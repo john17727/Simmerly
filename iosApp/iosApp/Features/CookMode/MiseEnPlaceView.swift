@@ -381,7 +381,7 @@ private struct ServingStepperButton: View {
         cookingFinishedAtMillis: nil,
         showTimerList: false,
         newTimerDraft: nil,
-        selectedRangeOption: nil,
+        pickedRangeOptions: [],
         rating: 0,
         noteDraft: "",
         isSaving: false

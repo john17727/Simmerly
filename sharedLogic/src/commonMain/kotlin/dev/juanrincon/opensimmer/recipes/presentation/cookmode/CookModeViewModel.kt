@@ -8,12 +8,13 @@ import dev.juanrincon.opensimmer.core.presentation.uiText
 import dev.juanrincon.opensimmer.recipes.domain.LoadingResult
 import dev.juanrincon.opensimmer.recipes.domain.RecipeRepository
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerOrigin
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.StepTimerUi
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeSideEffect
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookPhase
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.NewTimerDraft
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.PickedRangeOption
 import dev.juanrincon.opensimmer.recipes.presentation.details.mappers.toRecipeDetailUi
 import dev.juanrincon.opensimmer.recipes.presentation.details.models.RecipeDetailUi
 import dev.juanrincon.opensimmer.recipes.presentation.details.models.withServings
@@ -29,7 +30,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 
 class CookModeViewModel(
     private val recipeId: String,
@@ -65,15 +65,9 @@ class CookModeViewModel(
             CookModeIntent.PreviousStep -> advanceStep(-1)
             is CookModeIntent.JumpToStep -> jumpToStep(event.index)
 
-            is CookModeIntent.StartDetectedTimer -> startDetectedTimer(event.duration.duration, event.label)
-            is CookModeIntent.SelectRangeOption -> intent {
-                reduce { state.copy(selectedRangeOption = event.duration) }
-            }
-            is CookModeIntent.StartSelectedRangeTimer -> intent {
-                val selected = state.selectedRangeOptionOrDefault ?: return@intent
-                startDetectedTimer(selected, event.label)
-            }
-            is CookModeIntent.ShowNewTimerSheet -> showNewTimerSheet(event.label)
+            is CookModeIntent.StartStepTimer -> startStepTimer(event.timer)
+            is CookModeIntent.SelectRangeOption -> selectRangeOption(event.slot, event.duration)
+            CookModeIntent.ShowNewTimerSheet -> showNewTimerSheet()
             is CookModeIntent.UpdateTimerDraft -> intent {
                 reduce { state.copy(newTimerDraft = event.draft) }
             }
@@ -83,8 +77,9 @@ class CookModeViewModel(
             }
             is CookModeIntent.PauseTimer -> pauseTimer(event.id)
             is CookModeIntent.ResumeTimer -> resumeTimer(event.id)
-            is CookModeIntent.CancelTimer -> cancelTimer(event.id)
-            is CookModeIntent.DismissFinishedTimer -> cancelTimer(event.id)
+            is CookModeIntent.AddMinute -> addMinute(event.id)
+            is CookModeIntent.RemoveTimer -> removeTimer(event.id)
+            is CookModeIntent.UndoRemoveTimer -> undoRemoveTimer(event.id)
 
             CookModeIntent.ShowTimerList -> intent { reduce { state.copy(showTimerList = true) } }
             CookModeIntent.DismissTimerList -> intent { reduce { state.copy(showTimerList = false) } }
@@ -153,13 +148,18 @@ class CookModeViewModel(
      */
     private fun runTicker() = intent {
         while (true) {
-            val hasRunningTimer = state.timers.any { !it.isPaused }
+            // Removed timers that can't be brought back any more.
+            val expired = clock.now().toEpochMilliseconds() - UNDO_TIME_MILLIS
+            if (state.timers.any { it.removedBefore(expired) }) {
+                reduce { state.copy(timers = state.timers.filterNot { it.removedBefore(expired) }) }
+            }
+            val hasRunningTimer = state.timers.any { !it.isPaused && !it.isRemoved }
             if (hasRunningTimer) {
                 val now = clock.now().toEpochMilliseconds()
                 reduce { state.copy(nowMillis = now) }
 
                 val newlyFinished = state.timers.filter {
-                    it.isFinished(now) && it.id !in state.notifiedFinishedTimerIds
+                    it.isFinished(now) && !it.isRemoved && it.id !in state.notifiedFinishedTimerIds
                 }
                 if (newlyFinished.isNotEmpty()) {
                     reduce {
@@ -224,11 +224,11 @@ class CookModeViewModel(
                 state.copy(phase = CookPhase.DONE, cookingFinishedAtMillis = clock.now().toEpochMilliseconds())
             }
         } else {
-            // selectedRangeOption belongs to the step it was picked on — drop it on the way out.
+            // The picks belong to the step they were made on — drop them on the way out.
             reduce {
                 state.copy(
                     stepIndex = nextIndex.coerceIn(0, steps.lastIndex),
-                    selectedRangeOption = null
+                    pickedRangeOptions = emptyList()
                 )
             }
         }
@@ -241,42 +241,48 @@ class CookModeViewModel(
             state.copy(
                 stepIndex = index.coerceIn(0, steps.lastIndex),
                 showTimerList = false,
-                selectedRangeOption = null
+                pickedRangeOptions = emptyList()
             )
         }
     }
 
-    private fun startDetectedTimer(duration: Duration, label: UiText) = intent {
+    private fun selectRangeOption(slot: Int, duration: Duration) = intent {
+        reduce {
+            val others = state.pickedRangeOptions.filterNot { it.slot == slot }
+            state.copy(pickedRangeOptions = others + PickedRangeOption(slot, duration))
+        }
+    }
+
+    private fun startStepTimer(stepTimer: StepTimerUi) = intent {
+        // A double tap, before the card is gone.
+        if (state.timers.any { it.stepId == stepTimer.stepId && it.slot == stepTimer.slot }) return@intent
         val timer = CookTimerUi(
             id = newTimerId(),
-            label = label,
-            total = duration,
-            deadlineEpochMillis = clock.now().toEpochMilliseconds() + duration.inWholeMilliseconds,
-            origin = TimerOrigin.DETECTED
+            label = stepTimer.label,
+            total = stepTimer.selected,
+            deadlineEpochMillis = clock.now().toEpochMilliseconds() + stepTimer.selected.inWholeMilliseconds,
+            stepId = stepTimer.stepId,
+            slot = stepTimer.slot,
         )
         reduce { state.copy(timers = state.timers + timer) }
         alerts.schedule(timer)
     }
 
-    private fun showNewTimerSheet(label: String) = intent {
-        reduce {
-            state.copy(
-                newTimerDraft = NewTimerDraft(label = label)
-            )
-        }
+    /** Takes the place of the Timers sheet, when opened from there. */
+    private fun showNewTimerSheet() = intent {
+        reduce { state.copy(newTimerDraft = NewTimerDraft(), showTimerList = false) }
     }
 
     private fun confirmNewTimer() = intent {
         val draft = state.newTimerDraft ?: return@intent
-        val total = draft.minutes.minutes + draft.seconds.seconds
+        val total = draft.total
         if (total <= Duration.ZERO) return@intent
 
         val timer = CookTimerUi(
             id = newTimerId(),
-            label = draft.label.takeIf { it.isNotBlank() }?.asUiText() ?: uiText(StringKey.TimerDefaultName),
+            label = draft.label.trim().takeIf { it.isNotEmpty() }?.asUiText() ?: uiText(StringKey.TimerDefaultName),
             total = total,
             deadlineEpochMillis = clock.now().toEpochMilliseconds() + total.inWholeMilliseconds,
-            origin = TimerOrigin.USER
         )
         reduce { state.copy(newTimerDraft = null, timers = state.timers + timer) }
         alerts.schedule(timer)
@@ -321,14 +327,51 @@ class CookModeViewModel(
         state.timers.firstOrNull { it.id == id }?.let { alerts.schedule(it) }
     }
 
-    private fun cancelTimer(id: String) = intent {
+    private fun addMinute(id: String) = intent {
+        val now = clock.now().toEpochMilliseconds()
+        val timer = state.timers.firstOrNull { it.id == id } ?: return@intent
+        val finished = timer.isFinished(now)
+        val extended = when {
+            finished -> timer.copy(total = 1.minutes, deadlineEpochMillis = now + 1.minutes.inWholeMilliseconds)
+            else -> timer.copy(
+                total = timer.total + 1.minutes,
+                deadlineEpochMillis = timer.deadlineEpochMillis?.plus(1.minutes.inWholeMilliseconds),
+                pausedRemainingMillis = timer.pausedRemainingMillis?.plus(1.minutes.inWholeMilliseconds),
+            )
+        }
         reduce {
             state.copy(
-                timers = state.timers.filterNot { it.id == id },
+                timers = state.timers.map { if (it.id == id) extended else it },
                 notifiedFinishedTimerIds = state.notifiedFinishedTimerIds - id
             )
         }
+        // Takes down the notification, and the chime if it's still going.
+        if (finished) alerts.cancel(id)
+        alerts.schedule(extended)
+    }
+
+    private fun removeTimer(id: String) = intent {
+        val now = clock.now().toEpochMilliseconds()
+        reduce {
+            val timer = state.timers.firstOrNull { it.id == id }
+            if (timer == null || timer.isFinished(now)) {
+                state.copy(
+                    timers = state.timers.filterNot { it.id == id },
+                    notifiedFinishedTimerIds = state.notifiedFinishedTimerIds - id
+                )
+            } else {
+                state.copy(timers = state.timers.map { if (it.id == id) it.copy(removedAtMillis = now) else it })
+            }
+        }
         alerts.cancel(id)
+    }
+
+    /** The timer carries on as if it was never removed: its deadline didn't move. */
+    private fun undoRemoveTimer(id: String) = intent {
+        val timer = state.timers.firstOrNull { it.id == id && it.isRemoved } ?: return@intent
+        val restored = timer.copy(removedAtMillis = null)
+        reduce { state.copy(timers = state.timers.map { if (it.id == id) restored else it }) }
+        alerts.schedule(restored)
     }
 
     /**
@@ -367,8 +410,13 @@ class CookModeViewModel(
         return "timer-${now.epochSeconds}-${now.nanosecondsOfSecond}"
     }
 
+    private fun CookTimerUi.removedBefore(millis: Long) = removedAtMillis != null && removedAtMillis <= millis
+
     private companion object {
         val TICK_INTERVAL = 250.milliseconds
         val IDLE_POLL_INTERVAL = 500.milliseconds
+
+        /** How long a removed timer can be brought back. */
+        const val UNDO_TIME_MILLIS = 6_000L
     }
 }

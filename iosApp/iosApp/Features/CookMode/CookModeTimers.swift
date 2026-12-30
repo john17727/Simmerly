@@ -2,14 +2,78 @@ import SwiftUI
 import Shared
 
 /// Ports of recipes/presentation/cookmode/CookModeTimers.kt: the timer rail pinned above every
-/// step, the timer-list sheet, and the new-timer sheet. `CookTimerUi`'s `total`/`remaining` are
+/// step, the timer-list sheet, and the new-timer sheet. `CookTimerUi`'s `remaining` is a
 /// `kotlin.time.Duration`, which bridges to Swift as an opaque raw value rather than a millisecond
 /// count — every call site here goes through the `…Millis` accessors added in commonMain instead.
 
+// MARK: - What a timer looks like
+
+/// A timer's color says what it is doing: coral runs, gray is paused, dark is done.
+@MainActor
+private struct TimerStyle {
+    let container: Color
+    let content: Color
+    let supporting: Color
+    let accent: Color
+    let track: Color
+    let outline: Color
+
+    init(timer: CookTimerUi, finished: Bool) {
+        if timer.isRemoved || timer.isPaused {
+            container = OpenSimmerColor.surfaceContainer
+            content = OpenSimmerColor.onSurface
+            supporting = OpenSimmerColor.onSurfaceVariant
+            accent = OpenSimmerPalette.neutral500
+            track = OpenSimmerColor.outlineVariant
+            outline = OpenSimmerColor.outline
+        } else if finished {
+            container = OpenSimmerColor.inverseSurface
+            content = OpenSimmerColor.inverseOnSurface
+            supporting = OpenSimmerColor.inverseOnSurface.opacity(0.85)
+            accent = OpenSimmerColor.inversePrimary
+            track = OpenSimmerColor.inverseSurface
+            outline = OpenSimmerPalette.neutral500
+        } else {
+            container = OpenSimmerColor.primary.opacity(0.08)
+            content = OpenSimmerColor.onSurface
+            supporting = OpenSimmerColor.onSurfaceVariant
+            accent = OpenSimmerColor.primary
+            track = OpenSimmerColor.primaryContainer
+            outline = OpenSimmerColor.outline
+        }
+    }
+}
+
+/// Finished timers first, then running ones by what's left, then paused ones.
+private func inDisplayOrder(_ timers: [CookTimerUi], nowMillis: Int64) -> [CookTimerUi] {
+    ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models
+        .inDisplayOrder(timers, nowMillis: nowMillis)
+}
+
+private extension CookTimerUi {
+    /// What's left on the timer, or "Done".
+    func readout(nowMillis: Int64) -> String {
+        isFinished(nowMillis: nowMillis)
+            ? String(localized: "Done")
+            : formatTimer(millis: remainingMillis(nowMillis: nowMillis))
+    }
+
+    /// "2 min ago", "paused" or "until 6:31 PM".
+    func status(nowMillis: Int64) -> String {
+        guard let deadline = deadlineEpochMillis else { return String(localized: "paused") }
+        if isFinished(nowMillis: nowMillis) {
+            let minutes = minutesSinceFinished(nowMillis: nowMillis)
+            return minutes == 0 ? String(localized: "just now") : String(localized: "\(minutes) min ago")
+        }
+        let time = Date(timeIntervalSince1970: Double(deadline) / 1000).formatted(date: .omitted, time: .shortened)
+        return String(localized: "until \(time)")
+    }
+}
+
 // MARK: - Rail
 
-/// The row of running-timer chips pinned above every step, plus the "add timer" affordance. Shows
-/// a "No timers running" line instead of an empty rail.
+/// The row of timer chips pinned above every step, plus the "add timer" affordance. Shows a "No
+/// timers running" line instead of an empty rail. A finished timer comes to the front.
 struct TimerRail: View {
     let timers: [CookTimerUi]
     let nowMillis: Int64
@@ -17,8 +81,10 @@ struct TimerRail: View {
     let onAddTimerClick: () -> Void
 
     var body: some View {
+        let shown = inDisplayOrder(timers.filter { !$0.isRemoved }, nowMillis: nowMillis)
+        let finishedIds = shown.filter { $0.isFinished(nowMillis: nowMillis) }.map(\.id)
         HStack(spacing: 8) {
-            if timers.isEmpty {
+            if shown.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "timer")
                         .font(.system(size: 14))
@@ -29,11 +95,16 @@ struct TimerRail: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(timers, id: \.id) { timer in
-                            TimerChip(timer: timer, nowMillis: nowMillis, onClick: { onTimerClick(timer.id) })
+                ScrollViewReader { scroll in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(shown, id: \.id) { timer in
+                                TimerChip(timer: timer, nowMillis: nowMillis, onClick: { onTimerClick(timer.id) })
+                            }
                         }
+                    }
+                    .onChange(of: finishedIds) { _, ids in
+                        if let first = ids.first { withAnimation { scroll.scrollTo(first, anchor: .leading) } }
                     }
                 }
             }
@@ -64,33 +135,50 @@ private struct TimerChip: View {
     let nowMillis: Int64
     let onClick: () -> Void
 
-    private var isDetected: Bool { timer.origin == .DETECTED }
-    private var ringColor: Color { isDetected ? OpenSimmerColor.primary : OpenSimmerColor.tertiary }
-    private var borderColor: Color { isDetected ? OpenSimmerColor.primaryContainer : OpenSimmerColor.outlineVariant }
-    private var containerColor: Color {
-        isDetected ? OpenSimmerColor.primary.opacity(0.08) : OpenSimmerColor.surfaceContainer
-    }
-
     var body: some View {
+        let finished = timer.isFinished(nowMillis: nowMillis)
+        let style = TimerStyle(timer: timer, finished: finished)
         Button(action: onClick) {
             HStack(spacing: 8) {
-                TimerRing(progress: timer.progress(nowMillis: nowMillis), color: ringColor, trackColor: borderColor)
-                    .frame(width: 24, height: 24)
+                ZStack {
+                    if finished {
+                        Image(systemName: "bell.and.waves.left.and.right.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(style.accent)
+                    } else {
+                        TimerRing(
+                            fraction: timer.remainingFraction(nowMillis: nowMillis),
+                            color: style.accent,
+                            trackColor: style.track
+                        )
+                        if timer.isPaused {
+                            Image(systemName: "pause.fill")
+                                .font(.system(size: 9))
+                                .foregroundStyle(style.supporting)
+                                .accessibilityLabel("paused")
+                        }
+                    }
+                }
+                .frame(width: 24, height: 24)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(formatTimer(millis: timer.remainingMillis(nowMillis: nowMillis)))
+                    Text(timer.readout(nowMillis: nowMillis))
                         .font(OpenSimmerFont.labelLarge)
-                        .foregroundStyle(OpenSimmerColor.onSurface)
+                        .foregroundStyle(style.content)
                     Text(timer.label.localized)
                         .font(OpenSimmerFont.labelSmall)
-                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                        .foregroundStyle(style.supporting)
                         .lineLimit(1)
                 }
+                .frame(maxWidth: 200, alignment: .leading)
+                .fixedSize(horizontal: true, vertical: false)
             }
             .padding(.leading, 10)
             .padding(.trailing, 12)
             .padding(.vertical, 8)
-            .background(containerColor, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(borderColor, lineWidth: 1))
+            .background(style.container, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8).strokeBorder(finished ? style.container : style.track, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }
@@ -103,19 +191,7 @@ struct TimerListSheet: View {
     let nowMillis: Int64
     let onDismiss: () -> Void
     let onAddTimer: () -> Void
-    let onPauseTimer: (String) -> Void
-    let onResumeTimer: (String) -> Void
-    let onCancelTimer: (String) -> Void
-
-    private var ordered: [CookTimerUi] {
-        timers.sorted { a, b in
-            let aFinished = a.isFinished(nowMillis: nowMillis)
-            let bFinished = b.isFinished(nowMillis: nowMillis)
-            if aFinished != bFinished { return aFinished && !bFinished }
-            if a.isPaused != b.isPaused { return !a.isPaused && b.isPaused }
-            return a.remainingMillis(nowMillis: nowMillis) < b.remainingMillis(nowMillis: nowMillis)
-        }
-    }
+    let onEvent: (CookModeIntent) -> Void
 
     var body: some View {
         NavigationStack {
@@ -127,14 +203,8 @@ struct TimerListSheet: View {
                             .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                             .padding(.vertical, 16)
                     } else {
-                        ForEach(ordered, id: \.id) { timer in
-                            TimerListEntry(
-                                timer: timer,
-                                nowMillis: nowMillis,
-                                onPause: { onPauseTimer(timer.id) },
-                                onResume: { onResumeTimer(timer.id) },
-                                onCancel: { onCancelTimer(timer.id) }
-                            )
+                        ForEach(inDisplayOrder(timers, nowMillis: nowMillis), id: \.id) { timer in
+                            TimerRow(timer: timer, nowMillis: nowMillis, onEvent: onEvent)
                         }
                     }
                     HStack(spacing: 8) {
@@ -161,88 +231,105 @@ struct TimerListSheet: View {
     }
 }
 
-private struct TimerListEntry: View {
+/// A timer with everything that can be done to it.
+private struct TimerRow: View {
     let timer: CookTimerUi
     let nowMillis: Int64
-    let onPause: () -> Void
-    let onResume: () -> Void
-    let onCancel: () -> Void
+    let onEvent: (CookModeIntent) -> Void
 
-    private var finished: Bool { timer.isFinished(nowMillis: nowMillis) }
-    private var ringColor: Color { timer.origin == .DETECTED ? OpenSimmerColor.primary : OpenSimmerColor.tertiary }
-    // The design system has no inverse-surface role, unlike Compose's Material 3 scheme — primary/
-    // onPrimary stands in for the finished row's high-contrast flip.
-    private var containerColor: Color {
-        if finished { return OpenSimmerColor.primary }
-        if timer.origin == .DETECTED && !timer.isPaused { return OpenSimmerColor.primary.opacity(0.08) }
-        return OpenSimmerColor.surfaceContainer
-    }
-    private var contentColor: Color { finished ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface }
-    private var subtitleColor: Color {
-        finished ? OpenSimmerColor.onPrimary.opacity(0.8) : OpenSimmerColor.onSurfaceVariant
-    }
-    private var subtitle: String {
-        if finished { return String(localized: "\(timer.label.localized) · finished") }
-        if timer.isPaused { return String(localized: "\(timer.label.localized) · paused") }
-        return "\(timer.label.localized) · \(formatPresetLength(millis: timer.totalMillis))"
-    }
+    private var name: String { timer.label.localized }
 
     var body: some View {
-        HStack(spacing: 16) {
-            if finished {
-                Image(systemName: "bell.badge.fill")
-                    .font(.system(size: 22))
-                    .foregroundStyle(OpenSimmerColor.onPrimary)
-                    .frame(width: 28, height: 28)
+        let finished = timer.isFinished(nowMillis: nowMillis)
+        let style = TimerStyle(timer: timer, finished: finished)
+        HStack(spacing: 12) {
+            if timer.isRemoved {
+                Text(timer.isUnnamed ? "Timer removed" : "\(name) timer removed")
+                    .font(OpenSimmerFont.bodyMedium)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Undo") { onEvent(CookModeIntent.UndoRemoveTimer(id: timer.id)) }
+                    .font(OpenSimmerFont.labelLarge.weight(.semibold))
+                    .foregroundStyle(OpenSimmerColor.primary)
+                    .padding(.trailing, 8)
             } else {
-                ZStack {
-                    TimerRing(
-                        progress: timer.progress(nowMillis: nowMillis),
-                        color: ringColor,
-                        trackColor: OpenSimmerColor.outlineVariant,
-                        lineWidth: 3
-                    )
-                    Image(systemName: timer.isPaused ? "pause.fill" : "timer")
-                        .font(.system(size: 14))
-                        .foregroundStyle(ringColor)
-                }
-                .frame(width: 44, height: 44)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(formatTimer(millis: timer.remainingMillis(nowMillis: nowMillis)))
-                    .font(OpenSimmerFont.headlineSmall)
-                    .foregroundStyle(contentColor)
-                Text(subtitle)
+                toggle(finished: finished, style: style)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(timer.readout(nowMillis: nowMillis))
+                        .font(OpenSimmerFont.headlineSmall)
+                        .foregroundStyle(timer.isPaused ? style.supporting : style.content)
+                        .lineLimit(1)
+                    // Only the name gives way when there's no room for both.
+                    HStack(spacing: 0) {
+                        Text(name).lineLimit(1)
+                        Text(verbatim: " · \(timer.status(nowMillis: nowMillis))").fixedSize()
+                    }
                     .font(OpenSimmerFont.bodySmall)
-                    .foregroundStyle(subtitleColor)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if finished {
-                Button("Stop", action: onCancel)
-                    .foregroundStyle(OpenSimmerColor.onPrimary)
-            } else {
-                HStack(spacing: 0) {
-                    Button(action: timer.isPaused ? onResume : onPause) {
-                        Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
-                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    Button(action: onCancel) {
-                        Image(systemName: "xmark")
-                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
+                    .foregroundStyle(style.supporting)
                 }
-                // The 44pt tap targets carry their own space around the icons; pull them out so the
-                // icons still line up with the card's padding and the label keeps its width.
-                .padding(.leading, -8)
-                .padding(.trailing, -12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button { onEvent(CookModeIntent.AddMinute(id: timer.id)) } label: {
+                    Text("+1 min")
+                        .font(OpenSimmerFont.labelLarge)
+                        .foregroundStyle(style.content)
+                        .fixedSize()
+                        .padding(.horizontal, 12)
+                        .frame(height: 36)
+                        .overlay(Capsule().strokeBorder(style.outline, lineWidth: 1))
+                        .contentShape(Capsule())
+                }
+                .accessibilityLabel("Add 1 minute to \(name)")
+                Button { onEvent(CookModeIntent.RemoveTimer(id: timer.id)) } label: {
+                    Image(systemName: "xmark")
+                        .foregroundStyle(style.supporting)
+                        .frame(width: 40, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(finished ? "Dismiss \(name)" : "Remove \(name)")
             }
         }
-        .padding(16)
-        .background(containerColor, in: RoundedRectangle(cornerRadius: 12))
+        .buttonStyle(.plain)
+        .frame(minHeight: 48)
+        .padding(.vertical, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, 8)
+        .background(style.container, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// The ring is the pause button. A finished timer has nothing to pause, so it shows a bell.
+    @ViewBuilder
+    private func toggle(finished: Bool, style: TimerStyle) -> some View {
+        if finished {
+            Image(systemName: "bell.and.waves.left.and.right.fill")
+                .font(.system(size: 22))
+                .foregroundStyle(style.accent)
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
+        } else {
+            Button {
+                if timer.isPaused {
+                    onEvent(CookModeIntent.ResumeTimer(id: timer.id))
+                } else {
+                    onEvent(CookModeIntent.PauseTimer(id: timer.id))
+                }
+            } label: {
+                ZStack {
+                    TimerRing(
+                        fraction: timer.remainingFraction(nowMillis: nowMillis),
+                        color: style.accent,
+                        trackColor: style.track
+                    )
+                    Image(systemName: timer.isPaused ? "play.fill" : "pause.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(style.accent)
+                }
+                .padding(1.5)
+                .frame(width: 48, height: 48)
+                .contentShape(Circle())
+            }
+            .accessibilityLabel(timer.isPaused ? "Resume \(name)" : "Pause \(name)")
+        }
     }
 }
 
@@ -262,23 +349,16 @@ struct NewTimerSheet: View {
                 .padding(.top, 16)
 
             DurationWheelRow(
-                minutes: Binding(
-                    get: { Int(draft.minutes) },
-                    set: { onDraftChange(draft.copy(minutes: Int32($0), seconds: draft.seconds, label: draft.label)) }
-                ),
-                seconds: Binding(
-                    get: { Int(draft.seconds) },
-                    set: { onDraftChange(draft.copy(minutes: draft.minutes, seconds: Int32($0), label: draft.label)) }
-                )
+                hours: Binding(get: { Int(draft.hours) }, set: { onDraftChange(changed(hours: $0)) }),
+                minutes: Binding(get: { Int(draft.minutes) }, set: { onDraftChange(changed(minutes: $0)) }),
+                seconds: Binding(get: { Int(draft.seconds) }, set: { onDraftChange(changed(seconds: $0)) })
             )
             .frame(height: 180)
 
             TextField(
                 "Name",
-                text: Binding(
-                    get: { draft.label },
-                    set: { onDraftChange(draft.copy(minutes: draft.minutes, seconds: draft.seconds, label: $0)) }
-                )
+                text: Binding(get: { draft.label }, set: { onDraftChange(changed(label: $0)) }),
+                prompt: Text("What’s it for?")
             )
             .textFieldStyle(.roundedBorder)
 
@@ -288,12 +368,11 @@ struct NewTimerSheet: View {
                     .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
 
                 PresetChipRow(presets: presets) { preset in
-                    let totalSeconds = preset.durationMillis / 1000
                     onDraftChange(
-                        draft.copy(
-                            minutes: Int32(totalSeconds / 60),
-                            seconds: Int32(totalSeconds % 60),
-                            label: draft.label
+                        draft.withPreset(
+                            preset: preset,
+                            name: preset.name?.localized ?? "",
+                            presetNames: presets.compactMap { $0.name?.localized }
                         )
                     )
                 }
@@ -311,7 +390,7 @@ struct NewTimerSheet: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(draft.minutes == 0 && draft.seconds == 0)
+                .disabled(draft.hours == 0 && draft.minutes == 0 && draft.seconds == 0)
             }
             .controlSize(.large)
             .padding(.bottom, 8)
@@ -319,6 +398,17 @@ struct NewTimerSheet: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 24)
+    }
+
+    private func changed(
+        hours: Int? = nil, minutes: Int? = nil, seconds: Int? = nil, label: String? = nil
+    ) -> NewTimerDraft {
+        draft.copy(
+            hours: hours.map { Int32($0) } ?? draft.hours,
+            minutes: minutes.map { Int32($0) } ?? draft.minutes,
+            seconds: seconds.map { Int32($0) } ?? draft.seconds,
+            label: label ?? draft.label
+        )
     }
 }
 
@@ -347,11 +437,24 @@ private struct PresetChipRow: View {
 /// Native `Picker(.wheel)` replaces Compose's 2000-item looping `LazyColumn` — iOS's own wheel
 /// picker already handles the "spin past a boundary" case Compose had to build by hand.
 private struct DurationWheelRow: View {
+    @Binding var hours: Int
     @Binding var minutes: Int
     @Binding var seconds: Int
 
     var body: some View {
         HStack(spacing: 4) {
+            Picker("Hours", selection: $hours) {
+                ForEach(0..<24) { value in
+                    Text(String(format: "%02d", value)).tag(value)
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(maxWidth: .infinity)
+
+            Text("hr")
+                .font(OpenSimmerFont.labelSmall)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+
             Picker("Minutes", selection: $minutes) {
                 ForEach(0..<60) { value in
                     Text(String(format: "%02d", value)).tag(value)
@@ -382,7 +485,7 @@ private struct DurationWheelRow: View {
 // MARK: - Shared helpers
 
 private struct TimerRing: View {
-    let progress: Float
+    let fraction: Float
     let color: Color
     let trackColor: Color
     var lineWidth: CGFloat = 3
@@ -391,33 +494,29 @@ private struct TimerRing: View {
         ZStack {
             Circle().stroke(trackColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
             Circle()
-                .trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
+                .trim(from: 0, to: CGFloat(min(max(fraction, 0), 1)))
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
     }
 }
 
-/// "3:07" — a running countdown display.
+/// "3:07", or "1:04:30" from an hour up. Part of a second counts as a whole one, so a running timer
+/// never reads 0:00.
 func formatTimer(millis: Int64) -> String {
-    let totalSeconds = max(millis / 1000, 0)
-    let minutes = totalSeconds / 60
-    let seconds = totalSeconds % 60
-    return "\(minutes):\(String(format: "%02d", seconds))"
+    let total = (max(millis, 0) + 999) / 1000
+    let hours = total / 3600
+    let minutes = total / 60 % 60
+    let seconds = String(format: "%02d", Int(total % 60))
+    if hours > 0 { return "\(hours):\(String(format: "%02d", Int(minutes))):\(seconds)" }
+    return "\(minutes):\(seconds)"
 }
 
-/// "8 min" / "45 sec" — a coarse, human duration label. Used for the timer-list subtitle here and
-/// for the detected-duration card's headline in `CookStepView.swift`.
+/// "8 min", "45 sec" or "1 min 30 sec".
 func formatPresetLength(millis: Int64) -> String {
     let minutes = millis / 60_000
-    if minutes > 0 { return String(localized: "\(minutes) min") }
-    return String(localized: "\(millis / 1000) sec")
-}
-
-/// "15 minute" / "45 second" — the spelled-out form, for prose like "Start 15 minute timer" where
-/// the abbreviated `formatPresetLength` would read as clipped.
-func formatTimerLength(millis: Int64) -> String {
-    let minutes = millis / 60_000
-    if minutes > 0 { return String(localized: "\(minutes) minute") }
-    return String(localized: "\(millis / 1000) second")
+    let seconds = millis / 1000 % 60
+    if minutes == 0 { return String(localized: "\(seconds) sec") }
+    if seconds == 0 { return String(localized: "\(minutes) min") }
+    return String(localized: "\(minutes) min \(seconds) sec")
 }

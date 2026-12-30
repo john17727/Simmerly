@@ -29,8 +29,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,7 +63,6 @@ import dev.juanrincon.opensimmer.core.presentation.OpenSimmerMarkdown
 import dev.juanrincon.opensimmer.core.presentation.asString
 import dev.juanrincon.opensimmer.core.presentation.VerticalScrollbar
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookStepUi
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.opensimmer.recipes.presentation.shared.IngredientChipRow
@@ -78,23 +75,19 @@ import opensimmer.shared.generated.resources.common_back
 import opensimmer.shared.generated.resources.cook_elapsed
 import opensimmer.shared.generated.resources.cook_finish_cooking
 import opensimmer.shared.generated.resources.cook_leave_cook_mode
-import opensimmer.shared.generated.resources.cook_minute_timer
 import opensimmer.shared.generated.resources.cook_move_between_steps
 import opensimmer.shared.generated.resources.cook_new_timer
 import opensimmer.shared.generated.resources.cook_next_step
 import opensimmer.shared.generated.resources.cook_or_press
 import opensimmer.shared.generated.resources.cook_screen_stays_awake
-import opensimmer.shared.generated.resources.cook_second_timer
 import opensimmer.shared.generated.resources.cook_shortcuts
-import opensimmer.shared.generated.resources.cook_start_minutes
-import opensimmer.shared.generated.resources.cook_start_seconds
 import opensimmer.shared.generated.resources.cook_step_of
 import opensimmer.shared.generated.resources.cook_steps
 import opensimmer.shared.generated.resources.cook_steps_text
 import opensimmer.shared.generated.resources.cook_the_dish
 import opensimmer.shared.generated.resources.cook_tools
 import opensimmer.shared.generated.resources.cook_up_next
-import kotlin.time.Duration
+import androidx.compose.foundation.layout.PaddingValues
 
 internal val RAIL_WIDTH = 272.dp
 internal val SIDEBAR_WIDTH = 352.dp
@@ -127,7 +120,6 @@ internal fun CookModeDesktopConsole(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-    val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -142,7 +134,7 @@ internal fun CookModeDesktopConsole(
                 when (event.key) {
                     Key.DirectionRight -> onEvent(CookModeIntent.NextStep)
                     Key.DirectionLeft -> onEvent(CookModeIntent.PreviousStep)
-                    Key.T -> onEvent(CookModeIntent.ShowNewTimerSheet(stepName))
+                    Key.T -> onEvent(CookModeIntent.ShowNewTimerSheet)
                     Key.Escape -> onExit()
                     else -> return@onPreviewKeyEvent false
                 }
@@ -483,13 +475,8 @@ private fun DesktopStepStage(
     onEvent: (CookModeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val firstDetected = step.detectedDurations.firstOrNull()
-    // Same dedup rule as CookStepView: a detected timer already running for this step means the
-    // callout has done its job and should get out of the way.
-    val alreadyStarted = remember(state.timers, step.instruction.summary) {
-        state.timers.any {
-            it.origin == TimerOrigin.DETECTED && it.label == step.instruction.summary
-        }
+    val timers = remember(state.recipe, state.stepIndex, state.timers, state.pickedRangeOptions) {
+        state.currentStepTimers
     }
 
     val scrollState = rememberScrollState()
@@ -546,13 +533,12 @@ private fun DesktopStepStage(
                     modifier = Modifier.widthIn(max = STAGE_TEXT_MAX_WIDTH)
                 )
 
-                if (firstDetected != null && !alreadyStarted) {
-                    DetectedTimerCallout(
-                        duration = state.selectedRangeOptionOrDefault ?: firstDetected.duration,
-                        setByHand = step.hasSetTimer,
-                        onStart = {
-                            onEvent(CookModeIntent.StartSelectedRangeTimer(step.instruction.summary))
-                        },
+                timers.forEach { timer ->
+                    StepTimerCard(
+                        timer = timer,
+                        onEvent = onEvent,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                         modifier = Modifier.widthIn(max = STAGE_TEXT_MAX_WIDTH)
                     )
                 }
@@ -611,55 +597,6 @@ private fun DesktopStepStage(
                 stringResource(Res.string.cook_or_press),
                 style = MaterialTheme.typography.bodySmall,
                 color = OpenSimmer.Neutral500
-            )
-        }
-    }
-}
-
-@Composable
-private fun DetectedTimerCallout(
-    duration: Duration,
-    setByHand: Boolean,
-    onStart: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val minutes = duration.inWholeMinutes
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .border(1.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
-    ) {
-        Icon(
-            Icons.Default.Timer,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(26.dp)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                if (minutes > 0) stringResource(Res.string.cook_minute_timer, minutes)
-                else stringResource(Res.string.cook_second_timer, duration.inWholeSeconds),
-                style = MaterialTheme.typography.titleMedium)
-            Text(
-                timerSourceText(setByHand),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Button(onClick = onStart, shape = CircleShape, modifier = Modifier.height(40.dp)) {
-            Icon(
-                Icons.Default.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize)
-            )
-            Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-            Text(
-                if (minutes > 0) stringResource(Res.string.cook_start_minutes, minutes)
-                else stringResource(Res.string.cook_start_seconds, duration.inWholeSeconds)
             )
         }
     }

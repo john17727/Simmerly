@@ -3,12 +3,9 @@ package dev.juanrincon.opensimmer.recipes.presentation.cookmode
 import dev.juanrincon.opensimmer.core.presentation.UiText
 import dev.juanrincon.opensimmer.theme.LocalRecipeTextScale
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,8 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,7 +34,6 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,10 +46,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import dev.juanrincon.opensimmer.core.presentation.OpenSimmerMarkdown
 import dev.juanrincon.opensimmer.core.presentation.asString
-import dev.juanrincon.opensimmer.recipes.domain.ParsedDuration
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookStepUi
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.TimerOrigin
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeIntent
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookModeState
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.CookPhase
@@ -64,19 +56,14 @@ import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
 import opensimmer.shared.generated.resources.common_close
-import opensimmer.shared.generated.resources.cook_detected_in_this_step
 import opensimmer.shared.generated.resources.cook_finish
 import opensimmer.shared.generated.resources.cook_next
 import opensimmer.shared.generated.resources.cook_next_step
 import opensimmer.shared.generated.resources.cook_previous_step
-import opensimmer.shared.generated.resources.cook_range_detected_timers_suggested
-import opensimmer.shared.generated.resources.cook_set_for_this_step
-import opensimmer.shared.generated.resources.cook_start_text
-import opensimmer.shared.generated.resources.cook_start_timer
 import opensimmer.shared.generated.resources.cook_step_of_text
-import opensimmer.shared.generated.resources.cook_timer
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import androidx.compose.foundation.lazy.items
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.StepTimerUi
 
 private const val MAX_PROGRESS_SEGMENTS = 10
 
@@ -97,7 +84,6 @@ internal fun CookStepView(
     val recipe = state.recipe
     val isLastStep = state.stepIndex == steps.lastIndex
     val nextStepName = steps.getOrNull(state.stepIndex + 1)?.instruction?.summary?.asString()
-    val stepName = state.currentStep?.instruction?.summary?.asString().orEmpty()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -138,7 +124,7 @@ internal fun CookStepView(
                     timers = state.timers,
                     nowMillis = state.nowMillis,
                     onTimerClick = { onEvent(CookModeIntent.ShowTimerList) },
-                    onAddTimerClick = { onEvent(CookModeIntent.ShowNewTimerSheet(stepName)) },
+                    onAddTimerClick = { onEvent(CookModeIntent.ShowNewTimerSheet) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
                 Spacer(Modifier.height(4.dp))
@@ -186,16 +172,8 @@ internal fun CookStepView(
     ) { paddingValues ->
         StepBody(
             step = step,
-            timers = state.timers,
-            timerOptions = state.currentStepTimerOptions,
-            selectedOption = state.selectedRangeOptionOrDefault,
-            onStartDetectedTimer = { duration ->
-                onEvent(CookModeIntent.StartDetectedTimer(duration, step.instruction.summary))
-            },
-            onSelectRangeOption = { onEvent(CookModeIntent.SelectRangeOption(it)) },
-            onStartSelectedRangeTimer = {
-                onEvent(CookModeIntent.StartSelectedRangeTimer(step.instruction.summary))
-            },
+            timers = state.currentStepTimers,
+            onEvent = onEvent,
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         )
     }
@@ -236,19 +214,10 @@ private fun StepProgress(current: Int, total: Int, modifier: Modifier = Modifier
 @Composable
 private fun StepBody(
     step: CookStepUi,
-    timers: List<CookTimerUi>,
-    timerOptions: List<Duration>,
-    selectedOption: Duration?,
-    onStartDetectedTimer: (ParsedDuration) -> Unit,
-    onSelectRangeOption: (Duration) -> Unit,
-    onStartSelectedRangeTimer: () -> Unit,
+    timers: List<StepTimerUi>,
+    onEvent: (CookModeIntent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val firstDetected = step.detectedDurations.firstOrNull()
-    val alreadyStarted = remember(timers, step.instruction.summary) {
-        timers.any { it.origin == TimerOrigin.DETECTED && it.label == step.instruction.summary }
-    }
-
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -288,156 +257,8 @@ private fun StepBody(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        if (firstDetected != null && !alreadyStarted) {
-            item {
-                if (firstDetected.isRange) {
-                    DetectedRangeCard(
-                        options = timerOptions,
-                        selected = selectedOption,
-                        onSelect = onSelectRangeOption,
-                        onStart = onStartSelectedRangeTimer,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                } else {
-                    DetectedTimerCard(
-                        duration = firstDetected,
-                        setByHand = step.hasSetTimer,
-                        onStart = { onStartDetectedTimer(firstDetected) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * The detected-range variant of the timer card: a step that says "cook for 15–17 minutes" can't
- * be reduced to one number, so every reasonable duration in the range is offered as a chip with
- * the shortest preselected. [suggestedTimerOptions][dev.juanrincon.opensimmer.recipes.domain.suggestedTimerOptions]
- * decides how many that is — a narrow range lists every minute, a wide one coarsens to round steps.
- */
-@Composable
-private fun DetectedRangeCard(
-    options: List<Duration>,
-    selected: Duration?,
-    onSelect: (Duration) -> Unit,
-    onStart: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
-            .border(1.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(
-                Icons.Default.Timer,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(22.dp)
-            )
-            Text(
-                stringResource(Res.string.cook_range_detected_timers_suggested, options.size),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selected
-                Text(
-                    text = formatPresetLength(option),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            }
-                        )
-                        .border(
-                            1.dp,
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                            MaterialTheme.shapes.small
-                        )
-                        .clickable { onSelect(option) }
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                )
-            }
-        }
-
-        Button(
-            onClick = onStart,
-            enabled = selected != null,
-            shape = RoundedCornerShape(percent = 50),
-            modifier = Modifier.fillMaxWidth().height(44.dp)
-        ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(selected?.let { startTimerLabel(it) } ?: stringResource(Res.string.cook_start_timer))
-        }
-    }
-}
-
-/** Says where a suggested timer came from. */
-@Composable
-internal fun timerSourceText(setByHand: Boolean): String =
-    if (setByHand) stringResource(Res.string.cook_set_for_this_step) else stringResource(Res.string.cook_detected_in_this_step)
-
-@Composable
-private fun DetectedTimerCard(
-    duration: ParsedDuration,
-    setByHand: Boolean,
-    onStart: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
-            .border(1.dp, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium)
-            .padding(12.dp)
-    ) {
-        Icon(
-            Icons.Default.Timer,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(24.dp)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(Res.string.cook_timer, formatPresetLength(duration.duration)), style = MaterialTheme.typography.titleMedium)
-            Text(
-                timerSourceText(setByHand),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Button(onClick = onStart, shape = RoundedCornerShape(percent = 50)) {
-            Text(stringResource(Res.string.cook_start_text))
+        items(timers, key = { it.slot }) { timer ->
+            StepTimerCard(timer, onEvent, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -508,15 +329,25 @@ private fun CookStepWithTimersLightPreview() {
                         id = "timer-1",
                         label = UiText.Dynamic("Step 2"),
                         total = 9.minutes,
-                        deadlineEpochMillis = 1_000_000L + 372_000L,
-                        origin = TimerOrigin.DETECTED
+                        deadlineEpochMillis = 1_000_000L + 372_000L
                     ),
                     CookTimerUi(
                         id = "timer-2",
                         label = UiText.Dynamic("Guanciale rest"),
                         total = 3.minutes,
-                        deadlineEpochMillis = 1_000_000L + 108_000L,
-                        origin = TimerOrigin.USER
+                        deadlineEpochMillis = 1_000_000L + 108_000L
+                    ),
+                    CookTimerUi(
+                        id = "timer-3",
+                        label = UiText.Dynamic("Warm the plates"),
+                        total = 10.minutes,
+                        pausedRemainingMillis = 384_000L
+                    ),
+                    CookTimerUi(
+                        id = "timer-4",
+                        label = UiText.Dynamic("Rice"),
+                        total = 15.minutes,
+                        deadlineEpochMillis = 1_000_000L - 130_000L
                     )
                 )
             ),
