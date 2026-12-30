@@ -41,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,8 +76,9 @@ import opensimmer.shared.generated.resources.cook_name
 import opensimmer.shared.generated.resources.cook_new_timer
 import opensimmer.shared.generated.resources.cook_runs_alongside_your_other_timers_step
 import opensimmer.shared.generated.resources.cook_start
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration
+import opensimmer.shared.generated.resources.common_hours_unit
+import opensimmer.shared.generated.resources.cook_timer_name_hint
 
 /**
  * The desktop replacement for [NewTimerSheet]. Same draft, same intents — but the sheet's looping
@@ -94,8 +94,7 @@ internal fun DesktopNewTimerDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val totalSeconds = draft.minutes * 60 + draft.seconds
-    val canStart = totalSeconds > 0
+    val canStart = draft.total > Duration.ZERO
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -150,27 +149,26 @@ internal fun DesktopNewTimerDialog(
                 ) {
                     Spacer(modifier = Modifier.weight(1f))
                     DurationField(
+                        value = draft.hours,
+                        unit = stringResource(Res.string.common_hours_unit),
+                        max = 23,
+                        wraps = false,
+                        onValueChange = { onDraftChange(draft.copy(hours = it)) },
+                        step = 1
+                    )
+                    DurationColon()
+                    DurationField(
                         value = draft.minutes,
                         unit = stringResource(Res.string.common_minutes_unit),
-                        normalize = { it.coerceIn(0, 180) },
+                        max = 59,
                         onValueChange = { onDraftChange(draft.copy(minutes = it)) },
                         step = 1
                     )
-                    Text(
-                        ":",
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontFamily = dmSerifDisplayFontFamily(),
-                            fontSize = 40.sp
-                        ),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.padding(bottom = 22.dp)
-                    )
+                    DurationColon()
                     DurationField(
                         value = draft.seconds,
                         unit = stringResource(Res.string.common_seconds_unit),
-                        // Seconds wrap rather than clamp, so stepping past 59 rolls to 0 the way
-                        // the artboard's arrows do.
-                        normalize = { (it + 60) % 60 },
+                        max = 59,
                         onValueChange = { onDraftChange(draft.copy(seconds = it)) },
                         step = 5
                     )
@@ -178,25 +176,18 @@ internal fun DesktopNewTimerDialog(
                 }
 
                 if (presets.isNotEmpty()) {
+                    val names = presets.map { it.name?.asString().orEmpty() }
                     Eyebrow(stringResource(Res.string.cook_from_this_recipe), modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        presets.forEach { preset ->
-                            val selected = preset.duration.inWholeSeconds.toInt() == totalSeconds
+                        presets.forEachIndexed { index, preset ->
                             SelectableChip(
                                 label = preset.label.asString(),
-                                selected = selected,
+                                selected = draft.matches(preset, names[index]),
                                 role = Role.RadioButton,
-                                onClick = {
-                                    onDraftChange(
-                                        draft.copy(
-                                            minutes = preset.duration.inWholeMinutes.toInt(),
-                                            seconds = (preset.duration.inWholeSeconds % 60).toInt()
-                                        )
-                                    )
-                                }
+                                onClick = { onDraftChange(draft.withPreset(preset, names[index], names)) }
                             )
                         }
                     }
@@ -206,6 +197,7 @@ internal fun DesktopNewTimerDialog(
                 SyncedOutlinedTextField(
                     value = draft.label,
                     onValueChange = { onDraftChange(draft.copy(label = it)) },
+                    placeholder = { Text(stringResource(Res.string.cook_timer_name_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -240,7 +232,7 @@ internal fun DesktopNewTimerDialog(
                             modifier = Modifier.size(ButtonDefaults.IconSize)
                         )
                         Spacer(modifier = Modifier.size(ButtonDefaults.IconSpacing))
-                        Text(stringResource(Res.string.cook_start, formatTimer(draft.minutes.minutes + draft.seconds.seconds)))
+                        Text(stringResource(Res.string.cook_start, formatTimer(draft.total)))
                     }
                 }
             }
@@ -248,24 +240,37 @@ internal fun DesktopNewTimerDialog(
     }
 }
 
+@Composable
+private fun DurationColon() {
+    Text(
+        ":",
+        style = MaterialTheme.typography.displaySmall.copy(
+            fontFamily = dmSerifDisplayFontFamily(),
+            fontSize = 40.sp
+        ),
+        color = MaterialTheme.colorScheme.outlineVariant,
+        modifier = Modifier.padding(bottom = 22.dp)
+    )
+}
+
 /**
- * [normalize] clamps or wraps a raw number into the field's range. It runs on every keystroke as
- * well as on the stepper arrows, so typed input is reformatted as it goes — "999" minutes reads
- * back as "180" straight away, and clearing the field reads back as "00".
+ * A number from 0 to [max], always written with two digits. What's typed pushes the older digits
+ * out, so typing 4 and then 5 reads 04, then 45. The arrows go round past either end if it [wraps].
  */
 @Composable
 private fun DurationField(
     value: Int,
     unit: String,
-    normalize: (Int) -> Int,
+    max: Int,
     onValueChange: (Int) -> Unit,
     step: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wraps: Boolean = true,
 ) {
     // The input transformation already leaves the text in its final form, so what comes back as
     // `value` is what was sent. Stepper arrows and preset chips change it from outside the field.
     val state = rememberSyncedText(formatDuration(value)) { text -> text.toIntOrNull()?.let(onValueChange) }.field
-    val currentNormalize by rememberUpdatedState(normalize)
+    fun stepped(by: Int) = if (wraps) (value + by).mod(max + 1) else (value + by).coerceIn(0, max)
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -273,7 +278,7 @@ private fun DurationField(
         modifier = modifier
     ) {
         StepperButton(
-            onClick = { onValueChange(normalize(value + step)) },
+            onClick = { onValueChange(stepped(step)) },
             contentDescription = stringResource(Res.string.cook_more, unit),
             icon = Icons.Default.KeyboardArrowUp
         )
@@ -291,8 +296,8 @@ private fun DurationField(
             BasicTextField(
                 state = state,
                 inputTransformation = {
-                    val digits = asCharSequence().filter { it.isDigit() }.take(3)
-                    replace(0, length, formatDuration(currentNormalize(digits.toString().toIntOrNull() ?: 0)))
+                    val typed = asCharSequence().filter { it.isDigit() }.takeLast(2).toString().toIntOrNull() ?: 0
+                    replace(0, length, formatDuration(if (typed > max) typed % 10 else typed))
                     placeCursorAtEnd()
                 },
                 lineLimits = TextFieldLineLimits.SingleLine,
@@ -317,7 +322,7 @@ private fun DurationField(
             color = OpenSimmer.Neutral500
         )
         StepperButton(
-            onClick = { onValueChange(normalize(value - step)) },
+            onClick = { onValueChange(stepped(-step)) },
             contentDescription = stringResource(Res.string.cook_fewer, unit),
             icon = Icons.Default.KeyboardArrowDown
         )

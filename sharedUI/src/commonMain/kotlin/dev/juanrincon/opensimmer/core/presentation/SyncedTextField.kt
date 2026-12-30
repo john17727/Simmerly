@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -119,6 +120,7 @@ internal fun SyncedOutlinedTextField(
     singleLine: Boolean = false,
     minLines: Int = 1,
     maxLines: Int = Int.MAX_VALUE,
+    labelPosition: TextFieldLabelPosition = TextFieldLabelPosition.Cutout(),
     shape: Shape = OutlinedTextFieldDefaults.shape,
     colors: TextFieldColors = OutlinedTextFieldDefaults.colors(),
 ) {
@@ -129,6 +131,7 @@ internal fun SyncedOutlinedTextField(
         enabled = enabled,
         readOnly = readOnly,
         textStyle = textStyle,
+        labelPosition = labelPosition,
         label = label?.let { { it() } },
         placeholder = placeholder,
         leadingIcon = leadingIcon,

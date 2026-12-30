@@ -33,18 +33,8 @@ struct CookStepView: View {
             ScrollView {
                 StepBody(
                     step: step,
-                    timers: state.timers,
-                    timerOptionsMillis: state.currentStepTimerOptionsMillis.map { $0 },
-                    selectedOptionMillis: state.selectedRangeOptionMillis,
-                    onStartDetectedTimer: { duration in
-                        onEvent(CookModeIntent.StartDetectedTimer(duration: duration, label: step.instruction.summary))
-                    },
-                    onSelectRangeOption: { millis in
-                        onEvent(ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit.selectRangeOptionMillis(millis: millis))
-                    },
-                    onStartSelectedRangeTimer: {
-                        onEvent(CookModeIntent.StartSelectedRangeTimer(label: step.instruction.summary))
-                    }
+                    timers: state.currentStepTimers,
+                    onEvent: onEvent
                 )
                 .padding(16)
             }
@@ -80,7 +70,7 @@ struct CookStepView: View {
                 timers: state.timers,
                 nowMillis: nowMillis,
                 onTimerClick: { _ in onEvent(CookModeIntent.ShowTimerList.shared) },
-                onAddTimerClick: { onEvent(CookModeIntent.ShowNewTimerSheet(label: step.instruction.summary.localized)) }
+                onAddTimerClick: { onEvent(CookModeIntent.ShowNewTimerSheet.shared) }
             )
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -137,17 +127,8 @@ private struct StepProgress: View {
 
 private struct StepBody: View {
     let step: CookStepUi
-    let timers: [CookTimerUi]
-    let timerOptionsMillis: [Int64]
-    let selectedOptionMillis: Int64?
-    let onStartDetectedTimer: (ParsedDuration) -> Void
-    let onSelectRangeOption: (Int64) -> Void
-    let onStartSelectedRangeTimer: () -> Void
-
-    private var firstDetected: ParsedDuration? { step.detectedDurations.first }
-    private var alreadyStarted: Bool {
-        timers.contains { $0.origin == .DETECTED && $0.label.localized == step.instruction.summary.localized }
-    }
+    let timers: [StepTimerUi]
+    let onEvent: (CookModeIntent) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -176,19 +157,8 @@ private struct StepBody: View {
                 .font(OpenSimmerFont.recipeBodyLarge)
                 .foregroundStyle(OpenSimmerColor.onSurface)
 
-            if let firstDetected, !alreadyStarted {
-                if firstDetected.isRange {
-                    DetectedRangeCard(
-                        optionsMillis: timerOptionsMillis,
-                        selectedMillis: selectedOptionMillis,
-                        onSelect: onSelectRangeOption,
-                        onStart: onStartSelectedRangeTimer
-                    )
-                } else {
-                    DetectedTimerCard(durationMillis: firstDetected.durationMillis, setByHand: step.hasSetTimer) {
-                        onStartDetectedTimer(firstDetected)
-                    }
-                }
+            ForEach(timers, id: \.slot) { timer in
+                StepTimerCard(timer: timer, onEvent: onEvent)
             }
         }
     }
@@ -212,88 +182,77 @@ private struct StepIngredientChip: View {
     }
 }
 
-/// The detected-range variant of the timer card: a step that says "cook for 15-17 minutes" can't
-/// be reduced to one number, so every reasonable duration in the range is offered as a chip with
-/// the shortest preselected.
-private struct DetectedRangeCard: View {
-    let optionsMillis: [Int64]
-    let selectedMillis: Int64?
-    let onSelect: (Int64) -> Void
-    let onStart: () -> Void
+/// A time the step names, ready to start as a timer. A range ("15 to 17 minutes") can't be reduced
+/// to one number, so it adds a chip for each length worth offering, the shortest preselected.
+private struct StepTimerCard: View {
+    let timer: StepTimerUi
+    let onEvent: (CookModeIntent) -> Void
+
+    private var title: String {
+        let from = timer.time.durationMillis
+        guard let to = timer.time.upperBoundMillis, timer.time.isRange else { return formatPresetLength(millis: from) }
+        if from % 60_000 == 0 && to % 60_000 == 0 {
+            return String(localized: "\(from / 60_000) to \(to / 60_000) min")
+        }
+        return String(localized: "\(from / 1000) to \(to / 1000) sec")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Image(systemName: "timer")
+                    .font(.system(size: 20))
                     .foregroundStyle(OpenSimmerColor.secondary)
-                Text("Range detected · \(optionsMillis.count) timers suggested")
-                    .font(OpenSimmerFont.bodySmall)
-                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
-            }
-
-            FlowLayout(spacing: 8) {
-                ForEach(optionsMillis, id: \.self) { option in
-                    let isSelected = option == selectedMillis
-                    Text(formatPresetLength(millis: option))
-                        .font(OpenSimmerFont.titleSmall)
-                        .foregroundStyle(isSelected ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(
-                            isSelected ? OpenSimmerColor.primary : OpenSimmerColor.surface,
-                            in: RoundedRectangle(cornerRadius: 8)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .strokeBorder(isSelected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant, lineWidth: 1)
-                        )
-                        .onTapGesture { onSelect(option) }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(title)
+                        .font(OpenSimmerFont.titleMedium)
+                    Text(timer.setByHand ? "Set for this step" : "From this step")
+                        .font(OpenSimmerFont.bodySmall)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
-            }
-
-            Button {
-                onStart()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "play.fill")
-                    Text(selectedMillis.map { "Start \(formatTimerLength(millis: $0)) timer" } ?? "Start timer")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Start \(formatPresetLength(millis: timer.selectedMillis))") {
+                    onEvent(CookModeIntent.StartStepTimer(timer: timer))
                 }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(selectedMillis == nil)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(OpenSimmerColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
-    }
-}
-
-private struct DetectedTimerCard: View {
-    let durationMillis: Int64
-    /// Whether the cook set this timer in the editor, rather than the app finding it in the text.
-    let setByHand: Bool
-    let onStart: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "timer")
-                .font(.system(size: 20))
-                .foregroundStyle(OpenSimmerColor.secondary)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(formatPresetLength(millis: durationMillis)) timer")
-                    .font(OpenSimmerFont.titleMedium)
-                Text(setByHand ? "Set for this step" : "Detected in this step")
-                    .font(OpenSimmerFont.bodySmall)
-                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
-            }
-            Spacer()
-            Button("Start", action: onStart)
                 .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+            }
+            if timer.optionsMillis.count > 1 {
+                FlowLayout(spacing: 8) {
+                    ForEach(timer.optionsMillis.map { $0 }, id: \.self) { option in
+                        lengthChip(option)
+                    }
+                }
+            }
         }
         .padding(12)
         .background(OpenSimmerColor.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.primaryContainer, lineWidth: 1))
+    }
+
+    private func lengthChip(_ option: Int64) -> some View {
+        let isSelected = option == timer.selectedMillis
+        return Button {
+            onEvent(
+                ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.orbit
+                    .selectRangeOptionMillis(slot: timer.slot, millis: option)
+            )
+        } label: {
+            Text(formatPresetLength(millis: option))
+                .font(OpenSimmerFont.titleSmall)
+                .foregroundStyle(isSelected ? OpenSimmerColor.onPrimary : OpenSimmerColor.onSurface)
+                .padding(.horizontal, 16)
+                .frame(height: 40)
+                .background(
+                    isSelected ? OpenSimmerColor.primary : OpenSimmerColor.surface,
+                    in: RoundedRectangle(cornerRadius: 8)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(isSelected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant, lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

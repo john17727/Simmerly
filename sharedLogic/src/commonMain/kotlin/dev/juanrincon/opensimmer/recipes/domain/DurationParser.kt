@@ -26,6 +26,10 @@ data class ParsedDuration(
      * directly — this is the number it actually wants. */
     @Suppress("unused") // Used from Swift
     val durationMillis: Long get() = duration.inWholeMilliseconds
+
+    /** [upperBound] in milliseconds, when this is a range. */
+    @Suppress("unused") // Used from Swift
+    val upperBoundMillis: Long? get() = upperBound?.inWholeMilliseconds
 }
 
 private val DURATION_REGEX = Regex(

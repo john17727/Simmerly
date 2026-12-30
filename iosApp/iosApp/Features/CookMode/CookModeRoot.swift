@@ -58,7 +58,7 @@ final class CookModeModel {
             || intent is CookModeIntent.ToggleIngredient {
             AppHaptics.tick()
         }
-        if intent is CookModeIntent.CancelTimer || intent is CookModeIntent.DismissFinishedTimer {
+        if intent is CookModeIntent.RemoveTimer || intent is CookModeIntent.AddMinute {
             CookTimerSound.stop()
         }
         vm.onEvent(event: intent)
@@ -139,10 +139,8 @@ struct CookModeRoot: View {
                 timers: model.state.timers,
                 nowMillis: model.nowMillis,
                 onDismiss: { model.send(CookModeIntent.DismissTimerList.shared) },
-                onAddTimer: { model.send(CookModeIntent.ShowNewTimerSheet(label: model.state.currentStep?.instruction.summary.localized ?? "")) },
-                onPauseTimer: { model.send(CookModeIntent.PauseTimer(id: $0)) },
-                onResumeTimer: { model.send(CookModeIntent.ResumeTimer(id: $0)) },
-                onCancelTimer: { model.send(CookModeIntent.CancelTimer(id: $0)) }
+                onAddTimer: { model.send(CookModeIntent.ShowNewTimerSheet.shared) },
+                onEvent: model.send
             )
             .presentationDetents([.medium, .large])
         }

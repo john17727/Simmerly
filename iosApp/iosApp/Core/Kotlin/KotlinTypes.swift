@@ -50,6 +50,7 @@ typealias CookModeState = ExportedKotlinPackages.dev.juanrincon.opensimmer.recip
 typealias CookModeViewModel = ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeViewModel
 typealias CookStepUi = ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookStepUi
 typealias CookTimerUi = ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.CookTimerUi
+typealias StepTimerUi = ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models.StepTimerUi
 typealias CredentialType = ExportedKotlinPackages.dev.juanrincon.opensimmer.welcome.presentation.model.CredentialType
 typealias DaySection = ExportedKotlinPackages.dev.juanrincon.opensimmer.mealplan.presentation.orbit.DaySection
 typealias DeleteDialog = ExportedKotlinPackages.dev.juanrincon.opensimmer.profile.presentation.orbit.DeleteDialog

@@ -2,17 +2,19 @@ package dev.juanrincon.opensimmer.recipes.presentation.cookmode.models
 
 import dev.juanrincon.opensimmer.core.presentation.StringKey
 import dev.juanrincon.opensimmer.core.presentation.UiText
-import dev.juanrincon.opensimmer.core.presentation.asUiText
 import dev.juanrincon.opensimmer.core.presentation.joined
 import dev.juanrincon.opensimmer.core.presentation.uiText
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 /** A duration a cook might want to start a timer for, offered as a tappable preset in the "New
  * timer" sheet — either detected in one of the recipe's steps, or a fixed quick pick. */
 data class TimerPreset(
     val duration: Duration,
-    val label: UiText
+    val label: UiText,
+    /** What the timer gets called: the step's name. Null for a quick pick. */
+    val name: UiText? = null,
 ) {
     /** [duration] in milliseconds. `Duration` bridges to Swift as an opaque raw Long (Kotlin's
      * internal encoding, not a millisecond count), so Swift can't do arithmetic on [duration]
@@ -27,16 +29,13 @@ private val QUICK_PICK_MINUTES = listOf(1, 5)
  * picks so the sheet is never empty even for a recipe with no detectable durations. */
 fun List<CookStepUi>.toTimerPresets(): List<TimerPreset> {
     val detected = flatMap { step ->
-        val firstIngredientLabel = step.ingredients.firstOrNull()?.plainDisplay
-        step.detectedDurations.map { parsed ->
-            val durationLabel = formatPresetDuration(parsed.duration)
+        val name = step.instruction.summary
+        // The sheet can't set a day or more; the step's own card still can.
+        step.detectedDurations.filter { it.duration < 24.hours }.map { parsed ->
             TimerPreset(
                 duration = parsed.duration,
-                label = if (firstIngredientLabel != null) {
-                    listOf(durationLabel, firstIngredientLabel.asUiText()).joined(" · ")
-                } else {
-                    durationLabel
-                }
+                label = listOf(formatPresetDuration(parsed.duration), name).joined(" · "),
+                name = name,
             )
         }
     }

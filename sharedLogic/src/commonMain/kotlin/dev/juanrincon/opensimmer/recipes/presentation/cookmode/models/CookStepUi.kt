@@ -10,7 +10,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * One instruction resolved for Cook Mode: its position, its chip-ready ingredients, and the
  * durations it offers timers for. A timer set on the step in the editor comes first, ahead of any
- * found in its text, so it's the one the step suggests.
+ * found in its text. A time in the text that the set timer already covers isn't offered again.
  */
 data class CookStepUi(
     val index: Int,
@@ -18,7 +18,7 @@ data class CookStepUi(
     val ingredients: List<IngredientUi>,
     val detectedDurations: List<ParsedDuration>
 ) {
-    /** Whether the suggested timer was set by hand rather than read out of the text. */
+    /** Whether the first of [detectedDurations] was set by hand rather than read out of the text. */
     val hasSetTimer: Boolean get() = instruction.timerSeconds != null
 }
 
@@ -27,13 +27,15 @@ data class CookStepUi(
 fun RecipeDetailUi.toCookSteps(): List<CookStepUi> {
     val ingredientsById = ingredients.associateBy { it.referenceId }
     return instructions.mapIndexed { index, instruction ->
+        val set = instruction.timerSeconds?.let { ParsedDuration(it.seconds, sourceText = "") }
+        val inText = parseDurations(instruction.text).distinctBy { it.duration to it.upperBound }
         CookStepUi(
             index = index,
             instruction = instruction,
             ingredients = instruction.ingredientIds.mapNotNull { ingredientsById[it] },
-            detectedDurations = listOfNotNull(
-                instruction.timerSeconds?.let { ParsedDuration(it.seconds, sourceText = "") }
-            ) + parseDurations(instruction.text)
+            detectedDurations = listOfNotNull(set) + inText.filterNot { time ->
+                set != null && set.duration in time.duration..(time.upperBound ?: time.duration)
+            }
         )
     }
 }
