@@ -48,6 +48,7 @@ struct CheckIngredientsView: View {
                 Text(check.sources.count == 1 ? "Reading 1 ingredient" : "Reading \(check.sources.count) ingredients")
             } description: {
                 Text("Your server is splitting each line into amount, unit and food.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         } else if check.isFailed {
             failed
@@ -61,16 +62,15 @@ struct CheckIngredientsView: View {
 
     private var failed: some View {
         ContentUnavailableView {
-            Label("The ingredients couldn’t be read", systemImage: "icloud.slash")
+            EmptyStateLabel("The ingredients couldn’t be read", systemImage: "icloud.slash")
         } description: {
             Text("Your server didn’t finish. Nothing in your recipe changed. Try again, or read them another way.")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         } actions: {
             Button("Try again") { onEvent(CheckIntent.ReadAllAgain(reader: nil)) }
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(OpenSimmerColor.onPrimary)
-                .tint(OpenSimmerColor.primary)
+                .filledButton()
             ReadAgainMenu(title: "Read another way", all: true, state: state, onEvent: onEvent)
-                .buttonStyle(.bordered)
+                .outlinedButton()
             if !check.isMatch {
                 Button("Add as plain text") {
                     onEvent(CheckIntent.AddAsText.shared)
@@ -83,7 +83,7 @@ struct CheckIngredientsView: View {
     private var columns: some View {
         HStack(spacing: 0) {
             CheckLineList(check: check, selecting: true, onEvent: onEvent).frame(width: 344)
-            Divider()
+            Divider().overlay(OpenSimmerColor.outlineVariant)
             Group {
                 if let line = check.current {
                     CheckLineForm(state: state, check: check, line: line, wide: true, onEvent: onEvent)
@@ -330,7 +330,7 @@ struct CheckFooter<Content: View>: View {
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: Self.height)
             .background(OpenSimmerColor.background)
-            .overlay(alignment: .top) { Divider() }
+            .overlay(alignment: .top) { Divider().overlay(OpenSimmerColor.outlineVariant) }
     }
 }
 
@@ -342,8 +342,7 @@ struct CheckMainButton: View {
         Button(action: action) {
             Text(title).foregroundStyle(OpenSimmerColor.onPrimary).padding(.horizontal, 8)
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
+        .filledButton()
         .controlSize(.large)
     }
 }

@@ -4,13 +4,15 @@ import SwiftUI
 /// items. Purely visual — the row around it owns the tap and the accessibility trait.
 struct OpenSimmerCheckbox: View {
     let checked: Bool
+    /// The fill once ticked: `primary` unless given.
+    var checkedColor: Color?
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 4)
-                .fill(checked ? OpenSimmerColor.primary : Color.clear)
+                .fill(checked ? checkedColor ?? OpenSimmerColor.primary : Color.clear)
             RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(checked ? Color.clear : OpenSimmerColor.outline, lineWidth: 2)
+                .strokeBorder(checked ? Color.clear : OpenSimmerColor.onSurfaceVariant, lineWidth: 2)
             if checked {
                 Image(systemName: "checkmark")
                     .font(.system(size: 12, weight: .bold))

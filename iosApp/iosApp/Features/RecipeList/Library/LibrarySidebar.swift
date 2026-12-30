@@ -81,15 +81,15 @@ private struct LibraryFiltersPane: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack {
                         Button("Cancel") { library.stopEditing() }
-                            .buttonStyle(.bordered)
+                            .outlinedButton()
                         Spacer()
                         Button("Save cookbook") { book.send(CookbookIntent.OnSaveFilters(filters: filters)) }
-                            .buttonStyle(.glassProminent)
+                            .glassFilledButton()
                             .disabled(filters.isEmpty || filters.sameAs(other: cookbook.filters) || book.state.isSaving)
                     }
                 }
                 .padding(16)
-                .background(.bar)
+                .background(OpenSimmerColor.surfaceContainerLow)
             }
         }
     }
@@ -117,18 +117,19 @@ private struct LibraryList: View {
                     get: { selection ?? Self.allRecipes },
                     set: { onSelect($0 == Self.allRecipes ? nil : $0) }
                 )) {
+                    let selected = selection == nil
                     LibraryRow(
                         title: String(localized: "All recipes"),
                         meta: CookbookText.shared.recipeCount(count: libraryCount).localized
                     ) {
-                        Image(systemName: "book")
+                        Image(systemName: "book.fill")
                             .font(.system(size: 20))
-                            .foregroundStyle(OpenSimmerColor.primary)
+                            .foregroundStyle(selected ? OpenSimmerColor.onPrimaryContainer : OpenSimmerColor.onSurfaceVariant)
                             .frame(width: 44, height: 44)
-                            .background(OpenSimmerColor.primaryContainer, in: RoundedRectangle(cornerRadius: 10))
+                            .background(selected ? OpenSimmerColor.primaryContainer : OpenSimmerColor.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 10))
                     }
                     .tag(Self.allRecipes)
-                    Section("Your household") {
+                    Section(themed: "Your household") {
                         if cookbooks.loaded && cookbooks.mine.isEmpty {
                             Text("None yet. Pick filters, then Save as cookbook to make one.")
                                 .font(OpenSimmerFont.bodySmall)
@@ -140,16 +141,19 @@ private struct LibraryList: View {
                         }
                     }
                     if !cookbooks.others.isEmpty {
-                        Section("Other households") {
+                        Section(themed: "Other households") {
                             ForEach(cookbooks.others, id: \.id) { cookbook in
                                 CookbookLibraryRow(cookbook: cookbook).tag(cookbook.id)
                             }
                         }
                     }
                 }
+                // The selected row's highlight is drawn in the tint.
+                .tint(OpenSimmerColor.secondaryContainer)
             }
         }
         .listStyle(.sidebar)
+        .themedListBackground(.sheet)
         .navigationTitle("Recipes")
         .toolbar {
             if cookbooks.isReordering {
@@ -182,8 +186,10 @@ private struct LibraryList: View {
                 }
             } header: {
                 Text("Your household")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text("Drag them into order. Everyone in your household sees this order.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .environment(\.editMode, .constant(.active))
@@ -218,7 +224,10 @@ private struct LibraryRow<Cover: View>: View {
             cover()
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(title).font(OpenSimmerFont.bodyLarge).lineLimit(1)
+                    Text(title)
+                        .font(OpenSimmerFont.bodyLarge)
+                        .foregroundStyle(OpenSimmerColor.onSurface)
+                        .lineLimit(1)
                     if isNew {
                         Text("New")
                             .font(OpenSimmerFont.labelSmall)
@@ -228,7 +237,6 @@ private struct LibraryRow<Cover: View>: View {
                             .background(OpenSimmerColor.primary, in: RoundedRectangle(cornerRadius: 4))
                     }
                 }
-                // System styles, so the text stays readable on the selected row's highlight.
                 HStack(spacing: 6) {
                     if !meta.isEmpty { Text(meta) }
                     if isPublic {
@@ -236,9 +244,10 @@ private struct LibraryRow<Cover: View>: View {
                             Image(systemName: "globe")
                             Text("Public")
                         }
+                        .foregroundStyle(OpenSimmerColor.tertiary)
                     }
                 }
-                .foregroundStyle(.secondary)
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .font(OpenSimmerFont.bodySmall)
                 .lineLimit(1)
             }

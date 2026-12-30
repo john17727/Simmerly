@@ -13,7 +13,7 @@ struct CheckLineScreen: View {
             if line.flagged { progress }
             CheckLineForm(state: state, check: check, line: line, wide: false, onEvent: onEvent).id(line.key)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
+        .background(OpenSimmerColor.surface)
         .navigationTitle(line.flagged ? "Check ingredient" : "Edit ingredient")
         .navigationSubtitle(line.flagged ? checkPosition(check, line) : "")
         .navigationBarTitleDisplayMode(.inline)
@@ -62,7 +62,7 @@ struct CheckLineForm: View {
     let onEvent: (RecipeEditIntent) -> Void
 
     var body: some View {
-        Form {
+        ThemedForm(surface: .screen) {
             source
             if line.asText || line.removed {
                 out
@@ -80,13 +80,14 @@ struct CheckLineForm: View {
                     onPickerClosed: closePicker,
                     picker: { pickerBeside }
                 )
-                Section("Shows as") {
+                Section(themed: "Shows as") {
                     MarkdownText(markdown: line.showsAs.isEmpty ? "–" : line.showsAs).font(OpenSimmerFont.bodyLarge)
                 }
                 Section {
                     Button("Keep as text", systemImage: "textformat") { onEvent(CheckIntent.KeepAsText.shared) }
                         .tint(OpenSimmerColor.primary)
                     Button("Remove", systemImage: "trash", role: .destructive) { onEvent(CheckIntent.Remove.shared) }
+                        .foregroundStyle(OpenSimmerColor.error)
                 }
             }
         }
@@ -127,7 +128,7 @@ struct CheckLineForm: View {
                         .font(OpenSimmerFont.titleMedium)
                         .foregroundStyle(OpenSimmerColor.onSurface)
                     Spacer()
-                    if line.flagged { Text(checkPosition(check, line)) }
+                    if line.flagged { Text(checkPosition(check, line)).foregroundStyle(OpenSimmerColor.onSurfaceVariant) }
                 }
                 .textCase(nil)
             } else {
@@ -214,7 +215,7 @@ struct CheckLineForm: View {
     }
 
     private var note: some View {
-        Section("Note") {
+        Section(themed: "Note") {
             TextField("chopped, room temperature…", text: Binding(
                 get: { line.note },
                 set: { onEvent(CheckIntent.NoteChanged(text: $0)) }
@@ -281,10 +282,8 @@ private struct CheckNotice<Actions: View>: View {
             Text(text).font(OpenSimmerFont.bodyMedium)
             if Actions.self != EmptyView.self {
                 FlowLayout(spacing: 8) { actions }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .outlinedButton(content: OpenSimmerAmber.content, border: OpenSimmerAmber.content.opacity(0.5))
                     .font(OpenSimmerFont.labelLarge)
-                    .tint(OpenSimmerAmber.content)
             }
         }
         .foregroundStyle(OpenSimmerAmber.content)
@@ -340,13 +339,16 @@ private struct CheckPickerList: View {
 
     private var list: some View {
         List {
-            if isUnit { units } else { foods }
+            Group { if isUnit { units } else { foods } }
+                .listRowBackground(OpenSimmerColor.surface)
+                .listRowSeparatorTint(OpenSimmerColor.outlineVariant)
         }
         .listStyle(.plain)
+        .themedListBackground(.screen)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let name = state.checkCreatableName {
                 VStack(alignment: .leading, spacing: 0) {
-                    Divider()
+                    Divider().overlay(OpenSimmerColor.outlineVariant)
                     CreateRow(name: name, note: isUnit ? "Adds a unit for everyone when you save" : "Adds a food for everyone when you save") {
                         onEvent(isUnit ? CheckIntent.UnitCreated(name: name) : CheckIntent.FoodCreated(name: name))
                     }
@@ -362,7 +364,7 @@ private struct CheckPickerList: View {
     @ViewBuilder
     private var units: some View {
         let line = check.current
-        Section(typed ? "Results" : "All units") {
+        Section(themed: typed ? "Results" : "All units") {
             if !typed {
                 PickRow(
                     label: String(localized: "No unit"),
@@ -388,10 +390,10 @@ private struct CheckPickerList: View {
             ProgressView().frame(maxWidth: .infinity)
         }
         if !choices.closest.isEmpty {
-            Section("Closest matches") { rows(choices.closest) }
+            Section(themed: "Closest matches") { rows(choices.closest) }
         }
         if offersNone || !choices.others.isEmpty {
-            Section(typed ? "Results" : "All foods") {
+            Section(themed: typed ? "Results" : "All foods") {
                 if offersNone {
                     PickRow(label: String(localized: "No food, just the note"), detail: "", selected: check.isPicked(food: nil)) {
                         onEvent(CheckIntent.FoodPicked(food: nil))

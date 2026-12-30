@@ -198,9 +198,9 @@ struct EditStepsList: View {
     /// What the phone's step sheet holds, inside the selected step's card.
     private func inlineOptions(_ step: EditStep, index: Int, count: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Divider()
+            Divider().overlay(OpenSimmerColor.outlineVariant)
             StepTimerChips(step: step, onEvent: onEvent)
-            Divider()
+            Divider().overlay(OpenSimmerColor.outlineVariant)
             VStack(alignment: .leading, spacing: 4) {
                 StepActions(step: step, index: index, count: count, onEvent: onEvent) { selection?.wrappedValue = nil }
             }
@@ -309,7 +309,7 @@ struct StepSheet: View {
     }
 
     private func options(_ step: EditStep, index: Int, count: Int) -> some View {
-        List {
+        ThemedList {
             Section { StepTimerChips(step: step, onEvent: onEvent) }
             Section {
                 Button { showLinks = true } label: {
@@ -334,7 +334,7 @@ struct StepSheet: View {
     }
 
     private func links(_ step: EditStep, index: Int) -> some View {
-        List {
+        ThemedList {
             Section {
                 StepLinkChecklist(state: state, step: step, onEvent: onEvent)
             } header: {
@@ -343,6 +343,7 @@ struct StepSheet: View {
                 }
             } footer: {
                 Text("Cook mode shows these with the step.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .navigationTitle("Ingredients in step \(index + 1)")

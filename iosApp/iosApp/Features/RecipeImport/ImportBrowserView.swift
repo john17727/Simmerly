@@ -83,7 +83,7 @@ struct ImportBrowserView: View {
                     ToolbarSpacer(.fixed, placement: .topBarTrailing)
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Import this page", action: capture)
-                            .buttonStyle(.glassProminent)
+                            .glassFilledButton()
                             .disabled(!canImport || isCapturing)
                     }
                 }

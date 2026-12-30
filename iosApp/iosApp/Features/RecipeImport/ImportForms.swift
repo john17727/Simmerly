@@ -40,7 +40,7 @@ private struct LinkForm: View {
     let onOpenRecipe: (String) -> Void
 
     var body: some View {
-        Form {
+        ThemedForm {
             if state.isOffline {
                 Section {
                     ImportBanner(
@@ -80,8 +80,10 @@ private struct LinkForm: View {
                 }
             } header: {
                 Text("Link to the recipe")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text("A recipe page, or a cooking video from sites like YouTube or Instagram.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             if let duplicate = state.duplicate {
                 Section {
@@ -93,7 +95,7 @@ private struct LinkForm: View {
                     .bareFormRow()
                 }
             }
-            Section("Bring along") {
+            Section(themed: "Bring along") {
                 ImportSwitchRow("The site’s tags", note: "Any you don’t have yet are created", isOn: state.options.includeTags) {
                     onEvent(RecipeImportIntent.SwitchToggled(switch: .Tags))
                 }
@@ -133,7 +135,7 @@ private struct PhotosForm: View {
     @State private var isReading = false
 
     var body: some View {
-        Form {
+        ThemedForm {
             ImportFormStatus(state: state)
             if state.ai.loaded && !state.ai.canReadPhotos {
                 Section {
@@ -166,6 +168,7 @@ private struct PhotosForm: View {
                 Text("Add every page of one recipe. They’re read together, and the first photo becomes the cover.")
                     .font(OpenSimmerFont.bodyMedium)
                     .textCase(nil)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             ImportNoteSection(
                 state: state,
@@ -310,7 +313,7 @@ private struct TextForm: View {
     let onEvent: (any RecipeImportIntent) -> Void
 
     var body: some View {
-        Form {
+        ThemedForm {
             ImportFormStatus(state: state)
             Section {
                 TextField(
@@ -322,10 +325,12 @@ private struct TextForm: View {
                 .accessibilityLabel("Recipe text")
             } header: {
                 Text("Recipe text")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text(state.ai.enabled
                     ? "Any layout works. Page code (HTML or JSON) works too."
                     : "Paste a page’s HTML or its recipe JSON. Plain text needs AI.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             ImportAiSwitches(state: state, onEvent: onEvent)
         }
@@ -362,7 +367,7 @@ private struct FileForm: View {
     }
 
     var body: some View {
-        Form {
+        ThemedForm {
             ImportFormStatus(state: state)
             Section {
                 Group {
@@ -390,7 +395,7 @@ private struct FileForm: View {
                 ImportNoteSection(state: state, placeholder: "Only the green curry on page 2", onEvent: onEvent)
             }
             ImportAiSwitches(state: state, onEvent: onEvent)
-            Section("What you can use") {
+            Section(themed: "What you can use") {
                 VStack(alignment: .leading, spacing: 8) {
                     if state.ai.enabled {
                         Text("PDF, Word, OpenDocument, RTF, Markdown, plain text and HTML files. Scanned PDFs work up to 30 pages.")
@@ -464,9 +469,9 @@ private struct SeveralForm: View {
 
     var body: some View {
         let links = state.parsedLinks.count
-        Form {
+        ThemedForm {
             ImportFormStatus(state: state)
-            Section("Links, one per line") {
+            Section(themed: "Links, one per line") {
                 TextField(
                     "https://",
                     text: Binding(get: { state.links }, set: { onEvent(RecipeImportIntent.LinksChanged(text: $0)) }),
@@ -507,12 +512,13 @@ private struct SeveralForm: View {
                     add("Category") { picking = .categories }.accessibilityLabel("Add category")
                 }
                 .font(OpenSimmerFont.labelLarge)
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+                .outlinedButton()
             } header: {
                 Text("Add to all of them")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text("The sites’ own tags aren’t brought along when you import several.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
         }
         .safeAreaBar(edge: .bottom) {
@@ -579,7 +585,7 @@ private struct ImportOrganizerPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(shown, id: \.id) { option in
+            ThemedList { ForEach(shown, id: \.id) { option in
                 let isChosen = chosen.contains { $0.id == option.id }
                 Button { onToggle(option) } label: {
                     HStack {
@@ -589,7 +595,7 @@ private struct ImportOrganizerPicker: View {
                     }
                 }
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
-            }
+            } }
             .overlay {
                 if shown.isEmpty {
                     Text(options.isEmpty ? "There are none on your server yet." : "Nothing matches.")
@@ -645,7 +651,7 @@ private struct ImportNoteSection: View {
     let onEvent: (any RecipeImportIntent) -> Void
 
     var body: some View {
-        Section("Anything to add? (optional)") {
+        Section(themed: "Anything to add? (optional)") {
             TextField(
                 placeholder,
                 text: Binding(get: { state.note }, set: { onEvent(RecipeImportIntent.NoteChanged(text: $0)) }),

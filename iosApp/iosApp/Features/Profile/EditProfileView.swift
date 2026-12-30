@@ -543,6 +543,7 @@ private struct TokenSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
         // While Mealie makes the token the sheet stays put, and once it's shown only Done closes
         // it: swiping away would lose the only showing.

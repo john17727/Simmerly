@@ -23,8 +23,7 @@ struct DuplicateCard<Photo: View>: View {
             }
             Button("Open that recipe", action: onOpen)
                 .font(OpenSimmerFont.labelLarge)
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
+                .tonalButton(container: OpenSimmerColor.surface, content: OpenSimmerColor.onSurface)
         }
         .foregroundStyle(OpenSimmerAmber.content)
         .tint(OpenSimmerAmber.content)

@@ -272,7 +272,7 @@ struct EditOrganizerSheet: View {
     var body: some View {
         let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
         NavigationStack {
-            List {
+            ThemedList {
                 if state.canCreateOrganizer(kind: kind, name: name) {
                     Button(kind.createLabel(name), systemImage: "plus.circle") {
                         onEvent(RecipeEditIntent.OrganizerCreated(kind: kind, name: name))

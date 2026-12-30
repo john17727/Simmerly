@@ -34,6 +34,7 @@ final class AppSettings {
         haptics = settings.haptics
         amountFormat = settings.amountFormat
         printPhoto = settings.printPhoto
+        UISegmentedControl.applyTheme()
     }
 
     var colorScheme: ColorScheme? {

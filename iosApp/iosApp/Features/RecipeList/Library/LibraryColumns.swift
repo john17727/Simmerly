@@ -77,6 +77,7 @@ struct LibraryRecipesColumn: View {
                 RecipeCardSkeleton().padding(.horizontal, 16).padding(.bottom, 16)
             }
         }
+        .background(OpenSimmerColor.surface.ignoresSafeArea())
         .refreshable {
             onRefreshed()
             await list.refresh()
@@ -95,7 +96,8 @@ struct LibraryRecipesColumn: View {
                         case .save: library.isSavingCookbook = true
                         }
                     },
-                    onIngredientsOffline: list.ingredientsOffline
+                    onIngredientsOffline: list.ingredientsOffline,
+                    wide: true
                 )
                 countLine(cookbook: cookbook, state: state, editing: editing, onClear: { list.send(RecipeListIntent.OnClearFilters.shared) })
             }
@@ -168,6 +170,11 @@ struct LibraryPlaceholder: View {
     let library: LibraryModel
 
     var body: some View {
+        content.background(OpenSimmerColor.surface.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var content: some View {
         let state = library.list.state
         if let cookbook = library.cookbook, let book = library.book {
             ScrollView {
@@ -200,11 +207,12 @@ struct LibraryPlaceholder: View {
                 .padding(.vertical, 48)
             }
         } else {
-            ContentUnavailableView(
-                "Pick a recipe from your shelf",
-                systemImage: "book",
-                description: Text("Open one from the list to see it here.")
-            )
+            ContentUnavailableView {
+                EmptyStateLabel("Pick a recipe from your shelf", systemImage: "book.fill")
+            } description: {
+                Text("Open one from the list to see it here.").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
@@ -290,12 +298,12 @@ private struct CoverPane: View {
 
     private func primary(_ title: LocalizedStringKey, _ image: String, _ action: @escaping () -> Void) -> some View {
         Button(title, systemImage: image, action: action)
-            .buttonStyle(.borderedProminent)
+            .tonalButton()
             .disabled(offline)
     }
 
     private func secondary(_ title: LocalizedStringKey, _ image: String, _ action: @escaping () -> Void) -> some View {
-        Button(title, systemImage: image, action: action).buttonStyle(.bordered)
+        Button(title, systemImage: image, action: action).outlinedButton()
     }
 }
 
@@ -320,8 +328,8 @@ private struct PreviewPane: View {
                     .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             HStack(alignment: .top, spacing: 12) {
-                card("NOW", before, beforeCount, OpenSimmerColor.surfaceContainerLow)
-                card("AFTER SAVING", after, afterCount, OpenSimmerColor.primaryContainer.opacity(0.45))
+                card("NOW", before, beforeCount, OpenSimmerColor.surfaceContainerLow, OpenSimmerColor.onSurfaceVariant)
+                card("AFTER SAVING", after, afterCount, OpenSimmerColor.primaryContainer.opacity(0.45), OpenSimmerColor.onPrimaryContainer)
             }
             if let delta {
                 Text(delta)
@@ -331,9 +339,9 @@ private struct PreviewPane: View {
         }
     }
 
-    private func card(_ label: LocalizedStringKey, _ summary: String, _ count: Int?, _ background: Color) -> some View {
+    private func card(_ label: LocalizedStringKey, _ summary: String, _ count: Int?, _ background: Color, _ labelColor: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(label).font(OpenSimmerFont.labelMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+            Text(label).font(OpenSimmerFont.labelMedium).foregroundStyle(labelColor)
             Text(summary).font(OpenSimmerFont.bodyMedium)
             Text(count.map { CookbookText.shared.recipeCount(count: Int32($0)).localized } ?? String(localized: "Counting…"))
                 .font(OpenSimmerFont.bodySmall)

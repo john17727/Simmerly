@@ -127,7 +127,7 @@ enum OpenSimmerColor {
     static let surfaceContainerHigh = Color(light: OpenSimmerPalette.neutral200, dark: OpenSimmerPalette.neutral600)
     static let surfaceContainerHighest = Color(light: OpenSimmerPalette.neutral300, dark: OpenSimmerPalette.neutral500)
 
-    static let outline = Color(light: OpenSimmerPalette.neutral400, dark: OpenSimmerPalette.neutral500)
+    static let outline = Color(light: OpenSimmerPalette.neutral400, dark: OpenSimmerPalette.neutral400)
     static let outlineVariant = Color(light: OpenSimmerPalette.neutral200, dark: OpenSimmerPalette.neutral700)
 
     static let inverseSurface = Color(light: OpenSimmerPalette.neutral800, dark: OpenSimmerPalette.neutral100)

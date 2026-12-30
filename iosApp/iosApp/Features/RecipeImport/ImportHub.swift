@@ -467,7 +467,7 @@ struct WaitingLinksSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            ThemedList {
                 Section {
                     ForEach(waiting, id: \.id) { job in
                         let source = ImportSourceText(source: job.source)
@@ -495,6 +495,7 @@ struct WaitingLinksSheet: View {
                     Text("These import the next time OpenSimmer is open and reaches your server.")
                         .font(OpenSimmerFont.bodyMedium)
                         .textCase(nil)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .navigationTitle("Waiting to import")

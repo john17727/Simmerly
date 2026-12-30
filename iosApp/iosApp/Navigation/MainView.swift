@@ -127,41 +127,45 @@ private struct MainTabs: View {
         TabView(selection: $selectedTab) {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 Tab(tab.title, systemImage: tab.systemImage, value: tab) {
-                    switch tab {
-                    case .recipes:
-                        RecipesTabView(
-                            request: pendingRecipe,
-                            onRequestHandled: { pendingRecipe = nil },
-                            importRequest: pendingImport,
-                            onImportRequestHandled: { pendingImport = nil },
-                            onOpenRecipeChanged: startModel.openRecipeChanged,
-                            onOpenShoppingList: openShoppingList,
-                            onOpenMealPlan: openMealPlan,
-                            onSetUpAi: {
-                                pendingProfileRow = .GroupSettings
-                                selectedTab = .profile
-                            }
-                        )
-                    case .shoppingList:
-                        ShoppingListsTabView(
-                            request: pendingShoppingListId,
-                            onRequestHandled: { pendingShoppingListId = nil },
-                            onOpenListChanged: startModel.openListChanged
-                        )
-                    case .mealPlan:
-                        MealPlanTabView(
-                            request: pendingMealPlanDay,
-                            onRequestHandled: { pendingMealPlanDay = nil },
-                            onOpenShoppingList: openShoppingList,
-                            onOpenMealPlan: openMealPlan,
-                            onShowRecipes: {
-                                pendingRecipe = $0
-                                selectedTab = .recipes
-                            }
-                        )
-                    case .profile:
-                        ProfileTabView(request: pendingProfileRow, onRequestHandled: { pendingProfileRow = nil })
+                    Group {
+                        switch tab {
+                        case .recipes:
+                            RecipesTabView(
+                                request: pendingRecipe,
+                                onRequestHandled: { pendingRecipe = nil },
+                                importRequest: pendingImport,
+                                onImportRequestHandled: { pendingImport = nil },
+                                onOpenRecipeChanged: startModel.openRecipeChanged,
+                                onOpenShoppingList: openShoppingList,
+                                onOpenMealPlan: openMealPlan,
+                                onSetUpAi: {
+                                    pendingProfileRow = .GroupSettings
+                                    selectedTab = .profile
+                                }
+                            )
+                        case .shoppingList:
+                            ShoppingListsTabView(
+                                request: pendingShoppingListId,
+                                onRequestHandled: { pendingShoppingListId = nil },
+                                onOpenListChanged: startModel.openListChanged
+                            )
+                        case .mealPlan:
+                            MealPlanTabView(
+                                request: pendingMealPlanDay,
+                                onRequestHandled: { pendingMealPlanDay = nil },
+                                onOpenShoppingList: openShoppingList,
+                                onOpenMealPlan: openMealPlan,
+                                onShowRecipes: {
+                                    pendingRecipe = $0
+                                    selectedTab = .recipes
+                                }
+                            )
+                        case .profile:
+                            ProfileTabView(request: pendingProfileRow, onRequestHandled: { pendingProfileRow = nil })
+                        }
                     }
+                    // On iPad the strip above a split view shows what is behind it.
+                    .background(OpenSimmerColor.surface.ignoresSafeArea())
                 }
             }
         }

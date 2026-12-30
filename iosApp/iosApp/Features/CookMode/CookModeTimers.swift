@@ -380,7 +380,7 @@ struct NewTimerSheet: View {
 
             HStack(spacing: 12) {
                 Button("Cancel", action: onDismiss)
-                    .buttonStyle(.bordered)
+                    .outlinedButton()
                     .frame(maxWidth: .infinity)
 
                 Button {
@@ -389,7 +389,7 @@ struct NewTimerSheet: View {
                     Label("Start", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .filledButton()
                 .disabled(draft.hours == 0 && draft.minutes == 0 && draft.seconds == 0)
             }
             .controlSize(.large)

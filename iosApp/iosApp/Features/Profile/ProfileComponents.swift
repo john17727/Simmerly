@@ -246,12 +246,12 @@ struct AccountActions: View {
             Button(action: onEdit) {
                 label(String(localized: "Edit profile"), icon: "pencil")
             }
-            .buttonStyle(.bordered)
+            .outlinedButton()
             if showInvite {
                 Button(action: onInvite) {
                     label(String(localized: "Invite someone"), icon: "person.badge.plus")
                 }
-                .buttonStyle(.borderedProminent)
+                .tonalButton()
             }
         }
         .buttonBorderShape(.capsule)
@@ -358,8 +358,7 @@ struct ProfileErrorCard: View {
                 .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 .multilineTextAlignment(.center)
             Button(action: onRetry) { Label("Try again", systemImage: "arrow.clockwise") }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+                .filledButton()
             Text(detail).font(OpenSimmerFont.labelMedium).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
         .frame(maxWidth: .infinity)
@@ -398,8 +397,7 @@ struct UpdateBanner: View {
                 Spacer()
                 Button("Not now", action: onDismiss).buttonStyle(.borderless)
                 Button(action: onWhatsNew) { Label("What’s new", systemImage: "arrow.up.right.square") }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
+                    .filledButton()
             }
         }
         .padding(16)

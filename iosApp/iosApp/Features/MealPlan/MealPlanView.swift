@@ -38,7 +38,7 @@ struct MealPlanView: View {
                     ProgressView().progressViewStyle(.linear).tint(OpenSimmerColor.primary)
                         .accessibilityLabel("Loading meal plan")
                 } else {
-                    Divider()
+                    Divider().overlay(OpenSimmerColor.outlineVariant)
                 }
             }
         }
@@ -60,9 +60,7 @@ struct MealPlanView: View {
                 .foregroundStyle(OpenSimmerColor.onSurface)
             Spacer()
             Button("Today") { onEvent(MealPlanIntent.GoToToday.shared) }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-                .tint(OpenSimmerColor.primary)
+                .buttonStyle(.borderless)
             HStack(spacing: 0) {
                 Button("Previous week", systemImage: "chevron.left") {
                     onEvent(MealPlanIntent.StepWeeks(weeks: -1))
@@ -89,13 +87,13 @@ struct MealPlanView: View {
     private var content: some View {
         if state.hasError {
             ContentUnavailableView {
-                Label("Couldn't load this week", systemImage: "exclamationmark.triangle")
+                EmptyStateLabel("Couldn't load this week", systemImage: "exclamationmark.triangle")
             } description: {
                 Text("Your Mealie server didn't respond. Check that it's running and reachable, then try again.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } actions: {
                 Button("Try again", systemImage: "arrow.clockwise") { onEvent(MealPlanIntent.Refresh.shared) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(OpenSimmerColor.primary)
+                    .filledButton()
             }
         } else {
             ScrollView {
@@ -116,8 +114,7 @@ struct MealPlanView: View {
                                 Label("Side, snack, drink or dessert", systemImage: "plus")
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(OpenSimmerColor.primary)
+                            .outlinedButton()
                             .controlSize(.large)
                         }
                     }
@@ -154,16 +151,16 @@ struct MealPlanView: View {
 
     private var emptyWeek: some View {
         ContentUnavailableView {
-            Label("Nothing planned this week", systemImage: "calendar.badge.plus")
+            EmptyStateLabel("Nothing planned this week", systemImage: "calendar.badge.plus", iconColor: OpenSimmerColor.primary)
         } description: {
             Text(state.canEdit
                 ? "Plan a meal to see it here."
                 : "Reconnect to plan meals.")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         } actions: {
             if state.canEdit {
                 Button("Plan a meal", systemImage: "plus") { onAdd(selected, .Dinner) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(OpenSimmerColor.primary)
+                    .filledButton()
             }
             if !weekDays.contains(today) {
                 Button("Back to this week") { onEvent(MealPlanIntent.GoToToday.shared) }
@@ -270,8 +267,7 @@ struct MealPlanView: View {
                         Label("Plan \(section.type.label.lowercased())", systemImage: "plus")
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(OpenSimmerColor.onSurfaceVariant)
+                    .outlinedButton(content: OpenSimmerColor.onSurfaceVariant)
                 } else {
                     Text("Nothing planned")
                         .font(OpenSimmerFont.bodyMedium)
@@ -417,7 +413,7 @@ private struct EntryCard: View {
             if !entry.isNote {
                 Button("Add to shopping list", systemImage: "cart.badge.plus", action: onCart)
             }
-            Divider()
+            Divider().overlay(OpenSimmerColor.outlineVariant)
             Button("Remove from meal plan", systemImage: "calendar.badge.minus", role: .destructive) {
                 onEvent(MealPlanIntent.Remove(entryId: entry.id))
             }

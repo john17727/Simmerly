@@ -5,6 +5,8 @@ import Shared
 /// shoppinglists/presentation/list/ShoppingListsScreen.kt.
 struct ShoppingListCard: View {
     let list: ShoppingListCardUi
+    /// Open beside the lists: outlined in the accent, like CompactListCard on wide windows.
+    var selected = false
     let onTap: () -> Void
     let onRename: () -> Void
     let onDelete: () -> Void
@@ -40,12 +42,20 @@ struct ShoppingListCard: View {
             footer
         }
         .padding(16)
-        .background(OpenSimmerColor.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(OpenSimmerColor.outlineVariant, lineWidth: 1))
+        .background(
+            selected ? OpenSimmerColor.surface : OpenSimmerColor.surfaceContainerLow,
+            in: RoundedRectangle(cornerRadius: 12)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12).strokeBorder(
+                selected ? OpenSimmerColor.primary : OpenSimmerColor.outlineVariant,
+                lineWidth: selected ? 2 : 1
+            )
+        )
         .contentShape(RoundedRectangle(cornerRadius: 12))
         .onTapGesture(perform: onTap)
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isButton)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var itemSummary: String {

@@ -83,7 +83,7 @@ struct CookStepView: View {
             Button(action: { onEvent(CookModeIntent.PreviousStep.shared) }) {
                 Image(systemName: "arrow.left")
             }
-            .buttonStyle(.bordered)
+            .outlinedButton(content: OpenSimmerColor.onSurfaceVariant)
             .controlSize(.large)
             .frame(width: 48)
 
@@ -97,7 +97,7 @@ struct CookStepView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButton()
             .controlSize(.large)
         }
         .padding(.horizontal, 16)
@@ -214,8 +214,7 @@ private struct StepTimerCard: View {
                 Button("Start \(formatPresetLength(millis: timer.selectedMillis))") {
                     onEvent(CookModeIntent.StartStepTimer(timer: timer))
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
+                .filledButton()
             }
             if timer.optionsMillis.count > 1 {
                 FlowLayout(spacing: 8) {

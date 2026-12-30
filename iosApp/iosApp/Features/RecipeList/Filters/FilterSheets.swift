@@ -155,7 +155,7 @@ struct FiltersBody: View {
     }
 
     var body: some View {
-        Form {
+        ThemedForm {
             if let note {
                 Section {
                     Text(note)
@@ -181,7 +181,7 @@ struct FiltersBody: View {
                 organizerSection(group)
             }
             if state.members.count > 1 {
-                Section("Added by") {
+                Section(themed: "Added by") {
                     FlowLayout(spacing: 8) {
                         ForEach(state.members, id: \.id) { person in
                             let on = filters.addedBy.contains(person.id)
@@ -214,7 +214,7 @@ struct FiltersBody: View {
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     }
                 }
             } }
@@ -233,7 +233,7 @@ struct FiltersBody: View {
         _ label: @escaping (T) -> String,
         onPick: @escaping (T) -> Void
     ) -> some View {
-        Section(title) {
+        Section(themed: title) {
             FlowLayout(spacing: 8) {
                 ForEach(options, id: \.self) { option in
                     let on = option == selected
@@ -291,6 +291,7 @@ struct FiltersBody: View {
         } header: {
             HStack {
                 Text(FilterText.shared.groupTitle(group: group).localized)
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 Spacer()
                 if filter.ids.count > 1 {
                     Button {
@@ -324,7 +325,7 @@ struct OrganizerPicker: View {
     var body: some View {
         let filter = state.filters.filterFor(group: group)
         let rows = state.pickerRows(group: group, query: localQuery)
-        List {
+        ThemedList {
             Section {
                 Picker("Match", selection: Binding(
                     get: { filter.matchAll },
@@ -337,7 +338,7 @@ struct OrganizerPicker: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                if let hint = FilterText.shared.pickerHint(group: group)?.localized { Text(hint) }
+                if let hint = FilterText.shared.pickerHint(group: group)?.localized { Text(hint).foregroundStyle(OpenSimmerColor.onSurfaceVariant) }
             }
             Section {
                 if isFoods && state.foodSearch.isLoading && rows.isEmpty {
@@ -408,7 +409,7 @@ struct SaveCookbookSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ThemedForm {
                 Section {
                     TextField("Name", text: $name)
                         .textInputAutocapitalization(.sentences)
@@ -417,14 +418,17 @@ struct SaveCookbookSheet: View {
                         .onSubmit(save)
                 } footer: {
                     Text("It fills itself: new recipes that match show up on their own.")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Section {
                     Text(state.summary().localized)
                         .font(OpenSimmerFont.bodyLarge)
                 } header: {
                     Text("Shows")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } footer: {
                     Text("\(state.resultCount.map { "\($0)" } ?? "…") recipes today. Everyone in your household sees it under Cookbooks. Sort order isn’t saved.")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .navigationTitle("Save as a cookbook")

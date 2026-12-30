@@ -63,14 +63,18 @@ struct ShoppingListDetailView: View {
             }
     }
 
-    @ViewBuilder
     private var content: some View {
+        loaded.background(OpenSimmerColor.surface.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private var loaded: some View {
         if state.isLoading {
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if state.name == nil, let error = state.error {
             ContentUnavailableView {
-                Label(error.localized, systemImage: "cart")
+                EmptyStateLabel(Text(error.localized), systemImage: "cart")
             } actions: {
                 Button("Try again") { onEvent(ShoppingListDetailIntent.OnRefresh.shared) }
             }
@@ -422,7 +426,7 @@ private struct ItemRow: View {
         HStack(alignment: .top, spacing: 4) {
             Button(action: onToggle) {
                 HStack(alignment: .top, spacing: 16) {
-                    OpenSimmerCheckbox(checked: item.checked)
+                    OpenSimmerCheckbox(checked: item.checked, checkedColor: OpenSimmerColor.secondary)
                         .padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
                         // Checked items sit here only when "Move checked items to the bottom" is off.
@@ -535,7 +539,7 @@ private struct CheckedCard: View {
                             onEvent(ShoppingListDetailIntent.OnItemCheckedChanged(itemId: item.id, checked: false))
                         } label: {
                             HStack(alignment: .top, spacing: 16) {
-                                OpenSimmerCheckbox(checked: true).padding(.top, 1)
+                                OpenSimmerCheckbox(checked: true, checkedColor: OpenSimmerColor.secondary).padding(.top, 1)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(
                                         [item.quantityText.localized, item.name.localized]

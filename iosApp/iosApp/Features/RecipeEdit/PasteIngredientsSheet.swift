@@ -15,7 +15,7 @@ struct PasteIngredientsSheet: View {
         let lines = text.split(whereSeparator: \.isNewline)
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
         NavigationStack {
-            Form {
+            ThemedForm {
                 Section {
                     TextField("2 cups flour", text: $text, axis: .vertical)
                         .lineLimit(8...)
@@ -23,6 +23,7 @@ struct PasteIngredientsSheet: View {
                 } header: {
                     Text("One per line. Your server splits each into amount, unit and food, and you check them before they’re added.")
                         .textCase(nil)
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .navigationTitle("Paste ingredients")

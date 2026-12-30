@@ -190,13 +190,14 @@ struct RecipeEditView: View {
             ProgressView()
         } else if state.loadError != nil {
             ContentUnavailableView {
-                Label("Couldn't open this recipe", systemImage: "exclamationmark.triangle")
+                EmptyStateLabel("Couldn't open this recipe", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(state.failedOffline
                     ? "This recipe isn't on this device yet. Connect to your server to edit it."
                     : "Couldn't open this recipe for editing.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } actions: {
-                Button("Close", action: requestClose).buttonStyle(.bordered)
+                Button("Close", action: requestClose).outlinedButton()
             }
         } else {
             VStack(spacing: 0) {
@@ -208,7 +209,7 @@ struct RecipeEditView: View {
                         }
                         .scrollDismissesKeyboard(.interactively)
                         .frame(width: 380)
-                        Divider()
+                        Divider().overlay(OpenSimmerColor.outlineVariant)
                         tabbed
                     }
                 } else {
@@ -250,7 +251,7 @@ struct RecipeEditView: View {
                     }
                 }
                 .frame(width: min(layout == .desk ? 380 : 432, geometry.size.width / 2))
-                Divider()
+                Divider().overlay(OpenSimmerColor.outlineVariant)
                 EditStepsList(state: state, selection: $selectedStep, onEvent: onEvent, onOpenSheet: open)
             }
         }

@@ -69,7 +69,7 @@ private struct ShoppingListsSplitView: View {
 
     var body: some View {
         NavigationSplitView {
-            ShoppingListsRoot(onListSelected: { selectedListId = $0 })
+            ShoppingListsRoot(selectedListId: selectedListId, onListSelected: { selectedListId = $0 })
         } detail: {
             if let listId = selectedListId {
                 NavigationStack {
@@ -80,10 +80,11 @@ private struct ShoppingListsSplitView: View {
                     .id(listId)
                 }
             } else {
-                ContentUnavailableView(
-                    "Select a list to see its items",
-                    systemImage: "cart"
-                )
+                ContentUnavailableView {
+                    EmptyStateLabel("Select a list to see its items", systemImage: "cart")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(OpenSimmerColor.surface.ignoresSafeArea())
             }
         }
         .onChange(of: request, initial: true) { _, listId in

@@ -125,6 +125,7 @@ struct CookModeRoot: View {
                 )
                 .interactiveDismissDisabled(true)
                 .presentationDetents([.large])
+                .presentationBackground(OpenSimmerColor.surfaceContainerLow)
             }
         }
         .sheet(
@@ -143,6 +144,7 @@ struct CookModeRoot: View {
                 onEvent: model.send
             )
             .presentationDetents([.medium, .large])
+            .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         }
     }
 

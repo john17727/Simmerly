@@ -62,6 +62,7 @@
 				Core/DesignSystem/AppSettingsObserver.swift,
 				Core/DesignSystem/OpenSimmerColor.swift,
 				Core/DesignSystem/OpenSimmerFont.swift,
+				Core/DesignSystem/ThemedChrome.swift,
 				"Core/DesignSystem/UiText+Localized.swift",
 				Core/Kotlin/KotlinEnumBridging.swift,
 				Core/Kotlin/KotlinTypes.swift,

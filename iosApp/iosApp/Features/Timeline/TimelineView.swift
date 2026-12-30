@@ -15,9 +15,10 @@ struct TimelineView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if state.hasError {
                 ContentUnavailableView {
-                    Label("Couldn't load the timeline", systemImage: "exclamationmark.triangle")
+                    EmptyStateLabel("Couldn't load the timeline", systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(String(localized: "timeline_load_failed"))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } actions: {
                     Button("Try again") { onEvent(TimelineIntent.Refresh.shared) }
                 }

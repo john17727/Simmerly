@@ -70,6 +70,7 @@ struct RecipeListView: View {
                     .padding(.bottom, 16)
             }
         }
+        .background(OpenSimmerColor.surface.ignoresSafeArea())
         .refreshable { await onRefresh() }
         .safeAreaBar(edge: .top) {
             FilterHeader(
