@@ -24,8 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,7 +56,8 @@ import dev.juanrincon.opensimmer.recipes.presentation.shared.IngredientChipRow
 import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
-import opensimmer.shared.generated.resources.common_close
+import opensimmer.shared.generated.resources.cook_end
+import opensimmer.shared.generated.resources.cook_keep_cooking_in_bar
 import opensimmer.shared.generated.resources.cook_finish
 import opensimmer.shared.generated.resources.cook_next
 import opensimmer.shared.generated.resources.cook_next_step
@@ -77,6 +79,7 @@ internal fun CookStepView(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val steps = state.steps
@@ -88,7 +91,7 @@ internal fun CookStepView(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         // The sheet hosting this screen draws edge-to-edge with its own insets zeroed out (see
-        // BottomSheetSceneStrategy), so topBar/bottomBar below pad themselves against the status
+        // CookModeSheet), so topBar/bottomBar below pad themselves against the status
         // and navigation bars directly instead of relying on Scaffold's automatic accounting.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -98,7 +101,7 @@ internal fun CookStepView(
                     modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp)
                 ) {
                     IconButton(onClick = onExit) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
+                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(Res.string.cook_keep_cooking_in_bar))
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -112,6 +115,9 @@ internal fun CookStepView(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                    FilledTonalButton(onClick = onEnd, modifier = Modifier.padding(horizontal = 12.dp)) {
+                        Text(stringResource(Res.string.cook_end))
                     }
                 }
                 StepProgress(
@@ -272,7 +278,8 @@ private fun CookStepDetectedRangeLightPreview() {
         CookStepView(
             state = CookModeState(loading = false, recipe = previewCookRecipe, phase = CookPhase.STEPS, stepIndex = 0),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }
@@ -284,7 +291,8 @@ private fun CookStepDetectedRangeDarkPreview() {
         CookStepView(
             state = CookModeState(loading = false, recipe = previewCookRecipe, phase = CookPhase.STEPS, stepIndex = 0),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }
@@ -296,7 +304,8 @@ private fun CookStepNoTimersLightPreview() {
         CookStepView(
             state = CookModeState(loading = false, recipe = previewCookRecipe, phase = CookPhase.STEPS, stepIndex = 1),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }
@@ -308,7 +317,8 @@ private fun CookStepNoTimersDarkPreview() {
         CookStepView(
             state = CookModeState(loading = false, recipe = previewCookRecipe, phase = CookPhase.STEPS, stepIndex = 1),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }
@@ -352,7 +362,8 @@ private fun CookStepWithTimersLightPreview() {
                 )
             ),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }

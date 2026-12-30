@@ -8,7 +8,8 @@ enum AppRoute: Hashable {
     case comments(recipeId: String)
     case timeline(recipeId: String)
     case timelineEdit(recipeId: String, eventId: String)
-    case search
+    /// A shopping list, pushed on the Search tab, with the found item marked.
+    case shoppingList(id: String, itemId: String?)
     /// How a list of imported links went.
     case importReport(id: String)
     case cookbook(id: String)

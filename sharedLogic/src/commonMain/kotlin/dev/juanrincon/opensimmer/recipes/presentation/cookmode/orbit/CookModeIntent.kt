@@ -43,8 +43,6 @@ sealed interface CookModeIntent {
     /** The Done button: records last-made and a "Cooked" timeline event (the note as its
      * message, if any) unconditionally, and the rating only if one was actually tapped. */
     data object FinishCooking : CookModeIntent
-
-    data object Exit : CookModeIntent
 }
 
 /** [CookModeIntent.SelectRangeOption] takes a `Duration`, which bridges to Swift as an opaque raw

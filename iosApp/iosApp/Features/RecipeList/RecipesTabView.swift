@@ -78,9 +78,7 @@ private struct RecipesStackView: View {
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
-    @Environment(TabAccessoryModel.self) private var accessory
     @State private var path: [AppRoute] = []
-    @State private var cookingSession: CookingSession?
     @State private var openFilters = false
 
     var body: some View {
@@ -92,7 +90,7 @@ private struct RecipesStackView: View {
                 onOpenCookbook: { path.append(.cookbook(id: $0)) },
                 onSeeAllCookbooks: { path.append(.allCookbooks(reorder: false)) },
                 onRecipeTapped: { path.append(.detail(recipeId: $0.id)) },
-                onSearchTapped: { path.append(.search) }
+                onImportTapped: { imports.isChoosingWay = true }
             )
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
@@ -118,10 +116,6 @@ private struct RecipesStackView: View {
                     )
                 case .timelineEdit(let recipeId, let eventId):
                     TimelineEditRoot(recipeId: recipeId, eventId: eventId, onFinished: { if !path.isEmpty { path.removeLast() } })
-                case .search:
-                    RecipeSearchRoot(
-                        onRecipeTapped: { path.append(.detail(recipeId: $0)) }
-                    )
                 case .importReport(let id):
                     ImportReportRoot(
                         reportId: id,
@@ -146,9 +140,11 @@ private struct RecipesStackView: View {
                         showOnly: target,
                         onUndoShowOnly: undoShowOnly,
                         onOpenCookbook: { path.append(.cookbook(id: $0)) },
-                        onRecipeTapped: { path.append(.detail(recipeId: $0.id)) },
-                        onSearchTapped: { path.append(.search) }
+                        onRecipeTapped: { path.append(.detail(recipeId: $0.id)) }
                     )
+                case .shoppingList:
+                    // Only the Search tab pushes one.
+                    EmptyView()
                 case .allCookbooks(let reorder):
                     AllCookbooksView(
                         state: cookbooks.state,
@@ -164,19 +160,12 @@ private struct RecipesStackView: View {
                 }
             }
         }
-        .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
-        .onChange(of: path.isEmpty, initial: true) { _, onList in
-            accessory.importRecipe = onList ? { imports.isChoosingWay = true } : nil
-        }
         .sheet(
             isPresented: Binding(get: { imports.isChoosingWay }, set: { imports.isChoosingWay = $0 }),
             onDismiss: imports.menuClosed
         ) {
             ImportMenu(hub: imports, onSetUpAi: onSetUpAi)
                 .presentationDragIndicator(.visible)
-        }
-        .fullScreenCover(item: $cookingSession) { session in
-            CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
         }
         // Replace whatever is pushed rather than stacking on it, as the Shopping tab does.
         .onChange(of: request, initial: true) { _, request in
@@ -226,19 +215,10 @@ private struct RecipesStackView: View {
         }
         return nil
     }
-
-    /// The recipe list is the stack's root, so a detail screen is on top exactly when the last
-    /// pushed route is one — Comments and Search push it out of view.
-    private var cookableRecipeId: String? {
-        if case .detail(let recipeId) = path.last {
-            return recipeId
-        }
-        return nil
-    }
 }
 
 /// iPad (RecipeLibraryScreen.kt's desktop layout): the library in the sidebar, the recipes it picks in
-/// the middle, and the open recipe, Search, or the open cookbook's cover on the right.
+/// the middle, and the open recipe or the open cookbook's cover on the right.
 private struct RecipesSplitView: View {
     let cookbooks: CookbooksModel
     let imports: ImportHubModel
@@ -248,13 +228,10 @@ private struct RecipesSplitView: View {
     let onOpenRecipeChanged: (String?) -> Void
     let onOpenShoppingList: (String) -> Void
     let onOpenMealPlan: (Int) -> Void
-    @Environment(TabAccessoryModel.self) private var accessory
     @Environment(\.openURL) private var openURL
     @State private var library = LibraryModel()
     @State private var selectedRecipeId: String?
-    @State private var searching = false
     @State private var detailPath: [AppRoute] = []
-    @State private var cookingSession: CookingSession?
     /// The cookbook a tapped category or tag left, which Undo reopens.
     @State private var leftCookbookId: String?
     /// The next change of selection comes from a tapped category or tag, or its Undo, and the
@@ -268,14 +245,10 @@ private struct RecipesSplitView: View {
         } content: {
             LibraryRecipesColumn(
                 library: library,
-                selectedRecipeId: searching ? nil : selectedRecipeId,
+                selectedRecipeId: selectedRecipeId,
                 imports: imports,
                 onSetUpAi: onSetUpAi,
                 onRecipeTapped: { open($0.id) },
-                onSearch: {
-                    detailPath = []
-                    searching = true
-                },
                 onReorder: {
                     library.panes = []
                     library.columns = .all
@@ -287,14 +260,7 @@ private struct RecipesSplitView: View {
         } detail: {
             NavigationStack(path: $detailPath) {
                 Group {
-                    if searching {
-                        RecipeSearchRoot(onRecipeTapped: { detailPath.append(.detail(recipeId: $0)) })
-                            .toolbar {
-                                ToolbarItem(placement: .cancellationAction) {
-                                    Button("Close search", systemImage: "xmark") { searching = false }
-                                }
-                            }
-                    } else if let recipeId = selectedRecipeId {
+                    if let recipeId = selectedRecipeId {
                         details(recipeId, onDeleted: {
                             detailPath = []
                             selectedRecipeId = nil
@@ -323,9 +289,9 @@ private struct RecipesSplitView: View {
                             onOpenRecipe: { detailPath.append(.detail(recipeId: $0)) },
                             onOpenPage: { imports.open = ImportRequest(way: .Link, url: $0, openPage: true) }
                         )
-                    case .search, .cookbook, .allCookbooks, .showOnly:
-                        // Search is the detail column's own root here, cookbooks live in the sidebar, and
-                        // the list beside it shows what a category or tag has.
+                    case .cookbook, .allCookbooks, .showOnly, .shoppingList:
+                        // Cookbooks live in the sidebar, and the list beside it shows what a category or
+                        // tag has. Shopping lists open from the Search tab.
                         EmptyView()
                     }
                 }
@@ -348,7 +314,6 @@ private struct RecipesSplitView: View {
                 return
             }
             // Picking a cookbook shows its cover rather than the last recipe.
-            searching = false
             detailPath = []
             selectedRecipeId = nil
         }
@@ -384,12 +349,6 @@ private struct RecipesSplitView: View {
         .onChange(of: library.book?.isGoneElsewhere) { _, gone in
             if gone == true, let id = library.selection { library.forget(id) }
         }
-        .publishesStartCooking(for: cookableRecipeId, to: accessory) { cookingSession = CookingSession(recipeId: $0) }
-        // Left over from the iPhone layout when the window grows.
-        .onAppear { accessory.importRecipe = nil }
-        .fullScreenCover(item: $cookingSession) { session in
-            CookModeRoot(recipeId: session.recipeId, onExit: { cookingSession = nil })
-        }
         .onChange(of: request, initial: true) { _, request in
             guard let request else { return }
             open(request.recipeId)
@@ -411,7 +370,6 @@ private struct RecipesSplitView: View {
     }
 
     private func open(_ recipeId: String) {
-        searching = false
         detailPath = []
         selectedRecipeId = recipeId
     }
@@ -449,23 +407,6 @@ private struct RecipesSplitView: View {
             onOrganizerTapped: showOnly
         )
     }
-
-    /// The detail column's root is the open recipe (unless Search took its place), so an empty
-    /// `detailPath` still counts; Comments and Timeline push it out of view.
-    private var cookableRecipeId: String? {
-        switch detailPath.last {
-        case .none: return searching ? nil : selectedRecipeId
-        case .some(.detail(let recipeId)): return recipeId
-        default: return nil
-        }
-    }
-}
-
-/// `.fullScreenCover(item:)` needs `Identifiable`, which a bare `String` isn't — this just carries
-/// the recipe id along for the cover's lifetime.
-private struct CookingSession: Identifiable {
-    let recipeId: String
-    var id: String { recipeId }
 }
 
 /// Takes the layout where an import leads, and marks a list's results as seen on leaving them.
@@ -514,24 +455,5 @@ private extension [AppRoute] {
             if case .importReport(let id) = route { return id }
         }
         return nil
-    }
-}
-
-private extension View {
-    /// Offers the Start Cooking accessory to the tab shell while a recipe's details are on top.
-    /// Keyed on the recipe id rather than a flag so moving straight from one recipe to another
-    /// still republishes — which matters since the action now actually uses the id.
-    func publishesStartCooking(
-        for recipeId: String?,
-        to accessory: TabAccessoryModel,
-        onStart: @escaping (String) -> Void
-    ) -> some View {
-        onChange(of: recipeId, initial: true) { _, id in
-            guard let id else {
-                accessory.startCooking = nil
-                return
-            }
-            accessory.startCooking = { onStart(id) }
-        }
     }
 }

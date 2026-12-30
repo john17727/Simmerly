@@ -1,12 +1,11 @@
 import SwiftUI
 import Shared
 
-/// The add-item field while it's being typed into. Mirrors shoppinglists/presentation/detail/AddItemBar.kt:
+/// The field that adds an item to a list. Mirrors shoppinglists/presentation/detail/AddItemBar.kt:
 /// free text is resolved by the ViewModel (suggestion, exact match, parser, or plain note), so this
 /// only reports typing, focus and submits.
 ///
-/// At rest the field is a stand-in in the tab view's bottom accessory (`AddItemAccessory`), which
-/// the keyboard covers; tapping it brings this bar up just above the keyboard instead.
+/// Pinned above the list's items, where they stay in sight while typing.
 struct AddItemBar: View {
     @Binding var text: String
     let isAdding: Bool
@@ -14,7 +13,7 @@ struct AddItemBar: View {
     let onSubmit: () -> Void
 
     var body: some View {
-        KeyboardEditingBar {
+        HStack(spacing: 8) {
             EditingField(
                 systemImage: "plus.circle",
                 placeholder: String(localized: "Add an item, like 2 lb chicken thighs"),
@@ -23,49 +22,17 @@ struct AddItemBar: View {
                 submitLabel: .done,
                 onSubmit: onSubmit
             )
-            AddButton(isAdding: isAdding, isEnabled: canSubmit, action: onSubmit)
+            if focused.wrappedValue || !text.isEmpty {
+                AddButton(isAdding: isAdding, isEnabled: canSubmit, action: onSubmit)
+            }
         }
+        .frame(height: 48)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
     }
 
     private var canSubmit: Bool {
         !text.trimmingCharacters(in: .whitespaces).isEmpty && !isAdding
-    }
-}
-
-/// The lists overview's search field while it's being typed into; see `AddItemBar`.
-struct SearchEditingBar: View {
-    @Binding var query: String
-    var focused: FocusState<Bool>.Binding
-
-    var body: some View {
-        KeyboardEditingBar {
-            EditingField(
-                systemImage: "magnifyingglass",
-                placeholder: String(localized: "Search lists"),
-                text: $query,
-                focused: focused,
-                submitLabel: .search,
-                onSubmit: { focused.wrappedValue = false }
-            )
-            Button("Done") { focused.wrappedValue = false }
-                .font(OpenSimmerFont.labelLarge)
-                .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
-                .padding(.horizontal, 12)
-                .frame(maxHeight: .infinity)
-        }
-    }
-}
-
-/// The row that sits on top of the keyboard while one of the accessory's fields is being edited.
-private struct KeyboardEditingBar<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        HStack(spacing: 8) { content }
-            .frame(height: 48)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(OpenSimmerColor.background)
     }
 }
 
@@ -111,7 +78,33 @@ private struct EditingField: View {
     }
 }
 
-/// Foods matching what's being typed, floating above the add bar.
+/// The coral Add button beside the field.
+private struct AddButton: View {
+    let isAdding: Bool
+    let isEnabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if isAdding {
+                    ProgressView().tint(OpenSimmerColor.onPrimary)
+                } else {
+                    Text("Add").font(OpenSimmerFont.labelLarge)
+                }
+            }
+            .foregroundStyle(OpenSimmerColor.onPrimary)
+            .padding(.horizontal, 18)
+            .frame(maxHeight: .infinity)
+            .background(OpenSimmerColor.primary.opacity(isEnabled ? 1 : 0.5), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityLabel("Add item")
+    }
+}
+
+/// Foods matching what's being typed, under the add bar.
 struct AddItemSuggestions: View {
     let suggestions: [FoodOptionUi]
     let query: String
@@ -189,8 +182,8 @@ private struct AddItemBarPreview: View {
 
     var body: some View {
         VStack {
-            Spacer()
             AddItemBar(text: $text, isAdding: isAdding, focused: $focused, onSubmit: {})
+            Spacer()
         }
     }
 }

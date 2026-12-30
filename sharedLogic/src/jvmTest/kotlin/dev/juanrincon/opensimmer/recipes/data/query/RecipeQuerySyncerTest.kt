@@ -173,7 +173,7 @@ class RecipeQuerySyncerTest {
         assertThat(syncer.count(query)).isNull()
     }
 
-    private companion object {
+    companion object {
         fun recipe(id: String, tools: List<String> = emptyList()) = """
             {
               "id": "$id", "userId": "u1", "householdId": "h1", "groupId": "g1",

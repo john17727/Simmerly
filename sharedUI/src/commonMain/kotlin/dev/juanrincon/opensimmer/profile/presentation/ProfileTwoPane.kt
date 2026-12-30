@@ -1,5 +1,6 @@
 package dev.juanrincon.opensimmer.profile.presentation
 
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import dev.juanrincon.opensimmer.server.presentation.ServerPane
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -270,11 +271,12 @@ private fun ListPane(
                     account = account,
                     shape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
                     minHeight = barHeight,
-                    contentPadding = if (desktop) PaddingValues(start = start, end = 16.dp, top = 32.dp, bottom = 8.dp)
-                    else PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = if (desktop) PaddingValues(start = start, end = end + 56.dp, top = 32.dp, bottom = 8.dp)
+                    else PaddingValues(start = 16.dp, end = 56.dp, top = 8.dp, bottom = 8.dp),
                 )
             }
         }
+        SearchButton(Modifier.align(Alignment.TopEnd).padding(top = if (desktop) 32.dp else 20.dp, end = end + 4.dp))
         if (state.status == ProfileStatus.Loading) {
             LinearProgressIndicator(Modifier.fillMaxWidth().padding(start = if (desktop) 0.dp else start, end = if (desktop) 0.dp else end))
         }

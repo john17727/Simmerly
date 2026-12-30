@@ -4,42 +4,50 @@ import UserNotifications
 
 /// Mirrors recipes/presentation/cookmode/CookModeScreen.kt: the entry point for the full-screen
 /// cooking flow, hosting whichever phase view is current plus the two timer sheets. Presented as
-/// a `.fullScreenCover` from `RecipesTabView` — see that file for why it's an overlay rather than
-/// a pushed destination, matching Compose's `BottomSheetSceneStrategy`.
+/// a `.fullScreenCover` by `CookingHost`, over whichever tab is showing.
+///
+/// The model outlives the cover: `CookingModel` keeps it while the recipe is being cooked, so the
+/// strip above the tab bar shows the same step and timers. The shared `CookSession` owns the view model.
 @MainActor
 @Observable
-final class CookModeModel {
+final class CookModeModel: Identifiable {
+    let recipeId: String
     private let vm: CookModeViewModel
     private(set) var state: CookModeState
     /// Ticks at ~4Hz whenever a timer is running (see `CookModeViewModel.runTicker`). Split out
     /// from `state` so a timer countdown can read it without invalidating every `@Observable`
     /// consumer of `model.state` four times a second — see `apply(_:)`.
     private(set) var nowMillis: Int64
-    private(set) var didExit = false
     var snackbar: SnackbarMessage?
+    /// Runs for as long as the model does, so a timer also buzzes with cook mode closed.
+    @ObservationIgnored private var observation: Task<Void, Never>?
+    private let onSaved: () -> Void
 
-    init(recipeId: String) {
-        vm = OpenSimmerViewModels.shared.cookMode(recipeId: recipeId)
+    init(cook: ActiveCook, onSaved: @escaping () -> Void) {
+        self.onSaved = onSaved
+        recipeId = cook.recipeId
+        vm = cook.viewModel
         let initial = vm.stateFlow.value
         state = initial
         nowMillis = initial.nowMillis
+        observation = Task { [weak self, vm] in await Self.observeCook(vm, for: { self }) }
     }
 
     isolated deinit {
-        OpenSimmerViewModels.shared.dispose(viewModel: vm)
+        observation?.cancel()
     }
 
-    func activate() async {
+    private static func observeCook(_ vm: CookModeViewModel, for model: @escaping () -> CookModeModel?) async {
         await observe(
             state: vm.stateFlow,
-            onState: { [weak self] newState in self?.apply(newState) },
+            onState: { newState in model()?.apply(newState) },
             sideEffects: vm.sideEffectFlow,
-            onSideEffect: { [weak self] effect in
+            onSideEffect: { effect in
                 switch effect.sealedType() {
                 case .exit:
-                    self?.didExit = true
+                    model()?.onSaved()
                 case .showMessage(let box):
-                    self?.snackbar = SnackbarMessage(text: box.value.message.localized)
+                    model()?.snackbar = SnackbarMessage(text: box.value.message.localized)
                 case .timerFinished:
                     // IosCookTimerAlerts' notification brings the sound; this is the buzz on top,
                     // and the sound for a cook who didn't allow notifications.
@@ -75,13 +83,11 @@ final class CookModeModel {
 }
 
 struct CookModeRoot: View {
-    @State private var model: CookModeModel
+    @Bindable var model: CookModeModel
+    /// Closes cook mode and keeps cooking.
     let onExit: () -> Void
-
-    init(recipeId: String, onExit: @escaping () -> Void) {
-        _model = State(initialValue: CookModeModel(recipeId: recipeId))
-        self.onExit = onExit
-    }
+    /// Stops cooking, and clears the timers.
+    let onEnd: () -> Void
 
     var body: some View {
         Group {
@@ -97,15 +103,11 @@ struct CookModeRoot: View {
         // Above Done and Back to the recipe.
         .snackbar($model.snackbar, lift: 120)
         .keepsScreenAwake()
-        .task { await model.activate() }
         .task {
             // Fire-and-forget: a cook who declines still gets the in-app rail, and the haptic and
             // sound above, just not a notification while backgrounded.
             _ = try? await UNUserNotificationCenter.current()
                 .requestAuthorization(options: [.alert, .badge, .sound])
-        }
-        .onChange(of: model.didExit) { _, didExit in
-            if didExit { onExit() }
         }
         .sheet(
             isPresented: Binding(
@@ -152,11 +154,37 @@ struct CookModeRoot: View {
     private var phaseContent: some View {
         switch model.state.phase {
         case .MISE_EN_PLACE:
-            MiseEnPlaceView(state: model.state, onEvent: model.send, onExit: onExit)
+            MiseEnPlaceView(state: model.state, onEvent: model.send, onExit: onExit, onEnd: onEnd)
         case .STEPS:
-            CookStepView(state: model.state, nowMillis: model.nowMillis, onEvent: model.send, onExit: onExit)
+            CookStepView(state: model.state, nowMillis: model.nowMillis, onEvent: model.send, onExit: onExit, onEnd: onEnd)
         case .DONE:
-            CookDoneView(state: model.state, onEvent: model.send, onExit: onExit)
+            CookDoneView(state: model.state, onEvent: model.send, onExit: onExit, onEnd: onEnd)
         }
+    }
+}
+
+/// Closes cook mode without stopping: the strip above the tab bar carries on.
+struct KeepCookingButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "chevron.down")
+                .foregroundStyle(OpenSimmerColor.onSurface)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Keep cooking in the bar")
+    }
+}
+
+/// Stops cooking and clears the timers.
+struct EndCookingButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button("End", action: action)
+            .frame(minHeight: 44)
+            .accessibilityLabel("End cooking")
     }
 }

@@ -171,6 +171,16 @@ class FakeRecipeRepository : RecipeRepository {
         return duplicateRecipeResult
     }
 
+    // --- searchRecipes ---
+    /** What the server finds for a query. */
+    var searchResult: (String) -> Either<RecipesError, List<String>> = { Either.Right(emptyList()) }
+    val searches = mutableListOf<String>()
+
+    override suspend fun searchRecipes(query: String): Either<RecipesError, List<String>> {
+        searches += query
+        return searchResult(query)
+    }
+
     // --- observe flows ---
     val recentlyViewedFlow = MutableSharedFlow<List<RecipeSummary>>(replay = 0)
     val recentQueriesFlow = MutableSharedFlow<List<String>>(replay = 0)

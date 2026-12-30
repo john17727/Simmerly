@@ -87,8 +87,6 @@ class CookModeViewModel(
             is CookModeIntent.SetRating -> intent { reduce { state.copy(rating = event.rating) } }
             is CookModeIntent.UpdateNote -> intent { reduce { state.copy(noteDraft = event.text) } }
             CookModeIntent.FinishCooking -> finishCooking()
-
-            CookModeIntent.Exit -> intent { postSideEffect(CookModeSideEffect.Exit) }
         }
     }
 
@@ -382,7 +380,7 @@ class CookModeViewModel(
      * a star. [CookModeState.rating] defaults to 0, which is "untouched", not "zero stars" — a
      * real rating write is always 1-5.
      *
-     * The screen closes only once both are saved: closing it ends this ViewModel, and the writes
+     * The cook ends only once both are saved: ending it clears this ViewModel, and the writes
      * with it. After a failure it stays, with the note, so Done can be tried again.
      */
     private fun finishCooking() = intent {

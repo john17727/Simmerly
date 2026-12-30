@@ -22,6 +22,7 @@ import dev.juanrincon.opensimmer.mealplan.data.di.mealPlanDataModule
 import dev.juanrincon.opensimmer.mealplan.presentation.di.mealPlanPresentationModule
 import dev.juanrincon.opensimmer.timeline.data.di.timelineDataModule
 import dev.juanrincon.opensimmer.timeline.presentation.di.timelinePresentationModule
+import dev.juanrincon.opensimmer.search.presentation.di.searchModule
 import dev.juanrincon.opensimmer.welcome.di.welcomeModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
@@ -47,6 +48,7 @@ fun appModules(platform: Module = platformModule): List<Module> = listOf(
     cookbookDataModule,
     cookbookPresentationModule,
     recipePresentationModule,
+    searchModule,
     initialLoadDataModule,
     initialLoadPresentationModule,
     profileModule,

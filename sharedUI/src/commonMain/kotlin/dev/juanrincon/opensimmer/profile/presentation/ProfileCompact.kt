@@ -55,6 +55,7 @@ import dev.juanrincon.opensimmer.profile.presentation.orbit.ProfileIntent
 import dev.juanrincon.opensimmer.profile.presentation.orbit.ProfileSection
 import dev.juanrincon.opensimmer.profile.presentation.orbit.ProfileState
 import dev.juanrincon.opensimmer.profile.presentation.orbit.ProfileStatus
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
 import opensimmer.shared.generated.resources.profile_section_about_sub
@@ -142,7 +143,7 @@ fun ProfileCompact(
                 AnimatedVisibility(visible = collapsed, enter = fadeIn(), exit = fadeOut()) {
                     CollapsedProfileBar(
                         account = account,
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = statusBar + 8.dp, bottom = 8.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 56.dp, top = statusBar + 8.dp, bottom = 8.dp),
                     )
                 }
             }
@@ -158,6 +159,7 @@ fun ProfileCompact(
                         .background(tint),
                 )
             }
+            SearchButton(Modifier.align(Alignment.TopEnd).padding(top = statusBar + 8.dp, end = 4.dp))
             if (state.status == ProfileStatus.Loading) {
                 LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = statusBar))
             }

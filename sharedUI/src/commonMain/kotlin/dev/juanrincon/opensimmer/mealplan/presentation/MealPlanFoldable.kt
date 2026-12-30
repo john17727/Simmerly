@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import dev.juanrincon.opensimmer.core.presentation.dayTitle
 import dev.juanrincon.opensimmer.core.presentation.weekRangeLabel
 import dev.juanrincon.opensimmer.mealplan.presentation.orbit.MealPlanState
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
@@ -206,6 +207,7 @@ private fun DayHeader(state: MealPlanState, actions: PlanActions, stacked: Boole
         }
     }
     val buttons: @Composable () -> Unit = {
+        SearchButton()
         DayCartButton(state, actions)
         if (state.canEdit) {
             Button(onClick = { actions.onPlan(dev.juanrincon.opensimmer.mealplan.domain.MealType.Dinner, state.selectedDate) }) {

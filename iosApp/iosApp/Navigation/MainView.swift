@@ -44,11 +44,13 @@ final class AppStartModel {
     }
 
     func tabChanged(_ tab: AppTab) {
+        // Search isn't a place to start the app in.
+        guard tab != .search else { return }
         let kotlinTab: ExportedKotlinPackages.dev.juanrincon.opensimmer.settings.domain.AppTab = switch tab {
         case .recipes: .Recipes
         case .mealPlan: .MealPlan
         case .shoppingList: .ShoppingList
-        case .profile: .Profile
+        case .profile, .search: .Profile
         }
         vm.onTabChanged(tab: kotlinTab)
     }
@@ -79,7 +81,7 @@ private struct MainTabs: View {
     let startModel: AppStartModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var model = ProfileTabModel()
-    @State private var accessory = TabAccessoryModel()
+    @State private var cooking = CookingModel()
     @State private var selectedTab: AppTab
     /// A list the Shopping List tab should open, set by a cross-tab request such as the "View
     /// list" snackbar action on recipe details. Mirrors `pendingRequest` in AppContent.kt.
@@ -125,7 +127,7 @@ private struct MainTabs: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            ForEach(AppTab.allCases, id: \.self) { tab in
+            ForEach(AppTab.main, id: \.self) { tab in
                 Tab(tab.title, systemImage: tab.systemImage, value: tab) {
                     Group {
                         switch tab {
@@ -162,33 +164,45 @@ private struct MainTabs: View {
                             )
                         case .profile:
                             ProfileTabView(request: pendingProfileRow, onRequestHandled: { pendingProfileRow = nil })
+                        case .search:
+                            EmptyView()
                         }
                     }
                     // On iPad the strip above a split view shows what is behind it.
                     .background(OpenSimmerColor.surface.ignoresSafeArea())
                 }
             }
-        }
-        .environment(accessory)
-        // Collapses the bar into a capsule on scroll so the accessory below can take over the row.
-        .tabBarMinimizeBehavior(.onScrollDown)
-        // Declared here because `tabViewBottomAccessory` only takes effect on the `TabView` itself;
-        // the owning screen publishes through TabAccessoryModel. `isEnabled` is what hides the
-        // accessory — an empty body still leaves the container's glass capsule behind — and it
-        // keeps the modifier attached, so the accessory animates in and out instead of popping.
-        .tabViewBottomAccessory(isEnabled: accessoryContent != nil) {
-            switch accessoryContent {
-            case .startCooking(let action):
-                PrimaryActionAccessory(title: "Start Cooking", action: action)
-            case .importRecipe(let action):
-                PrimaryActionAccessory(title: "Import Recipe", action: action)
-            case .shoppingLists:
-                ShoppingListsAccessory(model: accessory)
-            case .addItem:
-                AddItemAccessory(model: accessory)
-            case nil:
-                EmptyView()
+            Tab(AppTab.search.title, systemImage: AppTab.search.systemImage, value: AppTab.search, role: .search) {
+                SearchTabView(
+                    isActive: selectedTab == .search,
+                    onOpenShoppingList: openShoppingList,
+                    onOpenMealPlan: openMealPlan,
+                    onShowRecipes: {
+                        pendingRecipe = $0
+                        selectedTab = .recipes
+                    }
+                )
             }
+        }
+        // The search button goes straight to typing, and closing the search returns to the last tab.
+        .tabViewSearchActivation(.searchTabSelection)
+        // Folds the bar into a capsule on scroll, with the cooking strip beside it.
+        .tabBarMinimizeBehavior(.onScrollDown)
+        // Only what's being cooked goes here, never a screen's own actions, as Apple's guidelines ask.
+        // `isEnabled` is what hides the accessory (an empty body still leaves the glass capsule
+        // behind), and keeps the modifier attached, so the strip animates in and out.
+        .tabViewBottomAccessory(isEnabled: cooking.cook != nil) {
+            if let cook = cooking.cook {
+                CookingAccessory(model: cook, onOpen: { cooking.open = cook })
+            }
+        }
+        .modifier(CookingHost(cooking: cooking))
+        // ⌘K searches from anywhere.
+        .background {
+            Button("Search") { selectedTab = .search }
+                .keyboardShortcut("k", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
         }
         .task { await model.activate() }
         .onChange(of: selectedTab, initial: true) { _, tab in startModel.tabChanged(tab) }
@@ -222,27 +236,4 @@ private struct MainTabs: View {
         pendingMealPlanDay = MealPlanRequest(day: day)
         selectedTab = .mealPlan
     }
-
-    /// Tabs keep their state alive while backgrounded, so gate on the selection here rather than
-    /// expecting them to clear what they published.
-    private var accessoryContent: AccessoryContent? {
-        switch selectedTab {
-        case .recipes:
-            return accessory.startCooking.map { .startCooking($0) } ?? accessory.importRecipe.map { .importRecipe($0) }
-        case .shoppingList:
-            // A list's add-item bar wins over the overview's while the list is pushed on top.
-            if accessory.addItem != nil { return .addItem }
-            if accessory.shoppingLists != nil { return .shoppingLists }
-            return nil
-        case .mealPlan, .profile:
-            return nil
-        }
-    }
-}
-
-private enum AccessoryContent {
-    case startCooking(() -> Void)
-    case importRecipe(() -> Void)
-    case shoppingLists
-    case addItem
 }

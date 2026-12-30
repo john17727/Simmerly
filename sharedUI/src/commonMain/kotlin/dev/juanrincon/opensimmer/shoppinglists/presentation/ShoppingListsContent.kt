@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -60,8 +62,12 @@ fun ShoppingListsContent(
     LaunchedEffect(isAtRoot) { onAtRootChanged(isAtRoot) }
     val openListId = backStack.filterIsInstance<ShoppingListDestinations.Detail>().lastOrNull()?.listId
     LaunchedEffect(openListId) { onOpenListChanged(openListId) }
+    // An item to point out in the list being opened, e.g. from search. Not part of the destination:
+    // it's done once, not again after a rotation.
+    var itemToShow by remember { mutableStateOf<AppNavRequest.OpenShoppingList?>(null) }
     LaunchedEffect(request) {
         if (request != null) {
+            itemToShow = request
             backStack.removeAll { it is ShoppingListDestinations.Detail }
             backStack.add(ShoppingListDestinations.Detail(request.listId))
             onRequestHandled()
@@ -89,6 +95,7 @@ fun ShoppingListsContent(
                 ShoppingListsRoute(
                     selectedListId = (backStack.lastOrNull() as? ShoppingListDestinations.Detail)?.listId,
                     onListSelected = { listId ->
+                        itemToShow = null
                         backStack.removeAll { it is ShoppingListDestinations.Detail }
                         backStack.add(ShoppingListDestinations.Detail(listId))
                     },
@@ -100,6 +107,8 @@ fun ShoppingListsContent(
             ) { key ->
                 ShoppingListDetailRoute(
                     listId = key.listId,
+                    showItemId = itemToShow?.takeIf { it.listId == key.listId }?.itemId,
+                    onItemShown = { itemToShow = null },
                     onNavigateBack = { backStack.removeLastOrNull() },
                     modifier = Modifier.fillMaxSize()
                 )

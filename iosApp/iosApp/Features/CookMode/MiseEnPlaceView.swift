@@ -9,6 +9,7 @@ struct MiseEnPlaceView: View {
     let state: CookModeState
     let onEvent: (CookModeIntent) -> Void
     let onExit: () -> Void
+    let onEnd: () -> Void
 
     private var recipe: RecipeDetailUi { state.recipe }
     private var readyCount: Int { Int(state.readyIngredientCount) }
@@ -42,14 +43,13 @@ struct MiseEnPlaceView: View {
     private var header: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onExit) {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(OpenSimmerColor.onSurface)
-                }
+                KeepCookingButton(action: onExit)
                 Text("Mise en place")
                     .font(OpenSimmerFont.headlineSmall)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Skip") { onEvent(CookModeIntent.SkipMiseEnPlace.shared) }
+                EndCookingButton(action: onEnd)
+                    .padding(.leading, 12)
             }
             .padding(.horizontal, 24)
             .frame(height: 64)
@@ -389,9 +389,9 @@ private struct ServingStepperButton: View {
 }
 
 #Preview {
-    MiseEnPlaceView(state: previewMiseEnPlaceState(), onEvent: { _ in }, onExit: {})
+    MiseEnPlaceView(state: previewMiseEnPlaceState(), onEvent: { _ in }, onExit: {}, onEnd: {})
 }
 
 #Preview("All Checked") {
-    MiseEnPlaceView(state: previewMiseEnPlaceState(checkedAll: true), onEvent: { _ in }, onExit: {})
+    MiseEnPlaceView(state: previewMiseEnPlaceState(checkedAll: true), onEvent: { _ in }, onExit: {}, onEnd: {})
 }

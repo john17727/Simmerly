@@ -8,9 +8,9 @@ import dev.juanrincon.opensimmer.recipes.imports.presentation.RecipeImportViewMo
 import dev.juanrincon.opensimmer.recipes.imports.presentation.ShareImportViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.comments.RecipeCommentsViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeViewModel
+import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookSession
 import dev.juanrincon.opensimmer.recipes.presentation.details.RecipeDetailsViewModel
 import dev.juanrincon.opensimmer.recipes.presentation.list.RecipeListViewModel
-import dev.juanrincon.opensimmer.recipes.presentation.search.RecipeSearchViewModel
 import dev.juanrincon.opensimmer.recipes.share.presentation.RecipeShareViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -24,7 +24,7 @@ val recipePresentationModule = module {
     viewModel { [recipeId: String] -> RecipeDetailsViewModel(recipeId, get(), get(), get(), get()) }
     viewModel { [recipeId: String] -> RecipeShareViewModel(recipeId, get(), get()) }
     viewModel { [recipeId: String] -> RecipeCommentsViewModel(recipeId, get(), get()) }
-    viewModel { [recipeId: String] -> CookModeViewModel(recipeId, get(), get()) }
+    single { CookSession(get(), get()) { recipeId -> CookModeViewModel(recipeId, get(), get()) } }
     viewModel { [recipeId: String] -> RecipeEditViewModel(recipeId, get(), get(), get(), get()) }
     viewModel { params ->
         RecipeImportViewModel(
@@ -41,6 +41,5 @@ val recipePresentationModule = module {
     }
     viewModel { [reportId: String] -> ImportReportViewModel(reportId, get()) }
     viewModelOf(::ImportHubViewModel)
-    viewModelOf(::RecipeSearchViewModel)
     // CookTimerAlerts comes from the platform.
 }

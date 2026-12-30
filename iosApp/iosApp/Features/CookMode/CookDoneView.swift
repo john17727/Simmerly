@@ -9,6 +9,7 @@ struct CookDoneView: View {
     let state: CookModeState
     let onEvent: (CookModeIntent) -> Void
     let onExit: () -> Void
+    let onEnd: () -> Void
 
     private var stepCount: Int { state.steps.count }
 
@@ -29,11 +30,9 @@ struct CookDoneView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onExit) {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(OpenSimmerColor.onSurface)
-                }
+                KeepCookingButton(action: onExit)
                 Spacer()
+                EndCookingButton(action: onEnd)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 8)
@@ -96,7 +95,7 @@ struct CookDoneView: View {
                 .filledButton()
                 .controlSize(.large)
 
-                Button("Back to the recipe", action: onExit)
+                Button("Back to the recipe", action: onEnd)
                     .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, 16)

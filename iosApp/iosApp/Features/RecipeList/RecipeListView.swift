@@ -17,7 +17,7 @@ struct RecipeListView: View {
     let onIngredientsOffline: () -> Void
     let onRecipeTapped: (RecipeSummary) -> Void
     let onRecipeAppeared: (Int) -> Void
-    let onSearchTapped: () -> Void
+    var onImportTapped: (() -> Void)? = nil
     let onRefresh: () async -> Void
 
     private let columns = [GridItem(.adaptive(minimum: 320), spacing: 8, alignment: .top)]
@@ -82,8 +82,10 @@ struct RecipeListView: View {
         }
         .navigationTitle("Recipes")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Search", systemImage: "magnifyingglass", action: onSearchTapped)
+            if let onImportTapped {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Import recipe", systemImage: "plus", action: onImportTapped)
+                }
             }
         }
     }

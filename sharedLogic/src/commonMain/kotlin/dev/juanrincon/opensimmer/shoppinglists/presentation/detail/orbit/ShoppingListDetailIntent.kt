@@ -14,6 +14,8 @@ sealed interface ShoppingListDetailIntent {
     data object OnCheckedExpandedToggled : ShoppingListDetailIntent
     data class OnSectionToggled(val sectionKey: String) : ShoppingListDetailIntent
     data object OnToggleAllSectionsClicked : ShoppingListDetailIntent
+    /** Opened from a search result: brings the item into view and marks it for a moment. */
+    data class OnShowItem(val itemId: String) : ShoppingListDetailIntent
     data class OnAddTextChanged(val text: String) : ShoppingListDetailIntent
     data object OnAddItemSubmitted : ShoppingListDetailIntent
     data class OnAddSuggestionPicked(val food: FoodOptionUi) : ShoppingListDetailIntent

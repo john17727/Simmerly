@@ -32,7 +32,6 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.juanrincon.opensimmer.core.presentation.BackHandler
 import dev.juanrincon.opensimmer.core.presentation.navigation.AppNavRequest
-import dev.juanrincon.opensimmer.core.presentation.navigation.BottomSheetSceneStrategy
 import dev.juanrincon.opensimmer.core.presentation.navigation.PaneWidths
 import dev.juanrincon.opensimmer.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.opensimmer.recipes.imports.domain.ImportDrop
@@ -51,16 +50,15 @@ import dev.juanrincon.opensimmer.recipes.imports.presentation.ImportHubViewModel
 import dev.juanrincon.opensimmer.recipes.imports.presentation.orbit.ImportHubIntent
 import dev.juanrincon.opensimmer.recipes.imports.presentation.orbit.RecipeImportArgs
 import dev.juanrincon.opensimmer.recipes.presentation.comments.RecipeCommentsPanel
-import dev.juanrincon.opensimmer.recipes.presentation.cookmode.CookModeRoute
 import dev.juanrincon.opensimmer.recipes.presentation.details.RecipeDetailsRoute
 import dev.juanrincon.opensimmer.recipes.presentation.list.RecipeListRoute
 import dev.juanrincon.opensimmer.recipes.presentation.list.ShowOnly
 import dev.juanrincon.opensimmer.recipes.presentation.navigation.RecipeDestinations
 import dev.juanrincon.opensimmer.recipes.presentation.navigation.RecipeTrailStop
 import dev.juanrincon.opensimmer.recipes.presentation.shared.OnOrganizerClick
+import dev.juanrincon.opensimmer.search.presentation.LocalOpenSearch
 import org.koin.compose.viewmodel.koinViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import dev.juanrincon.opensimmer.recipes.presentation.search.RecipeSearchRoute
 import dev.juanrincon.opensimmer.timeline.presentation.TimelineEditRoute
 import dev.juanrincon.opensimmer.recipes.presentation.edit.RecipeEditRoute
 import dev.juanrincon.opensimmer.recipes.presentation.imports.ImportReportRoute
@@ -80,8 +78,11 @@ fun RecipesContent(
     /** The recipe open in the detail pane, or null; remembered for "Where I left off". */
     onOpenRecipeChanged: (String?) -> Unit = {},
     onNavigate: (AppNavRequest) -> Unit = {},
+    onStartCooking: (recipeId: String) -> Unit = {},
     /** While a recipe is being edited, which takes dropped pictures itself. */
     onEditingChanged: (Boolean) -> Unit = {},
+    /** A category or tag was tapped on a recipe, which goes back to the list to show it. */
+    onBrowse: () -> Unit = {},
     /** A recipe to open on top of the list, e.g. from a meal plan card, or an import to start. */
     request: AppNavRequest? = null,
     onRequestHandled: () -> Unit = {},
@@ -187,6 +188,7 @@ fun RecipesContent(
         trail = trail + stop
         lastStop = stop
         library.select(null)
+        onBrowse()
         backStack.removeAll { it !is RecipeDestinations.List }
         showOnly = ShowOnly(group, organizer, cookbookId)
     }
@@ -255,9 +257,8 @@ fun RecipesContent(
         NavDisplay(
             backStack = shownBackStack,
             onBack = { backStack.removeLastOrNull() },
-            // BottomSheetSceneStrategy is an overlay strategy and must run before any non-overlay
-            // one (ListDetailSceneStrategy here) — see its KDoc.
-            sceneStrategies = listOf(BottomSheetSceneStrategy(), rememberImportSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
+            // The import sheet is an overlay, which must come before any strategy that isn't.
+            sceneStrategies = listOf(rememberImportSceneStrategy(), rememberListDetailSceneStrategy(directive = rememberTwoPaneDirective(extraPaneOpen = commentsOpen))),
             modifier = modifier.fillMaxSize(),
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -276,7 +277,7 @@ fun RecipesContent(
                             library = library,
                             selectedRecipeId = selectedRecipeId,
                             onRecipeSelected = openRecipe,
-                            onSearchClicked = { backStack.add(RecipeDestinations.Search) },
+                            onSearchClicked = LocalOpenSearch.current,
                             deletedCookbook = deletedCookbook,
                             onDeletedCookbookShown = { deletedCookbook = null },
                             imports = imports,
@@ -298,7 +299,7 @@ fun RecipesContent(
                         selectedRecipeId = selectedRecipeId,
                         modifier = Modifier.fillMaxSize(),
                         sharedTransitionScope = this@SharedTransitionLayout,
-                        onSearchClicked = { backStack.add(RecipeDestinations.Search) },
+                        onSearchClicked = LocalOpenSearch.current,
                         onRecipeSelected = openRecipe,
                         onOpenCookbook = openCookbook,
                         onSeeAllCookbooks = { backStack.add(RecipeDestinations.Cookbooks()) },
@@ -356,14 +357,6 @@ fun RecipesContent(
                         modifier = Modifier.fillMaxSize()
                     )
                 }
-                entry<RecipeDestinations.Search> {
-                    RecipeSearchRoute(
-                        onRecipeSelected = openRecipe,
-                        onNavigateBack = { backStack.removeLastOrNull() },
-                        sharedTransitionScope = this@SharedTransitionLayout,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
                 entry<RecipeDestinations.Detail>(
                     metadata = ListDetailSceneStrategy.detailPane()
                 ) { key ->
@@ -380,7 +373,7 @@ fun RecipesContent(
                                 backStack.add(RecipeDestinations.Comments(id))
                             }
                         },
-                        onStartCooking = { backStack.add(RecipeDestinations.CookMode(it)) },
+                        onStartCooking = onStartCooking,
                         onOpenTimeline = { backStack.add(RecipeDestinations.Timeline(it)) },
                         onEditRecipe = { backStack.add(RecipeDestinations.Edit(it)) },
                         onOrganizerClick = onOrganizerClick,
@@ -435,15 +428,6 @@ fun RecipesContent(
                         recipeId = key.recipeId,
                         eventId = key.eventId,
                         onClose = { backStack.removeLastOrNull() },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-                entry<RecipeDestinations.CookMode>(
-                    metadata = BottomSheetSceneStrategy.bottomSheet()
-                ) { key ->
-                    CookModeRoute(
-                        recipeId = key.recipeId,
-                        onExit = { backStack.removeLastOrNull() },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

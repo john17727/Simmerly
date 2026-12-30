@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Comment
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
@@ -51,7 +51,7 @@ import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import opensimmer.shared.generated.resources.Res
-import opensimmer.shared.generated.resources.common_close
+import opensimmer.shared.generated.resources.cook_keep_cooking_in_bar
 import opensimmer.shared.generated.resources.common_done
 import opensimmer.shared.generated.resources.cook_back_to_the_recipe
 import opensimmer.shared.generated.resources.cook_done_summary
@@ -71,6 +71,7 @@ internal fun CookDoneView(
     state: CookModeState,
     onEvent: (CookModeIntent) -> Unit,
     onExit: () -> Unit,
+    onEnd: () -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -85,7 +86,7 @@ internal fun CookDoneView(
         // sheet's own zeroed insets (below) don't cover the IME, only status/nav bars.
         modifier = modifier.fillMaxSize().imePadding(),
         // The sheet hosting this screen draws edge-to-edge with its own insets zeroed out (see
-        // BottomSheetSceneStrategy), so topBar/bottomBar below pad themselves against the status
+        // CookModeSheet), so topBar/bottomBar below pad themselves against the status
         // and navigation bars directly instead of relying on Scaffold's automatic accounting.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
@@ -94,7 +95,7 @@ internal fun CookDoneView(
                 onClick = onExit,
                 modifier = Modifier.statusBarsPadding().padding(4.dp)
             ) {
-                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_close))
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(Res.string.cook_keep_cooking_in_bar))
             }
         },
         bottomBar = {
@@ -113,7 +114,7 @@ internal fun CookDoneView(
                     if (state.isSaving) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
                     else Text(stringResource(Res.string.common_done))
                 }
-                TextButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onEnd, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.cook_back_to_the_recipe))
                 }
             }
@@ -197,7 +198,8 @@ private fun CookDoneLightPreview() {
                 cookingFinishedAtMillis = 28 * 60_000L
             ),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }
@@ -216,7 +218,8 @@ private fun CookDoneDarkPreview() {
                 cookingFinishedAtMillis = 28 * 60_000L
             ),
             onEvent = {},
-            onExit = {}
+            onExit = {},
+            onEnd = {}
         )
     }
 }

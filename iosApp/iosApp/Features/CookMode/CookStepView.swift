@@ -12,6 +12,7 @@ struct CookStepView: View {
     let nowMillis: Int64
     let onEvent: (CookModeIntent) -> Void
     let onExit: () -> Void
+    let onEnd: () -> Void
 
     private var steps: [CookStepUi] { state.steps }
 
@@ -46,10 +47,7 @@ struct CookStepView: View {
     private func header(step: CookStepUi) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Button(action: onExit) {
-                    Image(systemName: "xmark")
-                        .foregroundStyle(OpenSimmerColor.onSurface)
-                }
+                KeepCookingButton(action: onExit)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("STEP \(state.stepIndex + 1) OF \(steps.count)")
                         .font(OpenSimmerFont.labelSmall)
@@ -59,6 +57,7 @@ struct CookStepView: View {
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                EndCookingButton(action: onEnd)
             }
             .padding(.horizontal, 16)
             .frame(height: 64)

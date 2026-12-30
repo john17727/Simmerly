@@ -64,7 +64,6 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.heading
@@ -134,6 +133,7 @@ import dev.juanrincon.opensimmer.recipes.presentation.list.orbit.RecipeListInten
 import dev.juanrincon.opensimmer.recipes.presentation.list.orbit.RecipeListState
 import dev.juanrincon.opensimmer.theme.OpenSimmerTheme
 import kotlinx.coroutines.launch
+import opensimmer.shared.generated.resources.recipes_search
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -156,7 +156,6 @@ import opensimmer.shared.generated.resources.library_more_for
 import opensimmer.shared.generated.resources.library_of_in_this_cookbook
 import opensimmer.shared.generated.resources.library_save_cookbook
 import opensimmer.shared.generated.resources.library_saving_changes_for_everyone_in_your
-import opensimmer.shared.generated.resources.library_search_recipes
 import opensimmer.shared.generated.resources.library_theres_no_link_in_what_you
 import opensimmer.shared.generated.resources.library_these_narrow_for_you_only_the
 
@@ -395,10 +394,10 @@ internal fun RecipeLibraryScreen(
     val cookbook = bookState?.cookbook
     val narrowed = !listState.filters.isEmpty
 
-    // Ctrl K (⌘K on a Mac) goes to search, from anywhere in the library.
+    // Ctrl V needs something focused to arrive at.
     val focus = remember { FocusRequester() }
     LaunchedEffect(desktop) {
-        // Throws if the library isn't attached yet; then Ctrl K works once something is focused.
+        // Throws if the library isn't attached yet; then it works once something is focused.
         if (desktop) try {
             focus.requestFocus()
         } catch (_: IllegalStateException) {
@@ -410,12 +409,6 @@ internal fun RecipeLibraryScreen(
         modifier = modifier
             .focusRequester(focus)
             .focusable()
-            .onPreviewKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown && event.key == Key.K && (event.isCtrlPressed || event.isMetaPressed)) {
-                    onSearchClicked()
-                    true
-                } else false
-            }
             // Ctrl V imports the copied link. Not a preview: a text field with the focus pastes it instead.
             .onKeyEvent { event ->
                 val pastes = DESKTOP_IMPORT && imports != null && event.type == KeyEventType.KeyDown &&
@@ -723,7 +716,7 @@ private fun SearchPill(onClick: () -> Unit, showShortcut: Boolean, modifier: Mod
             modifier = Modifier.heightIn(min = if (showShortcut) 44.dp else 48.dp).padding(horizontal = 16.dp),
         ) {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
-            Text(stringResource(Res.string.library_search_recipes), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.recipes_search), style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
             if (showShortcut) {
                 Text(
                     "Ctrl K",

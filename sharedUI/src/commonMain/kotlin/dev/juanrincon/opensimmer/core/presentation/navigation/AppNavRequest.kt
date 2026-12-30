@@ -8,8 +8,8 @@ import dev.juanrincon.opensimmer.recipes.imports.domain.ImportDrop
  * tabs and hands the request to the tab that handles it.
  */
 sealed interface AppNavRequest {
-    /** Open a shopping list's items in the Shopping List tab. */
-    data class OpenShoppingList(val listId: String) : AppNavRequest
+    /** Open a shopping list's items in the Shopping List tab, scrolled to [itemId] if there is one. */
+    data class OpenShoppingList(val listId: String, val itemId: String? = null) : AppNavRequest
 
     /** Open a recipe's details in the Recipes tab, e.g. from a meal plan card. */
     data class OpenRecipe(

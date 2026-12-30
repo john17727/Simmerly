@@ -45,12 +45,12 @@ private struct TimerStyle {
 }
 
 /// Finished timers first, then running ones by what's left, then paused ones.
-private func inDisplayOrder(_ timers: [CookTimerUi], nowMillis: Int64) -> [CookTimerUi] {
+func inDisplayOrder(_ timers: [CookTimerUi], nowMillis: Int64) -> [CookTimerUi] {
     ExportedKotlinPackages.dev.juanrincon.opensimmer.recipes.presentation.cookmode.models
         .inDisplayOrder(timers, nowMillis: nowMillis)
 }
 
-private extension CookTimerUi {
+extension CookTimerUi {
     /// What's left on the timer, or "Done".
     func readout(nowMillis: Int64) -> String {
         isFinished(nowMillis: nowMillis)

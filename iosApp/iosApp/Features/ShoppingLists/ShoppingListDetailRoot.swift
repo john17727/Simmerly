@@ -63,13 +63,16 @@ final class ShoppingListDetailModel {
 }
 
 struct ShoppingListDetailRoot: View {
+    /// An item to bring into view and mark, when a search led here.
+    let highlightedItemId: String?
     let onNavigateBack: () -> Void
 
-    @Environment(TabAccessoryModel.self) private var accessory
     @State private var model: ShoppingListDetailModel
     @FocusState private var addFieldFocused: Bool
+    @State private var didShowItem = false
 
-    init(listId: String, onNavigateBack: @escaping () -> Void) {
+    init(listId: String, highlightedItemId: String? = nil, onNavigateBack: @escaping () -> Void) {
+        self.highlightedItemId = highlightedItemId
         self.onNavigateBack = onNavigateBack
         _model = State(initialValue: ShoppingListDetailModel(listId: listId))
     }
@@ -77,27 +80,34 @@ struct ShoppingListDetailRoot: View {
     var body: some View {
         ShoppingListDetailView(
             state: model.state,
-            addFieldFocused: accessory.isEditingAddItem,
+            addFieldFocused: addFieldFocused,
             snackbar: $model.snackbar,
             onEvent: model.send,
             onRefresh: { await model.refresh() }
         )
         .task { await model.activate() }
-        // The add-item field sits in the tab view's bottom accessory, like Start Cooking on recipe
-        // details, so publish it there while this list is on top.
-        .onAppear(perform: publishAccessory)
-        .onChange(of: model.state.addText) { publishAccessory() }
-        .onChange(of: model.state.isAdding) { publishAccessory() }
-        .onDisappear {
-            accessory.addItem = nil
-            accessory.isEditingAddItem = false
+        .onAppear {
+            guard let highlightedItemId, !didShowItem else { return }
+            didShowItem = true
+            model.send(ShoppingListDetailIntent.OnShowItem(itemId: highlightedItemId))
         }
-        // The accessory's add-item field is only a stand-in, since the keyboard covers it: the
-        // real one shows here, riding just above the keyboard with the matching ingredients
-        // above it, until it loses focus.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if accessory.isEditingAddItem {
+        // Pinned over the items while they scroll, with the matching ingredients right under it.
+        .safeAreaBar(edge: .top, spacing: 0) {
+            if !model.state.isLoading && model.state.name != nil {
                 VStack(spacing: 0) {
+                    AddItemBar(
+                        text: Binding(
+                            get: { model.state.addText },
+                            set: { model.send(ShoppingListDetailIntent.OnAddTextChanged(text: $0)) }
+                        ),
+                        isAdding: model.state.isAdding,
+                        focused: $addFieldFocused,
+                        onSubmit: {
+                            model.send(ShoppingListDetailIntent.OnAddItemSubmitted.shared)
+                            // Return would close the keyboard; a list rarely gets only one item.
+                            addFieldFocused = true
+                        }
+                    )
                     if addFieldFocused && !model.state.addSuggestions.isEmpty {
                         AddItemSuggestions(
                             suggestions: model.state.addSuggestions,
@@ -108,21 +118,8 @@ struct ShoppingListDetailRoot: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
                     }
-                    AddItemBar(
-                        text: Binding(
-                            get: { model.state.addText },
-                            set: { model.send(ShoppingListDetailIntent.OnAddTextChanged(text: $0)) }
-                        ),
-                        isAdding: model.state.isAdding,
-                        focused: $addFieldFocused,
-                        onSubmit: { model.send(ShoppingListDetailIntent.OnAddItemSubmitted.shared) }
-                    )
-                    .onAppear { addFieldFocused = true }
                 }
             }
-        }
-        .onChange(of: addFieldFocused) { _, isFocused in
-            if !isFocused { accessory.isEditingAddItem = false }
         }
         .onChange(of: model.didNavigateBack) { _, didNavigate in
             if didNavigate { onNavigateBack() }
@@ -144,14 +141,5 @@ struct ShoppingListDetailRoot: View {
                 )
             }
         }
-    }
-
-    private func publishAccessory() {
-        accessory.addItem = AddItemAccessoryContent(
-            text: model.state.addText,
-            isAdding: model.state.isAdding,
-            onTextChanged: { [model] in model.send(ShoppingListDetailIntent.OnAddTextChanged(text: $0)) },
-            onSubmit: { [model] in model.send(ShoppingListDetailIntent.OnAddItemSubmitted.shared) }
-        )
     }
 }

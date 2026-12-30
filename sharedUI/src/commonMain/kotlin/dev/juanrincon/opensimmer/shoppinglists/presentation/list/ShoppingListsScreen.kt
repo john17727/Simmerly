@@ -4,7 +4,6 @@ import dev.juanrincon.opensimmer.core.presentation.ChipIcon
 import dev.juanrincon.opensimmer.core.presentation.ChipTone
 import dev.juanrincon.opensimmer.core.presentation.OpenSimmerChip
 import dev.juanrincon.opensimmer.core.presentation.SelectableChip
-import dev.juanrincon.opensimmer.core.presentation.SyncedTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,11 +29,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Restaurant
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -51,14 +48,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,8 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -81,6 +72,7 @@ import dev.juanrincon.opensimmer.core.presentation.asString
 import dev.juanrincon.opensimmer.core.presentation.asStringSuspend
 import dev.juanrincon.opensimmer.core.presentation.navigation.isTwoPaneWidth
 import dev.juanrincon.opensimmer.core.presentation.shimmer
+import dev.juanrincon.opensimmer.search.presentation.SearchButton
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.ListCardFooterUi
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.RecipeThumbUi
 import dev.juanrincon.opensimmer.shoppinglists.presentation.list.models.ShoppingListCardUi
@@ -111,7 +103,6 @@ import opensimmer.shared.generated.resources.shopping_added_by_hand
 import opensimmer.shared.generated.resources.shopping_added_by_hand_text
 import opensimmer.shared.generated.resources.shopping_all_checked_text
 import opensimmer.shared.generated.resources.shopping_checked
-import opensimmer.shared.generated.resources.shopping_close_search
 import opensimmer.shared.generated.resources.shopping_create
 import opensimmer.shared.generated.resources.shopping_extras
 import opensimmer.shared.generated.resources.shopping_from_recipes
@@ -121,13 +112,11 @@ import opensimmer.shared.generated.resources.shopping_mine
 import opensimmer.shared.generated.resources.shopping_more_options_for
 import opensimmer.shared.generated.resources.shopping_new_list
 import opensimmer.shared.generated.resources.shopping_no_items_yet
-import opensimmer.shared.generated.resources.shopping_no_lists_match
 import opensimmer.shared.generated.resources.shopping_none_checked
 import opensimmer.shared.generated.resources.shopping_quantity
 import opensimmer.shared.generated.resources.shopping_recipe_photo
 import opensimmer.shared.generated.resources.shopping_recipes_and_extras
 import opensimmer.shared.generated.resources.shopping_rename_list
-import opensimmer.shared.generated.resources.shopping_search_lists
 import opensimmer.shared.generated.resources.shopping_shopping_lists
 import opensimmer.shared.generated.resources.shopping_start_one_with_new_list_then
 import opensimmer.shared.generated.resources.shopping_you_have_no_shopping_lists_yet
@@ -197,11 +186,10 @@ private fun ShoppingListsCompact(
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            TopBar(
-                isSearching = state.isSearching,
-                query = state.query,
+            LargeFlexibleTopAppBar(
+                title = { Text(stringResource(Res.string.shopping_shopping_lists)) },
+                actions = { SearchButton() },
                 scrollBehavior = scrollBehavior,
-                onEvent = onEvent,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -283,60 +271,6 @@ internal fun ListDialogs(state: ShoppingListsState, onEvent: (ShoppingListsInten
             name = dialog.name.asString(),
             onConfirm = { onEvent(ShoppingListsIntent.OnDeleteConfirmed) },
             onDismiss = { onEvent(ShoppingListsIntent.OnDialogDismissed) },
-        )
-    }
-}
-
-/**
- * "Shopping lists" in the large collapsing bar shared with Recipes and Profile, with search on the right. Searching swaps the title for the search field.
- */
-@Composable
-private fun TopBar(
-    isSearching: Boolean,
-    query: String,
-    scrollBehavior: TopAppBarScrollBehavior,
-    onEvent: (ShoppingListsIntent) -> Unit,
-) {
-    if (isSearching) {
-        val focusRequester = remember { FocusRequester() }
-        LaunchedEffect(Unit) { focusRequester.requestFocus() }
-        TopAppBar(
-            title = {
-                SyncedTextField(
-                    value = query,
-                    onValueChange = { onEvent(ShoppingListsIntent.OnQueryChanged(it)) },
-                    placeholder = { Text(stringResource(Res.string.shopping_search_lists)) },
-                    singleLine = true,
-                    shape = CircleShape,
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceContainer,
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                )
-            },
-            actions = {
-                IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.shopping_close_search))
-                }
-            },
-            scrollBehavior = scrollBehavior,
-        )
-    } else {
-        LargeFlexibleTopAppBar(
-            title = { Text(stringResource(Res.string.shopping_shopping_lists)) },
-            actions = {
-                IconButton(onClick = { onEvent(ShoppingListsIntent.OnSearchToggled) }) {
-                    Icon(
-                        Icons.Rounded.Search,
-                        contentDescription = stringResource(Res.string.shopping_search_lists),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            scrollBehavior = scrollBehavior,
         )
     }
 }
@@ -626,11 +560,10 @@ internal fun LoadingState() {
 internal fun EmptyState(state: ShoppingListsState) {
     CenteredMessage(
         title = when {
-            state.query.isNotBlank() -> stringResource(Res.string.shopping_no_lists_match, state.query.trim())
             state.filter == ListFilter.Mine -> stringResource(Res.string.shopping_you_have_no_shopping_lists_yet)
             else -> stringResource(Res.string.shopping_your_household_has_no_shopping_lists)
         },
-        body = if (state.query.isNotBlank()) null else stringResource(Res.string.shopping_start_one_with_new_list_then),
+        body = stringResource(Res.string.shopping_start_one_with_new_list_then),
     )
 }
 

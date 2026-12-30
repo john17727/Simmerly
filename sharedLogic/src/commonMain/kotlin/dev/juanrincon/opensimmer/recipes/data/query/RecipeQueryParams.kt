@@ -7,8 +7,9 @@ import kotlin.time.Duration.Companion.days
 
 /** The `GET /api/recipes` parameters for one [RecipeQuery]. */
 internal data class RecipeQueryParams(
-    val orderBy: String,
-    val orderDirection: String,
+    /** Null leaves the order to the server: best match first for a search. */
+    val orderBy: String?,
+    val orderDirection: String?,
     val paginationSeed: String?,
     val queryFilter: String?,
     val cookbook: String?,

@@ -28,17 +28,27 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 import org.orbitmvi.orbit.OrbitContainer
 import org.orbitmvi.orbit.OrbitContainerHost
 import org.orbitmvi.orbit.viewmodel.orbitContainer
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** How long the food search waits after the last keystroke before querying the server. */
 private const val FOOD_SEARCH_DEBOUNCE_MS = 300L
 
 /** How long the add-item suggestions wait after the last keystroke. */
 private const val ADD_SEARCH_DEBOUNCE_MS = 250L
+
+/** How long to wait for a list to load before giving up on showing one of its items. */
+private val SHOW_ITEM_WAIT = 15.seconds
+
+/** How long an item stays marked after it was brought into view. */
+private val HIGHLIGHT = 2.5.seconds
 
 class ShoppingListDetailViewModel(
     private val listId: String,
@@ -134,6 +144,8 @@ class ShoppingListDetailViewModel(
                 }
             }
 
+            is ShoppingListDetailIntent.OnShowItem -> showItem(event.itemId)
+
             is ShoppingListDetailIntent.OnSectionToggled -> intent {
                 val collapsed = state.collapsedSections
                 reduce {
@@ -228,6 +240,24 @@ class ShoppingListDetailViewModel(
                 )
             }
         }
+    }
+
+    private fun showItem(itemId: String) = intent {
+        // The list may still be loading. An item deleted since the search never turns up.
+        val found = withTimeoutOrNull(SHOW_ITEM_WAIT) {
+            repository.observeList(listId).filterNotNull().first { list -> list.items.any { it.id == itemId } }
+        } ?: return@intent
+        reduce {
+            val shown = state.withList(found)
+            val section = shown.sections.firstOrNull { section -> section.items.any { it.id == itemId } }
+            shown.copy(
+                collapsedSections = if (section == null) shown.collapsedSections else shown.collapsedSections - section.key,
+                checkedExpanded = shown.checkedExpanded || section == null,
+                highlightedItemId = itemId,
+            )
+        }
+        delay(HIGHLIGHT)
+        reduce { if (state.highlightedItemId == itemId) state.copy(highlightedItemId = null) else state }
     }
 
     private fun observeAmountFormat() = intent {
