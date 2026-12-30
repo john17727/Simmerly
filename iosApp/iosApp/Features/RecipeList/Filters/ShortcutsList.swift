@@ -15,15 +15,17 @@ struct ShortcutsList: View {
     var body: some View {
         let settings = state.shortcuts
         let missing = Self.builtIn.filter { key in !settings.shortcuts.contains { $0.key == key } }
-        List {
+        ThemedList {
             Section {
                 ForEach(settings.shortcuts, id: \.key) { shortcut in
                     row(shortcut)
                 }
             } header: {
                 Text("In your row · \(settings.shortcuts.count) of \(ShortcutKeys.shared.MAX)")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text("The chips next to Sort. OpenSimmer adds filters you keep using and drops ones you stop tapping. Pin one to keep it no matter what.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             if !missing.isEmpty {
                 Section {
@@ -44,8 +46,9 @@ struct ShortcutsList: View {
                     }
                 } header: {
                     Text("Add a shortcut")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } footer: {
-                    if settings.isFull { Text("Your row is full. Remove one to add another.") }
+                    if settings.isFull { Text("Your row is full. Remove one to add another.").foregroundStyle(OpenSimmerColor.onSurfaceVariant) }
                 }
             }
             Section {
@@ -59,9 +62,11 @@ struct ShortcutsList: View {
                 Text(settings.autoUpdate
                     ? "Adds a filter after you pick it on 3 different days. Drops unpinned ones after a month unused."
                     : "Off. Your row only changes when you change it.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             Section {
                 Button("Reset to defaults", role: .destructive) { onEvent(RecipeListIntent.OnShortcutsReset.shared) }
+                    .foregroundStyle(OpenSimmerColor.error)
             }
         }
         .navigationTitle("Shortcuts")
@@ -120,7 +125,7 @@ struct NoMatchesView: View {
             if !state.suggestions.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(state.suggestions.enumerated()), id: \.offset) { index, suggestion in
-                        if index > 0 { Divider() }
+                        if index > 0 { Divider().overlay(OpenSimmerColor.outlineVariant) }
                         Button {
                             onEvent(RecipeListIntent.OnFiltersChanged(filters: suggestion.filters, fromSheet: false))
                         } label: {
@@ -147,7 +152,7 @@ struct NoMatchesView: View {
                 .frame(maxWidth: 480)
             }
             Button("Clear all filters") { onEvent(RecipeListIntent.OnClearFilters.shared) }
-                .buttonStyle(.bordered)
+                .outlinedButton()
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 32)

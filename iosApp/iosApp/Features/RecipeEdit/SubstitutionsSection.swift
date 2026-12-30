@@ -22,14 +22,14 @@ struct SubstitutionsSection<Picker: View>: View {
                 if wide {
                     HStack(spacing: 12) {
                         food(index, substitution)
-                        Divider()
+                        Divider().overlay(OpenSimmerColor.outlineVariant)
                         note(index, substitution)
                         delete(index)
                     }
                 } else {
                     VStack(spacing: 4) {
                         food(index, substitution).frame(minHeight: 36)
-                        Divider()
+                        Divider().overlay(OpenSimmerColor.outlineVariant)
                         HStack(spacing: 4) {
                             note(index, substitution)
                             delete(index)
@@ -41,6 +41,7 @@ struct SubstitutionsSection<Picker: View>: View {
                 .tint(OpenSimmerColor.primary)
         } header: {
             Text("Substitutions")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 

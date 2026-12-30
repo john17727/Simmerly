@@ -64,7 +64,7 @@ struct MealPlanAddView: View {
     // MARK: Plain form (Recipe / Note)
 
     private var form: some View {
-        Form {
+        ThemedForm {
             Section {
                 Button { showDate = true } label: {
                     row("Date", value: dateText, systemImage: "calendar")
@@ -139,8 +139,7 @@ struct MealPlanAddView: View {
                                 .font(OpenSimmerFont.labelLarge)
                                 .labelStyle(.titleAndIcon)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(on ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
+                        .filterChipButton(selected: on)
                         .controlSize(.small)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -184,8 +183,7 @@ struct MealPlanAddView: View {
             Label("Planner rules", systemImage: state.rulesEnabled ? "checkmark" : "slider.horizontal.3")
                 .font(OpenSimmerFont.labelLarge)
         }
-        .buttonStyle(.bordered)
-        .tint(state.rulesEnabled ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
+        .filterChipButton(selected: state.rulesEnabled)
         .controlSize(.small)
         .disabled(!state.rulesAvailable)
         .accessibilityAddTraits(state.rulesEnabled ? .isSelected : [])
@@ -264,15 +262,17 @@ struct MealPlanAddView: View {
             .lineLimit(3...6)
         } header: {
             Text("Title and note")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         } footer: {
             Text("Notes show up in the plan like a recipe, without ingredients.")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 
     // MARK: From a recipe
 
     private var recipeLockedForm: some View {
-        Form {
+        ThemedForm {
             Section {
                 MonthGridView(
                     selected: day, today: today, firstDay: firstDay, plannedDays: plannedDays,
@@ -288,7 +288,7 @@ struct MealPlanAddView: View {
                     }
                 }
             }
-            Section("Meal") {
+            Section(themed: "Meal") {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(MealType.allCases, id: \.self) { type in
@@ -299,8 +299,7 @@ struct MealPlanAddView: View {
                                 Label(type.label, systemImage: on ? "checkmark" : type.systemImage)
                                     .font(OpenSimmerFont.labelLarge)
                             }
-                            .buttonStyle(.bordered)
-                            .tint(on ? OpenSimmerColor.primary : OpenSimmerColor.onSurfaceVariant)
+                            .filterChipButton(selected: on)
                             .controlSize(.small)
                             .accessibilityAddTraits(on ? .isSelected : [])
                         }
@@ -332,7 +331,7 @@ struct MealPlanAddView: View {
     // MARK: Pushed screens
 
     private var dateScreen: some View {
-        Form {
+        ThemedForm {
             Section {
                 MonthGridView(
                     selected: day, today: today, firstDay: firstDay, plannedDays: plannedDays,
@@ -356,7 +355,7 @@ struct MealPlanAddView: View {
     }
 
     private var typeScreen: some View {
-        List(MealType.allCases, id: \.self) { type in
+        ThemedList { ForEach(MealType.allCases, id: \.self) { type in
             Button {
                 onEvent(MealPlanAddIntent.SetType(type: type))
                 showType = false
@@ -368,7 +367,7 @@ struct MealPlanAddView: View {
                 }
             }
             .accessibilityAddTraits(type == state.type ? .isSelected : [])
-        }
+        } }
         .navigationTitle("Choose a meal")
         .navigationBarTitleDisplayMode(.inline)
     }

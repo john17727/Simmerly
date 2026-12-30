@@ -11,7 +11,7 @@ struct MealPlanCartView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ThemedForm {
                 if !singleEntry { scopeSection }
                 recipesSection
                 if state.isLoading {
@@ -24,6 +24,7 @@ struct MealPlanCartView: View {
                             ))
                         } footer: {
                             Text("Merges matching ingredients across recipes.")
+                                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                         }
                     }
                     ingredientSections
@@ -62,7 +63,7 @@ struct MealPlanCartView: View {
     }
 
     private var recipesSection: some View {
-        Section("Recipes") {
+        Section(themed: "Recipes") {
             if state.candidates.isEmpty && !state.isLoading {
                 Text("No recipes planned").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
@@ -126,7 +127,11 @@ struct MealPlanCartView: View {
                     .accessibilityAddTraits(row.selected ? .isSelected : [])
                 }
             } header: {
-                if let entry = group.entry { Text(entry.recipe?.name ?? entry.title) } else { Text("Ingredients") }
+                if let entry = group.entry {
+                    Text(entry.recipe?.name ?? entry.title).foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                } else {
+                    ThemedSectionTitle(title: Text("Ingredients"))
+                }
             }
         }
     }
@@ -190,6 +195,7 @@ struct MealPlanCartView: View {
             }
         } header: {
             Text("Add to")
+                .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
         }
     }
 

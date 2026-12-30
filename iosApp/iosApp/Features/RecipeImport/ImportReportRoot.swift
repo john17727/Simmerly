@@ -100,8 +100,7 @@ struct ImportReportView: View {
                         .disabled(retried)
                         .buttonStyle(.borderless)
                     Button("Open the page here") { onOpenPage(url) }
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
+                        .tonalButton(container: OpenSimmerColor.surface, content: OpenSimmerColor.onSurface)
                 }
                 .font(OpenSimmerFont.labelLarge)
                 .frame(minHeight: 44)

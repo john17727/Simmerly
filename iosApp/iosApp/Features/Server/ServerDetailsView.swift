@@ -179,14 +179,10 @@ private struct ServerHero: View {
                             Text(state.retrying ? String(localized: "Trying…") : String(localized: "Try again"))
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.primary)
+                    .filledButton()
                     .disabled(state.retrying)
                     Button("Switch server", action: onSwitchServer)
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                        .tint(OpenSimmerColor.primary)
+                        .outlinedButton()
                 }
                 .font(OpenSimmerFont.labelLarge)
             }
@@ -301,10 +297,7 @@ private struct ServerUpdateBanner: View {
                     .buttonStyle(.borderless)
                     .foregroundStyle(OpenSimmerColor.error)
                 Button(action: onWhatsNew) { Label("What’s new", systemImage: "arrow.up.right.square") }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.primaryContainer)
-                    .foregroundStyle(OpenSimmerColor.onPrimaryContainer)
+                    .tonalButton(container: OpenSimmerColor.primaryContainer, content: OpenSimmerColor.onPrimaryContainer)
             }
             .font(OpenSimmerFont.labelLarge)
         }
@@ -453,9 +446,7 @@ private struct HealthSection: View {
                 ) {
                     if admin.emailReady {
                         Button("Send test") { onEvent(ServerDetailsIntent.SendTestClicked.shared) }
-                            .buttonStyle(.bordered)
-                            .buttonBorderShape(.capsule)
-                            .tint(OpenSimmerColor.onSurface)
+                            .tonalButton(container: OpenSimmerColor.surfaceContainerHighest, content: OpenSimmerColor.onSurface)
                             .font(OpenSimmerFont.labelLarge)
                             .disabled(!state.canSendTestEmail)
                             .padding(.trailing, 8)
@@ -774,9 +765,7 @@ private struct EmailTestSheet: View {
                             Text(sendLabel)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.primary)
+                    .filledButton()
                     .disabled(test.sending || test.to.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 .font(OpenSimmerFont.labelLarge)
@@ -787,6 +776,7 @@ private struct EmailTestSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surface)
         .presentationSizing(.form)
         .interactiveDismissDisabled(test.sending)
     }

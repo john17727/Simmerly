@@ -32,12 +32,14 @@ struct FilterRail: View {
     let onEvent: (RecipeListIntent) -> Void
     let onOpenSheet: (FilterSheetRoute) -> Void
     let onIngredientsOffline: () -> Void
+    /// Beside the library, where the Filters button is filled (WideFilters.kt) rather than outlined.
+    var wide = false
 
     var body: some View {
         let filters = state.filters
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                FiltersButton(count: Int(filters.activeCount)) { onOpenSheet(.filters) }
+                FiltersButton(count: Int(filters.activeCount), filled: wide) { onOpenSheet(.filters) }
                 SortMenu(state: state, onEvent: onEvent) {
                     RailChip(
                         label: FilterText.shared.sortChip(sort: state.query.sort).localized,
@@ -46,7 +48,7 @@ struct FilterRail: View {
                         toggles: false
                     )
                 }
-                Divider().frame(height: 24)
+                Divider().overlay(OpenSimmerColor.outlineVariant).frame(height: 24)
                 ForEach(state.shortcuts.shortcuts, id: \.key) { shortcut in
                     ShortcutChip(
                         shortcut: shortcut,
@@ -162,6 +164,7 @@ struct SortMenu<Label: View>: View {
 
 struct FiltersButton: View {
     let count: Int
+    var filled = false
     let action: () -> Void
 
     var body: some View {
@@ -170,8 +173,8 @@ struct FiltersButton: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(count > 0 ? OpenSimmerColor.onSecondaryContainer : OpenSimmerColor.onSurfaceVariant)
                 .frame(width: 40, height: 40)
-                .background(count > 0 ? OpenSimmerColor.secondaryContainer : Color.clear, in: Circle())
-                .overlay { if count == 0 { Circle().strokeBorder(OpenSimmerColor.outline, lineWidth: 1) } }
+                .background(container, in: Circle())
+                .overlay { if count == 0 && !filled { Circle().strokeBorder(OpenSimmerColor.outline, lineWidth: 1) } }
                 .overlay(alignment: .topTrailing) {
                     if count > 0 {
                         Text("\(count)")
@@ -185,6 +188,11 @@ struct FiltersButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(count > 0 ? "All filters, \(count) on" : "All filters")
+    }
+
+    private var container: Color {
+        if count > 0 { return OpenSimmerColor.secondaryContainer }
+        return filled ? OpenSimmerColor.surfaceContainerHigh : Color.clear
     }
 }
 

@@ -217,9 +217,7 @@ private struct SwitchConfirmSheet: View {
                     Spacer()
                     Button("Cancel") { onEvent(SwitchServerIntent.OnConfirmBack.shared) }
                     Button("Go to sign in") { onEvent(SwitchServerIntent.OnGoToSignIn.shared) }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.capsule)
-                        .tint(OpenSimmerColor.primary)
+                        .filledButton()
                 }
                 .font(OpenSimmerFont.labelLarge)
             }
@@ -228,6 +226,7 @@ private struct SwitchConfirmSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
     }
 

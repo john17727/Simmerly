@@ -50,6 +50,8 @@ final class ShoppingListsModel {
 }
 
 struct ShoppingListsRoot: View {
+    /// The list open beside this one, on iPad.
+    var selectedListId: String?
     let onListSelected: (String) -> Void
 
     @Environment(TabAccessoryModel.self) private var accessory
@@ -59,6 +61,7 @@ struct ShoppingListsRoot: View {
     var body: some View {
         ShoppingListsView(
             state: model.state,
+            selectedListId: selectedListId,
             onEvent: model.send,
             onRefresh: { await model.refresh() }
         )

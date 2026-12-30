@@ -97,6 +97,7 @@ struct RateRecipeSheet: View {
             .padding(.vertical, 12)
         }
         .presentationDetents([.height(440)])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationDragIndicator(.visible)
     }
 }

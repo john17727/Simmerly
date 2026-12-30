@@ -224,9 +224,7 @@ private struct CleanupRow: View {
                     .accessibilityLabel(String(localized: "Cleaning"))
             } else if !nothing {
                 Button("Clean") { onEvent(ServerStorageIntent.CleanClicked(target: target)) }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.onSurface)
+                    .tonalButton(container: OpenSimmerColor.surfaceContainerHighest, content: OpenSimmerColor.onSurface)
                     .font(OpenSimmerFont.labelLarge)
                     .disabled(state.cleaning != nil)
             }

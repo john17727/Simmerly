@@ -21,7 +21,7 @@ struct RecipeSearchView: View {
         List {
             if state.submittedQuery.isEmpty {
                 if !state.recentRecipes.isEmpty {
-                    Section("Recently Viewed") {
+                    Section(themed: "Recently Viewed") {
                         recipeRows(state.recentRecipes)
                     }
                 }
@@ -35,6 +35,7 @@ struct RecipeSearchView: View {
             }
         }
         .listStyle(.plain)
+        .themedListBackground(.screen)
         .navigationTitle("Search")
         .navigationBarTitleDisplayMode(.inline)
         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always))

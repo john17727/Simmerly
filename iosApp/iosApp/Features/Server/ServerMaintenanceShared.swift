@@ -118,9 +118,10 @@ struct ServerConfirmSheet<Body: View>: View {
                             Text(confirm)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(destructive ? OpenSimmerColor.error : OpenSimmerColor.primary)
+                    .filledButton(
+                        container: destructive ? OpenSimmerColor.error : OpenSimmerColor.primary,
+                        content: destructive ? OpenSimmerColor.onError : OpenSimmerColor.onPrimary
+                    )
                     .allowsHitTesting(!busy)
                 }
                 .font(OpenSimmerFont.labelLarge)
@@ -130,6 +131,7 @@ struct ServerConfirmSheet<Body: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surface)
         .presentationSizing(.form)
         .interactiveDismissDisabled(busy)
     }

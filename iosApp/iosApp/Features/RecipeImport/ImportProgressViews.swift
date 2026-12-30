@@ -91,7 +91,7 @@ struct LinkFailureView: View {
     }
 
     var body: some View {
-        Form {
+        ThemedForm {
             if let url = state.parsedUrl {
                 Section { ImportSourceCard(source: ImportSourceText(link: url), container: .formCard).bareFormRow() }
             }
@@ -107,7 +107,7 @@ struct LinkFailureView: View {
                 .bareFormRow()
             }
             if siteFailed {
-                Section("Other ways in") {
+                Section(themed: "Other ways in") {
                     if state.ai.enabled {
                         way(.Text, "Paste the recipe’s text", "Copy it from the page, and AI sorts it out", icon: "text.alignleft")
                     } else {

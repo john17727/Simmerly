@@ -15,7 +15,7 @@ struct EditIngredientSheet: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            Form {
+            ThemedForm {
                 Section {
                     LabeledContent("Amount") {
                         TextField("None", text: Binding(
@@ -38,10 +38,13 @@ struct EditIngredientSheet: View {
                     }
                 } header: {
                     if !editor.importedText.isEmpty {
-                        Text("Imported as “\(editor.importedText)”").textCase(nil)
+                        Text("Imported as “\(editor.importedText)”")
+                            .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                            .textCase(nil)
                     }
                 } footer: {
                     Text("Linked to a food, it groups on shopping lists and works with ingredient filters.")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Section {
                     TextField("Note", text: Binding(
@@ -50,6 +53,7 @@ struct EditIngredientSheet: View {
                     ), axis: .vertical)
                 } footer: {
                     Text(verbatim: String(localized: "Markdown works here, like **bold** or [a link](url)."))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 if editor.takesSubstitutions {
                     SubstitutionsSection(
@@ -64,13 +68,14 @@ struct EditIngredientSheet: View {
                         onRemove: { onEvent(RecipeEditIntent.EditingSubstitutionRemoved(index: Int32($0))) }
                     )
                 }
-                Section("Shows as") {
+                Section(themed: "Shows as") {
                     MarkdownText(markdown: editor.showsAs.isEmpty ? "–" : editor.showsAs)
                         .font(OpenSimmerFont.bodyLarge)
                 }
                 if !editor.isNew {
                     Section {
                         Button("Delete ingredient", role: .destructive) { onEvent(RecipeEditIntent.DeleteIngredient.shared) }
+                            .foregroundStyle(OpenSimmerColor.error)
                     }
                 }
             }
@@ -122,7 +127,7 @@ private struct UnitPicker: View {
 
     var body: some View {
         let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        List {
+        ThemedList {
             PickRow(label: String(localized: "No unit"), detail: String(localized: "For things you count, like 2 lemons"), selected: editor.unit == nil) {
                 onEvent(RecipeEditIntent.EditingUnitPicked(unit: nil))
                 onPicked()
@@ -160,7 +165,7 @@ private struct FoodPicker: View {
 
     var body: some View {
         let name = state.foodQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        List {
+        ThemedList {
             if state.isSearchingFoods && state.foodResults.isEmpty {
                 ProgressView().frame(maxWidth: .infinity)
             }
@@ -204,7 +209,7 @@ private struct SubstitutePicker: View {
         let substitutions = editor.substitutions
         let picked = index < substitutions.count ? substitutions[index].food : nil
         let foods = state.substituteFoods(index: Int32(index))
-        List {
+        ThemedList {
             PickRow(label: String(localized: "No food, just the note"), detail: "", selected: picked == nil) { pick(nil) }
             if state.isSearchingFoods && foods.isEmpty {
                 ProgressView().frame(maxWidth: .infinity)

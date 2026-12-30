@@ -70,12 +70,13 @@ struct RecipeDetailsView: View {
                 RecipeDetailsSkeleton()
             } else if state.error != nil && recipe.id.isEmpty {
                 ContentUnavailableView {
-                    Label("Couldn't load recipe", systemImage: "exclamationmark.triangle")
+                    EmptyStateLabel("Couldn't load recipe", systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(String(localized: "something_went_wrong"))
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } actions: {
                     Button("Go back") { dismiss() }
-                        .buttonStyle(.bordered)
+                        .outlinedButton()
                 }
             } else {
                 content
@@ -134,10 +135,10 @@ struct RecipeDetailsView: View {
                         Button("Timeline", systemImage: "clock.arrow.circlepath", action: onNavigateToTimeline)
                     }
                     if let link = recipe.link, let url = URL(string: link) {
-                        Divider()
+                        Divider().overlay(OpenSimmerColor.outlineVariant)
                         Button("Open original recipe", systemImage: "arrow.up.right.square") { openURL(url) }
                     }
-                    Divider()
+                    Divider().overlay(OpenSimmerColor.outlineVariant)
                     Button("Delete recipe", systemImage: "trash", role: .destructive, action: onDelete)
                         .disabled(isUnavailable || state.isDeleting)
                 } label: {

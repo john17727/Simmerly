@@ -387,9 +387,7 @@ private struct AiEmptyState: View {
                         .padding(.horizontal, 8)
                         .frame(minHeight: 32)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
-                .tint(OpenSimmerColor.primary)
+                .filledButton()
                 .padding(.top, 8)
             }
             .frame(maxWidth: .infinity)
@@ -491,6 +489,7 @@ private struct RolePickerSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationDragIndicator(.visible)
         .presentationSizing(.form)
     }

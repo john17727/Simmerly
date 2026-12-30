@@ -6,6 +6,8 @@ import Shared
 /// Search and "New list" live in the tab view's bottom accessory (`ShoppingListsAccessory`).
 struct ShoppingListsView: View {
     let state: ShoppingListsState
+    /// The list open beside this one, on iPad.
+    var selectedListId: String?
     let onEvent: (ShoppingListsIntent) -> Void
     /// Pull-to-refresh; SwiftUI keeps its spinner up until this returns.
     let onRefresh: () async -> Void
@@ -40,7 +42,7 @@ struct ShoppingListsView: View {
                 filterChips
                 if state.allLists == nil, let error = state.error {
                     ContentUnavailableView {
-                        Label(error.localized, systemImage: "cart")
+                        EmptyStateLabel(Text(error.localized), systemImage: "cart")
                     } actions: {
                         Button("Try again") { onEvent(ShoppingListsIntent.OnRefresh.shared) }
                     }
@@ -50,13 +52,18 @@ struct ShoppingListsView: View {
                         ForEach(0..<3, id: \.self) { _ in ShoppingListCardSkeleton() }
                     }
                 } else if state.lists.isEmpty {
-                    ContentUnavailableView(emptyTitle, systemImage: "cart", description: emptyDescription)
+                    ContentUnavailableView {
+                        EmptyStateLabel(Text(emptyTitle), systemImage: "cart")
+                    } description: {
+                        emptyDescription?.foregroundStyle(OpenSimmerColor.onSurfaceVariant)
+                    }
                         .padding(.top, 48)
                 } else {
                     LazyVStack(spacing: 8) {
                         ForEach(state.lists, id: \.id) { list in
                             ShoppingListCard(
                                 list: list,
+                                selected: list.id == selectedListId,
                                 onTap: { onEvent(ShoppingListsIntent.OnListClicked(listId: list.id)) },
                                 onRename: { onEvent(ShoppingListsIntent.OnRenameClicked(listId: list.id)) },
                                 onDelete: { onEvent(ShoppingListsIntent.OnDeleteClicked(listId: list.id)) }
@@ -68,6 +75,7 @@ struct ShoppingListsView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 16)
         }
+        .background(OpenSimmerColor.surface.ignoresSafeArea())
         .refreshable { await onRefresh() }
     }
 

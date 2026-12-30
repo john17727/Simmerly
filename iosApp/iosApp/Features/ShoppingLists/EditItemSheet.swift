@@ -12,7 +12,7 @@ struct EditItemSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ThemedForm {
                 Section {
                     TextField(
                         "Quantity",
@@ -59,10 +59,12 @@ struct EditItemSheet: View {
                     }
                 } header: {
                     Text("Food")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 } footer: {
                     Text("Foods put the item in their aisle. Leave empty for a plain note.")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
-                Section(editor.food == nil ? "Item" : "Note") {
+                Section(themed: editor.food == nil ? "Item" : "Note") {
                     TextField(
                         editor.food == nil ? "Item" : "Note",
                         text: Binding(
@@ -76,6 +78,7 @@ struct EditItemSheet: View {
                     Button("Delete item", role: .destructive) {
                         onEvent(ShoppingListDetailIntent.OnEditorDeleteClicked.shared)
                     }
+                    .foregroundStyle(OpenSimmerColor.error)
                 }
             }
             .navigationTitle("Edit item")

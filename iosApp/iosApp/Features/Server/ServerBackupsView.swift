@@ -92,9 +92,7 @@ struct ServerBackupsView: View {
                 }
                 .frame(maxWidth: pane ? nil : .infinity, minHeight: 36)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(OpenSimmerColor.primary)
+            .filledButton()
             .disabled(state.busy && !state.creating)
             Button {
                 if !state.busy { onUpload() }
@@ -109,9 +107,7 @@ struct ServerBackupsView: View {
                 }
                 .frame(minHeight: 36)
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(OpenSimmerColor.primary)
+            .outlinedButton()
             .disabled(state.busy && !state.uploading)
         }
         .font(OpenSimmerFont.titleMedium)
@@ -219,7 +215,7 @@ private struct BackupRow: View {
                     Button { onEvent(ServerBackupsIntent.RestoreClicked(backup: backup)) } label: {
                         Label("Restore this backup", systemImage: "clock.arrow.circlepath")
                     }
-                    Divider()
+                    Divider().overlay(OpenSimmerColor.outlineVariant)
                     Button(role: .destructive) { onEvent(ServerBackupsIntent.DeleteClicked(backup: backup)) } label: {
                         Label("Delete from server", systemImage: "trash")
                     }

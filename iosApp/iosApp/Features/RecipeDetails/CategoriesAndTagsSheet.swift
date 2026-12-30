@@ -50,6 +50,7 @@ struct CategoriesAndTagsSheet: View {
             .padding(.vertical, 12)
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationDragIndicator(.visible)
     }
 

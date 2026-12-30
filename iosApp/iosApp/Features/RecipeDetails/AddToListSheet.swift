@@ -64,7 +64,7 @@ struct AddToListSheet: View {
     // MARK: Choose list
 
     private var chooseList: some View {
-        Form {
+        ThemedForm {
             Section {
                 Picker(
                     "Lists",
@@ -79,6 +79,7 @@ struct AddToListSheet: View {
                 .pickerStyle(.segmented)
             } footer: {
                 Text("For \(recipeTitle)")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
 
             Section {
@@ -126,7 +127,7 @@ struct AddToListSheet: View {
     // MARK: New list
 
     private var newListName: some View {
-        Form {
+        ThemedForm {
             Section {
                 HStack {
                     TextField(
@@ -152,9 +153,10 @@ struct AddToListSheet: View {
                 }
             } footer: {
                 Text("For \(recipeTitle)")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
 
-            Section("Or use") {
+            Section(themed: "Or use") {
                 Button {
                     onEvent(RecipeDetailsIntent.AddToListNameChanged(name: recipeTitle))
                 } label: {
@@ -176,7 +178,7 @@ struct AddToListSheet: View {
     // MARK: Pick ingredients
 
     private var pickIngredients: some View {
-        Form {
+        ThemedForm {
             Section {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -199,6 +201,7 @@ struct AddToListSheet: View {
                 }
             } header: {
                 Text("From \(recipeTitle)")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
 
             Section {
@@ -228,7 +231,7 @@ struct AddToListSheet: View {
                 }
             } header: {
                 HStack {
-                    Text("Ingredients")
+                    Text("Ingredients").foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                     Spacer()
                     Button(allSelected ? "Clear all" : "Select all") {
                         onEvent(RecipeDetailsIntent.AddToListToggleAll.shared)
@@ -250,11 +253,11 @@ struct AddToListSheet: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 28)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButton()
             .controlSize(.large)
             .disabled(sheet.selected.isEmpty || sheet.isSubmitting)
             .padding(16)
-            .background(.bar)
+            .background(OpenSimmerColor.surfaceContainerLow)
         }
     }
 

@@ -298,6 +298,7 @@ private struct WeekStartSheet: View {
         .background(OpenSimmerColor.surfaceContainerLow)
         // Tall enough for all seven days on a phone without dragging.
         .presentationDetents([.height(620), .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationDragIndicator(.visible)
         .presentationSizing(.form)
     }

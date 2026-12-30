@@ -52,9 +52,7 @@ struct SignOutSheet: View {
                             Text(signOut.busy ? String(localized: "Signing out…") : String(localized: "Sign out"))
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.error)
+                    .filledButton(container: OpenSimmerColor.error, content: OpenSimmerColor.onError)
                     // Stays red while signing out: the spinner says it's busy.
                     .allowsHitTesting(!signOut.busy)
                 }
@@ -65,6 +63,7 @@ struct SignOutSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
         .interactiveDismissDisabled(signOut.busy)
     }

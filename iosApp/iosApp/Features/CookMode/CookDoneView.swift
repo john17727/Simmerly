@@ -93,7 +93,7 @@ struct CookDoneView: View {
                     .frame(maxWidth: .infinity)
                 }
                 .disabled(state.isSaving)
-                .buttonStyle(.borderedProminent)
+                .filledButton()
                 .controlSize(.large)
 
                 Button("Back to the recipe", action: onExit)

@@ -113,9 +113,7 @@ struct MembersView: View {
                     Label("Invite", systemImage: "person.badge.plus")
                         .font(OpenSimmerFont.labelLarge)
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(OpenSimmerColor.primary)
+                .tonalButton()
                 .disabled(state.isOffline)
             }
         }
@@ -410,6 +408,7 @@ private struct MemberSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
         .sheet(isPresented: Binding(
             get: { state.move != nil },
@@ -532,8 +531,7 @@ private struct MoveSheet: View {
                             Text(move.failed ? String(localized: "Try again") : String(localized: "Move"))
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
+                    .filledButton()
                     .disabled(move.destinationId == nil || move.moving)
                 }
                 .font(OpenSimmerFont.labelLarge)
@@ -546,6 +544,7 @@ private struct MoveSheet: View {
         .scrollBounceBehavior(.basedOnSize)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
         .interactiveDismissDisabled(move.moving)
     }
@@ -619,9 +618,7 @@ private struct DeleteAccountSheet: View {
                             Text("Delete account")
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.capsule)
-                    .tint(OpenSimmerColor.error)
+                    .filledButton(container: OpenSimmerColor.error, content: OpenSimmerColor.onError)
                     .disabled(!matches || delete.deleting)
                 }
                 .font(OpenSimmerFont.labelLarge)
@@ -632,6 +629,7 @@ private struct DeleteAccountSheet: View {
         .scrollDismissesKeyboard(.interactively)
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.medium, .large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationSizing(.form)
         .interactiveDismissDisabled(delete.deleting)
         .onAppear { focused = true }

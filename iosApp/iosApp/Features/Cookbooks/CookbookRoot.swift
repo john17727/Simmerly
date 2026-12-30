@@ -256,6 +256,7 @@ struct CookbookView: View {
                 RecipeCardSkeleton().padding(.horizontal, 16).padding(.bottom, 16)
             }
         }
+        .background(OpenSimmerColor.surface.ignoresSafeArea())
         .refreshable { await onRefresh() }
         .navigationTitle(cookbook.name)
         .navigationBarTitleDisplayMode(.large)
@@ -377,7 +378,7 @@ private struct NarrowChips: View {
                         toggles: false
                     )
                 }
-                Divider().frame(height: 24)
+                Divider().overlay(OpenSimmerColor.outlineVariant).frame(height: 24)
                 Button {
                     onEvent(RecipeListIntent.OnFiltersChanged(filters: filters.withFavoritesOnly(on: !filters.favoritesOnly), fromSheet: false))
                 } label: {
@@ -445,10 +446,10 @@ struct EmptyCookbook: View {
                 .multilineTextAlignment(.center)
             if canChangeFilters {
                 Button("Change filters", systemImage: "slider.horizontal.3", action: onChangeFilters)
-                    .buttonStyle(.bordered)
+                    .tonalButton()
             }
             if narrowed {
-                Button("Clear", action: onClear).buttonStyle(.bordered)
+                Button("Clear", action: onClear).tonalButton()
             }
         }
         .frame(maxWidth: .infinity)
@@ -477,6 +478,7 @@ struct CookbookMenu: View {
                 }
             } header: {
                 Text("\(cookbook.name) · \(CookbookText.shared.menuMeta(cookbook: cookbook).localized)")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             if cookbook.isMine {
                 Section {
@@ -533,7 +535,7 @@ struct CookbookEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            ThemedForm {
                 Section {
                     TextField("Name", text: $name)
                     TextField("Description (optional)", text: $description, prompt: Text("What’s in it, in a line"))
@@ -560,6 +562,7 @@ struct CookbookEditSheet: View {
                     }
                 } header: {
                     Text("Shows")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
                 Section {
                     Toggle(isOn: $isPublic) {
@@ -567,6 +570,7 @@ struct CookbookEditSheet: View {
                     }
                 } footer: {
                     Text("Anyone with the link can browse it without signing in, if your group allows public pages.")
+                        .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
                 }
             }
             .navigationTitle("Edit cookbook")
@@ -639,7 +643,7 @@ private struct CookbookFiltersSheet: View {
                     } label: {
                         Text("Save").font(OpenSimmerFont.labelLarge).frame(maxWidth: .infinity, minHeight: 36)
                     }
-                    .buttonStyle(.glassProminent)
+                    .glassFilledButton()
                     .disabled(!started || filters.isEmpty || filters.sameAs(other: cookbook.filters) || model.state.isSaving)
                 }
                 .padding(.horizontal, 24)

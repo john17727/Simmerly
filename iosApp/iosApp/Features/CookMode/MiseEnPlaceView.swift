@@ -131,7 +131,7 @@ struct MiseEnPlaceView: View {
                 Text("Start cooking")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .filledButton()
             .disabled(!canStartCooking)
             .controlSize(.large)
         }

@@ -37,6 +37,7 @@ struct ProviderEditorSheet: View {
         }
         .background(OpenSimmerColor.surfaceContainerLow)
         .presentationDetents([.large])
+        .presentationBackground(OpenSimmerColor.surfaceContainerLow)
         .presentationDragIndicator(.visible)
         .presentationSizing(.form)
         // Swiping away while saving would leave the save running with nothing to show it.
@@ -493,9 +494,7 @@ private struct EditorActions: View {
                     .padding(.horizontal, 8)
                     .frame(minHeight: 32)
             }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(OpenSimmerColor.primary)
+            .outlinedButton()
             .disabled(busy || testing)
             Button {
                 onEvent(GroupSettingsIntent.SaveClicked.shared)
@@ -511,9 +510,7 @@ private struct EditorActions: View {
                 .padding(.horizontal, 8)
                 .frame(minHeight: 32)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(OpenSimmerColor.primary)
+            .filledButton()
             .disabled(busy)
         }
     }

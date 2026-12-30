@@ -11,7 +11,7 @@ struct AllCookbooksView: View {
     let onNewCookbook: () -> Void
 
     var body: some View {
-        List {
+        ThemedList(surface: .screen) {
             Section {
                 if state.mine.isEmpty && state.loaded {
                     Text("None yet. Pick filters on Recipes, then tap Save to make one.")
@@ -35,13 +35,15 @@ struct AllCookbooksView: View {
                 }
             } header: {
                 Text("Your household")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             } footer: {
                 Text(state.isReordering
                     ? "Drag them into order. The shelf on Recipes follows this order for everyone in your household."
                     : "Saved filters that fill themselves. New recipes that match show up on their own.")
+                    .foregroundStyle(OpenSimmerColor.onSurfaceVariant)
             }
             if !state.isReordering && !state.others.isEmpty {
-                Section("Other households") {
+                Section(themed: "Other households") {
                     ForEach(state.others, id: \.id) { cookbook in
                         Button { onOpen(cookbook.id) } label: { CookbookRow(cookbook: cookbook) }
                     }
